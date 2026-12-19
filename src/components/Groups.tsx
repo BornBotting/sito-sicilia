@@ -28,11 +28,17 @@ export function Groups({ lang: l }: { lang: Lang }) {
   return (
     <section className="band groups" id="gruppi" aria-labelledby="groups-title">
       <div className="wrap">
-        <div className="sec-head">
-          <h2 id="groups-title">{tr(ui.groupsTitle, l)}</h2>
-          <p>
-            {tr(ui.groupsText, l)} {tr(ui.groupsItalian, l)}
-          </p>
+        <div className="head-photo">
+          <div className="sec-head">
+            <h2 id="groups-title">{tr(ui.groupsTitle, l)}</h2>
+            <p>
+              {tr(ui.groupsText, l)} {tr(ui.groupsItalian, l)}
+            </p>
+          </div>
+          <figure className="polaroid polaroid-wide" data-rv="">
+            <img src={import.meta.env.BASE_URL + "foto/gruppo.jpg"} alt={tr(ui.photoGroup, l)} loading="lazy" />
+            <figcaption>{tr(ui.photoGroup, l)}</figcaption>
+          </figure>
         </div>
 
         {s.status === "loading" && <p className="note">{tr(ui.groupsLoading, l)}</p>}

@@ -211,9 +211,15 @@ export default function App() {
 
         <section className="band extras" aria-labelledby="extras-title">
           <div className="wrap">
-            <div className="sec-head">
-              <h2 id="extras-title">{t("extrasTitle")}</h2>
-              <p>{t("extrasText")}</p>
+            <div className="head-photo">
+              <div className="sec-head">
+                <h2 id="extras-title">{t("extrasTitle")}</h2>
+                <p>{t("extrasText")}</p>
+              </div>
+              <figure className="polaroid" data-rv="">
+                <img src={FOTO + "fornellino.jpg"} alt={t("photoCooked")} loading="lazy" />
+                <figcaption>{t("photoCooked")}</figcaption>
+              </figure>
             </div>
             <ul className="extra-list" data-rv="">
               {EXTRAS.map((x) => (
@@ -237,6 +243,7 @@ export default function App() {
               <p className="price price-big">
                 <b>{euro(PRIVATE_PRICE, l)}</b> <span>{t("privatePrice")}</span>
               </p>
+              <img className="private-photo" src={FOTO + "lava.jpg"} alt={t("photoLava")} loading="lazy" />
             </div>
             <ul className="private-list" data-rv="">
               {PRIVATE_TOURS.map((p) => (

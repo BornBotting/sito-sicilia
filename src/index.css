@@ -371,3 +371,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   [data-rv] { opacity: 1; transform: none; transition: none; }
   .nv, .sh, .sh-media, .sh-body, .sh-veil, .cf-img { transition-duration: 1ms !important; }
 }
+
+/* Foto in stile istantanea (come la Kodak degli extra) accanto ai titoli di sezione. */
+.head-photo { display: grid; gap: 22px; align-items: center; margin-bottom: clamp(28px, 4vw, 48px); }
+.head-photo .sec-head { margin: 0; }
+.polaroid { margin: 0 auto; width: min(240px, 70vw); background: #fffdf8; padding: 10px 10px 0; border-radius: 4px; box-shadow: 0 14px 30px -12px rgba(59, 30, 46, .45); --tilt: -3deg; transform: rotate(var(--tilt)); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.polaroid figcaption { font-size: 13px; line-height: 1.35; color: var(--vino); text-align: center; padding: 10px 4px 14px; }
+.polaroid-wide { width: min(320px, 80vw); --tilt: 2.5deg; }
+.polaroid[data-rv] { transform: translateY(28px) rotate(var(--tilt)); }
+.polaroid[data-rv][data-in] { transform: rotate(var(--tilt)); }
+@media (prefers-reduced-motion: reduce) { .polaroid[data-rv] { transform: rotate(var(--tilt)); } }
+.private-photo { display: block; width: 100%; max-width: 420px; aspect-ratio: 16 / 10; object-fit: cover; object-position: 60% 45%; border-radius: 18px; margin-top: 8px; }
+@media (min-width: 760px) {
+  .head-photo { grid-template-columns: 1fr auto; gap: 48px; }
+  .polaroid { margin: 0 12px 0 0; }
+}
