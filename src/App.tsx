@@ -66,22 +66,37 @@ export default function App() {
     const end = heroEnd.current
     if (!end) return
     const io = new IntersectionObserver((es) => {
-      for (const e of es) setCompact(!e.isIntersecting && e.boundingClientRect.top < 0)
-    })
+      // Margine in alto: il segnaposto conta come superato quando passa sotto la barra.
+      for (const e of es) setCompact(!e.isIntersecting && e.boundingClientRect.top < 100)
+    }, { rootMargin: "-100px 0px 0px 0px" })
     io.observe(end)
-    const spy = new IntersectionObserver(
-      (es) => {
-        for (const e of es) if (e.isIntersecting) setActive(e.target.id)
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    )
-    SECTIONS.forEach((x) => {
-      const el = document.getElementById(x.id)
-      if (el) spy.observe(el)
-    })
+    // Sezione corrente: l'ultima il cui inizio ha superato una linea poco sotto la barra.
+    // Calcolata a ogni scroll (non con IntersectionObserver), cosi' una sezione corta
+    // o uno schermo alto non lasciano evidenziata la sezione successiva.
+    let raf = 0
+    const spy = () => {
+      raf = 0
+      const line = Math.min(window.innerHeight * 0.3, 260)
+      let cur = ""
+      for (const x of SECTIONS) {
+        const el = document.getElementById(x.id)
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        if (r.top <= line && r.bottom > 0) cur = x.id
+      }
+      setActive(cur)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(spy)
+    }
+    spy()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
     return () => {
       io.disconnect()
-      spy.disconnect()
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
     }
   }, [])
 
