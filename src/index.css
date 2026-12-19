@@ -387,3 +387,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .head-photo { grid-template-columns: 1fr auto; gap: 48px; }
   .polaroid { margin: 0 12px 0 0; }
 }
+
+/* Riepilogo recensioni Google e recensioni scelte. */
+.rating { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 22px; border-radius: 20px; background: var(--vino); color: var(--panna); text-decoration: none; max-width: 560px; transition: transform .25s; }
+.rating:hover { transform: translateY(-2px); }
+.rating-num { font-family: var(--serif); font-size: 52px; line-height: 1; font-weight: 600; color: var(--oro); }
+.rating-body { display: grid; gap: 4px; font-size: 15px; line-height: 1.35; flex: 1; }
+.rating-body b { color: var(--oro); }
+.stars { color: var(--oro); letter-spacing: 2px; font-size: 18px; }
+.rating-g { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--panna); color: var(--vino); font-weight: 700; font-size: 18px; }
+.reviews { margin-top: 36px; display: grid; gap: 18px; justify-items: start; }
+.reviews h3 { font-size: 26px; }
+.reviews ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.reviews li { background: var(--panna-2); border-radius: 18px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.reviews .stars { color: var(--lava); }
+.reviews blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
+.reviews li p { margin: 0; font-size: 14px; opacity: .75; }
