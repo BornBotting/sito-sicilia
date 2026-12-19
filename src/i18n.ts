@@ -27,6 +27,18 @@ export const ui = {
     en: "Wild Sicily, just for the two of you",
     de: "Das wilde Sizilien, nur für euch zwei",
   },
+  discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
+  prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
+  next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
+  close: { it: "Chiudi", en: "Close", de: "Schließen" },
+  price: { it: "Prezzo", en: "Price", de: "Preis" },
+  guides: { it: "Guide", en: "Guides", de: "Guides" },
+  dietIncluded: { it: "Menù vegetariano, vegano o senza glutine inclusi", en: "Vegetarian, vegan or gluten-free menus included", de: "Vegetarische, vegane oder glutenfreie Menüs inklusive" },
+  extrasShort: { it: "Extra", en: "Extras", de: "Extras" },
+  askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
+  dragHint: { it: "Trascinate le card o usate le frecce", en: "Drag the cards or use the arrows", de: "Karten ziehen oder Pfeile nutzen" },
+  menu: { it: "Menu", en: "Menu", de: "Menü" },
+  heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
   heroText: {
     it: "Siamo Anna e Andre, guide naturalistiche. Vi portiamo sull'Etna all'alba o al tramonto, nei boschi o in acqua, e intanto cuciniamo per voi. Un appuntamento romantico che vi insegna qualcosa e vi fa camminare.",
     en: "We are Anna and Andre, nature guides. We take you up Mount Etna at sunrise or sunset, into the woods or onto the water, and we cook for you along the way. A romantic date where you learn something and get moving.",
@@ -155,6 +167,13 @@ export const ui = {
   vat: { it: "P. IVA", en: "VAT no.", de: "USt-IdNr." },
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
 } satisfies Record<string, T>
+
+/** Frasi che si alternano nel titolo, corte perché stiano su una riga anche sul telefono. */
+export const PHRASES: Record<Lang, string[]> = {
+  it: ["per voi due.", "sull'Etna.", "nei boschi.", "in acqua."],
+  en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
+  de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
+}
 
 /** Testi del modulo di prenotazione. */
 export const bk = {
