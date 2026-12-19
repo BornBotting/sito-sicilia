@@ -43,9 +43,9 @@ export const ui = {
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
   heroText: {
-    it: "Siamo Anna e Andre: guide naturalistiche professioniste e due persone che amano raccontare, ridere e farvi sentire a casa. Vi portiamo sull'Etna all'alba o al tramonto, nei boschi o in acqua, e intanto cuciniamo per voi. Un appuntamento romantico che vi insegna qualcosa e vi fa camminare.",
-    en: "We are Anna and Andre: professional nature guides, and two people who love telling stories, laughing and making you feel at home. We take you up Mount Etna at sunrise or sunset, into the woods or onto the water, and we cook for you along the way. A romantic date where you learn something and get moving.",
-    de: "Wir sind Anna und Andre: professionelle Naturführer und zwei Menschen, die gern erzählen, lachen und euch das Gefühl geben, zu Hause zu sein. Wir bringen euch bei Sonnenaufgang oder Sonnenuntergang auf den Ätna, in den Wald oder aufs Wasser und kochen unterwegs für euch. Ein romantisches Date, bei dem ihr etwas lernt und in Bewegung seid.",
+    it: "Siamo Anna e Andre: guide professioniste, sempre col sorriso. Vi portiamo sull'Etna, nei boschi o in acqua, e il cibo lo prepariamo noi.",
+    en: "We're Anna and Andre: professional guides who never stop smiling. We take you up Etna, into the woods or onto the water, and we cook for you.",
+    de: "Wir sind Anna und Andre: professionelle Guides mit einem Lächeln. Wir bringen euch auf den Ätna, in den Wald oder aufs Wasser und kochen für euch.",
   },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
