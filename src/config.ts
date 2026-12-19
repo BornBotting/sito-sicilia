@@ -9,10 +9,16 @@ export const WHATSAPP_SHOWN = "+39 392 430 2118"
 export const EMAIL = "rheinekenzz@gmail.com"
 
 export const INSTAGRAM = "https://www.instagram.com/annaeandre._/"
-/** TODO: link di invito al canale WhatsApp delle escursioni di gruppo. Vuoto = il pulsante non compare. */
-export const WHATSAPP_CHANNEL = ""
-/** TODO: link diretto alla scheda Google con le recensioni. Per ora una ricerca Google del nome. */
-export const GOOGLE_REVIEWS = "https://www.google.com/search?q=annaeandre+guide+naturalistiche"
+/** Canale WhatsApp delle escursioni di gruppo. Vuoto = il pulsante non compare. */
+export const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb8id3q3gvWTJSlTUn1j"
+/** Scheda Google (Maps) con le recensioni. */
+export const GOOGLE_REVIEWS = "https://www.google.com/maps?cid=15721031755845147503"
+/**
+ * Riepilogo delle recensioni Google, da aggiornare a mano guardando la scheda.
+ * rating: media delle stelle. fiveStar: percentuale di recensioni a 5 stelle.
+ * count: numero di recensioni (null = non mostrarlo).
+ */
+export const GOOGLE_RATING = { rating: 5, fiveStar: 100, count: null as number | null }
 
 /** Partita IVA da mostrare nel piè di pagina (obbligatoria sul sito di un'attività). TODO: inserirla. */
 export const PIVA = ""

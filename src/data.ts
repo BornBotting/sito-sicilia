@@ -162,3 +162,11 @@ export const EXTRAS: Extra[] = [
     price: 0,
   },
 ]
+
+/**
+ * Recensioni da mostrare sul sito, copiate a mano dalla scheda Google (testo vero, non riscritto).
+ * Lista vuota = la sezione non compare. Le recensioni restano nella lingua in cui sono state scritte.
+ * Esempio: { name: "Giulia R.", stars: 5, text: "Esperienza bellissima...", when: "ottobre 2026" }
+ */
+export type Review = { name: string; stars: number; text: string; when?: string }
+export const REVIEWS: Review[] = []

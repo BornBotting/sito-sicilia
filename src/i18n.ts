@@ -43,9 +43,9 @@ export const ui = {
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
   heroText: {
-    it: "Siamo Anna e Andre, guide naturalistiche. Vi portiamo sull'Etna all'alba o al tramonto, nei boschi o in acqua, e intanto cuciniamo per voi. Un appuntamento romantico che vi insegna qualcosa e vi fa camminare.",
-    en: "We are Anna and Andre, nature guides. We take you up Mount Etna at sunrise or sunset, into the woods or onto the water, and we cook for you along the way. A romantic date where you learn something and get moving.",
-    de: "Wir sind Anna und Andre, Naturführer. Wir bringen euch bei Sonnenaufgang oder Sonnenuntergang auf den Ätna, in den Wald oder aufs Wasser und kochen unterwegs für euch. Ein romantisches Date, bei dem ihr etwas lernt und in Bewegung seid.",
+    it: "Siamo Anna e Andre: guide naturalistiche professioniste e due persone che amano raccontare, ridere e farvi sentire a casa. Vi portiamo sull'Etna all'alba o al tramonto, nei boschi o in acqua, e intanto cuciniamo per voi. Un appuntamento romantico che vi insegna qualcosa e vi fa camminare.",
+    en: "We are Anna and Andre: professional nature guides, and two people who love telling stories, laughing and making you feel at home. We take you up Mount Etna at sunrise or sunset, into the woods or onto the water, and we cook for you along the way. A romantic date where you learn something and get moving.",
+    de: "Wir sind Anna und Andre: professionelle Naturführer und zwei Menschen, die gern erzählen, lachen und euch das Gefühl geben, zu Hause zu sein. Wir bringen euch bei Sonnenaufgang oder Sonnenuntergang auf den Ätna, in den Wald oder aufs Wasser und kochen unterwegs für euch. Ein romantisches Date, bei dem ihr etwas lernt und in Bewegung seid.",
   },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
@@ -57,9 +57,9 @@ export const ui = {
 
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
   couplesText: {
-    it: "Ogni tour dura 3-4 ore ed è solo per voi due, con Anna e Andre sempre insieme. Il cibo lo prepariamo noi, con prodotti siciliani; menù vegetariano, vegano o senza glutine inclusi.",
-    en: "Each tour lasts 3-4 hours and is just for the two of you, always with both Anna and Andre. We prepare the food ourselves with Sicilian produce; vegetarian, vegan or gluten-free menus included.",
-    de: "Jede Tour dauert 3-4 Stunden und ist nur für euch zwei, immer mit Anna und Andre zusammen. Das Essen bereiten wir selbst aus sizilianischen Produkten zu; vegetarische, vegane oder glutenfreie Menüs inklusive.",
+    it: "Ogni tour dura 3-4 ore ed è solo per voi due, con Anna e Andre sempre insieme: la competenza di due guide, l'energia di due amici. Il cibo lo prepariamo noi, con prodotti siciliani; menù vegetariano, vegano o senza glutine inclusi.",
+    en: "Each tour lasts 3-4 hours and is just for the two of you, always with both Anna and Andre: the know-how of two guides, the energy of two friends. We prepare the food ourselves with Sicilian produce; vegetarian, vegan or gluten-free menus included.",
+    de: "Jede Tour dauert 3-4 Stunden und ist nur für euch zwei, immer mit Anna und Andre zusammen: das Wissen von zwei Guides, die Energie von zwei Freunden. Das Essen bereiten wir selbst aus sizilianischen Produkten zu; vegetarische, vegane oder glutenfreie Menüs inklusive.",
   },
   from: { it: "da", en: "from", de: "ab" },
   perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
@@ -89,9 +89,9 @@ export const ui = {
 
   aboutTitle: { it: "Chi siamo", en: "About us", de: "Über uns" },
   aboutText: {
-    it: "Ci siamo incontrati grazie alla passione per la natura e abbiamo scoperto di condividere lo stesso desiderio: viverla e trasmettere agli altri la bellezza di farlo. Così, quello che per noi era un modo di vivere è diventato il nostro lavoro. Oggi progettiamo escursioni ed esperienze naturalistiche in Sicilia, raccontando ciò che rende speciale ogni territorio.",
-    en: "We met through our love of nature and found we shared the same wish: to live it and to pass on the beauty of doing so. What was a way of life for us became our job. Today we design hikes and nature experiences in Sicily, telling the story of what makes each place special.",
-    de: "Kennengelernt haben wir uns über unsere Liebe zur Natur und dabei gemerkt, dass wir denselben Wunsch teilen: sie zu erleben und anderen die Schönheit davon weiterzugeben. So wurde aus unserer Lebensweise unser Beruf. Heute planen wir Wanderungen und Naturerlebnisse auf Sizilien und erzählen, was jeden Ort besonders macht.",
+    it: "Ci siamo incontrati grazie alla passione per la natura e abbiamo scoperto di condividere lo stesso desiderio: viverla e trasmettere agli altri la bellezza di farlo. Così, quello che per noi era un modo di vivere è diventato il nostro lavoro. Oggi progettiamo escursioni ed esperienze naturalistiche in Sicilia, raccontando ciò che rende speciale ogni territorio. Siamo guide preparate, ma non vi faremo una lezione: con noi si chiacchiera, si ride e si torna a casa sentendosi amici.",
+    en: "We met through our love of nature and found we shared the same wish: to live it and to pass on the beauty of doing so. What was a way of life for us became our job. Today we design hikes and nature experiences in Sicily, telling the story of what makes each place special. We know our stuff, but we won't lecture you: with us you chat, you laugh, and you go home feeling like friends.",
+    de: "Kennengelernt haben wir uns über unsere Liebe zur Natur und dabei gemerkt, dass wir denselben Wunsch teilen: sie zu erleben und anderen die Schönheit davon weiterzugeben. So wurde aus unserer Lebensweise unser Beruf. Heute planen wir Wanderungen und Naturerlebnisse auf Sizilien und erzählen, was jeden Ort besonders macht. Wir wissen, wovon wir reden, aber wir halten keine Vorträge: Bei uns wird geplaudert und gelacht, und ihr geht als Freunde nach Hause.",
   },
   annaText: {
     it: "Diventare guida naturalistica è stato un sogno coltivato a lungo. La passione per la natura e la botanica mi accompagna da sempre, insieme alla curiosità di osservare e scoprire tutto ciò che ci circonda.",
@@ -134,6 +134,12 @@ export const ui = {
   soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },
   perPerson: { it: "a persona", en: "per person", de: "pro Person" },
   joinChannel: { it: "Entra nel canale WhatsApp", en: "Join the WhatsApp channel", de: "Dem WhatsApp-Kanal beitreten" },
+  fiveStarShare: { it: "delle recensioni Google sono a 5 stelle", en: "of our Google reviews are 5 stars", de: "unserer Google-Bewertungen haben 5 Sterne" },
+  reviewsCount: { it: "recensioni", en: "reviews", de: "Bewertungen" },
+  reviewsTitle: { it: "Dicono di noi", en: "What people say", de: "Was andere sagen" },
+  reviewsAll: { it: "Tutte le recensioni su Google", en: "All reviews on Google", de: "Alle Bewertungen auf Google" },
+  googleShort: { it: "Recensioni Google", en: "Google reviews", de: "Google-Bewertungen" },
+  channelShort: { it: "Canale WhatsApp", en: "WhatsApp channel", de: "WhatsApp-Kanal" },
   followIg: { it: "Seguici su Instagram", en: "Follow us on Instagram", de: "Folgt uns auf Instagram" },
 
   howTitle: { it: "Come si prenota", en: "How booking works", de: "So bucht ihr" },

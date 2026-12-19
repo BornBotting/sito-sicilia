@@ -9,9 +9,9 @@ import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
 import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
-import { EMAIL, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_SHOWN } from "./config"
-import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS } from "./data"
-import { LANGS, PHRASES, tr, ui, type Lang } from "./i18n"
+import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
+import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
+import { LANGS, LOCALE, PHRASES, tr, ui, type Lang } from "./i18n"
 import { useReducedMotion } from "./motion"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
@@ -306,13 +306,41 @@ export default function App() {
                 <Icon name="pin" />
                 <span>{t("trustLocal")}</span>
               </li>
-              <li>
-                <Icon name="star" />
-                <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
-                  {t("trustReviews")}
-                </a>
-              </li>
             </ul>
+            <a className="rating" href={GOOGLE_REVIEWS} target="_blank" rel="noopener" data-rv="">
+              <span className="rating-num">{GOOGLE_RATING.rating.toLocaleString(LOCALE[l], { minimumFractionDigits: 1 })}</span>
+              <span className="rating-body">
+                <span className="stars" aria-hidden="true">★★★★★</span>
+                <span>
+                  <b>{GOOGLE_RATING.fiveStar}%</b> {t("fiveStarShare")}
+                  {GOOGLE_RATING.count !== null && " · " + GOOGLE_RATING.count + " " + t("reviewsCount")}
+                </span>
+              </span>
+              <span className="rating-g" aria-hidden="true">G</span>
+            </a>
+            {REVIEWS.length > 0 && (
+              <div className="reviews" aria-labelledby="reviews-title">
+                <h3 id="reviews-title">{tr(ui.reviewsTitle, l)}</h3>
+                <ul data-rv="">
+                  {REVIEWS.map((r, k) => (
+                    <li key={k}>
+                      <span className="stars" aria-label={r.stars + "/5"}>
+                        {"★★★★★".slice(0, r.stars)}
+                      </span>
+                      <blockquote>{r.text}</blockquote>
+                      <p>
+                        <b>{r.name}</b>
+                        {r.when && " · " + r.when} · Google
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <a className="btn btn-outline btn-sm" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
+                  <Icon name="star" />
+                  {tr(ui.reviewsAll, l)}
+                </a>
+              </div>
+            )}
           </div>
         </section>
 
@@ -357,6 +385,16 @@ export default function App() {
               <a className="btn btn-light" href={INSTAGRAM} target="_blank" rel="noopener">
                 <Icon name="instagram" />
                 @annaeandre._
+              </a>
+              {WHATSAPP_CHANNEL && (
+                <a className="btn btn-light" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener">
+                  <Icon name="whatsapp" />
+                  {tr(ui.channelShort, l)}
+                </a>
+              )}
+              <a className="btn btn-light" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
+                <Icon name="star" />
+                {tr(ui.googleShort, l)}
               </a>
             </div>
           </div>
