@@ -1,0 +1,286 @@
+// Modulo di prenotazione per i tour di coppia e i tour privati con una guida.
+// Non salva nulla su un server: compone un messaggio già scritto e apre WhatsApp (o l'email).
+import { useEffect, useMemo, useRef, useState } from "react"
+import { EMAIL, WHATSAPP } from "../config"
+import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS } from "../data"
+import { bk, LANGS, LOCALE, tr, ui, type Lang } from "../i18n"
+import { Icon } from "./Icon"
+
+type Choice = { id: string; kind: "couple" | "private" }
+
+export const coupleChoice = (id: string): Choice => ({ id, kind: "couple" })
+export const privateChoice = (id: string): Choice => ({ id, kind: "private" })
+
+const LANG_NAMES: Record<Lang, string> = { it: "Italiano", en: "English", de: "Deutsch" }
+
+const pad = (n: number) => String(n).padStart(2, "0")
+const isoDay = (d: Date) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+const tomorrow = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  return isoDay(d)
+}
+const fmtDate = (iso: string, l: Lang) =>
+  iso ? new Date(iso + "T12:00:00").toLocaleDateString(LOCALE[l], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""
+export const euro = (n: number, l: Lang) => n.toLocaleString(LOCALE[l]) + " €"
+
+export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Choice; onClose: () => void }) {
+  const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
+  const [variant, setVariant] = useState(0)
+  const [date, setDate] = useState("")
+  const [date2, setDate2] = useState("")
+  const [tourLang, setTourLang] = useState<Lang>(l)
+  const [fit, setFit] = useState(1)
+  const [occ, setOcc] = useState(0)
+  const [people, setPeople] = useState(2)
+  const [extras, setExtras] = useState<string[]>([])
+  const [diet, setDiet] = useState("")
+  const [name, setName] = useState("")
+  const [phone, setPhone] = useState("")
+  const [about, setAbout] = useState("")
+  const [tried, setTried] = useState(false)
+  const [sent, setSent] = useState(false)
+  const closeBtn = useRef<HTMLButtonElement>(null)
+  const minDate = useMemo(tomorrow, [])
+
+  const [kind, id] = choice.split(":") as ["couple" | "private", string]
+  const couple = kind === "couple" ? COUPLE_TOURS.find((t) => t.id === id) : undefined
+  const priv = kind === "private" ? PRIVATE_TOURS.find((t) => t.id === id) : undefined
+  const tourName = couple ? tr(couple.name, l) : priv ? tr(priv.name, l) + " · " + tr(ui.privateTitle, l) : ""
+  const paidExtras = EXTRAS.filter((e) => e.price > 0)
+
+  useEffect(() => {
+    closeBtn.current?.focus({ preventScroll: true })
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose()
+    window.addEventListener("keydown", key)
+    const html = document.documentElement
+    const was = html.style.overflow
+    html.style.overflow = "hidden"
+    return () => {
+      window.removeEventListener("keydown", key)
+      html.style.overflow = was
+    }
+  }, [onClose])
+
+  useEffect(() => setVariant(0), [choice])
+  useEffect(() => {
+    if (tried) document.querySelector(".bk .err")?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, [tried])
+
+  const outOfSeason = (d: string) => !!couple?.fromDay && !!d && d.slice(5) < couple.fromDay
+  const dateOk = !!date && date >= minDate
+  const nameOk = name.trim().length > 1
+  const valid = dateOk && nameOk
+
+  const extrasTotal = couple && !couple.custom ? paidExtras.filter((e) => extras.includes(e.id)).reduce((s, e) => s + e.price, 0) : 0
+  const base = couple ? couple.price : priv ? PRIVATE_PRICE : null
+  const total = base === null ? null : base + extrasTotal
+
+  const message = () => {
+    const L = (k: keyof typeof bk) => tr(bk[k] as never, l)
+    const lines = [L("msgHello"), "", L("tour") + ": " + tourName]
+    if (couple?.variants) lines.push(L("variant") + " " + tr(couple.variants[variant], l))
+    lines.push(L("date") + ": " + fmtDate(date, l))
+    if (date2) lines.push(L("date2") + ": " + fmtDate(date2, l))
+    lines.push(L("language") + ": " + LANG_NAMES[tourLang])
+    if (priv) lines.push(L("people") + ": " + people)
+    if (!couple?.custom) lines.push(L("fitness") + " " + tr(bk.fit[fit], l))
+    if (couple && !couple.custom && occ) lines.push(L("occasion") + ": " + tr(bk.occ[occ], l))
+    const ex = paidExtras.filter((e) => extras.includes(e.id))
+    if (couple && !couple.custom && ex.length) lines.push(L("extras") + ": " + ex.map((e) => tr(e.name, l) + " (+" + euro(e.price, l) + ")").join(", "))
+    if (couple && diet.trim()) lines.push(L("diet") + ": " + diet.trim())
+    if (total !== null) lines.push(L("total") + ": " + euro(total, l))
+    lines.push("", L("name") + ": " + name.trim())
+    if (phone.trim()) lines.push(L("phone") + ": " + phone.trim())
+    if (about.trim()) lines.push("", (couple?.custom ? L("idea") : L("about")) + ": " + about.trim())
+    return lines.join("\n")
+  }
+
+  const msg = valid ? message() : ""
+  const waHref = valid ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg) : "#"
+  const mailHref = valid
+    ? "mailto:" + EMAIL + "?subject=" + encodeURIComponent(tr(bk.msgSubject, l) + ": " + tourName) + "&body=" + encodeURIComponent(msg)
+    : "#"
+  const send = (e: React.MouseEvent) => {
+    if (!valid) {
+      e.preventDefault()
+      setTried(false)
+      requestAnimationFrame(() => setTried(true))
+      return
+    }
+    // Lascia partire il link prima di mostrare la conferma.
+    setTimeout(() => setSent(true), 400)
+  }
+
+  const toggleExtra = (x: string) => setExtras((s) => (s.includes(x) ? s.filter((y) => y !== x) : [...s, x]))
+
+  return (
+    <>
+      <div className="bk-veil" onClick={onClose} />
+      <div className="bk" role="dialog" aria-modal="true" aria-labelledby="bk-title" lang={l}>
+        <div className="bk-head">
+          <div>
+            <h2 id="bk-title">{tr(bk.title, l)}</h2>
+            <p>{tr(bk.sub, l)}</p>
+          </div>
+          <button type="button" className="bk-x" ref={closeBtn} onClick={onClose} aria-label={tr(bk.close, l)}>
+            <Icon name="close" />
+          </button>
+        </div>
+
+        {sent ? (
+          <div className="bk-body bk-done">
+            <p>{tr(bk.done, l)}</p>
+            <div className="bk-row">
+              <button type="button" className="btn btn-ghost" onClick={() => setSent(false)}>{tr(bk.edit, l)}</button>
+              <button type="button" className="btn" onClick={onClose}>{tr(bk.ok, l)}</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <form className="bk-body" onSubmit={(e) => e.preventDefault()} noValidate>
+              <label className="fld">
+                <span>{tr(bk.tour, l)}</span>
+                <select id="bk-tour" value={choice} onChange={(e) => setChoice(e.target.value)}>
+                  <optgroup label={tr(ui.couplesTitle, l)}>
+                    {COUPLE_TOURS.map((t) => (
+                      <option key={t.id} value={"couple:" + t.id}>
+                        {tr(t.name, l) + " · " + (t.price ? tr(ui.from, l) + " " + euro(t.price, l) : tr(ui.onRequest, l))}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label={tr(ui.privateTitle, l)}>
+                    {PRIVATE_TOURS.map((t) => (
+                      <option key={t.id} value={"private:" + t.id}>{tr(t.name, l) + " · " + euro(PRIVATE_PRICE, l)}</option>
+                    ))}
+                  </optgroup>
+                </select>
+              </label>
+
+              {couple?.variants && (
+                <fieldset className="fld">
+                  <legend>{tr(bk.variant, l)}</legend>
+                  <div className="chips">
+                    {couple.variants.map((v, i) => (
+                      <label key={i} className="chip">
+                        <input type="radio" name="bk-variant" checked={variant === i} onChange={() => setVariant(i)} />
+                        <span>{tr(v, l)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              <div className="two">
+                <label className="fld">
+                  <span>{tr(bk.date, l)}</span>
+                  <input id="bk-date" type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} required />
+                </label>
+                <label className="fld">
+                  <span>{tr(bk.date2, l)} <em>({tr(bk.optional, l)})</em></span>
+                  <input id="bk-date2" type="date" min={minDate} value={date2} onChange={(e) => setDate2(e.target.value)} />
+                </label>
+              </div>
+              {tried && !dateOk && <p className="err" role="alert">{tr(bk.dateErr, l)}</p>}
+              {(outOfSeason(date) || (couple?.fromDay && !date)) && <p className="hint">{tr(bk.waterHint, l)}</p>}
+
+              <div className="two">
+                <label className="fld">
+                  <span>{tr(bk.language, l)}</span>
+                  <select id="bk-lang" value={tourLang} onChange={(e) => setTourLang(e.target.value as Lang)}>
+                    {LANGS.map((x) => <option key={x} value={x}>{LANG_NAMES[x]}</option>)}
+                  </select>
+                </label>
+                {priv ? (
+                  <div className="fld">
+                    <span id="bk-ppl">{tr(bk.people, l)}</span>
+                    <div className="stepper" role="group" aria-labelledby="bk-ppl">
+                      <button type="button" onClick={() => setPeople(Math.max(1, people - 1))} disabled={people <= 1} aria-label="−1">−</button>
+                      <output aria-live="polite">{people}</output>
+                      <button type="button" onClick={() => setPeople(Math.min(12, people + 1))} disabled={people >= 12} aria-label="+1">+</button>
+                    </div>
+                  </div>
+                ) : couple && !couple.custom ? (
+                  <label className="fld">
+                    <span>{tr(bk.occasion, l)}</span>
+                    <select id="bk-occ" value={occ} onChange={(e) => setOcc(+e.target.value)}>
+                      {bk.occ.map((o, i) => <option key={i} value={i}>{tr(o, l)}</option>)}
+                    </select>
+                  </label>
+                ) : null}
+              </div>
+
+              {!couple?.custom && (
+                <fieldset className="fld">
+                  <legend>{tr(bk.fitness, l)}</legend>
+                  <div className="chips">
+                    {bk.fit.map((f, i) => (
+                      <label key={i} className="chip">
+                        <input type="radio" name="bk-fit" checked={fit === i} onChange={() => setFit(i)} />
+                        <span>{tr(f, l)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {couple && !couple.custom && (
+                <fieldset className="fld">
+                  <legend>{tr(bk.extras, l)} <em>({tr(bk.optionalM, l)})</em></legend>
+                  <div className="checks">
+                    {paidExtras.map((x) => (
+                      <label key={x.id} className="check">
+                        <input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} />
+                        <span>{tr(x.name, l)}</span>
+                        <b>+{euro(x.price, l)}</b>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {couple && (
+                <label className="fld">
+                  <span>{tr(bk.diet, l)} <em>({tr(bk.optional, l)})</em></span>
+                  <input id="bk-diet" type="text" value={diet} onChange={(e) => setDiet(e.target.value)} placeholder={tr(bk.dietPh, l)} />
+                </label>
+              )}
+
+              <div className="two">
+                <label className="fld">
+                  <span>{tr(bk.name, l)}</span>
+                  <input id="bk-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                </label>
+                <label className="fld">
+                  <span>{tr(bk.phone, l)} <em>({tr(bk.optionalM, l)})</em></span>
+                  <input id="bk-phone" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </label>
+              </div>
+              {tried && !nameOk && <p className="err" role="alert">{tr(bk.nameErr, l)}</p>}
+
+              <label className="fld">
+                <span>{couple?.custom ? tr(bk.idea, l) : tr(bk.about, l)} <em>({tr(bk.optionalM, l)})</em></span>
+                <textarea id="bk-about" value={about} onChange={(e) => setAbout(e.target.value)} placeholder={tr(couple?.custom ? bk.ideaPh : bk.aboutPh, l)} />
+              </label>
+            </form>
+
+            <div className="bk-foot">
+              <div className="bk-total">
+                <span>{tr(bk.total, l)}</span>
+                <b>{total === null ? tr(ui.onRequest, l) : euro(total, l)}</b>
+              </div>
+              <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener" onClick={send}>
+                <Icon name="whatsapp" />
+                {tr(bk.send, l)}
+              </a>
+              <a className="bk-mail" href={mailHref} onClick={send}>
+                <Icon name="mail" />
+                {tr(bk.sendMail, l)}
+              </a>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  )
+}

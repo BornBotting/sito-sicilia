@@ -1,0 +1,244 @@
+// Testi del sito in italiano, inglese e tedesco.
+// Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
+
+export type Lang = "it" | "en" | "de"
+export const LANGS: Lang[] = ["it", "en", "de"]
+export type T = Record<Lang, string>
+
+export const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB", de: "de-DE" }
+
+export const ui = {
+  metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
+  metaDesc: {
+    it: "Tour privati per coppie sull'Etna, nei boschi e in acqua, con due guide naturalistiche siciliane. Escursioni di gruppo ogni mese.",
+    en: "Private tours for couples on Mount Etna, in the woods and on the water, with two Sicilian nature guides. Group hikes every month.",
+    de: "Private Touren für Paare am Ätna, im Wald und am Wasser, mit zwei sizilianischen Naturführern. Jeden Monat Gruppenwanderungen.",
+  },
+  tagline: { it: "Guide naturalistiche in Sicilia", en: "Nature guides in Sicily", de: "Naturführer auf Sizilien" },
+  navCouples: { it: "Tour di coppia", en: "Couple tours", de: "Touren für Paare" },
+  navPrivate: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
+  navAbout: { it: "Chi siamo", en: "About us", de: "Über uns" },
+  navGroups: { it: "Uscite di gruppo", en: "Group hikes", de: "Gruppenwanderungen" },
+  navBook: { it: "Prenota", en: "Book", de: "Buchen" },
+  langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
+
+  heroTitle: {
+    it: "La Sicilia selvaggia, solo per voi due",
+    en: "Wild Sicily, just for the two of you",
+    de: "Das wilde Sizilien, nur für euch zwei",
+  },
+  discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
+  prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
+  next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
+  close: { it: "Chiudi", en: "Close", de: "Schließen" },
+  price: { it: "Prezzo", en: "Price", de: "Preis" },
+  guides: { it: "Guide", en: "Guides", de: "Guides" },
+  dietIncluded: { it: "Menù vegetariano, vegano o senza glutine inclusi", en: "Vegetarian, vegan or gluten-free menus included", de: "Vegetarische, vegane oder glutenfreie Menüs inklusive" },
+  extrasShort: { it: "Extra", en: "Extras", de: "Extras" },
+  askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
+  photoCooked: { it: "Pasta sul fornellino, a metà sentiero", en: "Pasta on the camp stove, halfway up the trail", de: "Pasta auf dem Kocher, mitten auf dem Weg" },
+  photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
+  photoLava: { it: "L'Etna in eruzione, visto da vicino", en: "Etna erupting, seen up close", de: "Der Ätna beim Ausbruch, aus der Nähe" },
+  dragHint: { it: "Trascinate le card o usate le frecce", en: "Drag the cards or use the arrows", de: "Karten ziehen oder Pfeile nutzen" },
+  menu: { it: "Menu", en: "Menu", de: "Menü" },
+  heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
+  heroText: {
+    it: "Siamo Anna e Andre, guide naturalistiche. Vi portiamo sull'Etna all'alba o al tramonto, nei boschi o in acqua, e intanto cuciniamo per voi. Un appuntamento romantico che vi insegna qualcosa e vi fa camminare.",
+    en: "We are Anna and Andre, nature guides. We take you up Mount Etna at sunrise or sunset, into the woods or onto the water, and we cook for you along the way. A romantic date where you learn something and get moving.",
+    de: "Wir sind Anna und Andre, Naturführer. Wir bringen euch bei Sonnenaufgang oder Sonnenuntergang auf den Ätna, in den Wald oder aufs Wasser und kochen unterwegs für euch. Ein romantisches Date, bei dem ihr etwas lernt und in Bewegung seid.",
+  },
+  heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
+  heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
+  heroFacts: {
+    it: "3-4 ore · con entrambe le guide · cibo preparato da noi",
+    en: "3-4 hours · with both guides · food made by us",
+    de: "3-4 Stunden · mit beiden Guides · Essen von uns zubereitet",
+  },
+
+  couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
+  couplesText: {
+    it: "Ogni tour dura 3-4 ore ed è solo per voi due, con Anna e Andre sempre insieme. Il cibo lo prepariamo noi, con prodotti siciliani; menù vegetariano, vegano o senza glutine inclusi.",
+    en: "Each tour lasts 3-4 hours and is just for the two of you, always with both Anna and Andre. We prepare the food ourselves with Sicilian produce; vegetarian, vegan or gluten-free menus included.",
+    de: "Jede Tour dauert 3-4 Stunden und ist nur für euch zwei, immer mit Anna und Andre zusammen. Das Essen bereiten wir selbst aus sizilianischen Produkten zu; vegetarische, vegane oder glutenfreie Menüs inklusive.",
+  },
+  from: { it: "da", en: "from", de: "ab" },
+  perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
+  onRequest: { it: "su preventivo", en: "on request", de: "auf Anfrage" },
+  customize: { it: "Personalizzatelo con noi", en: "Make it yours", de: "Gestaltet sie mit uns" },
+  requestQuote: { it: "Raccontateci la vostra idea", en: "Tell us your idea", de: "Erzählt uns eure Idee" },
+  duration: { it: "Durata", en: "Duration", de: "Dauer" },
+  level: { it: "Fatica", en: "Effort", de: "Anstrengung" },
+  includes: { it: "Include", en: "Includes", de: "Inklusive" },
+
+  privateTitle: { it: "Tour privato con una guida", en: "Private tour with one guide", de: "Private Tour mit einem Guide" },
+  privateText: {
+    it: "Volete solo camminare, senza cibo e senza sorprese? Uno di noi vi accompagna in un tour privato, su misura per il vostro passo.",
+    en: "Just want to hike, without the food and surprises? One of us takes you on a private tour, paced to suit you.",
+    de: "Ihr wollt einfach nur wandern, ohne Essen und Überraschungen? Einer von uns begleitet euch auf einer privaten Tour in eurem Tempo.",
+  },
+  privatePrice: { it: "a tour", en: "per tour", de: "pro Tour" },
+  bookThis: { it: "Prenota", en: "Book", de: "Buchen" },
+
+  extrasTitle: { it: "Da aggiungere al vostro tour", en: "Add to your tour", de: "Für eure Tour dazubuchen" },
+  extrasText: {
+    it: "Si scelgono nel modulo di prenotazione.",
+    en: "Pick them in the booking form.",
+    de: "Wählbar im Buchungsformular.",
+  },
+  included: { it: "incluso", en: "included", de: "inklusive" },
+
+  aboutTitle: { it: "Chi siamo", en: "About us", de: "Über uns" },
+  aboutText: {
+    it: "Ci siamo incontrati grazie alla passione per la natura e abbiamo scoperto di condividere lo stesso desiderio: viverla e trasmettere agli altri la bellezza di farlo. Così, quello che per noi era un modo di vivere è diventato il nostro lavoro. Oggi progettiamo escursioni ed esperienze naturalistiche in Sicilia, raccontando ciò che rende speciale ogni territorio.",
+    en: "We met through our love of nature and found we shared the same wish: to live it and to pass on the beauty of doing so. What was a way of life for us became our job. Today we design hikes and nature experiences in Sicily, telling the story of what makes each place special.",
+    de: "Kennengelernt haben wir uns über unsere Liebe zur Natur und dabei gemerkt, dass wir denselben Wunsch teilen: sie zu erleben und anderen die Schönheit davon weiterzugeben. So wurde aus unserer Lebensweise unser Beruf. Heute planen wir Wanderungen und Naturerlebnisse auf Sizilien und erzählen, was jeden Ort besonders macht.",
+  },
+  annaText: {
+    it: "Diventare guida naturalistica è stato un sogno coltivato a lungo. La passione per la natura e la botanica mi accompagna da sempre, insieme alla curiosità di osservare e scoprire tutto ciò che ci circonda.",
+    en: "Becoming a nature guide was a long-held dream. I have always loved nature and botany, and I'm endlessly curious to observe and discover everything around us.",
+    de: "Naturführerin zu werden war ein lang gehegter Traum. Natur und Botanik begleiten mich schon immer, genauso wie die Neugier, alles um uns herum zu beobachten und zu entdecken.",
+  },
+  andreText: {
+    it: "Vivo l'amore per la natura attraverso il movimento e l'avventura. Amo gli sport all'aria aperta, in particolare quelli da tavola, e tutto ciò che mi fa stare a contatto con l'ambiente e scoprire nuovi luoghi.",
+    en: "I live my love of nature through movement and adventure. I love outdoor sports, especially board sports, and anything that keeps me close to the environment and lets me discover new places.",
+    de: "Meine Liebe zur Natur lebe ich durch Bewegung und Abenteuer. Ich liebe Outdoorsport, besonders Boardsport, und alles, was mich mit der Umwelt verbindet und neue Orte entdecken lässt.",
+  },
+  annaRole: { it: "Botanica e natura", en: "Botany and nature", de: "Botanik und Natur" },
+  andreRole: { it: "Avventura e sport all'aria aperta", en: "Adventure and outdoor sports", de: "Abenteuer und Outdoorsport" },
+
+  trustFes: { it: "Guide naturalistiche di Federescursionismo Sicilia", en: "Nature guides with Federescursionismo Sicilia", de: "Naturführer bei Federescursionismo Sicilia" },
+  trustWeather: { it: "Maltempo? Spostiamo o annulliamo senza costi", en: "Bad weather? We reschedule or cancel at no cost", de: "Schlechtes Wetter? Wir verschieben oder stornieren kostenlos" },
+  trustLocal: { it: "Guide locali: la Sicilia è casa nostra", en: "Local guides: Sicily is our home", de: "Lokale Guides: Sizilien ist unser Zuhause" },
+  trustReviews: { it: "Leggete le recensioni su Google", en: "Read our Google reviews", de: "Unsere Google-Bewertungen lesen" },
+
+  groupsTitle: { it: "Prossime uscite di gruppo", en: "Upcoming group hikes", de: "Nächste Gruppenwanderungen" },
+  groupsText: {
+    it: "Ogni mese organizziamo escursioni di gruppo, da 20 € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.",
+    en: "Every month we run group hikes, from €20 per person. We send you the meeting point on WhatsApp when you book.",
+    de: "Jeden Monat organisieren wir Gruppenwanderungen ab 20 € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.",
+  },
+  groupsItalian: { it: "", en: "Group hikes are guided in Italian.", de: "Gruppenwanderungen finden auf Italienisch statt." },
+  groupsLoading: { it: "Carico il calendario…", en: "Loading the calendar…", de: "Kalender wird geladen…" },
+  groupsEmpty: {
+    it: "Il calendario del prossimo mese arriva a breve. Seguiteci su Instagram o entrate nel canale WhatsApp per non perdervelo.",
+    en: "Next month's calendar is coming soon. Follow us on Instagram or join the WhatsApp channel so you don't miss it.",
+    de: "Der Kalender für den nächsten Monat kommt bald. Folgt uns auf Instagram oder tretet dem WhatsApp-Kanal bei, um nichts zu verpassen.",
+  },
+  groupsError: {
+    it: "Non riusciamo a caricare il calendario. Scriveteci su WhatsApp per le prossime date.",
+    en: "We couldn't load the calendar. Message us on WhatsApp for the next dates.",
+    de: "Der Kalender konnte nicht geladen werden. Schreibt uns auf WhatsApp für die nächsten Termine.",
+  },
+  groupsSample: { it: "Uscite di esempio: collegate il Google Sheet per vedere quelle vere.", en: "Sample hikes: connect the Google Sheet to show the real ones.", de: "Beispieltermine: Google Sheet verbinden, um die echten anzuzeigen." },
+  spotsLeft: { it: "posti rimasti", en: "spots left", de: "Plätze frei" },
+  soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },
+  perPerson: { it: "a persona", en: "per person", de: "pro Person" },
+  joinChannel: { it: "Entra nel canale WhatsApp", en: "Join the WhatsApp channel", de: "Dem WhatsApp-Kanal beitreten" },
+  followIg: { it: "Seguici su Instagram", en: "Follow us on Instagram", de: "Folgt uns auf Instagram" },
+
+  howTitle: { it: "Come si prenota", en: "How booking works", de: "So bucht ihr" },
+  how1: { it: "Scegliete il tour e compilate il modulo: due minuti.", en: "Pick a tour and fill in the form: two minutes.", de: "Tour wählen und Formular ausfüllen: zwei Minuten." },
+  how2: { it: "Si apre WhatsApp con il messaggio già scritto: premete invia.", en: "WhatsApp opens with the message ready: just press send.", de: "WhatsApp öffnet sich mit fertiger Nachricht: nur noch senden." },
+  how3: {
+    it: "Vi rispondiamo con disponibilità, punto d'incontro e pagamento.",
+    en: "We reply with availability, meeting point and payment details.",
+    de: "Wir antworten mit Verfügbarkeit, Treffpunkt und Zahlungsdetails.",
+  },
+  policyTitle: { it: "Cancellazioni", en: "Cancellations", de: "Stornierung" },
+  policyWeather: {
+    it: "Maltempo: spostiamo il tour o lo annulliamo, senza nessun costo per voi.",
+    en: "Bad weather: we move or cancel the tour at no cost to you.",
+    de: "Schlechtes Wetter: Wir verschieben oder stornieren die Tour, ohne Kosten für euch.",
+  },
+  policy72: {
+    it: "Fino a 72 ore prima: disdetta gratuita.",
+    en: "Up to 72 hours before: free cancellation.",
+    de: "Bis 72 Stunden vorher: kostenlose Stornierung.",
+  },
+  policyLate: {
+    it: "Meno di 72 ore prima: tratteniamo il 50% del prezzo (per le uscite di gruppo, l'acconto).",
+    en: "Less than 72 hours before: we keep 50% of the price (for group hikes, the deposit).",
+    de: "Weniger als 72 Stunden vorher: Wir behalten 50 % des Preises ein (bei Gruppenwanderungen die Anzahlung).",
+  },
+
+  contactTitle: { it: "Scriveteci", en: "Get in touch", de: "Schreibt uns" },
+  contactText: {
+    it: "Avete un'idea, una data o una domanda? Rispondiamo di persona, in italiano, inglese o tedesco.",
+    en: "Got an idea, a date or a question? We answer personally, in Italian, English or German.",
+    de: "Ihr habt eine Idee, ein Datum oder eine Frage? Wir antworten persönlich, auf Italienisch, Englisch oder Deutsch.",
+  },
+  vat: { it: "P. IVA", en: "VAT no.", de: "USt-IdNr." },
+  waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
+} satisfies Record<string, T>
+
+/** Frasi che si alternano nel titolo, corte perché stiano su una riga anche sul telefono. */
+export const PHRASES: Record<Lang, string[]> = {
+  it: ["per voi due.", "sull'Etna.", "nei boschi.", "in acqua."],
+  en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
+  de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
+}
+
+/** Testi del modulo di prenotazione. */
+export const bk = {
+  title: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
+  close: { it: "Chiudi", en: "Close", de: "Schließen" },
+  sub: { it: "Nessun pagamento ora: vi confermiamo noi su WhatsApp.", en: "No payment now: we confirm on WhatsApp.", de: "Jetzt keine Zahlung: Wir bestätigen per WhatsApp." },
+  tour: { it: "Tour", en: "Tour", de: "Tour" },
+  variant: { it: "Quale attività?", en: "Which activity?", de: "Welche Aktivität?" },
+  date: { it: "Data preferita", en: "Preferred date", de: "Wunschtermin" },
+  date2: { it: "Data di riserva", en: "Backup date", de: "Ausweichtermin" },
+  optional: { it: "facoltativa", en: "optional", de: "optional" },
+  optionalM: { it: "facoltativo", en: "optional", de: "optional" },
+  dateErr: { it: "Scegliete una data da domani in poi.", en: "Pick a date from tomorrow on.", de: "Wählt ein Datum ab morgen." },
+  waterHint: { it: "L'Avventura in acqua si prenota da metà maggio in poi.", en: "The Water adventure runs from mid-May onwards.", de: "Das Wasserabenteuer gibt es ab Mitte Mai." },
+  language: { it: "Lingua del tour", en: "Tour language", de: "Sprache der Tour" },
+  fitness: { it: "Come siete messi a camminare?", en: "How fit are you for walking?", de: "Wie fit seid ihr beim Wandern?" },
+  fit: [
+    { it: "Camminiamo poco", en: "We rarely walk", de: "Wir laufen selten" },
+    { it: "Camminiamo spesso", en: "We walk often", de: "Wir laufen oft" },
+    { it: "Siamo allenati", en: "We're well trained", de: "Wir sind gut trainiert" },
+  ],
+  occasion: { it: "Occasione speciale", en: "Special occasion", de: "Besonderer Anlass" },
+  occ: [
+    { it: "Nessuna", en: "None", de: "Keiner" },
+    { it: "Anniversario", en: "Anniversary", de: "Jahrestag" },
+    { it: "Proposta di matrimonio", en: "Marriage proposal", de: "Heiratsantrag" },
+    { it: "Luna di miele", en: "Honeymoon", de: "Flitterwochen" },
+    { it: "Compleanno", en: "Birthday", de: "Geburtstag" },
+  ],
+  people: { it: "Persone", en: "People", de: "Personen" },
+  extras: { it: "Extra", en: "Extras", de: "Extras" },
+  diet: { it: "Allergie o menù speciale", en: "Allergies or special menu", de: "Allergien oder besonderes Menü" },
+  dietPh: { it: "Es. vegetariano, senza glutine, allergia alla frutta secca", en: "E.g. vegetarian, gluten-free, nut allergy", de: "Z. B. vegetarisch, glutenfrei, Nussallergie" },
+  name: { it: "Nome", en: "Name", de: "Name" },
+  nameErr: { it: "Scrivete il vostro nome.", en: "Please write your name.", de: "Bitte gebt euren Namen an." },
+  phone: { it: "Telefono", en: "Phone", de: "Telefon" },
+  about: { it: "Raccontateci di voi", en: "Tell us about yourselves", de: "Erzählt uns von euch" },
+  aboutPh: {
+    it: "Cosa vi piace, dove alloggiate, cosa sognate di vedere…",
+    en: "What you love, where you're staying, what you'd love to see…",
+    de: "Was ihr mögt, wo ihr übernachtet, was ihr gern sehen würdet…",
+  },
+  idea: { it: "La vostra idea", en: "Your idea", de: "Eure Idee" },
+  ideaPh: {
+    it: "Luogo, durata, attività, cibo: tutto quello che avete in mente.",
+    en: "Place, length, activities, food: whatever you have in mind.",
+    de: "Ort, Dauer, Aktivitäten, Essen: alles, was ihr euch vorstellt.",
+  },
+  send: { it: "Invia su WhatsApp", en: "Send on WhatsApp", de: "Per WhatsApp senden" },
+  sendMail: { it: "Preferisco inviarla per email", en: "I'd rather send it by email", de: "Lieber per E-Mail senden" },
+  total: { it: "Totale indicativo", en: "Estimated total", de: "Richtpreis gesamt" },
+  done: {
+    it: "Abbiamo aperto l'app con il messaggio già scritto: premete invia lì per mandarcelo. Vi rispondiamo appena possibile.",
+    en: "We've opened the app with your message ready: press send there to reach us. We'll reply as soon as we can.",
+    de: "Die App ist mit eurer fertigen Nachricht geöffnet: Drückt dort auf Senden. Wir antworten so schnell wie möglich.",
+  },
+  edit: { it: "Modifica", en: "Edit", de: "Bearbeiten" },
+  ok: { it: "Fatto", en: "Done", de: "Fertig" },
+  // Righe del messaggio WhatsApp, nella lingua di chi scrive.
+  msgHello: { it: "Ciao Anna e Andre! Vorremmo prenotare un tour.", en: "Hi Anna and Andre! We'd like to book a tour.", de: "Hallo Anna und Andre! Wir möchten eine Tour buchen." },
+  msgGroup: { it: "Ciao! Vorrei prenotare un'uscita di gruppo.", en: "Hi! I'd like to book a group hike.", de: "Hallo! Ich möchte eine Gruppenwanderung buchen." },
+  msgSubject: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
+} satisfies Record<string, T | T[]>
+
+export const tr = (t: T, l: Lang) => t[l] || t.it

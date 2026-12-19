@@ -1,72 +1,43 @@
-# Himal Journeys Template
+# Anna e Andre · Guide naturalistiche in Sicilia
 
-Live demo: https://kedhar-components.pages.dev/#himal-journeys-template
+Sito di una pagina per prenotare i tour di Anna e Andre: tour di coppia in primo piano, tour privati con una guida, extra, chi siamo, uscite di gruppo lette da un Google Sheet, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run build    # sito pronto in dist/
 ```
 
-The template is `src/components/ui/himal-journeys-template.tsx`; `src/App.tsx` renders it.
-React + Vite + Tailwind CSS v4.
+React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts esterni).
 
-License: MIT. Author: Kedhareswer Naidu (https://kedhar.pages.dev).
+## Dove si cambia cosa
 
----
+| Cosa | File |
+|---|---|
+| Numero WhatsApp, email, Instagram, canale WhatsApp, recensioni Google, Partita IVA, link del Google Sheet | `src/config.ts` |
+| Tour di coppia, tour con una guida, prezzi, extra | `src/data.ts` |
+| Tutti gli altri testi, nelle tre lingue | `src/i18n.ts` |
+| Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
+| Foto | `public/foto/` |
 
-A one-page site for Himalayan tours that Kedhareswer designs and leads. The hero sits over a dawn range, and the serif accent in its headline morphs between phrases. Below it is a curved 3D coverflow of tours on a spring. Each card morphs into a full detail sheet. Next comes an about line that inks in word by word as you scroll, then a bento of three cards and a strip of rolling counters.
+## Uscite di gruppo dal Google Sheet
 
-```tsx
-import HimalJourneysTemplate from "@/components/ui/himal-journeys-template"
+1. Crea un Google Sheet con questa prima riga: `nome, descrizione, data, ora, durata, difficolta, prezzo, posti, foto, visibile`. Puoi importare `docs/uscite-modello.csv` come punto di partenza.
+2. Una riga per uscita. `data` come 29/12/2026; `prezzo` solo il numero; `posti` i posti rimasti (vuoto = non mostrato, 0 = completo); `foto` un link a un'immagine (facoltativo); `visibile` = "no" per nascondere una riga.
+3. Non scrivere il punto d'incontro: lo mandate in privato a chi prenota.
+4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/config.ts`.
 
-export default function Page() {
-  return <HimalJourneysTemplate />
-}
-```
+Le uscite già passate spariscono da sole. Finché il link è vuoto il sito mostra le uscite di esempio di `public/uscite-esempio.csv`.
 
-## Props
+## Da completare
 
-| Prop | Default | Notes |
-|---|---|---|
-| `height` | `"100svh"` | Height of the hero. Use a definite length, never a percentage. |
-| `email` | `kedhareswer.12110626@gmail.com` | Every call to action is a `mailto:` to this address. |
-| `brand` | `"Kedhar Trails"` | Name in the nav and footer. |
-| `tours` | five placeholder tours | `{ id, name, price, days, start, blurb, season, peak, group, plan[] }[]`. `id` is also the picture's file name (`<id>.webp`). |
-| `assetBase` | component site | Where the `.webp` pictures live. Point it at your own copy to self-host them. |
-| `className`, `style` | | Passed to the root. |
+- Foto di Instagram in alta qualità (pasta sul fornellino, SUP, Etna innevato, gruppo nel bosco).
+- Logo Federescursionismo Sicilia e logo Anna e Andre.
+- Link al canale WhatsApp e alla scheda Google delle recensioni.
+- Partita IVA nel piè di pagina.
+- Prezzi degli extra vini e kit proposta da confermare.
+- Email professionale e dominio.
 
-## Motion
+## Pubblicazione
 
-- **Nav:** a sticky bar that morphs into a floating glass pill once you scroll past the hero. An ink pill follows the pointer and, once the nav is a pill, marks the current section. It clips an inverted copy of the labels, so text flips colour mid-letter. Its two edges ride separate springs: the leading edge darts ahead and the trailing edge catches up. This is adapted from `ink-pill-navbar`, without gsap. On phones the menu icon morphs into a cross and opens a sheet.
-- **Hero:** the photo settles from a slow zoom and parallaxes on scroll. The words rise in out of a blur. The italic phrase cycles through *Without Limits. / Above the Clouds. / On Your Terms. / Beyond the Map.*: its width glides while the old letters blur away and the new ones settle in. The button's label rolls and an arrow dot grows on hover.
-- **Coverflow:**
-  - Five cards sit on a curve, the centre one raised. The cards move on a damped spring.
-  - You can drag or flick them, use the ← → keys, or press the round buttons.
-  - The carousel loops both ways and autoplays. Autoplay pauses on hover, while dragging, off-screen or while a sheet is open.
-- **Shared-element sheet:** press *Explore* on the centre card and the card lifts out, then grows from its exact rectangle into a dialog. The photo slides to the left half while the details slide in. Closing shrinks it back onto the card. Esc and the backdrop close it.
-- **Bento:**
-  - The *all-inclusive* switch's knob stretches as it travels. The copy blurs between two offers, and the button label rolls between *Tailor-Made* and *Route Only*.
-  - The *Made for You* pill morphs into a panel with trip details.
-  - The 50+ counter rolls up and the dot bars pop in one by one.
-- **Stats:** every digit is an odometer column that spins once and lands. Sections fade in out of a blur as they enter the viewport.
-
-`prefers-reduced-motion` stops autoplay and phrase cycling. Springs snap into place, and transitions and animations collapse to an instant.
-
-## Notes
-
-- **No dependencies beyond React.** Inter Tight and Playfair Display italic (both SIL OFL) are subset to Latin and embedded as woff2 (about 44 kB together).
-- **Pictures:** seven ChatGPT-generated photos (`hero`, `everest`, `annapurna`, `pokhara`, `kathmandu`, `himalaya`, `trekker`) are served from `kedhar-components.pages.dev/himal-journeys-template/`. They are 60–160 kB each, 726 kB in all.
-- **Dark mode:** a `.dark` ancestor switches the page to a deep navy palette. The hero and photos stay as they are.
-- **Layout:** below 860 px the nav collapses to a menu and the coverflow shows the neighbours peeking in. The about and bento sections stack, and the stats become a 2 × 2 grid.
-- All copy is placeholder: the tours, prices and itineraries are examples to swap for your own.
-
----
-
-## Versione Sicilia (Sentieri di Sicilia)
-
-Adattamento in italiano per le esperienze guidate in Sicilia.
-
-- Testi, esperienze, prezzi ed email sono **segnaposto**: si modificano in cima a `src/components/ui/himal-journeys-template.tsx` (`TOURS`, `LINKS`, `PHRASES`, `STATS`, `BARS`, `MAIL`).
-- Le immagini sono illustrazioni segnaposto in `public/img/` (`hero`, `etna`, `zingaro`, `stromboli`, `madonie`, `noto`, `guide`). Per usare foto vere: mettere i file in `public/img/` con lo stesso nome e cambiare `EXT` (es. `".jpg"`).
-- Avvio: `npm install` e poi `npm run dev`, quindi aprire http://localhost:5173 (anche dal telefono sulla stessa rete con `npm run dev -- --host`).
+Ogni push su `main` pubblica il sito su GitHub Pages (`.github/workflows/pages.yml`).

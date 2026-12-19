@@ -1,0 +1,103 @@
+// Prossime uscite di gruppo, lette dal Google Sheet (vedi src/sheet.ts e src/config.ts).
+import { useEffect, useState } from "react"
+import { INSTAGRAM, WHATSAPP, WHATSAPP_CHANNEL } from "../config"
+import { bk, LOCALE, tr, ui, type Lang } from "../i18n"
+import { loadOutings, type Outing } from "../sheet"
+import { euro } from "./Booking"
+import { Icon } from "./Icon"
+
+type State = { status: "loading" } | { status: "error" } | { status: "ok"; outings: Outing[]; sample: boolean }
+
+export function Groups({ lang: l }: { lang: Lang }) {
+  const [s, setS] = useState<State>({ status: "loading" })
+
+  useEffect(() => {
+    let live = true
+    loadOutings()
+      .then((r) => live && setS({ status: "ok", ...r }))
+      .catch(() => live && setS({ status: "error" }))
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const day = (d: Date) => d.toLocaleDateString(LOCALE[l], { weekday: "short", day: "numeric", month: "short" })
+  const book = (o: Outing) =>
+    "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(tr(bk.msgGroup, "it") + "\n\n" + o.name + " · " + o.date.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) + (o.time ? " · " + o.time : ""))
+
+  return (
+    <section className="band groups" id="gruppi" aria-labelledby="groups-title">
+      <div className="wrap">
+        <div className="head-photo">
+          <div className="sec-head">
+            <h2 id="groups-title">{tr(ui.groupsTitle, l)}</h2>
+            <p>
+              {tr(ui.groupsText, l)} {tr(ui.groupsItalian, l)}
+            </p>
+          </div>
+          <figure className="polaroid polaroid-wide" data-rv="">
+            <img src={import.meta.env.BASE_URL + "foto/gruppo.jpg"} alt={tr(ui.photoGroup, l)} loading="lazy" />
+            <figcaption>{tr(ui.photoGroup, l)}</figcaption>
+          </figure>
+        </div>
+
+        {s.status === "loading" && <p className="note">{tr(ui.groupsLoading, l)}</p>}
+        {s.status === "error" && <p className="note">{tr(ui.groupsError, l)}</p>}
+        {s.status === "ok" && s.outings.length === 0 && <p className="note">{tr(ui.groupsEmpty, l)}</p>}
+        {s.status === "ok" && s.outings.length > 0 && (
+          <>
+            <ul className="outings">
+              {s.outings.map((o, i) => {
+                const full = o.spots !== null && o.spots <= 0
+                return (
+                  <li key={i} className="outing">
+                    {o.photo && <img src={o.photo} alt="" loading="lazy" />}
+                    <div className="o-date">
+                      <b>{o.date.getDate()}</b>
+                      <span>{o.date.toLocaleDateString(LOCALE[l], { month: "short" })}</span>
+                    </div>
+                    <div className="o-main">
+                      <h3>{o.name}</h3>
+                      <p className="o-meta">{[day(o.date), o.time, o.duration, o.level].filter(Boolean).join(" · ")}</p>
+                      {o.text && <p>{o.text}</p>}
+                    </div>
+                    <div className="o-side">
+                      {o.price !== null && (
+                        <p className="o-price">
+                          <b>{euro(o.price, l)}</b> <span>{tr(ui.perPerson, l)}</span>
+                        </p>
+                      )}
+                      {o.spots !== null && !full && <p className="o-spots">{o.spots + " " + tr(ui.spotsLeft, l)}</p>}
+                      {full ? (
+                        <span className="tag">{tr(ui.soldOut, l)}</span>
+                      ) : (
+                        <a className="btn btn-sm btn-wa" href={book(o)} target="_blank" rel="noopener">
+                          <Icon name="whatsapp" />
+                          {tr(ui.bookThis, l)}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            {s.sample && <p className="note small">{tr(ui.groupsSample, l)}</p>}
+          </>
+        )}
+
+        <div className="row-links">
+          {WHATSAPP_CHANNEL && (
+            <a className="btn btn-ghost" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener">
+              <Icon name="whatsapp" />
+              {tr(ui.joinChannel, l)}
+            </a>
+          )}
+          <a className="btn btn-ghost" href={INSTAGRAM} target="_blank" rel="noopener">
+            <Icon name="instagram" />
+            {tr(ui.followIg, l)}
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
