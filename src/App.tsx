@@ -216,7 +216,7 @@ export default function App() {
                 <h2 id="extras-title">{t("extrasTitle")}</h2>
                 <p>{t("extrasText")}</p>
               </div>
-              <figure className="polaroid" data-rv="">
+              <figure className="polaroid polaroid-tall" data-rv="">
                 <img src={FOTO + "fornellino.jpg"} alt={t("photoCooked")} loading="lazy" />
                 <figcaption>{t("photoCooked")}</figcaption>
               </figure>
