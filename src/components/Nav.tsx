@@ -18,7 +18,37 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
   const [hover, setHover] = useState("")
   const [open, setOpen] = useState(false)
   const s = useRef({ l: 0, r: 0, vl: 0, vr: 0, tl: 0, tr: 0, raf: 0, init: false })
-  const target = hover || (compact ? active : "")
+  const [size, setSize] = useState(0)
+  const nav = useRef<HTMLElement>(null)
+  // Sopra l'apertura nessuna sezione è "corrente".
+  const cur = compact ? active : ""
+  const target = hover || cur
+
+  // Ricalcola la pillola quando le voci cambiano larghezza (font caricati, cambio lingua, finestra ridimensionata).
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setSize((n) => n + 1))
+    Array.from(el.children).forEach((c) => ro.observe(c))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [l])
+
+  // Il menu a tendina si chiude con Esc, toccando fuori o allargando la finestra.
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    const out = (e: PointerEvent) => !nav.current?.contains(e.target as Node) && setOpen(false)
+    const wide = () => window.innerWidth >= 980 && setOpen(false)
+    window.addEventListener("keydown", key)
+    window.addEventListener("pointerdown", out)
+    window.addEventListener("resize", wide)
+    return () => {
+      window.removeEventListener("keydown", key)
+      window.removeEventListener("pointerdown", out)
+      window.removeEventListener("resize", wide)
+    }
+  }, [open])
 
   useEffect(() => {
     const el = row.current
@@ -56,7 +86,7 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
     }
     st.raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(st.raf)
-  }, [target, reduced, compact, l])
+  }, [target, reduced, compact, l, size])
 
   const items = (copy: boolean) =>
     SECTIONS.map((x) => (
@@ -66,7 +96,7 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
         data-id={copy ? undefined : x.id}
         className="nv-link"
         tabIndex={copy ? -1 : undefined}
-        aria-current={!copy && active === x.id ? "true" : undefined}
+        aria-current={!copy && cur === x.id ? "true" : undefined}
         onMouseEnter={copy ? undefined : () => setHover(x.id)}
         onFocus={copy ? undefined : () => setHover(x.id)}
         onBlur={copy ? undefined : () => setHover("")}
@@ -77,7 +107,7 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
 
   return (
     <div className="nv-wrap">
-      <nav className="nv" data-compact={compact ? "" : undefined} aria-label={tr(ui.menu, l)}>
+      <nav className="nv" ref={nav} data-compact={compact ? "" : undefined} aria-label={tr(ui.menu, l)}>
         <a href="#inizio" className="brand" aria-label="Anna e Andre">
           <b>Anna e Andre</b>
           <span>{tr(ui.tagline, l)}</span>
@@ -88,25 +118,32 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
             {items(true)}
           </div>
         </div>
-        <div className="langs" role="group" aria-label={tr(ui.langLabel, l)}>
-          {LANGS.map((x) => (
-            <button key={x} type="button" aria-pressed={x === l} onClick={() => setLang(x)} lang={x}>
-              {x.toUpperCase()}
-            </button>
-          ))}
-        </div>
+        <Langs lang={l} setLang={setLang} className="langs langs-bar" />
         <button type="button" className="nv-menu" aria-label={tr(ui.menu, l)} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <i />
           <i />
         </button>
         <div className="nv-drop" data-open={open ? "" : undefined}>
           {SECTIONS.map((x) => (
-            <a key={x.id} href={"#" + x.id} tabIndex={open ? 0 : -1} aria-current={active === x.id ? "true" : undefined} onClick={() => setOpen(false)}>
+            <a key={x.id} href={"#" + x.id} tabIndex={open ? 0 : -1} aria-current={cur === x.id ? "true" : undefined} onClick={() => setOpen(false)}>
               {tr(x.label, l)}
             </a>
           ))}
+          <Langs lang={l} setLang={setLang} className="langs langs-drop" />
         </div>
       </nav>
+    </div>
+  )
+}
+
+function Langs({ lang: l, setLang, className }: { lang: Lang; setLang: (x: Lang) => void; className: string }) {
+  return (
+    <div className={className} role="group" aria-label={tr(ui.langLabel, l)}>
+      {LANGS.map((x) => (
+        <button key={x} type="button" aria-pressed={x === l} onClick={() => setLang(x)} lang={x}>
+          {x.toUpperCase()}
+        </button>
+      ))}
     </div>
   )
 }
