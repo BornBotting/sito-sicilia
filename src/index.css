@@ -403,3 +403,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .reviews .stars { color: var(--lava); }
 .reviews blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
 .reviews li p { margin: 0; font-size: 14px; opacity: .75; }
+.polaroid-tall img { aspect-ratio: 272 / 336; object-position: 50% 40%; }
