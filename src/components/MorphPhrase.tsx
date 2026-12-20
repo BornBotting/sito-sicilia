@@ -38,7 +38,7 @@ export function MorphPhrase({ phrases, reduced }: { phrases: string[]; reduced: 
 
   const letters = (s: string, out: boolean) =>
     s.split("").map((ch, k) => (
-      <span key={k} className="mp-ch" style={{ animationDelay: (out ? k * 14 : 120 + k * 32) + "ms" }}>
+      <span key={k} className="mp-ch" style={{ animationDelay: (out ? k * 12 : 400 + k * 30) + "ms" }}>
         {ch}
       </span>
     ))

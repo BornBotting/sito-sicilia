@@ -98,13 +98,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 420px) { .brand b { font-size: 19px; } }
 
 /* Apertura */
-.hero { position: relative; min-height: min(88svh, 760px); display: flex; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; }
-.hero-media { position: absolute; inset: 0; overflow: hidden; }
+.hero { position: relative; min-height: min(88svh, 760px); display: flex; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; overflow: clip; }
+.hero-media { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
 .hero-pan { position: absolute; inset: 0; will-change: transform; }
-.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0; transition: opacity 1.2s ease; }
-.hero-img[data-on] { opacity: 1; animation: kenburns 7s ease-out both; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.hero-slide[data-on] { opacity: 1; }
+.hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
+.hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
 @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .hero-img[data-on] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-slide[data-on] .hero-img { animation: none; } }
 .hero-dots { position: absolute; right: 20px; bottom: 22px; display: flex; gap: 6px; z-index: 1; }
 .hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(251, 243, 234, .55); cursor: pointer; transition: width .3s, background .3s; }
 .hero-dots button[aria-current] { width: 22px; background: var(--oro); }
@@ -125,10 +128,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
 .hero .kicker { display: none; }
 .hero-end { bottom: 40px; }
+/* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il viola sfuma solo in basso, dietro al testo. */
 @media (min-width: 900px) {
-  .hero-media { height: 72svh; max-height: 680px; }
-  .hero-dots { top: auto; bottom: 130px; right: 28px; }
-  .hero-in { margin-top: -120px; padding-bottom: 64px; gap: 20px; }
+  .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
+  .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
+  .hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 14%, rgba(59, 30, 46, 0) 50%, rgba(59, 30, 46, .7) 78%, rgba(59, 30, 46, .92) 100%); }
+  .hero-dots { top: auto; bottom: 34px; right: 104px; }
+  /* Foto verticali: intere al centro, con la stessa foto sfocata a riempire i lati. */
+  .hero-slide[data-tall] .hero-fill { display: block; }
+  .hero-slide[data-tall] .hero-img { object-fit: contain; object-position: 82% 50% !important; }
+  .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
+  .hero-end { bottom: 80px; }
 }
 
 /* Tour di coppia */
@@ -306,7 +316,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mp > span[data-out] { position: absolute; left: 0; top: 0; }
 .mp-ch { display: inline-block; white-space: pre; }
 .mp > span[data-in] .mp-ch { animation: mp-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-.mp > span[data-out] .mp-ch { animation: mp-out .45s cubic-bezier(.5, 0, .75, 0) both; }
+.mp > span[data-out] .mp-ch { animation: mp-out .32s cubic-bezier(.5, 0, .75, 0) both; }
 .mp-measure { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
 @keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } }
 @keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); filter: blur(8px); } }
