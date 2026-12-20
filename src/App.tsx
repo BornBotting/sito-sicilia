@@ -9,12 +9,23 @@ import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
 import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
+import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
 import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
 import { LANGS, LOCALE, PHRASES, tr, ui, type Lang } from "./i18n"
 import { useReducedMotion } from "./motion"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
+
+/** Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro. */
+const HERO_SLIDES = [
+  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 60%" },
+  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 55%" },
+  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 45%" },
+  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 55%" },
+  { src: FOTO + "tramonto.jpg", alt: "Tramonto sui monti", focus: "58% 75%" },
+  { src: FOTO + "picnic.jpg", alt: "Picnic sull'Etna preparato da noi", focus: "45% 60%" },
+]
 
 function startLang(): Lang {
   try {
@@ -39,7 +50,7 @@ export default function App() {
   const [active, setActive] = useState("")
   const [sheet, setSheet] = useState<null | { i: number; from: Rect }>(null)
   const cardEl = useRef<HTMLElement | null>(null)
-  const heroImg = useRef<HTMLImageElement>(null)
+  const heroImg = useRef<HTMLDivElement>(null)
   const heroEnd = useRef<HTMLDivElement>(null)
   const about = useRef<HTMLParagraphElement>(null)
 
@@ -108,7 +119,7 @@ export default function App() {
       const vh = window.innerHeight
       const img = heroImg.current
       if (img && !reduced) {
-        const r = img.parentElement!.getBoundingClientRect()
+        const r = (img.closest(".hero") as HTMLElement).getBoundingClientRect()
         const y = Math.min(Math.max(-r.top, 0), r.height)
         img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
       }
@@ -159,8 +170,7 @@ export default function App() {
 
       <main id="inizio">
         <section className="hero">
-          <img className="hero-img" ref={heroImg} src={FOTO + "etna-coppia.jpg"} alt="Anna e Andre sull'Etna" />
-          <div className="hero-shade" />
+          <HeroSlides ref={heroImg} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
           <div className="wrap hero-in">
             <p className="kicker rise" style={{ animationDelay: "150ms" }}>{t("tagline")}</p>
             <h1 aria-label={t("heroTitle")}>

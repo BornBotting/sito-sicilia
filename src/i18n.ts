@@ -39,6 +39,7 @@ export const ui = {
   photoCooked: { it: "Pasta sul fornellino, a metà sentiero", en: "Pasta on the camp stove, halfway up the trail", de: "Pasta auf dem Kocher, mitten auf dem Weg" },
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   photoLava: { it: "L'Etna in eruzione, visto da vicino", en: "Etna erupting, seen up close", de: "Der Ätna beim Ausbruch, aus der Nähe" },
+  photos: { it: "Foto", en: "Photos", de: "Fotos" },
   dragHint: { it: "Trascinate le card o usate le frecce", en: "Drag the cards or use the arrows", de: "Karten ziehen oder Pfeile nutzen" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
