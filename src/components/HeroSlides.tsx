@@ -1,7 +1,8 @@
 // Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
 import { forwardRef, useEffect, useState } from "react"
 
-export type Slide = { src: string; alt: string; focus?: string }
+/** tall = foto verticale: su computer si mostra intera, con la stessa foto sfocata ai lati. */
+export type Slide = { src: string; alt: string; focus?: string; tall?: boolean }
 
 const EVERY = 5200
 
@@ -24,17 +25,17 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
     <div className="hero-media">
       <div className="hero-pan" ref={ref}>
         {slides.map((s, k) => (
-          <img
-            key={s.src}
-            className="hero-img"
-            data-on={k === i ? "" : undefined}
-            src={s.src}
-            alt={k === i ? s.alt : ""}
-            aria-hidden={k === i ? undefined : true}
-            style={{ objectPosition: s.focus }}
-            loading={k === 0 ? "eager" : "lazy"}
-            decoding="async"
-          />
+          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} aria-hidden={k === i ? undefined : true}>
+            {s.tall && <img className="hero-fill" src={s.src} alt="" loading={k === 0 ? "eager" : "lazy"} decoding="async" />}
+            <img
+              className="hero-img"
+              src={s.src}
+              alt={k === i ? s.alt : ""}
+              style={{ objectPosition: s.focus }}
+              loading={k === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </div>
         ))}
       </div>
       <div className="hero-shade" />
