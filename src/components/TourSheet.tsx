@@ -123,8 +123,24 @@ export function TourSheet({
             <li>{tr(t.includes, l)}</li>
             {t.variants && <li>{t.variants.map((v) => tr(v, l)).join(" · ")}</li>}
             <li>{tr(ui.dietIncluded, l)}</li>
-            {!t.custom && <li>{tr(ui.extrasShort, l) + ": " + EXTRAS.filter((x) => x.price).map((x) => tr(x.name, l) + " +" + euro(x.price, l)).join(", ")}</li>}
           </ul>
+          {!t.custom && (
+            <div className="sh-extras">
+              <h4>{tr(ui.extrasTitle, l)}</h4>
+              <ul>
+                {EXTRAS.filter((x) => x.price).map((x) => (
+                  <li key={x.id}>
+                    <div>
+                      <b>{tr(x.name, l)}</b>
+                      <span>{tr(x.text, l)}</span>
+                    </div>
+                    <em>+{euro(x.price, l)}</em>
+                  </li>
+                ))}
+              </ul>
+              <p>{tr(ui.extrasText, l)}</p>
+            </div>
+          )}
           <div className="sh-act">
             <button type="button" className="btn btn-lava" onClick={onBook}>
               {t.custom ? tr(ui.requestQuote, l) : tr(ui.customize, l)}

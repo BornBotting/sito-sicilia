@@ -11,7 +11,7 @@ import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
-import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
+import { COUPLE_TOURS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
 import { LANGS, LOCALE, PHRASES, tr, ui, type Lang } from "./i18n"
 import { useReducedMotion } from "./motion"
 
@@ -216,32 +216,6 @@ export default function App() {
               />
               <p className="cf-hint">{t("dragHint")}</p>
             </div>
-          </div>
-        </section>
-
-        <section className="band extras" aria-labelledby="extras-title">
-          <div className="wrap">
-            <div className="head-photo">
-              <div className="sec-head">
-                <h2 id="extras-title">{t("extrasTitle")}</h2>
-                <p>{t("extrasText")}</p>
-              </div>
-              <figure className="polaroid polaroid-tall" data-rv="">
-                <img src={FOTO + "fornellino.jpg"} alt={t("photoCooked")} loading="lazy" />
-                <figcaption>{t("photoCooked")}</figcaption>
-              </figure>
-            </div>
-            <ul className="extra-list" data-rv="">
-              {EXTRAS.map((x) => (
-                <li key={x.id}>
-                  <div>
-                    <h3>{tr(x.name, l)}</h3>
-                    <p>{tr(x.text, l)}</p>
-                  </div>
-                  <b>{x.price ? "+" + euro(x.price, l) : t("included")}</b>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
