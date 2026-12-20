@@ -90,10 +90,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 980px) { .nv-links { display: flex; } .langs { margin-left: 6px; } .nv-menu, .nv-drop { display: none; } }
 .langs-drop { display: none; margin: 6px 8px 4px; justify-self: start; }
 .nv-menu { margin-left: 0; }
-@media (max-width: 599px) {
-  .langs-bar { display: none; }
-  .langs-drop { display: flex; }
-  .nv-menu { margin-left: auto; }
+.lbl-short { display: none; }
+/* Telefono (prova): niente menu a tendina, le voci stanno in una seconda riga con la pillola arancione,
+   con nomi brevi; le lingue restano in alto a destra. */
+@media (max-width: 979px) {
+  .nv { flex-wrap: wrap; row-gap: 4px; padding-block: 8px; }
+  .nv[data-compact] { border-radius: 28px; padding: 8px 8px 8px 18px; }
+  .nv-menu, .nv-drop { display: none; }
+  .langs-bar { display: flex; }
+  .nv-links, .nv-ink { display: flex; justify-content: space-between; }
+  .nv-links { order: 3; width: 100%; margin: 0; }
+  .hero .hero-dots { top: 104px; }
+  .nv-link { height: 38px; padding: 0 12px; font-size: 14.5px; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .langs button { min-width: 36px; min-height: 34px; font-size: 12px; }
 }
 @media (max-width: 420px) { .brand b { font-size: 19px; } }
 

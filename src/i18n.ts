@@ -19,6 +19,10 @@ export const ui = {
   navPrivate: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
   navAbout: { it: "Chi siamo", en: "About us", de: "Über uns" },
   navGroups: { it: "Uscite di gruppo", en: "Group hikes", de: "Gruppenwanderungen" },
+  navCouplesShort: { it: "Coppie", en: "Couples", de: "Paare" },
+  navPrivateShort: { it: "Privati", en: "Private", de: "Privat" },
+  navAboutShort: { it: "Chi siamo", en: "About", de: "Über uns" },
+  navGroupsShort: { it: "Gruppi", en: "Groups", de: "Gruppen" },
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 

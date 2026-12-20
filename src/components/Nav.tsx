@@ -6,10 +6,10 @@ import { LANGS, tr, ui, type Lang } from "../i18n"
 import { springStep } from "../motion"
 
 export const SECTIONS = [
-  { id: "coppie", label: ui.navCouples },
-  { id: "privati", label: ui.navPrivate },
-  { id: "chi-siamo", label: ui.navAbout },
-  { id: "gruppi", label: ui.navGroups },
+  { id: "coppie", label: ui.navCouples, short: ui.navCouplesShort },
+  { id: "privati", label: ui.navPrivate, short: ui.navPrivateShort },
+  { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
+  { id: "gruppi", label: ui.navGroups, short: ui.navGroupsShort },
 ]
 
 export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang; setLang: (x: Lang) => void; active: string; compact: boolean; reduced: boolean }) {
@@ -100,8 +100,10 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
         onMouseEnter={copy ? undefined : () => setHover(x.id)}
         onFocus={copy ? undefined : () => setHover(x.id)}
         onBlur={copy ? undefined : () => setHover("")}
+        aria-label={copy ? undefined : tr(x.label, l)}
       >
-        {tr(x.label, l)}
+        <span className="lbl-long">{tr(x.label, l)}</span>
+        <span className="lbl-short" aria-hidden="true">{tr(x.short, l)}</span>
       </a>
     ))
 
