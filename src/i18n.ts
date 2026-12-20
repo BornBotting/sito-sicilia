@@ -23,9 +23,9 @@ export const ui = {
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
   heroTitle: {
-    it: "La Sicilia selvaggia, solo per voi due",
-    en: "Wild Sicily, just for the two of you",
-    de: "Das wilde Sizilien, nur für euch zwei",
+    it: "La Sicilia con noi, solo per voi due",
+    en: "Sicily with us, just for the two of you",
+    de: "Sizilien mit uns, nur für euch zwei",
   },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
@@ -42,7 +42,7 @@ export const ui = {
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   dragHint: { it: "Trascinate le card o usate le frecce", en: "Drag the cards or use the arrows", de: "Karten ziehen oder Pfeile nutzen" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  heroLine1: { it: "La Sicilia selvaggia,", en: "Wild Sicily,", de: "Das wilde Sizilien," },
+  heroLine1: { it: "La Sicilia con noi,", en: "Sicily with us,", de: "Sizilien mit uns," },
   heroText: {
     it: "Siamo Anna e Andre: guide professioniste, sempre col sorriso. Vi portiamo sull'Etna, nei boschi o in acqua, e il cibo lo prepariamo noi.",
     en: "We're Anna and Andre: professional guides who never stop smiling. We take you up Etna, into the woods or onto the water, and we cook for you.",

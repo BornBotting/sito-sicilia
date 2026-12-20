@@ -19,10 +19,10 @@ const FOTO = import.meta.env.BASE_URL + "foto/"
 
 /** Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro. */
 const HERO_SLIDES = [
-  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 60%" },
-  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 55%" },
-  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 45%" },
-  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 55%" },
+  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%" },
+  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%" },
+  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%" },
+  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%" },
   { src: FOTO + "tramonto.jpg", alt: "Tramonto sui monti", focus: "58% 75%" },
   { src: FOTO + "picnic.jpg", alt: "Picnic sull'Etna preparato da noi", focus: "45% 60%" },
 ]

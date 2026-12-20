@@ -116,23 +116,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kicker { color: var(--oro); font-weight: 600; }
 .lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #f6e9dc; }
 .facts { font-size: 15px; color: var(--oro); }
-/* Telefono: prima la foto con le vostre facce, poi il testo sotto (niente testo sopra i volti). */
-@media (max-width: 899px) {
-  .hero { display: block; min-height: 0; }
-  /* La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
-  .hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
-  .hero-dots { top: 88px; bottom: auto; right: 16px; }
-  .hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 100%); }
-  .hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
-  .hero .kicker { display: none; }
-  .hero-end { bottom: 40px; }
-}
+/* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
+   La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
+.hero { display: block; min-height: 0; }
+.hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
+.hero-dots { top: 88px; bottom: auto; right: 16px; }
+.hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 100%); }
+.hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
+.hero .kicker { display: none; }
+.hero-end { bottom: 40px; }
 @media (min-width: 900px) {
-  .hero { align-items: center; }
-  /* Computer: foto nella metà destra, così il testo non copre i volti. */
-  .hero-media { left: auto; width: 62%; }
-  .hero .lead { max-width: 44ch; }
-  .hero-shade { background: linear-gradient(90deg, var(--vino) 0%, rgba(59, 30, 46, .55) 13%, rgba(59, 30, 46, 0) 32%), linear-gradient(0deg, rgba(59, 30, 46, .5) 0%, rgba(59, 30, 46, 0) 30%); }
+  .hero-media { height: 72svh; max-height: 680px; }
+  .hero-dots { top: auto; bottom: 130px; right: 28px; }
+  .hero-in { margin-top: -120px; padding-bottom: 64px; gap: 20px; }
 }
 
 /* Tour di coppia */
