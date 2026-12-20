@@ -16,6 +16,7 @@ import { LANGS, LOCALE, PHRASES, tr, ui, type Lang } from "./i18n"
 import { useReducedMotion } from "./motion"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
+const LOGO = import.meta.env.BASE_URL + "logo/"
 
 /**
  * Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro.
@@ -280,7 +281,7 @@ export default function App() {
             </div>
             <ul className="trust" data-rv="">
               <li>
-                <Icon name="shield" />
+                <img className="fes" src={LOGO + "federescursionismo-sicilia.png"} alt="Federescursionismo Sicilia" width={44} height={44} loading="lazy" />
                 <span>{t("trustFes")}</span>
               </li>
               <li>
@@ -355,6 +356,7 @@ export default function App() {
 
       <footer className="band foot" id="contatti">
         <div className="wrap foot-in">
+          <img className="foot-logo" src={LOGO + "anna-e-andre-bianco.svg"} alt="Anna e Andre" loading="lazy" />
           <div>
             <h2>{t("contactTitle")}</h2>
             <p>{t("contactText")}</p>

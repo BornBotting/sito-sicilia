@@ -111,6 +111,7 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
     <div className="nv-wrap">
       <nav className="nv" ref={nav} data-compact={compact ? "" : undefined} aria-label={tr(ui.menu, l)}>
         <a href="#inizio" className="brand" aria-label="Anna e Andre">
+          <img className="brand-logo" src={import.meta.env.BASE_URL + "logo/anna-e-andre-bianco.svg"} alt="" width={36} height={46} />
           <b>Anna e Andre</b>
           <span>{tr(ui.tagline, l)}</span>
         </a>
