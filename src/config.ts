@@ -36,6 +36,6 @@ export const CALENDAR = {
 /**
  * Alternativa al calendario: Google Sheet delle uscite di gruppo, pubblicato come CSV:
  * in Google Sheets, File → Condividi → Pubblica sul web → scegli il foglio → formato "Valori separati da virgola (.csv)".
- * Incolla qui il link che ti dà. Vuoto = il sito mostra le uscite di esempio di public/uscite-esempio.csv.
+ * Incolla qui il link che ti dà. Vuoto = online compare "il calendario arriva a breve"; le uscite di esempio si vedono solo con npm run dev.
  */
 export const GROUP_SHEET_CSV = ""

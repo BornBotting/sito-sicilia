@@ -1,5 +1,6 @@
 // Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
 import { forwardRef, useEffect, useState } from "react"
+import { Foto } from "./Foto"
 
 /** tall = foto verticale: su computer si mostra intera, con la stessa foto sfocata ai lati. */
 export type Slide = { src: string; alt: string; focus?: string; tall?: boolean }
@@ -12,6 +13,12 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
 ) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
+  const [ready, setReady] = useState(0)
+  useEffect(() => {
+    const id = window.setTimeout(() => setReady((r) => Math.max(r, i + 1)), 1500)
+    return () => window.clearTimeout(id)
+  }, [i])
 
   useEffect(() => {
     if (paused || slides.length < 2) return
@@ -26,15 +33,16 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
       <div className="hero-pan" ref={ref}>
         {slides.map((s, k) => (
           <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} aria-hidden={k === i ? undefined : true}>
-            {s.tall && <img className="hero-fill" src={s.src} alt="" loading={k === 0 ? "eager" : "lazy"} decoding="async" />}
-            <img
+            {k <= Math.max(ready, i) && s.tall && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
+            {k <= Math.max(ready, i) && <Foto
               className="hero-img"
               src={s.src}
+              sizes={s.tall ? "(max-width: 899px) 110vw, 60vw" : "(max-width: 899px) 190vw, 100vw"}
               alt={k === i ? s.alt : ""}
               style={{ objectPosition: s.focus }}
-              loading={k === 0 ? "eager" : "lazy"}
+              fetchPriority={k === 0 ? "high" : undefined}
               decoding="async"
-            />
+            />}
           </div>
         ))}
       </div>

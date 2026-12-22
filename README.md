@@ -18,7 +18,9 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 | Tour di coppia, tour con una guida, prezzi, extra | `src/data.ts` |
 | Tutti gli altri testi, nelle tre lingue | `src/i18n.ts` |
 | Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
-| Foto | `public/foto/` |
+| Foto (basta sostituire il JPG: le versioni leggere si creano da sole) | `public/foto/` |
+| Pagina "Proposta sull'Etna" | `src/Proposta.tsx`, testi in `src/i18n.ts` (`pp`) |
+| Partenza consigliata per alba e tramonto | `SUN_START` in `src/data.ts` |
 
 ## Uscite di gruppo dal calendario
 
@@ -30,13 +32,12 @@ L'indirizzo è in `CALENDAR`, dentro `src/config.ts`.
 
 Vale solo se `CALENDAR.url` è vuoto.
 
-
 1. Crea un Google Sheet con questa prima riga: `nome, descrizione, data, ora, durata, difficolta, prezzo, posti, foto, visibile`. Puoi importare `docs/uscite-modello.csv` come punto di partenza.
 2. Una riga per uscita. `data` come 29/12/2026; `prezzo` solo il numero; `posti` i posti rimasti (vuoto = non mostrato, 0 = completo); `foto` un link a un'immagine (facoltativo); `visibile` = "no" per nascondere una riga.
 3. Non scrivere il punto d'incontro: lo mandate in privato a chi prenota.
 4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/config.ts`.
 
-Le uscite già passate spariscono da sole. Se anche questo link è vuoto il sito mostra le uscite di esempio di `public/uscite-esempio.csv`.
+Le uscite già passate spariscono da sole. Se anche questo link è vuoto, online compare "il calendario arriva a breve"; le uscite di esempio di `public/uscite-esempio.csv` si vedono solo con `npm run dev`.
 
 ## Da completare
 

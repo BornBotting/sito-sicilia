@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice, euro, privateChoice } from "./components/Booking"
 import { Coverflow } from "./components/Coverflow"
+import { Foto } from "./components/Foto"
 import { Groups } from "./components/Groups"
 import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
@@ -12,7 +13,8 @@ import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
 import { COUPLE_TOURS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
-import { LANGS, LOCALE, PHRASES, tr, ui, type Lang } from "./i18n"
+import { LOCALE, PHRASES, pp, tr, ui } from "./i18n"
+import { useLang } from "./lang"
 import { useReducedMotion } from "./motion"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
@@ -29,21 +31,10 @@ const HERO_SLIDES = [
   { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
 ]
 
-function startLang(): Lang {
-  try {
-    const saved = localStorage.getItem("lang") as Lang | null
-    if (saved && LANGS.includes(saved)) return saved
-  } catch {
-    /* localStorage non disponibile */
-  }
-  const nav = (navigator.language || "it").slice(0, 2) as Lang
-  return LANGS.includes(nav) ? nav : "it"
-}
-
 type Choice = ReturnType<typeof coupleChoice>
 
 export default function App() {
-  const [l, setL] = useState<Lang>(startLang)
+  const [l, setL] = useLang(ui.metaTitle, ui.metaDesc)
   const [booking, setBooking] = useState<Choice | null>(null)
   const t = (k: keyof typeof ui) => tr(ui[k], l)
   const close = useCallback(() => setBooking(null), [])
@@ -78,17 +69,14 @@ export default function App() {
   useEffect(() => {
     const end = heroEnd.current
     if (!end) return
-    const io = new IntersectionObserver((es) => {
-      // Margine in alto: il segnaposto conta come superato quando passa sotto la barra.
-      for (const e of es) setCompact(!e.isIntersecting && e.boundingClientRect.top < 100)
-    }, { rootMargin: "-100px 0px 0px 0px" })
-    io.observe(end)
     // Sezione corrente: l'ultima il cui inizio ha superato una linea poco sotto la barra.
     // Calcolata a ogni scroll (non con IntersectionObserver), cosi' una sezione corta
     // o uno schermo alto non lasciano evidenziata la sezione successiva.
     let raf = 0
     const spy = () => {
       raf = 0
+      // Il segnaposto in fondo all'apertura è passato sotto la barra: vale anche con scorrimenti molto veloci.
+      setCompact(end.getBoundingClientRect().top < 100)
       const line = Math.min(window.innerHeight * 0.3, 260)
       let cur = ""
       for (const x of SECTIONS) {
@@ -106,7 +94,6 @@ export default function App() {
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
-      io.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
@@ -152,17 +139,6 @@ export default function App() {
     const r = el.getBoundingClientRect()
     return { left: r.left, top: r.top, width: r.width, height: r.height }
   }
-
-  useEffect(() => {
-    document.documentElement.lang = l
-    document.title = t("metaTitle")
-    document.querySelector('meta[name="description"]')?.setAttribute("content", t("metaDesc"))
-    try {
-      localStorage.setItem("lang", l)
-    } catch {
-      /* ignora */
-    }
-  }, [l])
 
   const wa = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t("waHello"))
 
@@ -218,6 +194,13 @@ export default function App() {
               />
               <p className="cf-hint">{t("dragHint")}</p>
             </div>
+            <a className="pp-link" href={import.meta.env.BASE_URL + "proposta.html"}>
+              <span>
+                <b>{tr(pp.linkTitle, l)}</b>
+                {tr(pp.linkText, l)}
+              </span>
+              <Icon name="arrow" />
+            </a>
           </div>
         </section>
 
@@ -229,7 +212,7 @@ export default function App() {
               <p className="price price-big">
                 <b>{euro(PRIVATE_PRICE, l)}</b> <span>{t("privatePrice")}</span>
               </p>
-              <img className="private-photo" src={FOTO + "lava.jpg"} alt={t("photoLava")} loading="lazy" />
+              <Foto className="private-photo" src={FOTO + "lava.jpg"} sizes="420px" alt={t("photoLava")} loading="lazy" />
             </div>
             <ul className="private-list" data-rv="">
               {PRIVATE_TOURS.map((p) => (
@@ -263,7 +246,7 @@ export default function App() {
             </div>
             <div className="people" data-rv="">
               <figure className="person">
-                <img src={FOTO + "anna.jpg"} alt="Anna" loading="lazy" />
+                <Foto src={FOTO + "anna.jpg"} sizes="(max-width: 700px) 36vw, 240px" alt="Anna" loading="lazy" />
                 <figcaption>
                   <h3>Anna</h3>
                   <p className="role">{t("annaRole")}</p>
@@ -271,7 +254,7 @@ export default function App() {
                 </figcaption>
               </figure>
               <figure className="person">
-                <img src={FOTO + "andre.jpg"} alt="Andre" loading="lazy" />
+                <Foto src={FOTO + "andre.jpg"} sizes="(max-width: 700px) 36vw, 240px" alt="Andre" loading="lazy" />
                 <figcaption>
                   <h3>Andre</h3>
                   <p className="role">{t("andreRole")}</p>

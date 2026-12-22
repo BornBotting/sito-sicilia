@@ -5,6 +5,8 @@ import { WHATSAPP } from "../config"
 import { EXTRAS, type CoupleTour } from "../data"
 import { tr, ui, type Lang } from "../i18n"
 import { euro } from "./Booking"
+import { useBackClose } from "../history"
+import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
 export type Rect = { left: number; top: number; width: number; height: number }
@@ -56,6 +58,7 @@ export function TourSheet({
     setSt("closing")
     window.setTimeout(onClosed, reduced ? 10 : 680)
   }, [getRect, onClosed, reduced])
+  useBackClose(close)
 
   useEffect(() => {
     if (st === "open") closeBtn.current?.focus({ preventScroll: true })
@@ -85,7 +88,7 @@ export function TourSheet({
       <div className="sh-veil" data-st={st} onClick={close} />
       <div className="sh" data-st={st} style={box} role="dialog" aria-modal="true" aria-label={tr(t.name, l)} lang={l}>
         <div className="sh-media">
-          <img src={t.img} alt="" style={{ objectPosition: t.focus }} />
+          <Foto src={t.img} sizes="(max-width: 859px) 100vw, 640px" alt="" style={{ objectPosition: t.focus }} />
           <div className="sh-cap">
             <h3>{tr(t.name, l)}</h3>
           </div>

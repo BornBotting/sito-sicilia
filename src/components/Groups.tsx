@@ -4,6 +4,7 @@ import { INSTAGRAM, WHATSAPP, WHATSAPP_CHANNEL } from "../config"
 import { bk, LOCALE, tr, ui, type Lang } from "../i18n"
 import { loadOutings, type Outing } from "../sheet"
 import { euro } from "./Booking"
+import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
 type State = { status: "loading" } | { status: "error" } | { status: "ok"; outings: Outing[]; sample: boolean }
@@ -36,7 +37,7 @@ export function Groups({ lang: l }: { lang: Lang }) {
             </p>
           </div>
           <figure className="polaroid polaroid-wide" data-rv="">
-            <img src={import.meta.env.BASE_URL + "foto/gruppo.jpg"} alt={tr(ui.photoGroup, l)} loading="lazy" />
+            <Foto src={import.meta.env.BASE_URL + "foto/gruppo.jpg"} sizes="320px" alt={tr(ui.photoGroup, l)} loading="lazy" />
             <figcaption>{tr(ui.photoGroup, l)}</figcaption>
           </figure>
         </div>

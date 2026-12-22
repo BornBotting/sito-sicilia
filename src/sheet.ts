@@ -127,6 +127,8 @@ async function loadCalendar(): Promise<Outing[]> {
 export async function loadOutings(): Promise<{ outings: Outing[]; sample: boolean }> {
   if (CALENDAR.url) return { outings: await loadCalendar(), sample: false }
   const sample = !GROUP_SHEET_CSV
+  // Online, senza foglio collegato, niente esempi: nessuno deve poter prenotare un'uscita finta.
+  if (sample && !import.meta.env.DEV) return { outings: [], sample }
   const url = GROUP_SHEET_CSV || import.meta.env.BASE_URL + "uscite-esempio.csv"
   const res = await fetch(url, { cache: "no-store" })
   if (!res.ok) throw new Error("HTTP " + res.status)

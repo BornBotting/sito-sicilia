@@ -189,6 +189,53 @@ export const PHRASES: Record<Lang, string[]> = {
   de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
 }
 
+/** Testi della pagina "Proposta sull'Etna" (src/Proposta.tsx). Qui si parla a una persona sola: "tu". */
+export const pp = {
+  metaTitle: { it: "Proposta di matrimonio sull'Etna · Anna e Andre", en: "Marriage proposal on Mount Etna · Anna e Andre", de: "Heiratsantrag am Ätna · Anna e Andre" },
+  metaDesc: {
+    it: "Una proposta di matrimonio sull'Etna o nei boschi, organizzata in segreto con due guide naturalistiche siciliane.",
+    en: "A marriage proposal on Mount Etna or in the woods, planned in secret with two Sicilian nature guides.",
+    de: "Ein Heiratsantrag am Ätna oder im Wald, heimlich geplant mit zwei sizilianischen Naturführern.",
+  },
+  linkTitle: { it: "Una proposta di matrimonio sull'Etna?", en: "A marriage proposal on Etna?", de: "Ein Heiratsantrag am Ätna?" },
+  linkText: { it: "La organizziamo insieme, in segreto.", en: "We'll plan it together, in secret.", de: "Wir planen ihn gemeinsam, ganz geheim." },
+  title1: { it: "La tua proposta,", en: "Your proposal,", de: "Dein Antrag" },
+  title2: { it: "sull'Etna.", en: "on Etna.", de: "am Ätna." },
+  lead: {
+    it: "Per chi verrà con te sarà un'escursione al tramonto. Solo noi tre sapremo cosa sta per succedere.",
+    en: "Your partner will think it's a sunset hike. Only the three of us will know what's about to happen.",
+    de: "Für deinen Lieblingsmenschen ist es eine Wanderung zum Sonnenuntergang. Nur wir drei wissen, was gleich passiert.",
+  },
+  cta: { it: "Organizziamola in segreto", en: "Plan it in secret", de: "Heimlich planen" },
+  ctaWa: { it: "Scrivici su WhatsApp", en: "Message us on WhatsApp", de: "Schreib uns auf WhatsApp" },
+  photo: { it: "Tramonto dai sentieri dell'Etna", en: "Sunset from Etna's trails", de: "Sonnenuntergang auf den Wegen des Ätna" },
+  howTitle: { it: "Come resta un segreto", en: "How it stays a secret", de: "So bleibt es geheim" },
+  how1: { it: "Ci scrivi tu, dal tuo telefono, e ci dici quando possiamo risponderti.", en: "You message us from your phone and tell us when we can reply.", de: "Du schreibst uns von deinem Handy und sagst uns, wann wir antworten können." },
+  how2: { it: "Scegliamo insieme il luogo, il momento e un segnale fra noi.", en: "Together we choose the place, the moment and a signal between us.", de: "Gemeinsam wählen wir den Ort, den Moment und ein Zeichen zwischen uns." },
+  how3: { it: "Quel giorno siamo le vostre guide. Al segnale, il momento è tutto vostro.", en: "On the day we're simply your guides. At the signal, the moment is all yours.", de: "An dem Tag sind wir einfach eure Guides. Beim Zeichen gehört der Moment ganz euch." },
+  kitTitle: { it: "Per quando dirà di sì", en: "For after the yes", de: "Für nach dem Ja" },
+  whereTitle: { it: "Dove glielo chiedi?", en: "Where will you ask?", de: "Wo fragst du?" },
+  whereText: {
+    it: "Sono i nostri tour di coppia: 3-4 ore solo per voi due, con Anna e Andre e il cibo preparato da noi.",
+    en: "These are our couple tours: 3-4 hours just for the two of you, with Anna and Andre and food made by us.",
+    de: "Das sind unsere Touren für Paare: 3-4 Stunden nur für euch zwei, mit Anna und Andre und Essen von uns.",
+  },
+  custom: { it: "Hai in mente un altro posto? Raccontacelo.", en: "Got another place in mind? Tell us.", de: "Du denkst an einen anderen Ort? Erzähl uns davon." },
+  choose: { it: "Scegli questo", en: "Choose this", de: "Auswählen" },
+  endTitle: { it: "Hai già l'anello?", en: "Got the ring yet?", de: "Hast du den Ring schon?" },
+  endText: {
+    it: "Anche se non sai ancora il giorno, scrivici: ti rispondiamo di persona e solo a te.",
+    en: "Even if you don't know the day yet, message us: we reply personally, and only to you.",
+    de: "Auch wenn der Tag noch nicht feststeht, schreib uns: Wir antworten persönlich und nur dir.",
+  },
+  back: { it: "Tutti i nostri tour", en: "All our tours", de: "Alle unsere Touren" },
+  waHello: {
+    it: "Ciao Anna e Andre! Sto pensando a una proposta di matrimonio in Sicilia. È una sorpresa: per favore scrivete solo a me.",
+    en: "Hi Anna and Andre! I'm thinking of a marriage proposal in Sicily. It's a surprise: please message only me.",
+    de: "Hallo Anna und Andre! Ich denke an einen Heiratsantrag auf Sizilien. Es ist eine Überraschung: Bitte schreibt nur mir.",
+  },
+} satisfies Record<string, T>
+
 /** Testi del modulo di prenotazione. */
 export const bk = {
   title: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
@@ -201,7 +248,24 @@ export const bk = {
   optional: { it: "facoltativa", en: "optional", de: "optional" },
   optionalM: { it: "facoltativo", en: "optional", de: "optional" },
   dateErr: { it: "Scegliete una data da domani in poi.", en: "Pick a date from tomorrow on.", de: "Wählt ein Datum ab morgen." },
-  waterHint: { it: "L'Avventura in acqua si prenota da metà maggio in poi.", en: "The Water adventure runs from mid-May onwards.", de: "Das Wasserabenteuer gibt es ab Mitte Mai." },
+  waterHint: { it: "Le attività in acqua si prenotano da metà maggio in poi.", en: "Water activities run from mid-May onwards.", de: "Aktivitäten im Wasser gibt es ab Mitte Mai." },
+  sunset: { it: "Tramonto", en: "Sunset", de: "Sonnenuntergang" },
+  sunrise: { it: "Alba", en: "Sunrise", de: "Sonnenaufgang" },
+  start: { it: "Partenza consigliata", en: "Suggested start", de: "Empfohlener Start" },
+  sunNote: {
+    it: "Orari indicativi, ora italiana: quello di partenza ve lo confermiamo noi.",
+    en: "Approximate, in Italian time: we'll confirm the start time with you.",
+    de: "Ungefähre Zeiten, italienische Zeit: Die Startzeit bestätigen wir euch.",
+  },
+  secretTitle: { it: "La vostra proposta, in segreto", en: "Your proposal, in secret", de: "Euer Antrag, ganz geheim" },
+  secretSub: { it: "Nessun pagamento ora: ne parliamo prima su WhatsApp.", en: "No payment now: we'll talk it through on WhatsApp first.", de: "Jetzt keine Zahlung: Wir besprechen alles zuerst per WhatsApp." },
+  quiet: { it: "Quando possiamo scriverti", en: "When we can message you", de: "Wann wir dir schreiben können" },
+  quietPh: { it: "Es. solo la mattina, mai dopo le 19", en: "E.g. mornings only, never after 7 pm", de: "Z. B. nur vormittags, nie nach 19 Uhr" },
+  msgSecret: {
+    it: "Ciao Anna e Andre! Vorrei organizzare una proposta di matrimonio. È una sorpresa: per favore scrivete solo a me.",
+    en: "Hi Anna and Andre! I'd like to plan a marriage proposal. It's a surprise: please message only me.",
+    de: "Hallo Anna und Andre! Ich möchte einen Heiratsantrag planen. Es ist eine Überraschung: Bitte schreibt nur mir.",
+  },
   language: { it: "Lingua del tour", en: "Tour language", de: "Sprache der Tour" },
   fitness: { it: "Come siete messi a camminare?", en: "How fit are you for walking?", de: "Wie fit seid ihr beim Wandern?" },
   fit: [
