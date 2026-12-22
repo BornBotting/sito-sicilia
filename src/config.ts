@@ -1,4 +1,4 @@
-// Impostazioni del sito: contatti, link e Google Sheet delle uscite di gruppo.
+// Impostazioni del sito: contatti, link e calendario delle uscite di gruppo.
 // Si cambiano qui, senza toccare il resto del codice.
 
 /** Numero WhatsApp delle guide, formato internazionale, solo cifre. */
@@ -27,7 +27,17 @@ export const GOOGLE_RATING = { rating: 5, fiveStar: 100, count: null as number |
 export const PIVA = ""
 
 /**
- * Google Sheet delle uscite di gruppo, pubblicato come CSV:
+ * Calendario dell'app "escursioni" (Supabase): da lì arrivano le uscite che scegliete di caricare sul sito.
+ * Indirizzo e chiave "publishable" sono pubblici per natura: con questa chiave si legge solo la tabella site_events,
+ * che non contiene il punto d'incontro. Vuoto = il sito usa il Google Sheet qui sotto.
+ */
+export const CALENDAR = {
+  url: "https://eukxyzmfieiprkvhankz.supabase.co",
+  key: "sb_publishable_dOGJMCY4RxyAfuUeFeHhGA_msxwhBvT",
+}
+
+/**
+ * Alternativa al calendario: Google Sheet delle uscite di gruppo, pubblicato come CSV:
  * in Google Sheets, File → Condividi → Pubblica sul web → scegli il foglio → formato "Valori separati da virgola (.csv)".
  * Incolla qui il link che ti dà. Vuoto = online compare "il calendario arriva a breve"; le uscite di esempio si vedono solo con npm run dev.
  */
