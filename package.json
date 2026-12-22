@@ -10,7 +10,8 @@
     "prebuild": "node scripts/foto.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "proposte": "vite build --config proposte/vite.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
@@ -19,10 +20,17 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource/caprasimo": "^5.3.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^4.3.4",
     "sharp": "^0.35.6",
+    "three": "^0.188.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
   }

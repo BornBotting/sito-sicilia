@@ -26,8 +26,11 @@ const fmtDate = (iso: string, l: Lang) =>
   iso ? new Date(iso + "T12:00:00").toLocaleDateString(LOCALE[l], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""
 export const euro = (n: number, l: Lang) => n.toLocaleString(LOCALE[l]) + " €"
 
-/** secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza. */
-export function Booking({ lang: l, initial, secret = false, onClose }: { lang: Lang; initial: Choice; secret?: boolean; onClose: () => void }) {
+/**
+ * secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza.
+ * startExtras = extra già spuntati quando il modulo si apre (id di EXTRAS).
+ */
+export function Booking({ lang: l, initial, secret = false, startExtras = [], onClose }: { lang: Lang; initial: Choice; secret?: boolean; startExtras?: string[]; onClose: () => void }) {
   const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
   const [variant, setVariant] = useState(0)
   const [date, setDate] = useState("")
@@ -37,7 +40,7 @@ export function Booking({ lang: l, initial, secret = false, onClose }: { lang: L
   const [occ, setOcc] = useState(secret ? 2 : 0)
   const [quiet, setQuiet] = useState("")
   const [people, setPeople] = useState(2)
-  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : [])
+  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : startExtras)
   const [diet, setDiet] = useState("")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
