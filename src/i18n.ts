@@ -197,6 +197,12 @@ export const PHRASES: Record<Lang, string[]> = {
 
 /** La tovaglia (src/components/tovaglia). names = nomi corti sotto gli oggetti. */
 export const tv = {
+  open: { it: "Aprite il cestino", en: "Open the basket", de: "Öffnet den Korb" },
+  close: { it: "Chiudete il cestino", en: "Close the basket", de: "Den Korb schließen" },
+  included: { it: "Già inclusi", en: "Already included", de: "Schon dabei" },
+  food: { it: "cibo fatto da noi", en: "food made by us", de: "Essen von uns" },
+  rest: { it: "due guide, menù veg o senza glutine", en: "two guides, veggie or gluten-free menu", de: "zwei Guides, Menü nach Wunsch" },
+  restCustom: { it: "due guide, tutto su misura", en: "two guides, all made to measure", de: "zwei Guides, alles nach Maß" },
   empty: { it: "Toccate un oggetto o trascinatelo nel cesto", en: "Tap an object or drag it into the basket", de: "Tippt etwas an oder zieht es in den Korb" },
   needTour: { it: "Buona idea. Ora scegliete il tour", en: "Lovely. Now choose your tour", de: "Schöne Idee. Jetzt fehlt noch die Tour" },
   how: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
@@ -216,10 +222,13 @@ export const tv = {
 /** La giornata sull'Etna (src/components/Giorno.tsx). */
 export const gi = {
   title: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
-  text: { it: "Scorrete, o trascinate il sole: a ogni ora l'Etna è un'altra, e c'è un tour per viverla.", en: "Scroll, or drag the sun: Etna changes with every hour, and there's a tour for each.", de: "Scrollt oder zieht die Sonne: Zu jeder Stunde ist der Ätna ein anderer, und für jede gibt es eine Tour." },
+  text: { it: "Toccate l'Etna: spunta un sentiero, e a ogni tappa c'è un modo diverso di viverla.", en: "Tap Etna and a trail appears, with a different way to live it at every stop.", de: "Tippt auf den Ätna: Ein Weg erscheint, und jede Station ist ein anderes Erlebnis." },
+  touch: { it: "Toccate il vulcano", en: "Tap the volcano", de: "Tippt auf den Vulkan" },
+  pick: { it: "Scegliete una tappa", en: "Pick a stop", de: "Wählt eine Station" },
+  back: { it: "Torna al sentiero", en: "Back to the trail", de: "Zurück zum Weg" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
   night: { it: "La notte la inventate voi", en: "The night is yours to invent", de: "Die Nacht erfindet ihr" },
-  note: { it: "Modello immaginario, non una mappa dei percorsi.", en: "An imaginary model, not a map of our routes.", de: "Ein Fantasiemodell, keine Wanderkarte." },
+  note: { it: "Etna vista dal satellite: dati Copernicus Sentinel 2023-2024 elaborati, Terrain Tiles, ESA WorldCover 2021. Altezze esagerate; il sentiero e la colata notturna sono illustrazioni.", en: "Etna from satellite: modified Copernicus Sentinel data 2023-2024, Terrain Tiles, ESA WorldCover 2021. Heights exaggerated; the trail and the night-time lava flow are illustrations.", de: "Der Ätna vom Satelliten: bearbeitete Copernicus-Sentinel-Daten 2023-2024, Terrain Tiles, ESA WorldCover 2021. Höhen überzeichnet; der Weg und der nächtliche Lavastrom sind Illustrationen." },
 } satisfies Record<string, T>
 
 /** Il resto della Sicilia (src/components/Sicilia.tsx). I luoghi stanno in src/luoghi.ts. */

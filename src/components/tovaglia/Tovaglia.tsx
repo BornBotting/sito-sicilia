@@ -1,12 +1,12 @@
-// La tovaglia: i tour di coppia e gli extra sono oggetti da mettere nel cesto,
-// toccandoli o trascinandoli. Il modulo di prenotazione si apre già compilato.
+// La tovaglia: al centro un cestino chiuso. Aprendolo spuntano i tour di coppia e gli extra, da rimettere nel cesto
+// toccandoli o trascinandoli, e quello che è già incluso. Il modulo di prenotazione si apre già compilato.
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { COUPLE_TOURS, EXTRAS } from "../../data"
 import { tr, tv, ui, type Lang } from "../../i18n"
 import { euro } from "../Booking"
 import { Foto } from "../Foto"
 import foglie from "./ombra-foglie.webp"
-import { CestoDavanti, CestoDietro, Luce, Oggetto } from "./oggetti"
+import { CestoDavanti, CestoDietro, Formica, Oggetto, Tovagliolo } from "./oggetti"
 
 /** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. */
 const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
@@ -15,17 +15,19 @@ const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
   "picnic-boschi": { tel: [82, 16, 32], pc: [70, 20, 15.5], rot: 6 },
   "avventura-acqua": { tel: [17, 51, 32], pc: [89, 28, 16], rot: -12 },
   "tailor-made": { tel: [50, 46, 27], pc: [50, 17, 13], rot: 4 },
-  "kit-proposta": { tel: [83, 50, 28], pc: [80, 72, 12.5], rot: -4 },
-  kodak: { tel: [14, 84, 22], pc: [13, 75, 12], rot: 8 },
-  vini: { tel: [87, 83, 23], pc: [93, 74, 11.5], rot: 10 },
+  "kit-proposta": { tel: [81, 50, 28], pc: [80, 72, 12.5], rot: -4 },
+  kodak: { tel: [14.5, 77, 22], pc: [13, 75, 12], rot: 8 },
+  vini: { tel: [88, 77, 22], pc: [93, 74, 11.5], rot: 10 },
 }
 const TOUR = COUPLE_TOURS.map((t) => t.id)
 const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
+const INCLUSI = ["incluso-cibo", "incluso-guide", "incluso-menu"]
 const EXTRA = Object.keys(POSTI).filter((id) => !TOUR.includes(id))
 /** Quanto si può sbagliare la mira lasciando un oggetto vicino al cesto, in px. */
 const MARGINE = 30
 
 export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id: string, foto: HTMLElement, extra: string[]) => void; onBook: (id: string, extra: string[]) => void }) {
+  const [aperto, setAperto] = useState(false)
   const [scelto, setScelto] = useState<string | null>(null)
   const [extra, setExtra] = useState<string[]>([])
   const [salta, setSalta] = useState(0)
@@ -47,6 +49,11 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
     }
   }
   const togli = (id: string) => (id === scelto ? setScelto(null) : setExtra((x) => x.filter((y) => y !== id)))
+  const apri = () => {
+    setAperto(true)
+    // Il pulsante sparisce: chi usa la tastiera riparte dal cestino.
+    campo.current!.querySelector<HTMLElement>(".tv-apri")!.focus({ preventScroll: true })
+  }
   const agire = useRef({ metti, togli })
   agire.current = { metti, togli }
   /** true subito dopo un trascinamento: il "click" che segue non deve contare. */
@@ -147,12 +154,17 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
   }
 
   return (
-    <div className="tv" ref={campo}>
-      <Luce />
+    <div className="tv" ref={campo} data-aperto={aperto ? "" : undefined}>
       <img className="tv-foglie" src={foglie} alt="" />
+      <div className="tv-formiche" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <span key={i} style={{ "--i": i } as CSSProperties}><Formica /></span>
+        ))}
+      </div>
       <div className="tv-campo">
         <div className="tv-cesto tv-dietro" key={"d" + salta}><CestoDietro /></div>
-        {Object.entries(POSTI).map(([id, p]) => {
+        {INCLUSI.map((id, i) => <div key={id} className="tv-incluso" style={{ "--i": i } as CSSProperties} aria-hidden="true"><Oggetto id={id} /></div>)}
+        {Object.entries(POSTI).map(([id, p], i) => {
           const ex = EXTRAS.find((e) => e.id === id)
           return (
             <button
@@ -161,7 +173,7 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
               data-id={id}
               aria-pressed={dentro(id)}
               className={"tv-ogg" + (dentro(id) ? " tv-dentro" : "") + (preso === id ? " tv-preso" : "") + (ex ? " tv-extra" : "")}
-              style={{ "--tx": p.tel[0], "--ty": p.tel[1], "--tl": p.tel[2], "--px": p.pc[0], "--py": p.pc[1], "--pl": p.pc[2], "--rot": p.rot + "deg", ...(dentro(id) ? nelCesto(id) : {}) } as CSSProperties}
+              style={{ "--tx": p.tel[0], "--ty": p.tel[1], "--tl": p.tel[2], "--px": p.pc[0], "--py": p.pc[1], "--pl": p.pc[2], "--rot": p.rot + "deg", "--i": i, ...(dentro(id) ? nelCesto(id) : {}) } as CSSProperties}
               onClick={() => {
                 if (fatto.current) return
                 if (dentro(id)) togli(id)
@@ -177,7 +189,17 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
             </button>
           )
         })}
-        <div className="tv-cesto" ref={cesto}><CestoDavanti key={salta} /></div>
+        <div className="tv-cesto tv-telo"><Tovagliolo /></div>
+        <div className="tv-cesto tv-davanti" ref={cesto}>
+          <button type="button" className="tv-apri" aria-expanded={aperto} aria-label={tr(aperto ? tv.close : tv.open, l)} onClick={() => setAperto((a) => !a)}>
+            <CestoDavanti key={salta} />
+          </button>
+          <p className="tv-cartellino">
+            <b>{tr(tv.included, l)}</b>
+            {(t ? tr(t.includes, l) : tr(tv.food, l)).replace(/^./, (c) => (l === "de" ? c : c.toLocaleLowerCase())) + ", " + tr(t?.custom ? tv.restCustom : tv.rest, l)}
+          </p>
+        </div>
+        <button type="button" className="btn btn-lava tv-invito" onClick={apri}>{tr(tv.open, l)}</button>
       </div>
       <div className="tv-conto" aria-live="polite" data-pieno={t ? "" : undefined}>
         {t ? (

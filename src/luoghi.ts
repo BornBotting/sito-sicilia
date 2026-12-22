@@ -55,9 +55,9 @@ export const LUOGHI: Luogo[] = [
     id: "cavagrande", lon: 15.1, lat: 36.98,
     name: { it: "Cavagrande", en: "Cavagrande", de: "Cavagrande" },
     text: {
-      it: "Un canyon profondo con una catena di laghetti sul fondo. Il sentiero è ripido, e la vista ripaga ogni passo.",
-      en: "A deep canyon with a chain of small lakes at the bottom. The trail is steep, and the view repays every step.",
-      de: "Ein tiefer Canyon mit einer Kette kleiner Seen am Grund. Der Weg ist steil, und die Aussicht lohnt jeden Schritt.",
+      it: "Un canyon profondo fra pareti di roccia chiara. Il sentiero è ripido, e la vista ripaga ogni passo.",
+      en: "A deep canyon between pale rock walls. The trail is steep, and the view repays every step.",
+      de: "Ein tiefer Canyon zwischen hellen Felswänden. Der Weg ist steil, und die Aussicht lohnt jeden Schritt.",
     },
   }, null, null),
   luogo({
