@@ -18,7 +18,9 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 | Tour di coppia, tour con una guida, prezzi, extra | `src/data.ts` |
 | Tutti gli altri testi, nelle tre lingue | `src/i18n.ts` |
 | Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
-| Foto | `public/foto/` |
+| Foto (basta sostituire il JPG: le versioni leggere si creano da sole) | `public/foto/` |
+| Pagina "Proposta sull'Etna" | `src/Proposta.tsx`, testi in `src/i18n.ts` (`pp`) |
+| Partenza consigliata per alba e tramonto | `SUN_START` in `src/data.ts` |
 
 ## Uscite di gruppo dal Google Sheet
 
@@ -27,7 +29,7 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 3. Non scrivere il punto d'incontro: lo mandate in privato a chi prenota.
 4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/config.ts`.
 
-Le uscite già passate spariscono da sole. Finché il link è vuoto il sito mostra le uscite di esempio di `public/uscite-esempio.csv`.
+Le uscite già passate spariscono da sole. Finché il link è vuoto, online compare "il calendario arriva a breve"; le uscite di esempio di `public/uscite-esempio.csv` si vedono solo con `npm run dev`.
 
 ## Da completare
 

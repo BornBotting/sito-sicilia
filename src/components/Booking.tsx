@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { EMAIL, WHATSAPP } from "../config"
 import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS } from "../data"
 import { bk, LANGS, LOCALE, tr, ui, type Lang } from "../i18n"
+import { useBackClose } from "../history"
+import { sunPlan } from "../sun"
 import { Icon } from "./Icon"
 
 type Choice = { id: string; kind: "couple" | "private" }
@@ -24,16 +26,18 @@ const fmtDate = (iso: string, l: Lang) =>
   iso ? new Date(iso + "T12:00:00").toLocaleDateString(LOCALE[l], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""
 export const euro = (n: number, l: Lang) => n.toLocaleString(LOCALE[l]) + " €"
 
-export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Choice; onClose: () => void }) {
+/** secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza. */
+export function Booking({ lang: l, initial, secret = false, onClose }: { lang: Lang; initial: Choice; secret?: boolean; onClose: () => void }) {
   const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
   const [variant, setVariant] = useState(0)
   const [date, setDate] = useState("")
   const [date2, setDate2] = useState("")
   const [tourLang, setTourLang] = useState<Lang>(l)
   const [fit, setFit] = useState(1)
-  const [occ, setOcc] = useState(0)
+  const [occ, setOcc] = useState(secret ? 2 : 0)
+  const [quiet, setQuiet] = useState("")
   const [people, setPeople] = useState(2)
-  const [extras, setExtras] = useState<string[]>([])
+  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : [])
   const [diet, setDiet] = useState("")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
@@ -48,6 +52,8 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
   const priv = kind === "private" ? PRIVATE_TOURS.find((t) => t.id === id) : undefined
   const tourName = couple ? tr(couple.name, l) : priv ? tr(priv.name, l) + " · " + tr(ui.privateTitle, l) : ""
   const paidExtras = EXTRAS.filter((e) => e.price > 0)
+
+  useBackClose(onClose)
 
   useEffect(() => {
     closeBtn.current?.focus({ preventScroll: true })
@@ -67,10 +73,15 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
     if (tried) document.querySelector(".bk .err")?.scrollIntoView({ block: "center", behavior: "smooth" })
   }, [tried])
 
-  const outOfSeason = (d: string) => !!couple?.fromDay && !!d && d.slice(5) < couple.fromDay
-  const dateOk = !!date && date >= minDate
+  const fromDay = couple?.fromDay ?? priv?.fromDay
+  const outOfSeason = (d: string) => !!fromDay && !!d && d.slice(5) < fromDay
+  const dateOk = !!date && date >= minDate && !outOfSeason(date)
+  const date2Ok = !date2 || (date2 >= minDate && !outOfSeason(date2))
+  const dateErr = (d: string) => tr(outOfSeason(d) && d >= minDate ? bk.waterHint : bk.dateErr, l)
+  const sun = couple?.sun ?? priv?.sun
+  const plan = sun && dateOk ? sunPlan(date, sun, l) : null
   const nameOk = name.trim().length > 1
-  const valid = dateOk && nameOk
+  const valid = dateOk && date2Ok && nameOk
 
   const extrasTotal = couple && !couple.custom ? paidExtras.filter((e) => extras.includes(e.id)).reduce((s, e) => s + e.price, 0) : 0
   const base = couple ? couple.price : priv ? PRIVATE_PRICE : null
@@ -78,9 +89,10 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
 
   const message = () => {
     const L = (k: keyof typeof bk) => tr(bk[k] as never, l)
-    const lines = [L("msgHello"), "", L("tour") + ": " + tourName]
+    const lines = [L(secret ? "msgSecret" : "msgHello"), "", L("tour") + ": " + tourName]
     if (couple?.variants) lines.push(L("variant") + " " + tr(couple.variants[variant], l))
     lines.push(L("date") + ": " + fmtDate(date, l))
+    if (sun && plan) lines.push(L(sun) + ": " + plan.sun)
     if (date2) lines.push(L("date2") + ": " + fmtDate(date2, l))
     lines.push(L("language") + ": " + LANG_NAMES[tourLang])
     if (priv) lines.push(L("people") + ": " + people)
@@ -92,6 +104,7 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
     if (total !== null) lines.push(L("total") + ": " + euro(total, l))
     lines.push("", L("name") + ": " + name.trim())
     if (phone.trim()) lines.push(L("phone") + ": " + phone.trim())
+    if (secret && quiet.trim()) lines.push(L("quiet") + ": " + quiet.trim())
     if (about.trim()) lines.push("", (couple?.custom ? L("idea") : L("about")) + ": " + about.trim())
     return lines.join("\n")
   }
@@ -120,8 +133,8 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
       <div className="bk" role="dialog" aria-modal="true" aria-labelledby="bk-title" lang={l}>
         <div className="bk-head">
           <div>
-            <h2 id="bk-title">{tr(bk.title, l)}</h2>
-            <p>{tr(bk.sub, l)}</p>
+            <h2 id="bk-title">{tr(secret ? bk.secretTitle : bk.title, l)}</h2>
+            <p>{tr(secret ? bk.secretSub : bk.sub, l)}</p>
           </div>
           <button type="button" className="bk-x" ref={closeBtn} onClick={onClose} aria-label={tr(bk.close, l)}>
             <Icon name="close" />
@@ -149,11 +162,13 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
                       </option>
                     ))}
                   </optgroup>
-                  <optgroup label={tr(ui.privateTitle, l)}>
-                    {PRIVATE_TOURS.map((t) => (
-                      <option key={t.id} value={"private:" + t.id}>{tr(t.name, l) + " · " + euro(PRIVATE_PRICE, l)}</option>
-                    ))}
-                  </optgroup>
+                  {!secret && (
+                    <optgroup label={tr(ui.privateTitle, l)}>
+                      {PRIVATE_TOURS.map((t) => (
+                        <option key={t.id} value={"private:" + t.id}>{tr(t.name, l) + " · " + euro(PRIVATE_PRICE, l)}</option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
 
@@ -181,8 +196,22 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
                   <input id="bk-date2" type="date" min={minDate} value={date2} onChange={(e) => setDate2(e.target.value)} />
                 </label>
               </div>
-              {tried && !dateOk && <p className="err" role="alert">{tr(bk.dateErr, l)}</p>}
-              {(outOfSeason(date) || (couple?.fromDay && !date)) && <p className="hint">{tr(bk.waterHint, l)}</p>}
+              {(date ? !dateOk : tried) && <p className="err" role="alert">{dateErr(date)}</p>}
+              {!date2Ok && <p className="err" role="alert">{tr(bk.date2, l) + ": " + dateErr(date2)}</p>}
+              {fromDay && !date && !tried && <p className="hint">{tr(bk.waterHint, l)}</p>}
+              {sun && plan && (
+                <div className="bk-sun" role="status">
+                  <p>
+                    <span>{tr(bk[sun], l)}</span>
+                    <b>{plan.sun}</b>
+                  </p>
+                  <p>
+                    <span>{tr(bk.start, l)}</span>
+                    <b>{plan.start}</b>
+                  </p>
+                  <small>{tr(bk.sunNote, l)}</small>
+                </div>
+              )}
 
               <div className="two">
                 <label className="fld">
@@ -200,7 +229,7 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
                       <button type="button" onClick={() => setPeople(Math.min(12, people + 1))} disabled={people >= 12} aria-label="+1">+</button>
                     </div>
                   </div>
-                ) : couple && !couple.custom ? (
+                ) : couple && !couple.custom && !secret ? (
                   <label className="fld">
                     <span>{tr(bk.occasion, l)}</span>
                     <select id="bk-occ" value={occ} onChange={(e) => setOcc(+e.target.value)}>
@@ -257,6 +286,13 @@ export function Booking({ lang: l, initial, onClose }: { lang: Lang; initial: Ch
                 </label>
               </div>
               {tried && !nameOk && <p className="err" role="alert">{tr(bk.nameErr, l)}</p>}
+
+              {secret && (
+                <label className="fld">
+                  <span>{tr(bk.quiet, l)} <em>({tr(bk.optionalM, l)})</em></span>
+                  <input id="bk-quiet" type="text" value={quiet} onChange={(e) => setQuiet(e.target.value)} placeholder={tr(bk.quietPh, l)} />
+                </label>
+              )}
 
               <label className="fld">
                 <span>{couple?.custom ? tr(bk.idea, l) : tr(bk.about, l)} <em>({tr(bk.optionalM, l)})</em></span>

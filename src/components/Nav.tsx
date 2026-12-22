@@ -139,7 +139,7 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
   )
 }
 
-function Langs({ lang: l, setLang, className }: { lang: Lang; setLang: (x: Lang) => void; className: string }) {
+export function Langs({ lang: l, setLang, className }: { lang: Lang; setLang: (x: Lang) => void; className: string }) {
   return (
     <div className={className} role="group" aria-label={tr(ui.langLabel, l)}>
       {LANGS.map((x) => (
