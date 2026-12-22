@@ -403,6 +403,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sh-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(59, 30, 46, .6)); }
 .sh-cap { position: absolute; left: 22px; right: 22px; bottom: 22px; z-index: 1; color: #fff; transition: opacity .45s; }
 .sh-cap h3 { font-size: 24px; }
+.sh-credito { position: absolute; left: 14px; top: 14px; z-index: 1; max-width: calc(100% - 90px); padding: 4px 10px; border-radius: 12px; background: rgba(42, 21, 32, .62); color: #fff; font-size: 11px; line-height: 1.4; transition: opacity .45s; }
+.sh-credito a { color: inherit; }
+.sh[data-st="from"] .sh-credito, .sh[data-st="closing"] .sh-credito { opacity: 0; }
 .sh[data-st="from"] .sh-cap, .sh[data-st="closing"] .sh-cap { opacity: 0; }
 .sh-x { position: absolute; top: 16px; right: 16px; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .9); color: var(--vino); display: grid; place-items: center; cursor: pointer; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
 .sh-x svg { width: 18px; height: 18px; }

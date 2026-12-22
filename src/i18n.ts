@@ -34,6 +34,7 @@ export const ui = {
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
+  photo: { it: "Foto", en: "Photo", de: "Foto" },
   close: { it: "Chiudi", en: "Close", de: "Schließen" },
   price: { it: "Prezzo", en: "Price", de: "Preis" },
   guides: { it: "Guide", en: "Guides", de: "Guides" },

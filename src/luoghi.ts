@@ -1,6 +1,7 @@
 // I luoghi della Sicilia fuori dall'Etna, per coppie e per tour privati con una guida.
 // Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa, nel carosello e nel modulo.
-// La figura della scheda è public/foto/<id>.jpg (per ora un ritaglio della mappa: andrà sostituita con una foto vera).
+// La figura della scheda è public/foto/<id>.jpg (foto di riferimento da Wikimedia Commons: quando ce n'è una
+// nostra basta sostituire il file e togliere `foto`, cioè autore e licenza, che vanno mostrati finché la foto non è nostra).
 // lon e lat indicano la zona, non il punto d'incontro (che non va mai scritto sul sito).
 import { COUPLE_TOURS, type CoupleTour } from "./data"
 import type { T } from "./i18n"
@@ -17,10 +18,18 @@ const DI_PROVA = { coppia: 222, privato: 111 }
 export const ANTEPRIMA = import.meta.env.VITE_ANTEPRIMA === "1"
 export const PREZZI_DI_PROVA = ANTEPRIMA && !PREZZI_DECISI
 
+const LICENZE = {
+  "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+  CC0: "https://creativecommons.org/publicdomain/zero/1.0/",
+}
+
 export type Luogo = {
   id: string
   name: T
   text: T
+  /** Autore, licenza e pagina della foto su Wikimedia Commons, e parte da tenere in vista. */
+  foto?: { autore: string; licenza: keyof typeof LICENZE; file: string; focus?: string }
   lon: number
   lat: number
   /** Prezzi in euro: a coppia con entrambe le guide, e a tour con una guida sola. null = su preventivo. */
@@ -37,6 +46,7 @@ const luogo = (x: Omit<Luogo, "coppia" | "privato">, coppia: number | null, priv
 export const LUOGHI: Luogo[] = [
   luogo({
     id: "pantalica", lon: 15.028, lat: 37.141,
+    foto: { autore: "DQSMAMA", licenza: "CC BY-SA 4.0", file: "Necropoli_di_Pantalica_landscape.jpg" },
     name: { it: "Pantalica", en: "Pantalica", de: "Pantalica" },
     text: {
       it: "Una gola scavata da due fiumi e circa 5000 tombe antiche aperte nella roccia. Si cammina dentro tremila anni di storia.",
@@ -46,6 +56,7 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
   luogo({
     id: "noto-antica", lon: 15.02, lat: 36.945,
+    foto: { autore: "Mboesch", licenza: "CC BY-SA 3.0", file: "Noto-antica-stadttor.jpg" },
     name: { it: "Noto Antica", en: "Noto Antica", de: "Noto Antica" },
     text: {
       it: "La città lasciata alla natura dopo il terremoto del 1693: un castello in rovina, torri e silenzio.",
@@ -55,6 +66,7 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
   luogo({
     id: "cavagrande", lon: 15.1, lat: 36.98,
+    foto: { autore: "Davide Mauro", licenza: "CC BY-SA 4.0", file: "Panorama_di_Cavagrande.jpg", focus: "60% 50%" },
     name: { it: "Cavagrande", en: "Cavagrande", de: "Cavagrande" },
     text: {
       it: "Un canyon profondo fra pareti di roccia chiara. Il sentiero è ripido, e la vista ripaga ogni passo.",
@@ -64,6 +76,7 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
   luogo({
     id: "plemmirio", lon: 15.325, lat: 37.005,
+    foto: { autore: "Antonio D'Emanuele", licenza: "CC BY-SA 3.0", file: "Paesaggio_scogliera_Plemmirio.jpg", focus: "22% 50%" },
     name: { it: "Plemmirio", en: "Plemmirio", de: "Plemmirio" },
     text: {
       it: "Il promontorio a sud di Ortigia, dentro un'area marina protetta: scogliera, vento e mare aperto.",
@@ -73,6 +86,7 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
   luogo({
     id: "vendicari", lon: 15.095, lat: 36.8,
+    foto: { autore: "Carmelovunque", licenza: "CC0", file: "Vendicari%2C_Torre_sveva.jpg", focus: "62% 50%" },
     name: { it: "Vendicari", en: "Vendicari", de: "Vendicari" },
     text: {
       it: "Stagni, antiche saline, una tonnara e una torre in riva al mare. Una riserva da attraversare piano.",
@@ -93,6 +107,8 @@ const comeScheda = (p: Luogo): CoupleTour => ({
   level: { it: "Provincia di Siracusa", en: "Syracuse area", de: "Provinz Syrakus" },
   includes: { it: "Cibo preparato da noi", en: "Food made by us", de: "Essen von uns" },
   slug: { it: "", en: "", de: "" }, steps: [], custom: true,
+  focus: p.foto?.focus,
+  credito: p.foto && { autore: p.foto.autore, licenza: p.foto.licenza, link: LICENZE[p.foto.licenza], fonte: "https://commons.wikimedia.org/wiki/File:" + p.foto.file },
 })
 
 /** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. Il picnic ha la sua sezione. */

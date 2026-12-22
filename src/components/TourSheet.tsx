@@ -94,6 +94,11 @@ export function TourSheet({
           <div className="sh-cap">
             <h3>{tr(t.name, l)}</h3>
           </div>
+          {t.credito && (
+            <p className="sh-credito">
+              {tr(ui.photo, l)}: <a href={t.credito.fonte} target="_blank" rel="noreferrer">{t.credito.autore}</a>, <a href={t.credito.link} target="_blank" rel="noreferrer">{t.credito.licenza}</a>
+            </p>
+          )}
         </div>
         <button type="button" className="sh-x" ref={closeBtn} onClick={close} aria-label={tr(ui.close, l)}>
           <Icon name="close" />

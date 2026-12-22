@@ -17,6 +17,8 @@ export type CoupleTour = {
   img: string
   /** Posizione della foto nel riquadro (CSS object-position). */
   focus?: string
+  /** Autore e licenza, quando la foto non è nostra: compaiono sotto la foto della scheda. */
+  credito?: { autore: string; licenza: string; fonte: string; link: string }
   level: T
   includes: T
   /** Etichetta sopra il nome, es. stagione. */
