@@ -12,3 +12,7 @@ Tre idee per il sito, molto diverse tra loro. Usano i tour, i prezzi, i testi, i
 - Costruirne una: `PROPOSTA=etna npm run proposte` (oppure `tovaglia`, `voi`). Il risultato va in `dist-proposte/`.
 - `npm run build` non le include: il sito pubblicato non cambia.
 - Il calendario delle uscite è quello vero; dove non è raggiungibile (nelle anteprime) si vede una copia dell'uscita del 29/12/2026.
+
+Il 22/12/2026 andrea ha scelto la tovaglia e il giorno sul vulcano: la versione nel look del sito sta in `../src`
+(`components/tovaglia/`, `components/Giorno.tsx`, `components/Sicilia.tsx`, `components/tre/`, `luoghi.ts`). Qui restano i prototipi.
+L'anteprima con i prezzi di prova si costruisce con `VITE_ANTEPRIMA=1 npm run build`.

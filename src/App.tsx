@@ -1,13 +1,15 @@
 // Sito di Anna e Andre, guide naturalistiche in Sicilia.
-// Una sola pagina: tour di coppia in primo piano, tour privati, extra, chi siamo,
+// Una sola pagina: tour di coppia ed extra sulla tovaglia, la giornata sull'Etna, il resto della Sicilia, tour privati, chi siamo,
 // uscite di gruppo dal Google Sheet, come si prenota e contatti. Testi in src/i18n.ts, tour in src/data.ts.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice, euro, privateChoice } from "./components/Booking"
-import { Coverflow } from "./components/Coverflow"
 import { Foto } from "./components/Foto"
+import { Giorno } from "./components/Giorno"
 import { Groups } from "./components/Groups"
 import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
+import { Sicilia } from "./components/Sicilia"
+import { Tovaglia } from "./components/tovaglia/Tovaglia"
 import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
@@ -31,7 +33,8 @@ const HERO_SLIDES = [
   { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
 ]
 
-type Choice = ReturnType<typeof coupleChoice>
+/** Cosa aprire nel modulo, con gli extra già messi nel cesto. */
+type Choice = ReturnType<typeof coupleChoice> & { extras?: string[] }
 
 export default function App() {
   const [l, setL] = useLang(ui.metaTitle, ui.metaDesc)
@@ -41,7 +44,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [active, setActive] = useState("")
-  const [sheet, setSheet] = useState<null | { i: number; from: Rect }>(null)
+  const [sheet, setSheet] = useState<null | { i: number; from: Rect; extras?: string[] }>(null)
   const cardEl = useRef<HTMLElement | null>(null)
   const heroImg = useRef<HTMLDivElement>(null)
   const heroEnd = useRef<HTMLDivElement>(null)
@@ -140,6 +143,13 @@ export default function App() {
     return { left: r.left, top: r.top, width: r.width, height: r.height }
   }
 
+  /** Apre la scheda di un tour a partire dalla sua foto; chiudendosi ci ritorna. */
+  const openTour = (id: string, el: HTMLElement, extras?: string[]) => {
+    cardEl.current = el
+    const from = rectOf(el)
+    if (from) setSheet({ i: COUPLE_TOURS.findIndex((x) => x.id === id), from, extras })
+  }
+
   const wa = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t("waHello"))
 
   return (
@@ -177,23 +187,11 @@ export default function App() {
           <div className="wrap">
             <div className="sec-head" data-rv="">
               <h2 id="couples-title">{t("couplesTitle")}</h2>
-              <p>{t("couplesText")}</p>
+              <p>{t("couplesShort")}</p>
             </div>
-            <div data-rv="">
-              <Coverflow
-                tours={COUPLE_TOURS}
-                lang={l}
-                reduced={reduced}
-                hidden={sheet ? sheet.i : -1}
-                paused={!!sheet || !!booking}
-                onOpen={(i, el) => {
-                  cardEl.current = el
-                  const r = rectOf(el)
-                  if (r) setSheet({ i, from: r })
-                }}
-              />
-              <p className="cf-hint">{t("dragHint")}</p>
-            </div>
+          </div>
+          <Tovaglia lang={l} onOpen={openTour} onBook={(id, extras) => setBooking({ ...coupleChoice(id), extras })} />
+          <div className="wrap">
             <div className="pp-links">
             <a className="pp-link" href={import.meta.env.BASE_URL + "proposta.html"}>
               <span>
@@ -212,6 +210,15 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <Giorno lang={l} reduced={reduced} paused={!!sheet || !!booking} onOpen={openTour} onBook={(id) => setBooking(coupleChoice(id))} />
+        <Sicilia
+          lang={l}
+          reduced={reduced}
+          paused={!!sheet || !!booking}
+          onBook={(kind, id) => setBooking({ kind, id })}
+          onTour={(id) => setBooking(coupleChoice(id))}
+        />
 
         <section className="band private" id="privati" aria-labelledby="private-title">
           <div className="wrap private-in">
@@ -398,12 +405,12 @@ export default function App() {
           reduced={reduced}
           getRect={() => rectOf(cardEl.current)}
           onClosed={() => setSheet(null)}
-          onBook={() => setBooking(coupleChoice(COUPLE_TOURS[sheet.i].id))}
+          onBook={() => setBooking({ ...coupleChoice(COUPLE_TOURS[sheet.i].id), extras: sheet.extras })}
           booking={!!booking}
         />
       )}
 
-      {booking && <Booking lang={l} initial={booking} onClose={close} />}
+      {booking && <Booking lang={l} initial={booking} startExtras={booking.extras} onClose={close} />}
     </>
   )
 }

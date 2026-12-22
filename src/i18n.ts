@@ -16,6 +16,7 @@ export const ui = {
   },
   tagline: { it: "Guide naturalistiche in Sicilia", en: "Nature guides in Sicily", de: "Naturführer auf Sizilien" },
   navCouples: { it: "Tour di coppia", en: "Couple tours", de: "Touren für Paare" },
+  navSicily: { it: "Sicilia", en: "Sicily", de: "Sizilien" },
   navPrivate: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
   navAbout: { it: "Chi siamo", en: "About us", de: "Über uns" },
   navGroups: { it: "Uscite di gruppo", en: "Group hikes", de: "Gruppenwanderungen" },
@@ -61,6 +62,11 @@ export const ui = {
   },
 
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
+  couplesShort: {
+    it: "Cinque tour di 3-4 ore, solo per voi due e sempre con Anna e Andre. Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine.",
+    en: "Five tours of 3-4 hours, just for the two of you and always with both Anna and Andre. We make the food ourselves, vegetarian, vegan or gluten-free too.",
+    de: "Fünf Touren von 3-4 Stunden, nur für euch zwei und immer mit Anna und Andre. Das Essen machen wir selbst, auch vegetarisch, vegan oder glutenfrei.",
+  },
   couplesText: {
     it: "Ogni tour dura 3-4 ore ed è solo per voi due, con Anna e Andre sempre insieme: la competenza di due guide, l'energia di due amici. Il cibo lo prepariamo noi, con prodotti siciliani; menù vegetariano, vegano o senza glutine inclusi.",
     en: "Each tour lasts 3-4 hours and is just for the two of you, always with both Anna and Andre: the know-how of two guides, the energy of two friends. We prepare the food ourselves with Sicilian produce; vegetarian, vegan or gluten-free menus included.",
@@ -188,6 +194,53 @@ export const PHRASES: Record<Lang, string[]> = {
   en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
   de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
 }
+
+/** La tovaglia (src/components/tovaglia). names = nomi corti sotto gli oggetti. */
+export const tv = {
+  empty: { it: "Toccate un oggetto o trascinatelo nel cesto", en: "Tap an object or drag it into the basket", de: "Tippt etwas an oder zieht es in den Korb" },
+  needTour: { it: "Buona idea. Ora scegliete il tour", en: "Lovely. Now choose your tour", de: "Schöne Idee. Jetzt fehlt noch die Tour" },
+  how: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
+  write: { it: "Raccontateci", en: "Tell us", de: "Erzählt uns" },
+  names: {
+    "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgenrot" },
+    "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abendrot" },
+    "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
+    "avventura-acqua": { it: "In acqua", en: "On water", de: "Am Wasser" },
+    "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
+    kodak: { it: "Foto", en: "Photos", de: "Fotos" },
+    vini: { it: "Vini", en: "Wines", de: "Weine" },
+    "kit-proposta": { it: "Brindisi", en: "A toast", de: "Anstoßen" },
+  } satisfies Record<string, T>,
+}
+
+/** La giornata sull'Etna (src/components/Giorno.tsx). */
+export const gi = {
+  title: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
+  text: { it: "Scorrete, o trascinate il sole: a ogni ora l'Etna è un'altra, e c'è un tour per viverla.", en: "Scroll, or drag the sun: Etna changes with every hour, and there's a tour for each.", de: "Scrollt oder zieht die Sonne: Zu jeder Stunde ist der Ätna ein anderer, und für jede gibt es eine Tour." },
+  sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
+  night: { it: "La notte la inventate voi", en: "The night is yours to invent", de: "Die Nacht erfindet ihr" },
+  note: { it: "Modello immaginario, non una mappa dei percorsi.", en: "An imaginary model, not a map of our routes.", de: "Ein Fantasiemodell, keine Wanderkarte." },
+} satisfies Record<string, T>
+
+/** Il resto della Sicilia (src/components/Sicilia.tsx). I luoghi stanno in src/luoghi.ts. */
+export const si = {
+  title: { it: "E poi c'è tutta la Sicilia", en: "And then there's all of Sicily", de: "Und dann ist da noch ganz Sizilien" },
+  text: { it: "Canyon, città perdute, riserve sul mare. Scegliete un posto e ci andiamo insieme.", en: "Canyons, lost towns, reserves by the sea. Pick a place and we'll go there together.", de: "Schluchten, verlassene Städte, Naturreservate am Meer. Wählt einen Ort, und wir gehen zusammen hin." },
+  pick: { it: "Toccate un punto dorato o un nome", en: "Tap a golden dot or a name", de: "Tippt auf einen goldenen Punkt oder einen Namen" },
+  whole: { it: "Tutta l'isola", en: "The whole island", de: "Die ganze Insel" },
+  other: { it: "Un altro posto", en: "Somewhere else", de: "Ein anderer Ort" },
+  couple: { it: "In coppia, con Anna e Andre", en: "For two, with Anna and Andre", de: "Zu zweit, mit Anna und Andre" },
+  coupleSub: { it: "Il cibo lo prepariamo noi", en: "We make the food", de: "Das Essen machen wir" },
+  private: { it: "Con una guida", en: "With one guide", de: "Mit einem Guide" },
+  privateSub: { it: "Solo la camminata", en: "Just the hike", de: "Nur die Wanderung" },
+  trial: { it: "prezzo di prova", en: "trial price", de: "Testpreis" },
+  toDay: { it: "Rivivete la giornata sull'Etna", en: "Back to the day on Etna", de: "Zurück zum Tag am Ätna" },
+  etnaText: { it: "Crateri, boschi e lava. Qui l'alba, il picnic e il tramonto li abbiamo già preparati per voi.", en: "Craters, woods and lava. Sunrise, picnic and sunset are all ready for you here.", de: "Krater, Wälder und Lava. Sonnenaufgang, Picknick und Sonnenuntergang haben wir hier schon vorbereitet." },
+  aciText: { it: "I faraglioni neri nati dallo stesso fuoco dell'Etna. Li guardiamo dall'acqua, sul SUP.", en: "Black sea stacks born of the same fire as Etna. We see them from the water, on a paddleboard.", de: "Schwarze Felsnadeln, aus demselben Feuer wie der Ätna. Wir sehen sie vom Wasser aus, auf dem SUP." },
+  groupCouple: { it: "Resto della Sicilia, in coppia", en: "Rest of Sicily, for couples", de: "Übriges Sizilien, für Paare" },
+  groupPrivate: { it: "Resto della Sicilia, con una guida", en: "Rest of Sicily, with one guide", de: "Übriges Sizilien, mit einem Guide" },
+  credit: { it: "Rilievo: Terrain Tiles (SRTM, GMTED2010, ETOPO1). Altezze esagerate.", en: "Relief: Terrain Tiles (SRTM, GMTED2010, ETOPO1). Heights exaggerated.", de: "Relief: Terrain Tiles (SRTM, GMTED2010, ETOPO1). Höhen überzeichnet." },
+} satisfies Record<string, T>
 
 /** Testi della pagina "Proposta sull'Etna" (src/Proposta.tsx). Qui si parla a una persona sola: "tu". */
 export const pp = {

@@ -1,0 +1,32 @@
+// Quando accendere una scena 3D: si scarica poco prima di comparire e si disegna solo mentre si vede.
+import { useEffect, useState, type RefObject } from "react"
+
+/** vicina = è ora di scaricare la scena; visibile = è ora di disegnarla. */
+export function useVicinanza(el: RefObject<HTMLElement>) {
+  const [vicina, setVicina] = useState(false)
+  const [visibile, setVisibile] = useState(false)
+  useEffect(() => {
+    const a = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setVicina(true), { rootMargin: "1200px 0px" })
+    const b = new IntersectionObserver((e) => setVisibile(e[e.length - 1].isIntersecting))
+    a.observe(el.current!)
+    b.observe(el.current!)
+    return () => {
+      a.disconnect()
+      b.disconnect()
+    }
+  }, [el])
+  return { vicina, visibile }
+}
+
+/** Se per un po' i fotogrammi sono lenti, abbassa la nitidezza della scena. */
+export function regolatore(scena: { qualita: number }, rimisura: () => void) {
+  let ultimo = 0, lenti = 0
+  return (adesso: number) => {
+    lenti = ultimo && adesso - ultimo > 30 ? lenti + 1 : Math.max(0, lenti - 1)
+    ultimo = adesso
+    if (lenti < 24 || scena.qualita <= 0.5) return
+    scena.qualita *= 0.8
+    lenti = 0
+    rimisura()
+  }
+}

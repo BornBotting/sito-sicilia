@@ -7,6 +7,7 @@ import { springStep } from "../motion"
 
 export const SECTIONS = [
   { id: "coppie", label: ui.navCouples, short: ui.navCouplesShort },
+  { id: "sicilia", label: ui.navSicily, short: ui.navSicily },
   { id: "privati", label: ui.navPrivate, short: ui.navPrivateShort },
   { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
   { id: "gruppi", label: ui.navGroups, short: ui.navGroupsShort },

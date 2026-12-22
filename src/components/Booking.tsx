@@ -2,11 +2,17 @@
 // Non salva nulla su un server: compone un messaggio già scritto e apre WhatsApp (o l'email).
 import { useEffect, useMemo, useRef, useState } from "react"
 import { EMAIL, WHATSAPP } from "../config"
-import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS } from "../data"
-import { bk, LANGS, LOCALE, tr, ui, type Lang } from "../i18n"
+import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS, type CoupleTour } from "../data"
+import { bk, LANGS, LOCALE, si, tr, ui, type Lang } from "../i18n"
+import { LUOGHI, PREZZI_DI_PROVA } from "../luoghi"
 import { useBackClose } from "../history"
 import { sunPlan } from "../sun"
 import { Icon } from "./Icon"
+
+/** Quello che il modulo sa prenotare: i tour e i luoghi del resto della Sicilia. */
+type Voce = Pick<CoupleTour, "id" | "name" | "price" | "custom" | "variants" | "fromDay" | "sun">
+const IN_COPPIA: Voce[] = [...COUPLE_TOURS, ...LUOGHI.map((p) => ({ id: p.id, name: p.name, price: p.coppia }))]
+const CON_UNA_GUIDA: Voce[] = [...PRIVATE_TOURS.map((t) => ({ ...t, price: PRIVATE_PRICE })), ...LUOGHI.map((p) => ({ id: p.id, name: p.name, price: p.privato }))]
 
 type Choice = { id: string; kind: "couple" | "private" }
 
@@ -51,8 +57,8 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
   const minDate = useMemo(tomorrow, [])
 
   const [kind, id] = choice.split(":") as ["couple" | "private", string]
-  const couple = kind === "couple" ? COUPLE_TOURS.find((t) => t.id === id) : undefined
-  const priv = kind === "private" ? PRIVATE_TOURS.find((t) => t.id === id) : undefined
+  const couple = kind === "couple" ? IN_COPPIA.find((t) => t.id === id) : undefined
+  const priv = kind === "private" ? CON_UNA_GUIDA.find((t) => t.id === id) : undefined
   const tourName = couple ? tr(couple.name, l) : priv ? tr(priv.name, l) + " · " + tr(ui.privateTitle, l) : ""
   const paidExtras = EXTRAS.filter((e) => e.price > 0)
 
@@ -87,8 +93,9 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
   const valid = dateOk && date2Ok && nameOk
 
   const extrasTotal = couple && !couple.custom ? paidExtras.filter((e) => extras.includes(e.id)).reduce((s, e) => s + e.price, 0) : 0
-  const base = couple ? couple.price : priv ? PRIVATE_PRICE : null
+  const base = (couple ?? priv)?.price ?? null
   const total = base === null ? null : base + extrasTotal
+  const diProva = PREZZI_DI_PROVA && LUOGHI.some((p) => p.id === id) ? " (" + tr(si.trial, l) + ")" : ""
 
   const message = () => {
     const L = (k: keyof typeof bk) => tr(bk[k] as never, l)
@@ -104,7 +111,7 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
     const ex = paidExtras.filter((e) => extras.includes(e.id))
     if (couple && !couple.custom && ex.length) lines.push(L("extras") + ": " + ex.map((e) => tr(e.name, l) + " (+" + euro(e.price, l) + ")").join(", "))
     if (couple && diet.trim()) lines.push(L("diet") + ": " + diet.trim())
-    if (total !== null) lines.push(L("total") + ": " + euro(total, l))
+    if (total !== null) lines.push(L("total") + diProva + ": " + euro(total, l))
     lines.push("", L("name") + ": " + name.trim())
     if (phone.trim()) lines.push(L("phone") + ": " + phone.trim())
     if (secret && quiet.trim()) lines.push(L("quiet") + ": " + quiet.trim())
@@ -165,6 +172,15 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
                       </option>
                     ))}
                   </optgroup>
+                  {!secret &&
+                    (["couple", "private"] as const).map((k) => (
+                      <optgroup key={k} label={tr(k === "couple" ? si.groupCouple : si.groupPrivate, l)}>
+                        {LUOGHI.map((p) => {
+                          const prezzo = k === "couple" ? p.coppia : p.privato
+                          return <option key={p.id} value={k + ":" + p.id}>{tr(p.name, l) + " · " + (prezzo === null ? tr(ui.onRequest, l) : euro(prezzo, l))}</option>
+                        })}
+                      </optgroup>
+                    ))}
                   {!secret && (
                     <optgroup label={tr(ui.privateTitle, l)}>
                       {PRIVATE_TOURS.map((t) => (
@@ -305,7 +321,7 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
 
             <div className="bk-foot">
               <div className="bk-total">
-                <span>{tr(bk.total, l)}</span>
+                <span>{tr(bk.total, l) + diProva}</span>
                 <b>{total === null ? tr(ui.onRequest, l) : euro(total, l)}</b>
               </div>
               <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener" onClick={send}>

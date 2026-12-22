@@ -1,0 +1,203 @@
+// La tovaglia: i tour di coppia e gli extra sono oggetti da mettere nel cesto,
+// toccandoli o trascinandoli. Il modulo di prenotazione si apre già compilato.
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { COUPLE_TOURS, EXTRAS } from "../../data"
+import { tr, tv, ui, type Lang } from "../../i18n"
+import { euro } from "../Booking"
+import { Foto } from "../Foto"
+import foglie from "./ombra-foglie.webp"
+import { CestoDavanti, CestoDietro, Luce, Oggetto } from "./oggetti"
+
+/** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. */
+const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
+  "alba-etna": { tel: [18, 15, 31], pc: [11, 27, 15], rot: -7 },
+  "tramonto-etna": { tel: [50, 11, 30], pc: [30, 20, 14.5], rot: 5 },
+  "picnic-boschi": { tel: [82, 16, 32], pc: [70, 20, 15.5], rot: 6 },
+  "avventura-acqua": { tel: [17, 51, 32], pc: [89, 28, 16], rot: -12 },
+  "tailor-made": { tel: [50, 46, 27], pc: [50, 17, 13], rot: 4 },
+  "kit-proposta": { tel: [83, 50, 28], pc: [80, 72, 12.5], rot: -4 },
+  kodak: { tel: [14, 84, 22], pc: [13, 75, 12], rot: 8 },
+  vini: { tel: [87, 83, 23], pc: [93, 74, 11.5], rot: 10 },
+}
+const TOUR = COUPLE_TOURS.map((t) => t.id)
+const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
+const EXTRA = Object.keys(POSTI).filter((id) => !TOUR.includes(id))
+/** Quanto si può sbagliare la mira lasciando un oggetto vicino al cesto, in px. */
+const MARGINE = 30
+
+export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id: string, foto: HTMLElement, extra: string[]) => void; onBook: (id: string, extra: string[]) => void }) {
+  const [scelto, setScelto] = useState<string | null>(null)
+  const [extra, setExtra] = useState<string[]>([])
+  const [salta, setSalta] = useState(0)
+  const [preso, setPreso] = useState<string | null>(null)
+  const campo = useRef<HTMLDivElement>(null)
+  const cesto = useRef<HTMLDivElement>(null)
+  const foto = useRef<HTMLButtonElement>(null)
+
+  const dentro = (id: string) => scelto === id || extra.includes(id)
+  const metti = (id: string) => {
+    setSalta((n) => n + 1)
+    if (TOUR.includes(id)) {
+      setScelto(id)
+      // Nel "su misura" gli extra si raccontano a parole: il modulo non li elenca.
+      if (tour(id).custom) setExtra([])
+    } else {
+      if (scelto && tour(scelto).custom) setScelto(null)
+      setExtra((x) => (x.includes(id) ? x : [...x, id]))
+    }
+  }
+  const togli = (id: string) => (id === scelto ? setScelto(null) : setExtra((x) => x.filter((y) => y !== id)))
+  const agire = useRef({ metti, togli })
+  agire.current = { metti, togli }
+  /** true subito dopo un trascinamento: il "click" che segue non deve contare. */
+  const fatto = useRef(false)
+
+  // Trascinamento: col mouse subito; col dito dopo una breve pressione, così scorrere la pagina resta facile.
+  useEffect(() => {
+    const c = campo.current!
+    let el: HTMLElement | null = null
+    let id = "", x0 = 0, y0 = 0, attivo = false, mosso = false, timer = 0, dito = false
+    const sopraCesto = (e: PointerEvent) => {
+      const r = cesto.current!.getBoundingClientRect()
+      return e.clientY > r.top - MARGINE && e.clientX > r.left - MARGINE && e.clientX < r.right + MARGINE
+    }
+    const prendi = () => {
+      if (!el) return
+      attivo = true
+      setPreso(id)
+      if (dito) navigator.vibrate?.(12)
+    }
+    const lascia = (e?: PointerEvent) => {
+      clearTimeout(timer)
+      if (el) {
+        el.style.removeProperty("--dx")
+        el.style.removeProperty("--dy")
+        if (attivo && mosso && e) {
+          fatto.current = true
+          setTimeout(() => (fatto.current = false), 60)
+          if (sopraCesto(e)) agire.current.metti(id)
+          else agire.current.togli(id)
+        }
+      }
+      cesto.current?.classList.remove("tv-sopra")
+      el = null
+      attivo = false
+      setPreso(null)
+    }
+    const giu = (e: PointerEvent) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>(".tv-ogg")
+      if (!b || e.button) return
+      el = b
+      id = b.dataset.id!
+      x0 = e.clientX
+      y0 = e.clientY
+      attivo = mosso = false
+      dito = e.pointerType !== "mouse"
+      if (dito) timer = window.setTimeout(prendi, 170)
+    }
+    const muovi = (e: PointerEvent) => {
+      if (!el) return
+      const dx = e.clientX - x0, dy = e.clientY - y0
+      if (Math.hypot(dx, dy) > 6) {
+        mosso = true
+        if (!attivo) {
+          // Un dito che parte di lato vuole trascinare, uno che parte in verticale vuole scorrere.
+          if (dito && Math.abs(dx) <= Math.abs(dy) * 1.3) return lascia()
+          clearTimeout(timer)
+          prendi()
+        }
+      }
+      if (!attivo) return
+      el.style.setProperty("--dx", dx + "px")
+      el.style.setProperty("--dy", dy + "px")
+      cesto.current!.classList.toggle("tv-sopra", sopraCesto(e))
+    }
+    const su = (e: PointerEvent) => lascia(e)
+    const annulla = () => lascia()
+    const fermaScroll = (e: TouchEvent) => {
+      if (attivo) e.preventDefault()
+    }
+    const menu = (e: Event) => {
+      if ((e.target as HTMLElement).closest(".tv-ogg")) e.preventDefault()
+    }
+    c.addEventListener("pointerdown", giu)
+    c.addEventListener("contextmenu", menu)
+    c.addEventListener("touchmove", fermaScroll, { passive: false })
+    window.addEventListener("pointermove", muovi)
+    window.addEventListener("pointerup", su)
+    window.addEventListener("pointercancel", annulla)
+    return () => {
+      clearTimeout(timer)
+      c.removeEventListener("pointerdown", giu)
+      c.removeEventListener("contextmenu", menu)
+      c.removeEventListener("touchmove", fermaScroll)
+      window.removeEventListener("pointermove", muovi)
+      window.removeEventListener("pointerup", su)
+      window.removeEventListener("pointercancel", annulla)
+    }
+  }, [])
+
+  const t = scelto ? tour(scelto) : null
+  const somma = EXTRAS.filter((e) => extra.includes(e.id)).reduce((n, e) => n + e.price, 0)
+  // Dove finisce ogni oggetto dentro il cesto: il tour al centro, gli extra ai lati.
+  const nelCesto = (id: string) => {
+    if (id === scelto) return { "--cx": 0, "--giro": "4deg" }
+    const k = EXTRA.indexOf(id)
+    return { "--cx": [-0.17, -0.3, 0.3][k], "--giro": ["-6deg", "-14deg", "12deg"][k] }
+  }
+
+  return (
+    <div className="tv" ref={campo}>
+      <Luce />
+      <img className="tv-foglie" src={foglie} alt="" />
+      <div className="tv-campo">
+        <div className="tv-cesto tv-dietro" key={"d" + salta}><CestoDietro /></div>
+        {Object.entries(POSTI).map(([id, p]) => {
+          const ex = EXTRAS.find((e) => e.id === id)
+          return (
+            <button
+              key={id}
+              type="button"
+              data-id={id}
+              aria-pressed={dentro(id)}
+              className={"tv-ogg" + (dentro(id) ? " tv-dentro" : "") + (preso === id ? " tv-preso" : "") + (ex ? " tv-extra" : "")}
+              style={{ "--tx": p.tel[0], "--ty": p.tel[1], "--tl": p.tel[2], "--px": p.pc[0], "--py": p.pc[1], "--pl": p.pc[2], "--rot": p.rot + "deg", ...(dentro(id) ? nelCesto(id) : {}) } as CSSProperties}
+              onClick={() => {
+                if (fatto.current) return
+                if (dentro(id)) togli(id)
+                else metti(id)
+              }}
+              aria-label={ex ? tr(ex.name, l) + ", " + euro(ex.price, l) : tr(tour(id).name, l)}
+            >
+              <Oggetto id={id} />
+              <span>
+                {tr(tv.names[id as keyof typeof tv.names], l)}
+                {ex && <i> +{euro(ex.price, l)}</i>}
+              </span>
+            </button>
+          )
+        })}
+        <div className="tv-cesto" ref={cesto}><CestoDavanti key={salta} /></div>
+      </div>
+      <div className="tv-conto" aria-live="polite" data-pieno={t ? "" : undefined}>
+        {t ? (
+          <>
+            <button type="button" className="tv-foto" ref={foto} onClick={() => onOpen(t.id, foto.current!, extra)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+              <Foto src={t.img} sizes="80px" alt="" style={{ objectPosition: t.focus }} />
+            </button>
+            <p>
+              <b>{tr(t.name, l)}</b>
+              {extra.length > 0 && <span>+ {extra.map((e) => tr(tv.names[e as keyof typeof tv.names], l).toLocaleLowerCase()).join(", ")}</span>}
+              <button type="button" className="tv-link" onClick={() => onOpen(t.id, foto.current!, extra)}>{tr(tv.how, l)}</button>
+            </p>
+            <button type="button" className="btn btn-lava" onClick={() => onBook(t.id, extra)}>
+              {t.price === null ? tr(tv.write, l) : tr(ui.navBook, l) + " · " + euro(t.price + somma, l)}
+            </button>
+          </>
+        ) : (
+          <p className="tv-vuoto">{tr(extra.length ? tv.needTour : tv.empty, l)}</p>
+        )}
+      </div>
+    </div>
+  )
+}
