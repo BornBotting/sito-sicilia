@@ -6,10 +6,10 @@ const stack: Entry[] = []
 const depth = () => (history.state?.overlay as number | undefined) ?? 0
 
 // Pagina ricaricata con una scheda aperta: la scheda non c'è più, quindi si riparte da zero.
-if (depth()) history.replaceState(null, "")
+if (typeof window !== "undefined" && depth()) history.replaceState(null, "")
 
 // Ogni finestra aperta aggiunge un passo alla cronologia, numerato: tornando indietro si chiudono quelle in più.
-window.addEventListener("popstate", () => {
+if (typeof window !== "undefined") window.addEventListener("popstate", () => {
   while (stack.length > depth()) stack.pop()!.close()
 })
 

@@ -236,6 +236,44 @@ export const pp = {
   },
 } satisfies Record<string, T>
 
+/** Testi delle pagine dei singoli tour (src/Tour.tsx). */
+export const tp = {
+  metaFor: { it: "Tour privato per coppie in Sicilia", en: "Private tour for couples in Sicily", de: "Private Tour für Paare auf Sizilien" },
+  book: { it: "Prenotate questo tour", en: "Book this tour", de: "Diese Tour buchen" },
+  steps: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
+  stepsCustom: { it: "Come nasce il vostro tour", en: "How your tour takes shape", de: "So entsteht eure Tour" },
+  bring: { it: "Cosa portare", en: "What to bring", de: "Was ihr mitbringt" },
+  late: { it: "Meno di 72 ore prima: tratteniamo il 50% del prezzo.", en: "Less than 72 hours before: we keep 50% of the price.", de: "Weniger als 72 Stunden vorher: Wir behalten 50 % des Preises ein." },
+  others: { it: "Gli altri tour di coppia", en: "Our other tours for couples", de: "Unsere anderen Touren für Paare" },
+  gift: { it: "Regalatelo a qualcuno", en: "Give it as a gift", de: "Als Geschenk" },
+  home: { it: "Torna al sito", en: "Back to the site", de: "Zurück zur Website" },
+  full: { it: "Il tour passo per passo", en: "The tour step by step", de: "Die Tour Schritt für Schritt" },
+} satisfies Record<string, T>
+
+/** Testi della pagina "Buono regalo" (src/Regalo.tsx). Qui si parla a una persona sola: "tu". */
+export const gf = {
+  metaTitle: { it: "Buono regalo · Anna e Andre", en: "Gift voucher · Anna e Andre", de: "Gutschein · Anna e Andre" },
+  metaDesc: { it: "Regala un tour di coppia in Sicilia con Anna e Andre: Etna, boschi o mare, con il cibo preparato da loro.", en: "Give a tour for two in Sicily with Anna and Andre: Etna, woods or sea, with food they make themselves.", de: "Verschenke eine Tour für zwei auf Sizilien mit Anna und Andre: Ätna, Wald oder Meer, mit selbst zubereitetem Essen." },
+  linkTitle: { it: "Un regalo per due?", en: "A gift for two?", de: "Ein Geschenk für zwei?" },
+  linkText: { it: "Regala uno dei nostri tour, con la tua dedica.", en: "Give one of our tours, with your own message.", de: "Verschenke eine unserer Touren, mit deiner Widmung." },
+  title1: { it: "Regala un'avventura", en: "Give an adventure", de: "Verschenke ein Abenteuer" },
+  title2: { it: "da ricordare.", en: "to remember.", de: "zum Erinnern." },
+  lead: { it: "Scegli il tour e scrivi la dedica: il buono prende forma mentre scrivi. La data la decidono loro, insieme a noi.", en: "Pick the tour and write your message: the voucher takes shape as you type. They choose the date later, with us.", de: "Wähle die Tour und schreib deine Widmung: Der Gutschein entsteht beim Tippen. Den Termin suchen die beiden später mit uns aus." },
+  kind: { it: "Buono regalo", en: "Gift voucher", de: "Gutschein" },
+  forTwo: { it: "Tour privato per due con Anna e Andre", en: "Private tour for two with Anna and Andre", de: "Private Tour für zwei mit Anna und Andre" },
+  to: { it: "Per", en: "To", de: "Für" },
+  toPh: { it: "Es. Giulia e Marco", en: "E.g. Julia and Mark", de: "Z. B. Julia und Markus" },
+  from: { it: "Da", en: "From", de: "Von" },
+  note: { it: "Dedica", en: "Message", de: "Widmung" },
+  notePh: { it: "Es. Buon anniversario! Godetevi il tramonto.", en: "E.g. Happy anniversary! Enjoy the sunset.", de: "Z. B. Alles Gute zum Jahrestag! Genießt den Sonnenuntergang." },
+  err: { it: "Scrivi per chi è il buono e da parte di chi.", en: "Tell us who the voucher is for and who it's from.", de: "Schreib, für wen der Gutschein ist und von wem." },
+  preview: { it: "Anteprima del buono", en: "Voucher preview", de: "Vorschau des Gutscheins" },
+  send: { it: "Richiedi il buono su WhatsApp", en: "Request the voucher on WhatsApp", de: "Gutschein per WhatsApp anfragen" },
+  after: { it: "Nessun pagamento ora. Ti rispondiamo noi con pagamento, validità e consegna del buono.", en: "No payment now. We'll reply with payment, validity and how you'll get the voucher.", de: "Jetzt keine Zahlung. Wir melden uns mit Zahlung, Gültigkeit und Zustellung des Gutscheins." },
+  home: { it: "Torna al sito", en: "Back to the site", de: "Zurück zur Website" },
+  msg: { it: "Ciao Anna e Andre! Vorrei un buono regalo per un vostro tour.", en: "Hi Anna and Andre! I'd like a gift voucher for one of your tours.", de: "Hallo Anna und Andre! Ich hätte gern einen Gutschein für eine eurer Touren." },
+} satisfies Record<string, T>
+
 /** Testi del modulo di prenotazione. */
 export const bk = {
   title: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
