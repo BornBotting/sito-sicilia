@@ -8,6 +8,9 @@ export const WHATSAPP_SHOWN = "+39 392 430 2118"
 /** Email per le richieste. TODO: sostituire con l'email professionale quando sarà pronta. */
 export const EMAIL = "rheinekenzz@gmail.com"
 
+/** Indirizzo del sito, con la barra finale: serve per anteprime dei link e Google. Da cambiare con il dominio nuovo. */
+export const SITE = "https://bornbotting.github.io/sito-sicilia/"
+
 export const INSTAGRAM = "https://www.instagram.com/annaeandre._/"
 /** Canale WhatsApp delle escursioni di gruppo. Vuoto = il pulsante non compare. */
 export const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb8id3q3gvWTJSlTUn1j"

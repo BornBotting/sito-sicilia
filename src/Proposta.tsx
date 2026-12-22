@@ -4,8 +4,8 @@ import { useCallback, useState } from "react"
 import { Booking, coupleChoice, euro } from "./components/Booking"
 import { Foto } from "./components/Foto"
 import { Icon } from "./components/Icon"
-import { Langs } from "./components/Nav"
-import { PIVA, WHATSAPP } from "./config"
+import { homeHref, PageEnd, PageTop } from "./components/Page"
+import { WHATSAPP } from "./config"
 import { COUPLE_TOURS, EXTRAS } from "./data"
 import { pp, tr, ui } from "./i18n"
 import { useLang } from "./lang"
@@ -25,16 +25,7 @@ export default function Proposta() {
 
   return (
     <>
-      <header className="pp-top">
-        <div className="wrap pp-bar">
-          <a href={BASE} className="brand" aria-label="Anna e Andre">
-            <img className="brand-logo" src={BASE + "logo/anna-e-andre-bianco.svg"} alt="" width={36} height={46} />
-            <b>Anna e Andre</b>
-            <span>{tr(ui.tagline, l)}</span>
-          </a>
-          <Langs lang={l} setLang={setL} className="langs" />
-        </div>
-      </header>
+      <PageTop lang={l} setLang={setL} />
 
       <main>
         <section className="pp-hero">
@@ -129,23 +120,13 @@ export default function Proposta() {
         </section>
       </main>
 
-      <footer className="band foot">
-        <div className="wrap">
-          <h2>{t("endTitle")}</h2>
-          <p>{t("endText")}</p>
-          <div className="row-links">
-            <a className="btn btn-wa" href={wa} target="_blank" rel="noopener">
-              <Icon name="whatsapp" />
-              {t("ctaWa")}
-            </a>
-            <a className="btn btn-light" href={BASE}>{t("back")}</a>
-          </div>
-          <p className="legal pp-legal">
-            © {new Date().getFullYear()} Anna e Andre · {tr(ui.tagline, l)}
-            {PIVA && " · " + tr(ui.vat, l) + " " + PIVA}
-          </p>
-        </div>
-      </footer>
+      <PageEnd lang={l} title={t("endTitle")} text={t("endText")}>
+        <a className="btn btn-wa" href={wa} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />
+          {t("ctaWa")}
+        </a>
+        <a className="btn btn-light" href={homeHref(l)}>{t("back")}</a>
+      </PageEnd>
 
       {place && <Booking lang={l} initial={coupleChoice(place)} secret onClose={close} />}
     </>

@@ -13,7 +13,7 @@ import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
 import { COUPLE_TOURS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
-import { LOCALE, PHRASES, pp, tr, ui } from "./i18n"
+import { gf, LOCALE, PHRASES, pp, tr, ui } from "./i18n"
 import { useLang } from "./lang"
 import { useReducedMotion } from "./motion"
 
@@ -194,6 +194,7 @@ export default function App() {
               />
               <p className="cf-hint">{t("dragHint")}</p>
             </div>
+            <div className="pp-links">
             <a className="pp-link" href={import.meta.env.BASE_URL + "proposta.html"}>
               <span>
                 <b>{tr(pp.linkTitle, l)}</b>
@@ -201,6 +202,14 @@ export default function App() {
               </span>
               <Icon name="arrow" />
             </a>
+            <a className="pp-link" href={import.meta.env.BASE_URL + "regalo.html"}>
+              <span>
+                <b>{tr(gf.linkTitle, l)}</b>
+                {tr(gf.linkText, l)}
+              </span>
+              <Icon name="arrow" />
+            </a>
+            </div>
           </div>
         </section>
 

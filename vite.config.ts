@@ -1,11 +1,12 @@
 import { fileURLToPath, URL } from "node:url"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { pagineTour } from "./scripts/pagine"
 
 export default defineConfig({
   base: "./",
-  plugins: [react()],
-  // Due pagine: il sito e la proposta di matrimonio.
-  build: { rollupOptions: { input: ["index.html", "proposta.html"] } },
+  plugins: [react(), pagineTour()],
+  // tour.html è il modello delle pagine dei tour, create da scripts/pagine.ts.
+  build: { rollupOptions: { input: ["index.html", "proposta.html", "regalo.html", "tour.html"] } },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 })
