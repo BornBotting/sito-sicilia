@@ -13,9 +13,9 @@ const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
   "alba-etna": { tel: [15, 12, 23], pc: [11, 25, 12], rot: -7 },
   "tramonto-etna": { tel: [50, 12, 23], pc: [30, 20, 12], rot: 5 },
   "picnic-boschi": { tel: [84, 12, 24], pc: [70, 20, 12.5], rot: 6 },
-  "avventura-acqua": { tel: [15, 43, 24], pc: [89, 25, 12.5], rot: -12 },
-  "tailor-made": { tel: [50, 41, 21], pc: [50, 17, 11], rot: 4 },
-  "kit-proposta": { tel: [82, 43, 23], pc: [79, 70, 11], rot: -4 },
+  "avventura-acqua": { tel: [15, 40, 23], pc: [89, 25, 12.5], rot: -12 },
+  "tailor-made": { tel: [50, 37, 19], pc: [50, 17, 11], rot: 4 },
+  "kit-proposta": { tel: [82, 40, 22], pc: [79, 70, 11], rot: -4 },
   kodak: { tel: [13, 75, 19], pc: [13, 72, 10.5], rot: 8 },
   vini: { tel: [88, 75, 20], pc: [93, 71, 10.5], rot: 10 },
 }
@@ -223,15 +223,16 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
               {t.price === null ? tr(tv.write, l) : tr(ui.navBook, l) + " · " + euro(t.price + somma, l)}
             </button>
           </>
-        ) : (
-          <p className="tv-vuoto">{tr(extra.length ? tv.needTour : tv.empty, l)}</p>
-        )}
+        ) : null}
       </div>
       {aperto && (
-        <button type="button" className="tv-chiudi" onClick={chiudi}>
+        <div className="tv-piede">
+        {!t && <p>{tr(extra.length ? tv.needTour : tv.empty, l)}</p>}
+        <button type="button" className="tv-chiudi" onClick={chiudi} aria-label={tr(tv.close, l)}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-          {tr(tv.close, l)}
+          {tr(tv.shut, l)}
         </button>
+        </div>
       )}
     </div>
   )

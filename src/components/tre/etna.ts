@@ -211,14 +211,14 @@ const FINE = /* glsl */ `
   #include <colorspace_fragment>`
 
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
-/** Inquadrature dei capitoli, da 1 a 5. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
+/** Inquadrature dei capitoli, da 1 a 5: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
   { ang: 27, r: 12.2, y: 2.3, mira: [1.4, 0.92, 0.8] }, // dal mare: Aci Trezza davanti, la Valle del Bove e la cima dietro
-  { ang: 98, r: 7.8, y: 2.5, mira: [0.1, 1.6, 0] }, // alba: da sud, la luce arriva dal mare a destra
-  { ang: 121, r: 7, y: 1.9, mira: [-0.3, 1.3, 0.6] }, // boschi e crateri spenti
-  { ang: 26, r: 11.4, y: 1.35, mira: [3.4, 0.62, 1.7] }, // Aci Trezza e i faraglioni
-  { ang: -80, r: 7, y: 2.5, mira: [-0.2, 1.6, 0] }, // tramonto: da nord, il sole scende a destra
-  { ang: 24, r: 6.6, y: 2.7, mira: [0.2, 1.8, 0.2] }, // notte: la colata nella Valle del Bove
+  { ang: 117, r: 12.8, y: 2.3, mira: [1.1, 1.1, 0.8] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
+  { ang: 38, r: 11.8, y: 3.9, mira: [1.5, 0.8, 1.1] }, // boschi
+  { ang: 25, r: 12, y: 1.9, mira: [2.2, 0.85, 1.1] }, // Aci Trezza e i faraglioni, con l'Etna intera
+  { ang: 26, r: 12.6, y: 1.8, mira: [1.2, 1.15, 0.9] }, // tramonto: il sole scende dietro il fianco
+  { ang: 25, r: 11.4, y: 2.3, mira: [1, 1.15, 0.7] }, // notte: la colata nella Valle del Bove, con la luna
 ]
 
 /** Lo stesso versante, un po' più dall'alto, quando compare il sentiero. */
@@ -258,7 +258,7 @@ export class Scena {
     s.creaTerra()
     s.creaMare()
     s.creaAlberi()
-    s.creaCase()
+    s.creaMacchia()
     s.creaFaraglioni()
     s.creaSup()
     s.creaSentiero()
@@ -328,6 +328,11 @@ export class Scena {
         // Il sole: un disco pieno con un alone
         float s = dot(d, uSole);
         c = mix(c, min(uSoleCol * .5 + vec3(.62, .58, .48), vec3(1.15)), smoothstep(.9983, .9986, s) * (1.0 - uNotte));
+        c += uSoleCol * (pow(max(s, 0.0), 22.0) * .55 + pow(max(s, 0.0), 160.0) * .5) * (1.0 - smoothstep(.12, .4, uSole.y)) * (1.0 - uNotte);
+        // La luna, di notte
+        float lu = dot(d, normalize(vec3(-.93, .3, -.33)));
+        c = mix(c, vec3(1.0, .95, .84), smoothstep(.9990, .9992, lu) * uNotte);
+        c += vec3(.5, .42, .5) * pow(max(lu, 0.0), 180.0) * .5 * uNotte;
         vec2 q = vec2(atan(d.z, d.x) * 60.0, d.y * 62.0), k = floor(q); float st = caso(k);
         c += vec3(1.0, .93, .82) * step(.965, st) * smoothstep(.17, .05, length(fract(q) - .5)) * uNotte * smoothstep(.05, .3, d.y) * (.5 + .5 * sin(uT + st * 900.0));
         ${FINE}
@@ -398,14 +403,12 @@ export class Scena {
         float bordo = (g1 - .5) * .34 + (g2 - .5) * .16;
         float a = h * .85 + bordo;
 
-        // In basso: campi, vigne a filari, agrumeti. Ogni appezzamento ha il suo colore e il suo verso.
-        vec2 w = vP.xz * 2.3 + vec2(g1, rumore(vP.zx * 2.0)) * .5, cella = floor(w), f = fract(w);
-        float s = caso(cella), giro = caso(cella + 5.0) * 3.14;
-        vec3 t = s < .3 ? vec3(.80, .60, .22) : s < .55 ? vec3(.56, .58, .20) : s < .8 ? vec3(.38, .47, .18) : vec3(.86, .69, .34);
-        float filari = sin(dot(vP.xz, vec2(cos(giro), sin(giro))) * 62.0);
-        t = mix(t, t * .72, smoothstep(.0, .5, filari) * step(.3, s) * step(s, .8) * smoothstep(9.0, 5.0, dist));
-        float siepe = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-        t = mix(vec3(.25, .33, .14), t, smoothstep(.015, .045, siepe));
+        // In basso: macchia mediterranea, erba secca, ginestre e qualche affioramento di lava
+        float m1 = rumore(vP.xz * 1.5 + 13.0) * .6 + g2 * .4, m2 = rumore(vP.zx * 3.4 + 31.0) * .65 + g3 * .35;
+        vec3 t = mix(vec3(.45, .50, .20), vec3(.74, .62, .28), taglio(.52, m1));
+        t = mix(t, vec3(.33, .42, .19), taglio(.60, m2));
+        t = mix(t, vec3(.86, .68, .20), taglio(.73, rumore(vP.xz * 5.0 + 77.0) * .7 + g3 * .3) * .8);
+        t = mix(t, vec3(.27, .20, .22), taglio(.74, rumore(vP.xz * 1.9 + 51.0) * .75 + g2 * .25));
         // Prati, poi il sottobosco
         t = mix(t, vec3(.47, .52, .20), taglio(.40, a));
         t = mix(t, mix(vec3(.27, .33, .13), vec3(.62, .30, .10), smoothstep(.45, .7, g1)), smoothstep(.15, .6, dati.g));
@@ -438,7 +441,7 @@ export class Scena {
         c = aria(c, vP);
         if (uLava > .01){
           vec2 l = colata(vP.xz + (vec2(rumore(vP.zx * 9.0), rumore(vP.xz * 9.0)) - .5) * .07);
-          float largo = mix(.045, .085, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7);
+          float largo = mix(.055, .11, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7);
           float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y);
           float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
           float bocca = smoothstep(.5, .7, dati.a);
@@ -466,7 +469,7 @@ export class Scena {
     this.s.add(new THREE.Mesh(g, m))
   }
 
-  /** Una forma ripetuta, con colore e luce propri: alberi e case. */
+  /** Una forma ripetuta, con colore e luce propri: alberi e cespugli. */
   private ripeti(g: THREE.BufferGeometry, posti: { m: THREE.Matrix4; c: THREE.Color }[], corpo: string, extra = "") {
     const im = new THREE.InstancedMesh(g, this.mat(
       `attribute vec3 aTinta; varying vec3 vP, vC, vN; varying float vY;
@@ -534,27 +537,27 @@ export class Scena {
     this.ripeti(quercia, querce, corpo, vento)
   }
 
-  /** Casolari chiari col tetto di coppi, con le finestre accese la notte. */
-  private creaCase() {
-    const falda = new THREE.Shape([new THREE.Vector2(-0.04, 0), new THREE.Vector2(0.04, 0), new THREE.Vector2(0, 0.026)])
-    const tetto = new THREE.ExtrudeGeometry(falda, { depth: 0.09, bevelEnabled: false }).translate(0, 0.045, -0.045).rotateY(Math.PI / 2)
-    const casa = this.unisci([new THREE.BoxGeometry(0.08, 0.044, 0.062).translate(0, 0.022, 0), tetto])
+  /** Ulivi, lentischi e ginestre fra i boschi e il mare. */
+  private creaMacchia() {
+    const palla = (r: number, x: number, y: number, z: number) => new THREE.SphereGeometry(r, 7, 5).scale(1, 0.8, 1).translate(x, y, z)
+    const g = this.unisci([palla(0.034, 0, 0.022, 0), palla(0.025, 0.028, 0.017, 0.01), palla(0.023, -0.024, 0.018, -0.012)])
+    const tinte = ["#6f7f4a", "#7f8c5c", "#55683a", "#8d9a68", "#5f7040", "#d9b13c"].map(C)
     const posti: { m: THREE.Matrix4; c: THREE.Color }[] = []
-    const o = new THREE.Object3D(), muri = ["#f6e6cb", "#f3d3ab", "#fbf3ea", "#e9b99a"].map(C)
-    for (let i = 0; posti.length < 170 && i < 6000; i++) {
-      // Raccolte in paesi, soprattutto vicino al mare
-      const x = 1.2 + caso(i, 31) * 4.1, z = (caso(i, 32) - 0.35) * 9
+    const o = new THREE.Object3D()
+    for (let i = 0; posti.length < 2600 && i < 30000; i++) {
+      const x = i % 2 ? 1 + caso(i, 31) * 5.4 : (caso(i, 31) - 0.5) * 15, z = i % 2 ? (caso(i, 32) - 0.42) * 8 : (caso(i, 32) - 0.5) * 15
       const h = this.quota(x, z)
-      if (h < 0.1 || h > 0.46 || this.leggi(x, z, 1) > 0.1 || this.leggi(x, z, 2) > 0.2) continue
-      if (rumore(x * 1.5 + 3, z * 1.5) + passo(3.4, 5.2, x) * 0.16 < 0.66) continue
+      if (h < 0.1 || h > 1.1 || this.leggi(x, z, 1) > 0.3 || this.leggi(x, z, 2) > 0.3) continue
+      // A macchie, con radure in mezzo
+      if (rumore(x * 2.1 + 3, z * 2.1) + (caso(i, 36) - 0.5) * 0.3 < 0.46) continue
       o.position.set(x, h - 0.004, z)
-      o.rotation.y = Math.floor(caso(i, 33) * 4) * 0.5 + 0.2
-      o.scale.setScalar(0.7 + caso(i, 34) * 0.55)
+      o.rotation.y = caso(i, 33) * 6
+      const k = 0.6 + caso(i, 34) * 1.1
+      o.scale.set(k, k * (0.8 + caso(i, 37) * 0.5), k)
       o.updateMatrix()
-      posti.push({ m: o.matrix.clone(), c: muri[Math.floor(caso(i, 35) * 3.99)] })
+      posti.push({ m: o.matrix.clone(), c: tinte[Math.floor(Math.pow(caso(i, 35), 1.15) * 5.99)] })
     }
-    this.ripeti(casa, posti, `float t = step(.0445, vY); c = tempera(mix(vC, vec3(.66, .25, .12), t), n, 1.0);
-      c = mix(c, vec3(1.0, .66, .28), uNotte * (1.0 - t) * step(.012, vY) * step(vY, .034) * step(.3, caso(floor(vP.xz * 30.0))));`)
+    this.ripeti(g, posti, `n = normalize(n + vec3(0.0, .25, 0.0)); c = tempera(vC, n, 1.0) * mix(.6, 1.06, smoothstep(.0, .045, vY));`)
   }
 
   /** I faraglioni di Aci Trezza, e due vele. */
@@ -719,6 +722,16 @@ export class Scena {
       c = tempera(t, n, 1.0) + t * uSoleCol * .12;`, `vP.y += sin(uT * .9 + instanceMatrix[3].z * 5.0) * .005;`)
   }
 
+  /** Vero se la montagna copre quel punto del sentiero. */
+  coperto(k: number) {
+    const p = this.vie[Math.round(k * PUNTI)], c = this.cam.position
+    for (let i = 1; i < 40; i++) {
+      const f = (i / 40) ** 1.5
+      if (this.quota(p.x + (c.x - p.x) * f, p.z + (c.z - p.z) * f) > p.y + 0.06 + (c.y - p.y) * f) return true
+    }
+    return false
+  }
+
   misura(w: number, h: number) {
     this.largo = w
     this.alto = h
@@ -744,13 +757,14 @@ export class Scena {
     u.uAmb.value.lerpColors(a.amb, b.amb, k)
     u.uMare.value.setRGB(0.02, 0.2, 0.27).multiplyScalar(0.25 + u.uAmb.value.b * 0.9 + u.uSoleCol.value.g * 0.75)
     u.uFoschia.value = a.foschia + (b.foschia - a.foschia) * k
-    const ang = t * Math.PI
-    u.uSole.value.set(Math.cos(ang), Math.sin(ang) * 0.8, Math.max(0, Math.sin(ang)) * 0.62 + 0.1).normalize()
+    // Il sole d'estate: sorge dal mare verso nord-est, a mezzogiorno è a sud, tramonta dietro il fianco dell'Etna.
+    const ang = ((-62 + 273 * t) * Math.PI) / 180, su = Math.sin(t * Math.PI)
+    u.uSole.value.set(Math.cos(ang), Math.pow(su, 1.25) * 1.05, Math.sin(ang)).normalize()
     u.uNotte.value = passo(1.02, 1.15, t)
     u.uT.value = tempo
     u.uLava.value = passo(4.4, 4.95, cap) * passo(0.5, 1, entra)
     u.uVia.value = via
-    u.uViaForza.value = 1 - passo(0.2, 0.9, entra) * 0.72
+    u.uViaForza.value = 1 - passo(0.2, 0.9, entra) * 0.3
 
     const j = Math.min(VISTE.length - 2, Math.max(0, Math.floor(cap)))
     const f = passo(0, 1, cap - j)
@@ -761,16 +775,16 @@ export class Scena {
     }
     const v = fra(fra(VISTE[0], SENTIERO, passo(0, 1, apre)), fra(VISTE[j], VISTE[j + 1], f), passo(0, 1, entra))
     const g = ((v.ang + this.giro) * Math.PI) / 180
-    const largo = alto ? 0 : 1 - passo(0, 1, entra)
+    const largo = alto ? 0 : 1
     const r = v.r * (alto ? 1.1 : 1 + 0.17 * largo)
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)
     // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
     this.cam.lookAt(v.mira[0], v.mira[1] - 0.14 * largo, v.mira[2])
     this.cam.fov = alto ? 46 : 34
-    // Dentro un capitolo il vulcano sta nella parte di schermo libera dal testo.
+    // Dentro un capitolo la scena si sposta appena, per lasciare posto alla scheda.
     const e = passo(0, 1, entra)
-    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.17 * e, alto ? this.alto * (0.08 + 0.09 * e) : 0, this.largo, this.alto)
+    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07 * e, alto ? this.alto * (0.08 + 0.05 * e) : 0, this.largo, this.alto)
     this.cam.updateProjectionMatrix()
     this.r.render(this.s, this.cam)
   }

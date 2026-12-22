@@ -95,8 +95,10 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
         const posa = (el: HTMLElement | null, [x, y]: number[]) => el && (el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`)
         posa(cima.current, scena.punto())
         tappe.forEach((k, i) => {
-          posa(nomi.current[i], scena.punto(k))
-          nomi.current[i]?.toggleAttribute("data-su", via >= k - 0.001)
+          const p = scena.punto(k)
+          posa(nomi.current[i], p)
+          nomi.current[i]?.toggleAttribute("data-sinistra", p[0] > innerWidth - 150)
+          nomi.current[i]?.toggleAttribute("data-su", via >= k - 0.001 && p[0] < innerWidth - 12 && !scena.coperto(k))
         })
       }
       // Il dito che si muove di lato gira attorno al vulcano; in verticale la pagina scorre come sempre.
@@ -109,8 +111,7 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
       }
       const muovi = (e: PointerEvent) => {
         if (!tocco || !scena) return
-        const max = meta.current.dentro ? 70 : 24
-        scena.giro = Math.max(-max, Math.min(max, g0 + (e.clientX - x0) * 0.16))
+        scena.giro = Math.max(-28, Math.min(28, g0 + (e.clientX - x0) * 0.16))
         if (Math.abs(e.clientX - x0) > 8) trascinato.current = true
       }
       const su = () => (tocco = false)
@@ -180,7 +181,7 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
           <button type="button" className="gi-cima" ref={cima} aria-label={tr(gi.touch, l)} />
           <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
             {SENTIERO.map((i, k) => (
-              <button key={i} type="button" style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
+              <button key={i} type="button" data-on={i === ora ? "" : undefined} style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
                 <i />
                 <span>{ORE[i].id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[ORE[i].id as keyof typeof tv.names], l)}</span>
               </button>
@@ -189,33 +190,41 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
           <div className="gi-guida">
             {!aperto ? <button type="button" className="btn btn-lava">{tr(gi.touch, l)}</button> : ora === null && <p>{tr(gi.pick, l)}</p>}
           </div>
-          {ora !== null && <button type="button" className="gi-indietro" onClick={indietro}>{tr(gi.back, l)}</button>}
-          <div className="wrap gi-schede">
-            {ORE.map(({ id, tour: t }, i) => (
-              <article key={id} className="gi-scheda" data-on={i === ora ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== ora)}>
-                <button type="button" className="gi-mini" onClick={(e) => onOpen(id, e.currentTarget)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
-                  <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
-                </button>
-                <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
-                <p>{tr(t.text, l)}</p>
-                <p className="gi-prezzo">
-                  {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
-                  {t.badge && <em>{tr(t.badge, l)}</em>}
-                </p>
-                <div className="row-links">
-                  <button type="button" className="btn btn-lava" onClick={() => onBook(id)}>{t.custom ? tr(ui.requestQuote, l) : tr(ui.navBook, l)}</button>
-                  <button type="button" className="btn btn-ghost" onClick={(e) => onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!)}>{tr(tv.how, l)}</button>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="wrap gi-ore" ref={(el) => el?.toggleAttribute("inert", ora === null)}>
+          <div className="gi-pannello">
+          {ora !== null && (
+            <button type="button" className="gi-indietro" onClick={indietro} aria-label={tr(gi.back, l)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          )}
+          <div className="gi-ore" ref={(el) => el?.toggleAttribute("inert", ora === null)}>
             <b ref={orologio as never} aria-hidden="true" />
             <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
               const v = +e.currentTarget.value
               meta.current.p = v
               setOra(Math.round(v))
             }} onPointerUp={(e) => e.currentTarget.blur()} />
+          </div>
+          <div className="gi-schede">
+            {ORE.map(({ id, tour: t }, i) => (
+              <article key={id} className="gi-scheda" data-on={i === ora ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== ora)}>
+                <button type="button" className="gi-mini" onClick={(e) => onOpen(id, e.currentTarget)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+                  <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
+                </button>
+                <div className="gi-nome">
+                <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
+                <p className="gi-prezzo">
+                  {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
+                  {t.badge && <em>{tr(t.badge, l)}</em>}
+                </p>
+                </div>
+                <p className="gi-testo">{tr(t.text, l)}</p>
+                <div className="row-links">
+                  <button type="button" className="btn btn-lava" onClick={() => onBook(id)}>{t.custom ? tr(gi.idea, l) : tr(ui.navBook, l)}</button>
+                  <button type="button" className="btn btn-ghost" onClick={(e) => onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!)}>{tr(tv.how, l)}</button>
+                </div>
+              </article>
+            ))}
+          </div>
           </div>
         </div>
       </div>
