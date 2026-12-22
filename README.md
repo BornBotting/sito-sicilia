@@ -1,6 +1,6 @@
 # Anna e Andre · Guide naturalistiche in Sicilia
 
-Sito di una pagina per prenotare i tour di Anna e Andre: tour di coppia in primo piano, tour privati con una guida, extra, chi siamo, uscite di gruppo lette dal calendario dell'app escursioni, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
+Sito di una pagina per prenotare i tour di Anna e Andre: tour privati (Etna, Sicilia, con una guida), tour di coppia, extra, chi siamo, uscite di gruppo lette dal calendario dell'app escursioni, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
 
 ```bash
 npm install

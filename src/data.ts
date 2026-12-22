@@ -127,9 +127,9 @@ export const COUPLE_TOURS: CoupleTour[] = [
     id: "avventura-acqua",
     slug: { it: "avventura-in-acqua-sicilia", en: "water-adventure-sicily", de: "wasserabenteuer-sizilien" },
     steps: [
-      { title: { it: "Scegliete l'attività", en: "Pick your activity", de: "Wählt eure Aktivität" }, text: { it: "Acquatrekking in un fiume tra pareti di roccia, oppure SUP ad Aci Trezza.", en: "River trekking between rock walls, or stand-up paddle at Aci Trezza.", de: "Flusswandern zwischen Felswänden oder Stand-up-Paddling in Aci Trezza." } },
+      { title: { it: "Ci troviamo", en: "We meet", de: "Wir treffen uns" }, text: { it: "Il punto d'incontro ve lo mandiamo su WhatsApp quando confermiamo il tour.", en: "We send you the meeting point on WhatsApp when we confirm the tour.", de: "Den Treffpunkt schicken wir euch per WhatsApp, sobald die Tour bestätigt ist." } },
       { title: { it: "Vi diamo l'attrezzatura", en: "We give you the gear", de: "Ihr bekommt die Ausrüstung" }, text: { it: "È inclusa. Prima di entrare in acqua vi spieghiamo come usarla.", en: "It's included. Before we get in the water we show you how to use it.", de: "Sie ist inklusive. Bevor es ins Wasser geht, zeigen wir euch, wie alles funktioniert." } },
-      { title: { it: "In acqua", en: "In the water", de: "Im Wasser" }, text: { it: "Si risale il fiume, oppure si pagaia mentre vi raccontiamo come l'Etna è nato dal mare.", en: "You wade upstream, or paddle while we tell you how Etna rose from the sea.", de: "Ihr wandert flussaufwärts oder paddelt, während wir erzählen, wie der Ätna aus dem Meer entstand." } },
+      { title: { it: "In acqua", en: "In the water", de: "Im Wasser" }, text: { it: "Si pagaia davanti ai faraglioni, mentre vi raccontiamo come l'Etna è nato dal mare.", en: "You paddle by the sea stacks while we tell you how Etna rose from the sea.", de: "Ihr paddelt an den Faraglioni vorbei, während wir erzählen, wie der Ätna aus dem Meer entstand." } },
       { title: { it: "Merenda siciliana", en: "Sicilian snack", de: "Sizilianischer Snack" }, text: { it: "Ci si asciuga al sole e si mangia insieme.", en: "You dry off in the sun and we eat together.", de: "Ihr trocknet in der Sonne und wir essen zusammen." } },
     ],
     bring: [
@@ -138,11 +138,11 @@ export const COUPLE_TOURS: CoupleTour[] = [
       { it: "Cappello e crema solare", en: "Hat and sunscreen", de: "Hut und Sonnencreme" },
       { it: "Acqua, almeno un litro a testa", en: "Water, at least a litre each", de: "Wasser, mindestens einen Liter pro Person" },
     ],
-    name: { it: "Avventura in acqua", en: "Water adventure", de: "Wasserabenteuer" },
+    name: { it: "SUP ad Aci Trezza", en: "SUP at Aci Trezza", de: "SUP in Aci Trezza" },
     text: {
-      it: "Acquatrekking risalendo un fiume tra pareti di roccia, oppure SUP ad Aci Trezza, dove vi raccontiamo come l'Etna è nato dal mare. Con merenda siciliana alla fine.",
-      en: "River trekking upstream between rock walls, or stand-up paddle at Aci Trezza, where we tell you how Etna rose from the sea. With a Sicilian snack at the end.",
-      de: "Flusswandern zwischen Felswänden oder Stand-up-Paddling in Aci Trezza, wo wir euch erzählen, wie der Ätna aus dem Meer entstand. Mit sizilianischem Snack zum Schluss.",
+      it: "In piedi sulla tavola davanti ai faraglioni di Aci Trezza, mentre vi raccontiamo come l'Etna è nato dal mare. Con merenda siciliana alla fine.",
+      en: "Stand-up paddle by the sea stacks of Aci Trezza, while we tell you how Etna rose from the sea. With a Sicilian snack at the end.",
+      de: "Stand-up-Paddling vor den Faraglioni von Aci Trezza, während wir euch erzählen, wie der Ätna aus dem Meer entstand. Mit sizilianischem Snack zum Schluss.",
     },
     price: 219,
     img: FOTO + "andre.jpg",
@@ -150,10 +150,6 @@ export const COUPLE_TOURS: CoupleTour[] = [
     level: EASY_MED,
     includes: { it: "Attrezzatura e merenda", en: "Gear and snack", de: "Ausrüstung und Snack" },
     badge: { it: "Da metà maggio", en: "From mid-May", de: "Ab Mitte Mai" },
-    variants: [
-      { it: "Acquatrekking", en: "River trekking", de: "Flusswandern" },
-      { it: "SUP ad Aci Trezza", en: "SUP at Aci Trezza", de: "SUP in Aci Trezza" },
-    ],
     fromDay: "05-15",
   },
   {

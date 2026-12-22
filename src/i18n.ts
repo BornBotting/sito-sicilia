@@ -16,7 +16,6 @@ export const ui = {
   },
   tagline: { it: "Guide naturalistiche in Sicilia", en: "Nature guides in Sicily", de: "Naturführer auf Sizilien" },
   navCouples: { it: "Tour di coppia", en: "Couple tours", de: "Touren für Paare" },
-  navSicily: { it: "Sicilia", en: "Sicily", de: "Sizilien" },
   navPrivate: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
   navAbout: { it: "Chi siamo", en: "About us", de: "Über uns" },
   navGroups: { it: "Uscite di gruppo", en: "Group hikes", de: "Gruppenwanderungen" },
@@ -212,7 +211,7 @@ export const tv = {
     "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgenrot" },
     "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abendrot" },
     "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "avventura-acqua": { it: "In acqua", en: "On water", de: "Am Wasser" },
+    "avventura-acqua": { it: "SUP", en: "SUP", de: "SUP" },
     "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
     kodak: { it: "Foto", en: "Photos", de: "Fotos" },
     vini: { it: "Vini", en: "Wines", de: "Weine" },
@@ -222,9 +221,8 @@ export const tv = {
 
 /** La giornata sull'Etna (src/components/Giorno.tsx). */
 export const gi = {
-  title: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
-  text: { it: "Toccate l'Etna: spunta un sentiero, e a ogni tappa c'è un modo diverso di viverla.", en: "Tap Etna and a trail appears, with a different way to live it at every stop.", de: "Tippt auf den Ätna: Ein Weg erscheint, und jede Station ist ein anderes Erlebnis." },
-  touch: { it: "Toccate il vulcano", en: "Tap the volcano", de: "Tippt auf den Vulkan" },
+  title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
+  text: { it: "Un giorno sul vulcano, dall'alba al tramonto. Toccate una tappa per fermarvi lì.", en: "A day on the volcano, from sunrise to sunset. Tap a stop to pause there.", de: "Ein Tag am Vulkan, von Sonnenaufgang bis Sonnenuntergang. Tippt auf eine Station, um dort zu bleiben." },
   pick: { it: "Scegliete una tappa", en: "Pick a stop", de: "Wählt eine Station" },
   idea: { it: "Scriveteci", en: "Write to us", de: "Schreibt uns" },
   back: { it: "Torna al sentiero", en: "Back to the trail", de: "Zurück zum Weg" },

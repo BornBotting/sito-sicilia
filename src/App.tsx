@@ -1,6 +1,6 @@
 // Sito di Anna e Andre, guide naturalistiche in Sicilia.
-// Una sola pagina: tour di coppia ed extra sulla tovaglia, la giornata sull'Etna, il resto della Sicilia, tour privati, chi siamo,
-// uscite di gruppo dal Google Sheet, come si prenota e contatti. Testi in src/i18n.ts, tour in src/data.ts.
+// Una sola pagina: tour privati (la giornata sull'Etna, il resto della Sicilia, il tour con una guida), tour di coppia ed extra
+// sulla tovaglia, uscite di gruppo, come si prenota, chi siamo e contatti. Testi in src/i18n.ts, tour in src/data.ts.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice, euro, privateChoice } from "./components/Booking"
 import { Foto } from "./components/Foto"
@@ -169,7 +169,7 @@ export default function App() {
             </h1>
             <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
             <div className="row-links rise" style={{ animationDelay: "750ms" }}>
-              <a className="btn btn-lava" href="#coppie">
+              <a className="btn btn-lava" href="#privati">
                 {t("heroCta")}
                 <Icon name="arrow" />
               </a>
@@ -182,6 +182,44 @@ export default function App() {
           </div>
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />
         </section>
+
+        {/* Tour privati: l'Etna, il resto della Sicilia e il tour con una sola guida. */}
+        <div id="privati">
+          <Giorno lang={l} reduced={reduced} paused={!!sheet || !!booking} onOpen={openTour} onBook={(id) => setBooking(coupleChoice(id))} />
+          <Sicilia
+            lang={l}
+            reduced={reduced}
+            paused={!!sheet || !!booking}
+            onBook={(kind, id) => setBooking({ kind, id })}
+            onTour={(id) => setBooking(coupleChoice(id))}
+          />
+
+          <section className="band private" id="una-guida" aria-labelledby="private-title">
+            <div className="wrap private-in">
+              <div className="sec-head">
+                <h2 id="private-title">{t("privateTitle")}</h2>
+                <p>{t("privateText")}</p>
+                <p className="price price-big">
+                  <b>{euro(PRIVATE_PRICE, l)}</b> <span>{t("privatePrice")}</span>
+                </p>
+                <Foto className="private-photo" src={FOTO + "lava.jpg"} sizes="420px" alt={t("photoLava")} loading="lazy" />
+              </div>
+              <ul className="private-list" data-rv="">
+                {PRIVATE_TOURS.map((p) => (
+                  <li key={p.id}>
+                    <div>
+                      <h3>{tr(p.name, l)}</h3>
+                      <p>{tr(p.text, l)}</p>
+                    </div>
+                    <button type="button" className="btn btn-sm btn-outline" onClick={() => setBooking(privateChoice(p.id))}>
+                      {t("bookThis")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
 
         <section className="band couples" id="coppie" aria-labelledby="couples-title">
           <div className="wrap">
@@ -208,41 +246,6 @@ export default function App() {
               <Icon name="arrow" />
             </a>
             </div>
-          </div>
-        </section>
-
-        <Giorno lang={l} reduced={reduced} paused={!!sheet || !!booking} onOpen={openTour} onBook={(id) => setBooking(coupleChoice(id))} />
-        <Sicilia
-          lang={l}
-          reduced={reduced}
-          paused={!!sheet || !!booking}
-          onBook={(kind, id) => setBooking({ kind, id })}
-          onTour={(id) => setBooking(coupleChoice(id))}
-        />
-
-        <section className="band private" id="privati" aria-labelledby="private-title">
-          <div className="wrap private-in">
-            <div className="sec-head">
-              <h2 id="private-title">{t("privateTitle")}</h2>
-              <p>{t("privateText")}</p>
-              <p className="price price-big">
-                <b>{euro(PRIVATE_PRICE, l)}</b> <span>{t("privatePrice")}</span>
-              </p>
-              <Foto className="private-photo" src={FOTO + "lava.jpg"} sizes="420px" alt={t("photoLava")} loading="lazy" />
-            </div>
-            <ul className="private-list" data-rv="">
-              {PRIVATE_TOURS.map((p) => (
-                <li key={p.id}>
-                  <div>
-                    <h3>{tr(p.name, l)}</h3>
-                    <p>{tr(p.text, l)}</p>
-                  </div>
-                  <button type="button" className="btn btn-sm btn-outline" onClick={() => setBooking(privateChoice(p.id))}>
-                    {t("bookThis")}
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 

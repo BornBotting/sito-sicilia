@@ -211,9 +211,8 @@ const FINE = /* glsl */ `
   #include <colorspace_fragment>`
 
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
-/** Inquadrature dei capitoli, da 1 a 5: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
+/** Inquadrature delle ore, da 0 a 4: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
-  { ang: 27, r: 12.2, y: 2.3, mira: [1.4, 0.92, 0.8] }, // dal mare: Aci Trezza davanti, la Valle del Bove e la cima dietro
   { ang: 117, r: 12.8, y: 2.3, mira: [1.1, 1.1, 0.8] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
   { ang: 38, r: 11.8, y: 3.9, mira: [1.5, 0.8, 1.1] }, // boschi
   { ang: 25, r: 12, y: 1.9, mira: [2.2, 0.85, 1.1] }, // Aci Trezza e i faraglioni, con l'Etna intera
@@ -221,8 +220,8 @@ const VISTE: Vista[] = [
   { ang: 25, r: 11.4, y: 2.3, mira: [1, 1.15, 0.7] }, // notte: la colata nella Valle del Bove, con la luna
 ]
 
-/** Lo stesso versante, un po' più dall'alto, quando compare il sentiero. */
-const SENTIERO: Vista = { ang: 27, r: 12.4, y: 4.6, mira: [2.1, 0.55, 1.1] }
+/** Direzione del sentiero, in gradi come sopra: verso il mare. */
+const VERSANTE = 27
 /** Un sentiero di fantasia dalla costa verso i crateri: distanza dalla cima e scarto di lato. NON è una traccia vera. */
 const CAMMINO = [[5.75, -0.1], [5.35, 0.25], [4.8, 0.9], [4.3, 0.75], [3.8, 0.95], [3.2, 1.45], [2.6, 1.45], [2.1, 1.35], [1.6, 1.25], [1.2, 1.0], [0.95, 0.65], [0.75, 0.42]]
 /** Punti del sentiero (0 = inizio, 1 = fine) dove stanno le tappe, dal basso. */
@@ -236,7 +235,7 @@ export class Scena {
   private u = {
     uSole: { value: new THREE.Vector3(0, 1, 0) }, uSoleCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
     uBasso: { value: new THREE.Color() }, uAlto: { value: new THREE.Color() }, uFoschia: { value: 0 },
-    uNotte: { value: 0 }, uLava: { value: 0 }, uVia: { value: 0 }, uViaForza: { value: 1 }, uSchermo: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 },
+    uNotte: { value: 0 }, uLava: { value: 0 }, uVia: { value: 0 }, uSchermo: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 },
     uMare: { value: new THREE.Color() }, uQuote: { value: null as THREE.Texture | null },
     uColata: { value: [] as THREE.Vector2[] },
   }
@@ -638,7 +637,7 @@ export class Scena {
   }
 
   private linea() {
-    const a = (SENTIERO.ang * Math.PI) / 180
+    const a = (VERSANTE * Math.PI) / 180
     const curva = new THREE.CatmullRomCurve3(CAMMINO.map(([d, l]) => new THREE.Vector3(CIMA[0] + Math.cos(a) * d - Math.sin(a) * l, 0, CIMA[2] + Math.sin(a) * d + Math.cos(a) * l)))
     return curva.getSpacedPoints(PUNTI)
   }
@@ -677,13 +676,13 @@ export class Scena {
         a.z -= .004 * a.w;
         gl_Position = a;
       }`,
-      `varying vec2 vL; uniform float uVia, uViaForza;
+      `varying vec2 vL; uniform float uVia;
       void main(){
         float d = abs(vL.x) * 9.0;
         float testa = exp(-(uVia - vL.y) * 26.0) * step(uVia, .999);
         float a = (1.0 - smoothstep(1.4, 2.6, d)) + exp(-d * .42) * (.38 + testa * .5);
         vec3 c = mix(vec3(.93, .60, .20), vec3(1.0, .93, .78), testa);
-        gl_FragColor = vec4(c, min(a, 1.0) * step(vL.y, uVia) * uViaForza);
+        gl_FragColor = vec4(c, min(a, 1.0) * step(vL.y, uVia));
         #include <colorspace_fragment>
       }`,
       { transparent: true, depthWrite: false, side: THREE.DoubleSide },
@@ -694,9 +693,9 @@ export class Scena {
     this.s.add(f)
   }
 
-  /** Dove cade sullo schermo un punto del sentiero, in px. Senza k: la cima. */
-  punto(k?: number) {
-    const v = k === undefined ? new THREE.Vector3(...(CIMA as [number, number, number])) : this.vie[Math.round(k * PUNTI)].clone()
+  /** Dove cade sullo schermo un punto del sentiero, in px. */
+  punto(k: number) {
+    const v = this.vie[Math.round(k * PUNTI)].clone()
     v.project(this.cam)
     return [(v.x * 0.5 + 0.5) * this.largo, (0.5 - v.y * 0.5) * this.alto]
   }
@@ -742,10 +741,10 @@ export class Scena {
   }
 
   /**
-   * cap = capitolo con decimali (1.5 = a metà fra alba e boschi), t = ora solare 0..1, tempo = secondi.
-   * apre: 0 = vulcano chiuso, 1 = vista del sentiero. entra: 0 = vista del sentiero, 1 = dentro il capitolo.
+   * cap = inquadratura con decimali (0.5 = a metà fra alba e boschi), t = ora solare 0..1, tempo = secondi.
+   * via = quanto sentiero è già disegnato, 0..1.
    */
-  disegna(cap: number, t: number, tempo: number, apre: number, entra: number, via: number) {
+  disegna(cap: number, t: number, tempo: number, via: number) {
     const u = this.u
     let i = 0
     while (i < LUCI.length - 2 && LUCI[i + 1].t < t) i++
@@ -762,9 +761,8 @@ export class Scena {
     u.uSole.value.set(Math.cos(ang), Math.pow(su, 1.25) * 1.05, Math.sin(ang)).normalize()
     u.uNotte.value = passo(1.02, 1.15, t)
     u.uT.value = tempo
-    u.uLava.value = passo(4.4, 4.95, cap) * passo(0.5, 1, entra)
+    u.uLava.value = passo(3.4, 3.95, cap)
     u.uVia.value = via
-    u.uViaForza.value = 1 - passo(0.2, 0.9, entra) * 0.3
 
     const j = Math.min(VISTE.length - 2, Math.max(0, Math.floor(cap)))
     const f = passo(0, 1, cap - j)
@@ -773,18 +771,16 @@ export class Scena {
       const m = (x: number, y: number) => x + (y - x) * k
       return { ang: m(p.ang, q.ang), r: m(p.r, q.r), y: m(p.y, q.y), mira: [0, 1, 2].map((i) => m(p.mira[i], q.mira[i])) as Vista["mira"] }
     }
-    const v = fra(fra(VISTE[0], SENTIERO, passo(0, 1, apre)), fra(VISTE[j], VISTE[j + 1], f), passo(0, 1, entra))
+    const v = fra(VISTE[j], VISTE[j + 1], f)
     const g = ((v.ang + this.giro) * Math.PI) / 180
-    const largo = alto ? 0 : 1
-    const r = v.r * (alto ? 1.1 : 1 + 0.17 * largo)
+    const r = v.r * (alto ? 1.1 : 1.17)
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)
     // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
-    this.cam.lookAt(v.mira[0], v.mira[1] - 0.14 * largo, v.mira[2])
+    this.cam.lookAt(v.mira[0], v.mira[1] - (alto ? 0 : 0.14), v.mira[2])
     this.cam.fov = alto ? 46 : 34
-    // Dentro un capitolo la scena si sposta appena, per lasciare posto alla scheda.
-    const e = passo(0, 1, entra)
-    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07 * e, alto ? this.alto * (0.08 + 0.05 * e) : 0, this.largo, this.alto)
+    // La scena sta un po' più in alto (o a destra), per lasciare posto alla scheda.
+    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07, alto ? this.alto * 0.13 : 0, this.largo, this.alto)
     this.cam.updateProjectionMatrix()
     this.r.render(this.s, this.cam)
   }
