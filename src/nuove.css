@@ -167,7 +167,7 @@
   .gi-scheda p { font-size: 18px; }
   .gi-ore { bottom: 28px; }
 }
-@media (max-height: 640px) and (max-width: 899px) { .gi-mini { display: none; } }
+@media (max-height: 640px) { .gi-mini { display: none; } .gi-guida { bottom: 12px; } }
 
 /* Il resto della Sicilia */
 .si { background: var(--vino); color: var(--panna); overflow-x: clip; padding-block: clamp(64px, 9vw, 120px) clamp(48px, 6vw, 80px); }
