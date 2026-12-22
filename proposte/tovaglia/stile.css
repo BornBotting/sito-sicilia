@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; }
 .lingue button { min-width: 40px; height: 44px; border: 0; background: none; font-weight: 700; cursor: pointer; border-radius: 22px; }
 .lingue button[aria-pressed=true] { background: #fff; color: var(--rosso); }
 .titolo { display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: center; padding: 0 16px 8px; }
-.titolo h1 { font-size: clamp(27px, 7.7vw, 88px); }
+.titolo h1 { overflow-wrap: normal; font-size: clamp(24px, 7vw, 88px); }
 .titolo p { font-size: 16px; line-height: 1.35; margin-top: 8px; font-weight: 600; }
 .pola { background: #fff; padding: 7px 7px 22px; box-shadow: 0 10px 18px -8px rgba(60, 0, 10, .55); }
 .pola img { width: 100%; aspect-ratio: 1; object-fit: cover; }

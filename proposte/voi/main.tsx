@@ -96,7 +96,7 @@ function Scelta({ s }: { s: ReturnType<typeof useSito> }) {
       if (misure)
         nomi.current.forEach((n, i) => {
           if (!n) return
-          const spazio = Math.max(20, L * (i ? 1 - ora : ora) - L * 0.075)
+          const spazio = Math.max(20, L * (i ? 1 - ora - 0.115 : ora - 0.055))
           const [w, k] = wdthPer(misure![i], (spazio * 100) / corpo)
           n.style.fontStretch = w.toFixed(1) + "%"
           n.style.transform = `scaleX(${k.toFixed(3)})`
