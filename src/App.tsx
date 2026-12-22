@@ -1,8 +1,8 @@
 // Sito di Anna e Andre, guide naturalistiche in Sicilia.
-// Una sola pagina: tour privati (la giornata sull'Etna, il resto della Sicilia, il tour con una guida), tour di coppia ed extra
+// Una sola pagina: tour privati (la giornata sull'Etna, il resto della Sicilia), tour di coppia ed extra
 // sulla tovaglia, uscite di gruppo, come si prenota, chi siamo e contatti. Testi in src/i18n.ts, tour in src/data.ts.
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Booking, coupleChoice, euro, privateChoice } from "./components/Booking"
+import { Booking, coupleChoice } from "./components/Booking"
 import { Foto } from "./components/Foto"
 import { Giorno } from "./components/Giorno"
 import { Groups } from "./components/Groups"
@@ -14,7 +14,7 @@ import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
-import { COUPLE_TOURS, PRIVATE_PRICE, PRIVATE_TOURS, REVIEWS } from "./data"
+import { COUPLE_TOURS, REVIEWS } from "./data"
 import { gf, LOCALE, PHRASES, pp, tr, ui } from "./i18n"
 import { useLang } from "./lang"
 import { useReducedMotion } from "./motion"
@@ -33,8 +33,8 @@ const HERO_SLIDES = [
   { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
 ]
 
-/** Cosa aprire nel modulo, con gli extra già messi nel cesto. */
-type Choice = ReturnType<typeof coupleChoice> & { extras?: string[] }
+/** Cosa aprire nel modulo, con gli extra già messi nel cesto. persone = tour privato: il modulo chiede quanti sono. */
+type Choice = ReturnType<typeof coupleChoice> & { extras?: string[]; persone?: boolean }
 
 export default function App() {
   const [l, setL] = useLang(ui.metaTitle, ui.metaDesc)
@@ -44,7 +44,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [active, setActive] = useState("")
-  const [sheet, setSheet] = useState<null | { i: number; from: Rect; extras?: string[] }>(null)
+  const [sheet, setSheet] = useState<null | { i: number; from: Rect; extras?: string[]; persone?: boolean }>(null)
   const cardEl = useRef<HTMLElement | null>(null)
   const heroImg = useRef<HTMLDivElement>(null)
   const heroEnd = useRef<HTMLDivElement>(null)
@@ -144,10 +144,10 @@ export default function App() {
   }
 
   /** Apre la scheda di un tour a partire dalla sua foto; chiudendosi ci ritorna. */
-  const openTour = (id: string, el: HTMLElement, extras?: string[]) => {
+  const openTour = (id: string, el: HTMLElement, extras?: string[], persone?: boolean) => {
     cardEl.current = el
     const from = rectOf(el)
-    if (from) setSheet({ i: COUPLE_TOURS.findIndex((x) => x.id === id), from, extras })
+    if (from) setSheet({ i: COUPLE_TOURS.findIndex((x) => x.id === id), from, extras, persone })
   }
 
   const wa = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t("waHello"))
@@ -183,42 +183,16 @@ export default function App() {
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />
         </section>
 
-        {/* Tour privati: l'Etna, il resto della Sicilia e il tour con una sola guida. */}
+        {/* Tour privati: l'Etna e il resto della Sicilia. */}
         <div id="privati">
-          <Giorno lang={l} reduced={reduced} paused={!!sheet || !!booking} onOpen={openTour} onBook={(id) => setBooking(coupleChoice(id))} />
+          <Giorno lang={l} reduced={reduced} paused={!!sheet || !!booking} onOpen={(id, el) => openTour(id, el, undefined, true)} onBook={(id) => setBooking({ ...coupleChoice(id), persone: true })} />
           <Sicilia
             lang={l}
             reduced={reduced}
             paused={!!sheet || !!booking}
             onBook={(kind, id) => setBooking({ kind, id })}
-            onTour={(id) => setBooking(coupleChoice(id))}
+            onTour={(id) => setBooking({ ...coupleChoice(id), persone: true })}
           />
-
-          <section className="band private" id="una-guida" aria-labelledby="private-title">
-            <div className="wrap private-in">
-              <div className="sec-head">
-                <h2 id="private-title">{t("privateTitle")}</h2>
-                <p>{t("privateText")}</p>
-                <p className="price price-big">
-                  <b>{euro(PRIVATE_PRICE, l)}</b> <span>{t("privatePrice")}</span>
-                </p>
-                <Foto className="private-photo" src={FOTO + "lava.jpg"} sizes="420px" alt={t("photoLava")} loading="lazy" />
-              </div>
-              <ul className="private-list" data-rv="">
-                {PRIVATE_TOURS.map((p) => (
-                  <li key={p.id}>
-                    <div>
-                      <h3>{tr(p.name, l)}</h3>
-                      <p>{tr(p.text, l)}</p>
-                    </div>
-                    <button type="button" className="btn btn-sm btn-outline" onClick={() => setBooking(privateChoice(p.id))}>
-                      {t("bookThis")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
         </div>
 
         <section className="band couples" id="coppie" aria-labelledby="couples-title">
@@ -408,12 +382,12 @@ export default function App() {
           reduced={reduced}
           getRect={() => rectOf(cardEl.current)}
           onClosed={() => setSheet(null)}
-          onBook={() => setBooking({ ...coupleChoice(COUPLE_TOURS[sheet.i].id), extras: sheet.extras })}
+          onBook={() => setBooking({ ...coupleChoice(COUPLE_TOURS[sheet.i].id), extras: sheet.extras, persone: sheet.persone })}
           booking={!!booking}
         />
       )}
 
-      {booking && <Booking lang={l} initial={booking} startExtras={booking.extras} onClose={close} />}
+      {booking && <Booking lang={l} initial={booking} askPeople={booking.persone} startExtras={booking.extras} onClose={close} />}
     </>
   )
 }

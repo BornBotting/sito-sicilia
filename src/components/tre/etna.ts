@@ -213,19 +213,22 @@ const FINE = /* glsl */ `
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
 /** Inquadrature delle ore, da 0 a 4: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
-  { ang: 117, r: 12.8, y: 2.3, mira: [1.1, 1.1, 0.8] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
+  { ang: 119, r: 12.8, y: 3.4, mira: [1.5, 1, 1] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
   { ang: 38, r: 11.8, y: 3.9, mira: [1.5, 0.8, 1.1] }, // boschi
-  { ang: 25, r: 12, y: 1.9, mira: [2.2, 0.85, 1.1] }, // Aci Trezza e i faraglioni, con l'Etna intera
-  { ang: 26, r: 12.6, y: 1.8, mira: [1.2, 1.15, 0.9] }, // tramonto: il sole scende dietro il fianco
-  { ang: 25, r: 11.4, y: 2.3, mira: [1, 1.15, 0.7] }, // notte: la colata nella Valle del Bove, con la luna
+  { ang: 25, r: 12, y: 1.9, mira: [2.3, 0.85, 0.9] }, // Aci Trezza e i faraglioni, con l'Etna intera
+  { ang: 26, r: 12.6, y: 1.8, mira: [1.3, 1.15, 0.7] }, // tramonto: il sole scende dietro il fianco
+  { ang: 25, r: 11.4, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: la colata nella Valle del Bove, con la luna
 ]
 
 /** Direzione del sentiero, in gradi come sopra: verso il mare. */
 const VERSANTE = 27
-/** Un sentiero di fantasia dalla costa verso i crateri: distanza dalla cima e scarto di lato. NON è una traccia vera. */
-const CAMMINO = [[5.75, -0.1], [5.35, 0.25], [4.8, 0.9], [4.3, 0.75], [3.8, 0.95], [3.2, 1.45], [2.6, 1.45], [2.1, 1.35], [1.6, 1.25], [1.2, 1.0], [0.95, 0.65], [0.75, 0.42]]
-/** Punti del sentiero (0 = inizio, 1 = fine) dove stanno le tappe, dal basso. */
-export const TAPPE = [0.03, 0.37, 0.58, 0.78, 1]
+/**
+ * Un sentiero di fantasia che segue la giornata, come il sole: l'alba a est (a destra visto dal mare), giù nei boschi fino alla costa,
+ * poi su a ovest per il tramonto e ai crateri per la notte. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
+ */
+const CAMMINO = [[2.0, -0.95], [2.45, -1.25], [3.0, -1.2], [3.6, -0.9], [4.3, -0.95], [5.0, -0.6], [5.75, -0.1], [5.2, 0.7], [4.5, 0.95], [3.8, 1.55], [3.0, 1.6], [2.2, 2.0], [1.15, 2.05], [1.05, 1.45], [0.95, 0.9], [0.75, 0.45]]
+/** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, picnic, Aci Trezza, tramonto, notte. */
+const SOSTE = [0, 3, 6, 12, 15]
 const PUNTI = 260
 
 export class Scena {
@@ -240,6 +243,8 @@ export class Scena {
     uColata: { value: [] as THREE.Vector2[] },
   }
   private vie: THREE.Vector3[] = []
+  /** Dove stanno le tappe lungo il sentiero (0 = inizio, 1 = fine), nell'ordine delle ore. */
+  tappe: number[] = []
   private dati = new Float32Array(K * K * 4)
   /** Rotazione data dal dito, in gradi. */
   giro = 0
@@ -639,7 +644,12 @@ export class Scena {
   private linea() {
     const a = (VERSANTE * Math.PI) / 180
     const curva = new THREE.CatmullRomCurve3(CAMMINO.map(([d, l]) => new THREE.Vector3(CIMA[0] + Math.cos(a) * d - Math.sin(a) * l, 0, CIMA[2] + Math.sin(a) * d + Math.cos(a) * l)))
-    return curva.getSpacedPoints(PUNTI)
+    const vie = curva.getSpacedPoints(PUNTI)
+    this.tappe = SOSTE.map((k) => {
+      const lontano = vie.map((p) => p.distanceTo(curva.points[k]))
+      return lontano.indexOf(Math.min(...lontano)) / PUNTI
+    })
+    return vie
   }
 
   /** Una linea d'oro posata sul rilievo, larga sempre uguale sullo schermo. */

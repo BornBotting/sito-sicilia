@@ -1,8 +1,8 @@
-// Modulo di prenotazione per i tour di coppia e i tour privati con una guida.
+// Modulo di prenotazione per i tour dell'Etna, di coppia e nel resto della Sicilia.
 // Non salva nulla su un server: compone un messaggio già scritto e apre WhatsApp (o l'email).
 import { useEffect, useMemo, useRef, useState } from "react"
 import { EMAIL, WHATSAPP } from "../config"
-import { COUPLE_TOURS, EXTRAS, PRIVATE_PRICE, PRIVATE_TOURS, type CoupleTour } from "../data"
+import { COUPLE_TOURS, EXTRAS, type CoupleTour } from "../data"
 import { bk, LANGS, LOCALE, si, tr, ui, type Lang } from "../i18n"
 import { LUOGHI, PREZZI_DI_PROVA } from "../luoghi"
 import { useBackClose } from "../history"
@@ -12,7 +12,7 @@ import { Icon } from "./Icon"
 /** Quello che il modulo sa prenotare: i tour e i luoghi del resto della Sicilia. */
 type Voce = Pick<CoupleTour, "id" | "name" | "price" | "custom" | "variants" | "fromDay" | "sun">
 const IN_COPPIA: Voce[] = [...COUPLE_TOURS, ...LUOGHI.map((p) => ({ id: p.id, name: p.name, price: p.coppia }))]
-const CON_UNA_GUIDA: Voce[] = [...PRIVATE_TOURS.map((t) => ({ ...t, price: PRIVATE_PRICE })), ...LUOGHI.map((p) => ({ id: p.id, name: p.name, price: p.privato }))]
+const CON_UNA_GUIDA: Voce[] = LUOGHI.map((p) => ({ id: p.id, name: p.name, price: p.privato }))
 
 type Choice = { id: string; kind: "couple" | "private" }
 
@@ -34,9 +34,10 @@ export const euro = (n: number, l: Lang) => n.toLocaleString(LOCALE[l]) + " €"
 
 /**
  * secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza.
+ * askPeople = tour privato: chiede quante persone sono (nei tour di coppia sono sempre due).
  * startExtras = extra già spuntati quando il modulo si apre (id di EXTRAS).
  */
-export function Booking({ lang: l, initial, secret = false, startExtras = [], onClose }: { lang: Lang; initial: Choice; secret?: boolean; startExtras?: string[]; onClose: () => void }) {
+export function Booking({ lang: l, initial, secret = false, askPeople = false, startExtras = [], onClose }: { lang: Lang; initial: Choice; secret?: boolean; askPeople?: boolean; startExtras?: string[]; onClose: () => void }) {
   const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
   const [variant, setVariant] = useState(0)
   const [date, setDate] = useState("")
@@ -94,7 +95,10 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
 
   const extrasTotal = couple && !couple.custom ? paidExtras.filter((e) => extras.includes(e.id)).reduce((s, e) => s + e.price, 0) : 0
   const base = (couple ?? priv)?.price ?? null
-  const total = base === null ? null : base + extrasTotal
+  const chiediPersone = !!priv || askPeople
+  // I prezzi "a coppia" valgono per due: per un altro numero il totale lo confermano Anna e Andre.
+  const altroNumero = !!couple && askPeople && people !== 2
+  const total = base === null || altroNumero ? null : base + extrasTotal
   const diProva = PREZZI_DI_PROVA && LUOGHI.some((p) => p.id === id) ? " (" + tr(si.trial, l) + ")" : ""
 
   const message = () => {
@@ -105,13 +109,14 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
     if (sun && plan) lines.push(L(sun) + ": " + plan.sun)
     if (date2) lines.push(L("date2") + ": " + fmtDate(date2, l))
     lines.push(L("language") + ": " + LANG_NAMES[tourLang])
-    if (priv) lines.push(L("people") + ": " + people)
+    if (chiediPersone) lines.push(L("people") + ": " + people)
     if (!couple?.custom) lines.push(L("fitness") + " " + tr(bk.fit[fit], l))
     if (couple && !couple.custom && occ) lines.push(L("occasion") + ": " + tr(bk.occ[occ], l))
     const ex = paidExtras.filter((e) => extras.includes(e.id))
     if (couple && !couple.custom && ex.length) lines.push(L("extras") + ": " + ex.map((e) => tr(e.name, l) + " (+" + euro(e.price, l) + ")").join(", "))
     if (couple && diet.trim()) lines.push(L("diet") + ": " + diet.trim())
     if (total !== null) lines.push(L("total") + diProva + ": " + euro(total, l))
+    else if (altroNumero && base !== null) lines.push(L("total") + ": " + tr(ui.onRequest, l))
     lines.push("", L("name") + ": " + name.trim())
     if (phone.trim()) lines.push(L("phone") + ": " + phone.trim())
     if (secret && quiet.trim()) lines.push(L("quiet") + ": " + quiet.trim())
@@ -181,15 +186,20 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
                         })}
                       </optgroup>
                     ))}
-                  {!secret && (
-                    <optgroup label={tr(ui.privateTitle, l)}>
-                      {PRIVATE_TOURS.map((t) => (
-                        <option key={t.id} value={"private:" + t.id}>{tr(t.name, l) + " · " + euro(PRIVATE_PRICE, l)}</option>
-                      ))}
-                    </optgroup>
-                  )}
                 </select>
               </label>
+
+              {chiediPersone && (
+                <div className="fld">
+                  <span id="bk-ppl">{tr(bk.howMany, l)}</span>
+                  <div className="stepper" role="group" aria-labelledby="bk-ppl">
+                    <button type="button" onClick={() => setPeople(Math.max(1, people - 1))} disabled={people <= 1} aria-label="−1">−</button>
+                    <output aria-live="polite">{people}</output>
+                    <button type="button" onClick={() => setPeople(Math.min(12, people + 1))} disabled={people >= 12} aria-label="+1">+</button>
+                  </div>
+                  {altroNumero && base !== null && <p className="hint">{tr(bk.forTwo, l)}</p>}
+                </div>
+              )}
 
               {couple?.variants && (
                 <fieldset className="fld">
@@ -239,16 +249,7 @@ export function Booking({ lang: l, initial, secret = false, startExtras = [], on
                     {LANGS.map((x) => <option key={x} value={x}>{LANG_NAMES[x]}</option>)}
                   </select>
                 </label>
-                {priv ? (
-                  <div className="fld">
-                    <span id="bk-ppl">{tr(bk.people, l)}</span>
-                    <div className="stepper" role="group" aria-labelledby="bk-ppl">
-                      <button type="button" onClick={() => setPeople(Math.max(1, people - 1))} disabled={people <= 1} aria-label="−1">−</button>
-                      <output aria-live="polite">{people}</output>
-                      <button type="button" onClick={() => setPeople(Math.min(12, people + 1))} disabled={people >= 12} aria-label="+1">+</button>
-                    </div>
-                  </div>
-                ) : couple && !couple.custom && !secret ? (
+                {couple && !couple.custom && !secret ? (
                   <label className="fld">
                     <span>{tr(bk.occasion, l)}</span>
                     <select id="bk-occ" value={occ} onChange={(e) => setOcc(+e.target.value)}>

@@ -10,15 +10,13 @@ import { regolatore, useVicinanza } from "./tre/usaScena"
 
 /** Tour e ora solare (0 = alba, 1 = tramonto). L'ordine segue le inquadrature di tre/etna.ts, da 1 a 5. */
 const ORE = [
-  { id: "alba-etna", t: 0.04 },
+  { id: "alba-etna", t: 0.022 },
   { id: "picnic-boschi", t: 0.42 },
   { id: "avventura-acqua", t: 0.68 },
   { id: "tramonto-etna", t: 0.957 },
   { id: "tailor-made", t: 1.2 },
 ].map((o) => ({ ...o, tour: COUPLE_TOURS.find((t) => t.id === o.id)! }))
 const FINE = ORE.length - 1
-/** Le tappe lungo il sentiero, dal mare in su: indici in ORE. */
-const SENTIERO = [2, 1, 4, 3, 0]
 /** La giornata che scorre da sola: secondi fra un'ora e la successiva, fino al tramonto, poi una sosta e si ricomincia. */
 const PASSI = [8, 5, 5]
 const SOSTA = 2.4
@@ -57,8 +55,12 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
     const box = sezione.current!, c = tela.current!
     const alba = +sunTime(oggi(), "sunrise"), tramonto = +sunTime(oggi(), "sunset")
 
-    const avvia = (scena: import("./tre/etna").Scena | null, tappe: number[]) => {
-      const misura = () => scena?.misura(c.clientWidth, c.clientHeight)
+    const avvia = (scena: import("./tre/etna").Scena | null) => {
+      let larghezze: number[] = []
+      const misura = () => {
+        larghezze = nomi.current.map((n) => n?.querySelector("span")?.offsetWidth ?? 0)
+        scena?.misura(c.clientWidth, c.clientHeight)
+      }
       const regola = scena && regolatore(scena, misura)
       const inizio = performance.now()
       let raf = 0, tocco = false, x0 = 0, g0 = 0, prima = "", ultimo = inizio
@@ -100,12 +102,17 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
         regola!(adesso)
         scena.disegna(cap, t, reduced ? 3 : (adesso - inizio) / 1000, via)
         const posa = (el: HTMLElement | null, [x, y]: number[]) => el && (el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`)
-        tappe.forEach((k, i) => {
+        const viste: number[][] = []
+        const corrente = Math.round(cap)
+        // Prima la tappa dell'ora corrente: un'altra che le finisce sopra aspetta che la scena giri.
+        scena.tappe.map((k, i) => [k, i]).sort((a, b) => +(b[1] === corrente) - +(a[1] === corrente)).forEach(([k, i]) => {
           const p = scena.punto(k)
           posa(nomi.current[i], p)
-          nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && SENTIERO[i] === Math.round(cap))
-          nomi.current[i]?.toggleAttribute("data-sinistra", p[0] > innerWidth - 150)
-          nomi.current[i]?.toggleAttribute("data-su", via >= k - 0.001 && p[0] < innerWidth - 12 && !scena.coperto(k))
+          nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
+          nomi.current[i]?.toggleAttribute("data-sinistra", p[0] + 26 + larghezze[i] > innerWidth)
+          const libera = via >= k - 0.001 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((q) => Math.abs(q[0] - p[0]) < 90 && Math.abs(q[1] - p[1]) < 38)
+          if (libera) viste.push(p)
+          nomi.current[i]?.toggleAttribute("data-su", libera)
         })
       }
       // Il dito che si muove di lato gira attorno al vulcano; in verticale la pagina scorre come sempre.
@@ -143,9 +150,9 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
       }
     }
     import("./tre/etna")
-      .then(async (m) => ({ s: await m.Scena.crea(c), tappe: m.TAPPE }))
-      .catch(() => ({ s: null, tappe: [] })) // Niente WebGL o niente rete: restano le foto, una per ora.
-      .then(({ s, tappe }) => (vivo ? avvia(s, tappe) : s?.chiudi()))
+      .then((m) => m.Scena.crea(c))
+      .catch(() => null) // Niente WebGL o niente rete: restano le foto, una per ora.
+      .then((s) => (vivo ? avvia(s) : s?.chiudi()))
     return () => {
       vivo = false
       spegni()
@@ -178,10 +185,10 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
           {stato === "senza" && ORE.map((o, i) => <Foto key={o.id} className="gi-foto" data-on={i === (ora ?? 3) ? "" : undefined} src={o.tour.img} sizes="100vw" alt="" style={{ objectPosition: o.tour.focus }} />)}
           <canvas ref={tela} aria-hidden="true" />
           <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
-            {SENTIERO.map((i, k) => (
-              <button key={i} type="button" data-on={i === ora ? "" : undefined} style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
+            {ORE.map((o, i) => (
+              <button key={i} type="button" data-on={i === ora ? "" : undefined} style={{ "--i": i } as CSSProperties} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
                 <i />
-                <span>{ORE[i].id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[ORE[i].id as keyof typeof tv.names], l)}</span>
+                <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
               </button>
             ))}
           </div>

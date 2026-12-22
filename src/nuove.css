@@ -99,9 +99,9 @@
 /* Un giorno sul vulcano */
 .gi { background: var(--vino); color: var(--panna); }
 .gi-testa, .si-testa { display: grid; gap: 14px; }
-.gi-testa { padding-block: clamp(56px, 8vw, 104px) 20px; }
+.gi-testa { padding-block: clamp(32px, 8vw, 104px) 4px; }
 .gi-testa p, .si-testa p { font-size: 18px; color: #e6d3c6; max-width: 46ch; }
-.gi-palco { position: relative; height: 100svh; min-height: 560px; outline: 0; overflow: clip; background: linear-gradient(var(--vino), #8a4650 60%, var(--vino)); touch-action: pan-y; }
+.gi-palco { position: relative; height: 88svh; min-height: 540px; outline: 0; overflow: clip; background: linear-gradient(var(--vino), #8a4650 60%, var(--vino)); touch-action: pan-y; }
 .gi-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s; cursor: grab; }
 .gi-palco canvas:active { cursor: grabbing; }
 .gi-palco[data-stato="pronta"] canvas { opacity: 1; }
@@ -119,7 +119,7 @@
 .gi-tappe [data-on] i { background: var(--lava); box-shadow: 0 0 0 4px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); }
 .gi-tappe [data-on] span { background: var(--lava); color: var(--vino); }
 @media (hover: hover) { .gi-tappe button:hover i { scale: 1.25; } }
-.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 9px 16px 10px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 18px/1 var(--serif); transition: background-color .25s; }
+.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 16px/1 var(--serif); transition: background-color .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
 @media (hover: hover) { .gi-tappe button:hover span { background: var(--lava); color: var(--vino); } }
 .gi-guida { position: absolute; z-index: 2; inset: auto 0 calc(100px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; }
@@ -138,7 +138,7 @@
 .gi-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .gi-foto[data-on] { opacity: 1; }
 /* Il cielo nasce dal colore della sezione e la terra ci ritorna. */
-.gi-palco::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--vino), rgba(59, 30, 46, 0) 15%), linear-gradient(rgba(59, 30, 46, 0) 86%, var(--vino)); }
+.gi-palco::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--vino), rgba(59, 30, 46, 0) 9%), linear-gradient(rgba(59, 30, 46, 0) 86%, var(--vino)); }
 .gi-schede { display: grid; align-items: end; }
 .gi-scheda { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
 .gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
@@ -151,6 +151,7 @@
 .gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
 .gi-scheda p { font-size: 16px; line-height: 1.45; color: #f6e9dc; max-width: 44ch; }
 .gi-prezzo { margin-top: 3px; }
+.gi-prezzo span { white-space: nowrap; }
 .gi-prezzo b { font: 650 20px/1 var(--serif); color: var(--oro); }
 .gi-prezzo em { font-style: normal; font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--oro); color: var(--vino); white-space: nowrap; }
 .gi .btn-ghost { color: var(--panna); }
@@ -164,7 +165,8 @@
 .gi-nota, .si-nota { font-size: 13px; color: #cbb3ab; }
 .gi-nota { padding-top: 6px; }
 @media (min-width: 900px) {
-  .gi-tappe span { font-size: 20px; }
+  .gi-tappe span { font-size: 20px; padding: 9px 16px 10px; }
+  .gi-palco { height: 100svh; min-height: 560px; }
   .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 28px; width: 430px; padding: 12px 20px 20px; }
   .gi-scheda h3 { font-size: 27px; }
   .gi-mini { width: 76px; height: 76px; border-radius: 20px; }
@@ -173,7 +175,7 @@
 }
 
 /* Il resto della Sicilia */
-.si { background: var(--vino); color: var(--panna); overflow-x: clip; padding-block: clamp(64px, 9vw, 120px) clamp(48px, 6vw, 80px); }
+.si { background: var(--vino); color: var(--panna); overflow-x: clip; padding-block: clamp(40px, 9vw, 120px) clamp(32px, 6vw, 80px); }
 .si-corpo { position: relative; }
 .si-palco { position: relative; height: 46svh; min-height: 330px; max-height: 480px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: clip; }
 .si-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-mask: linear-gradient(transparent, #000 12% 88%, transparent); mask: linear-gradient(transparent, #000 12% 88%, transparent); }
@@ -195,7 +197,7 @@
 .si-nomi button:hover { box-shadow: inset 0 0 0 1.4px var(--oro); }
 .si-nomi button[aria-pressed="true"] { background: var(--oro); color: var(--vino); box-shadow: none; font-weight: 600; }
 .si-nomi .si-altro { color: var(--oro); box-shadow: none; text-decoration: underline; text-underline-offset: 4px; padding-inline: 8px; }
-.si-scheda { margin-top: 20px; min-height: 290px; }
+.si-scheda { margin-top: 16px; }
 .si-dentro { display: grid; gap: 12px; justify-items: start; animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
 .si-dentro h3 { font-size: clamp(30px, 3.4vw, 42px); }
 .si-dentro > p { color: #f6e9dc; }
@@ -209,7 +211,16 @@
 .si-modi em { flex: none; font: 650 22px/1.1 var(--serif); text-align: right; }
 .si-modi small { display: block; font: 600 12px/1.4 var(--sans); }
 .si-nota { margin-top: 18px !important; }
+/* Telefono: meno aria fra una sezione e l'altra */
+@media (max-width: 699px) {
+  .band { padding-block: 40px; }
+  .couples { padding-bottom: 32px; }
+  .couples .pp-links { margin-top: 24px; }
+  .hero-in { padding-bottom: 20px; }
+  .how + .about { padding-top: 8px; }
+}
 @media (min-width: 900px) {
+  .si-scheda { min-height: 290px; }
   .si-palco { height: min(86svh, 780px); max-height: none; margin-top: -60px; }
   .si-lato { position: absolute; inset: 0 max(0px, calc((100vw - 1240px) / 2)) 0 auto; width: 440px; margin: 0; padding-right: 4vw; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
   .si-lato > * { pointer-events: auto; }
@@ -223,5 +234,3 @@
   .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso, .si-dentro, .si-intera, .si-punto[data-on] i::after { animation: none; }
   .gi-pannello, .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso, .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }
 }
-/* Una voce in più nel menu del telefono */
-@media (max-width: 420px) { .nv-link { padding: 0 8px; font-size: 13px; } }

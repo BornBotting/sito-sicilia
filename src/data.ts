@@ -180,7 +180,7 @@ export const tourHref = (t: CoupleTour, l: Lang) =>
 
 export type PrivateTour = { id: string; name: T; text: T; sun?: Sun; fromDay?: string }
 
-/** Tour privati con una sola guida, senza cibo. Prezzo unico in PRIVATE_PRICE. */
+/** Tour con una sola guida, senza cibo. Tolti dal sito per ora (andrea, 22/12/2026): nessuna pagina li mostra. */
 export const PRIVATE_PRICE = 149
 export const PRIVATE_TOURS: PrivateTour[] = [
   {
