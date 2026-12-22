@@ -10,6 +10,7 @@
   --panna: #fbf3ea;
   --panna-2: #f4e7d8;
   --ulivo: #7d8a4e;
+  --ulivo-2: #5f6a38; /* sfondo con testo chiaro sopra */
   --ink: #2a1520;
   --mute: #6e5a63;
   --wa: #1fa855;
@@ -186,13 +187,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .extra-list b { color: var(--vino); font-size: 18px; }
 
 /* Tour privati */
-.private { background: var(--ulivo); color: #fff; }
+.private { background: var(--ulivo-2); color: #fff; }
 .private .sec-head p { color: #eef0e2; }
 .private .price { color: #eef0e2; }
 .private .price b { color: #fff; font-size: 44px; }
 .private-in { display: grid; gap: 24px; }
 .private-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.private-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255, 255, 255, .12); border-radius: 18px; padding: 16px 18px; }
+.private-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(42, 21, 32, .16); border-radius: 18px; padding: 16px 18px; }
 .private-list h3 { font-size: 21px; }
 .private-list p { font-size: 15px; color: #eef0e2; }
 .private .btn-outline { color: #fff; box-shadow: inset 0 0 0 1.6px #fff; flex: none; }
@@ -307,7 +308,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stepper button { width: 44px; height: 42px; border: 0; border-radius: 10px; background: var(--panna-2); font-size: 22px; cursor: pointer; }
 .stepper button:disabled { opacity: .35; cursor: default; }
 .stepper output { font-weight: 600; font-size: 18px; }
-.hint { font-size: 14px; color: var(--ulivo); font-weight: 500; }
+.hint { font-size: 14px; color: var(--ulivo-2); font-weight: 500; }
 .err { font-size: 14px; color: #b3261e; font-weight: 500; }
 .bk-foot { display: grid; gap: 8px; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--panna-2); }
 .bk-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--mute); }
@@ -460,3 +461,41 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .reviews blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
 .reviews li p { margin: 0; font-size: 14px; opacity: .75; }
 .polaroid-tall img { aspect-ratio: 272 / 336; object-position: 50% 40%; }
+
+/* Ora di alba o tramonto nel modulo. */
+.bk-sun { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(100deg, var(--vino), #8a3b32); color: var(--panna); }
+.bk-sun p { display: grid; font-size: 14px; }
+.bk-sun b { font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--oro); }
+.bk-sun small { grid-column: 1 / -1; font-size: 13px; color: #f6e9dc; }
+
+/* Invito alla pagina della proposta, sotto i tour di coppia. */
+.pp-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 640px; margin: 40px auto 0; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
+.pp-link:hover { transform: translateY(-2px); }
+.pp-link b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.25; color: var(--oro); }
+.pp-link svg { width: 24px; height: 24px; flex: none; }
+
+/* Pagina "Proposta sull'Etna" */
+.pp-top { background: var(--vino); color: var(--panna); }
+.pp-bar { display: flex; align-items: center; min-height: 72px; }
+.pp-hero { background: linear-gradient(180deg, var(--vino) 0%, #6b2f33 70%, #a8492f 100%); color: var(--panna); padding-block: clamp(28px, 5vw, 72px) clamp(56px, 7vw, 96px); overflow: clip; }
+.pp-hero-in { display: grid; gap: 44px; align-items: center; }
+.pp-hero h1 { font-size: clamp(42px, 7vw, 78px); line-height: 1.04; margin-bottom: 20px; }
+.pp-hero h1 em { display: block; color: var(--oro); }
+.pp-hero .lead { margin-bottom: 26px; }
+.pp-photo { width: min(400px, 78vw); margin: 0 auto; }
+.pp-photo img { aspect-ratio: 5 / 4; object-position: 58% 80%; }
+@media (min-width: 900px) { .pp-hero-in { grid-template-columns: 1.3fr 1fr; } }
+.policy .pp-kit { list-style: none; padding: 0; color: var(--ink); }
+.pp-kit li { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.pp-kit li div { display: grid; }
+.pp-kit li span { font-size: 15px; color: var(--mute); }
+.pp-kit em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.pp-places { background: var(--panna-2); }
+.pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.pp-list li { background: var(--panna); border-radius: 24px; overflow: hidden; }
+.pp-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.pp-place { padding: 20px 22px 24px; display: grid; gap: 8px; justify-items: start; }
+.pp-place .price { margin-bottom: 6px; }
+.pp-policy { margin-top: 28px; }
+.pp-legal { margin-top: 40px !important; }
+.pp-bar .langs { margin-left: auto; }

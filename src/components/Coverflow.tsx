@@ -5,6 +5,7 @@ import type { CoupleTour } from "../data"
 import { tr, ui, type Lang } from "../i18n"
 import { cardPose, loopOffset, springStep } from "../motion"
 import { euro } from "./Booking"
+import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
 const CW = 372
@@ -214,8 +215,8 @@ export function Coverflow({
             aria-hidden={i !== active ? "true" : undefined}
             onClick={(e) => clickCard(i, e)}
           >
-            <img className="cf-img" src={t.img} alt="" draggable={false} style={{ objectPosition: t.focus }} />
-            <img className="cf-blur" src={t.img} alt="" aria-hidden="true" draggable={false} style={{ objectPosition: t.focus }} />
+            <Foto className="cf-img" src={t.img} sizes="(max-width: 759px) 320px, 640px" loading="lazy" alt="" draggable={false} style={{ objectPosition: t.focus }} />
+            <Foto className="cf-blur" src={t.img} sizes="100px" loading="lazy" alt="" aria-hidden="true" draggable={false} style={{ objectPosition: t.focus }} />
             <div className="cf-shade" />
             {t.badge && <span className="tag tag-gold cf-badge">{tr(t.badge, l)}</span>}
             <div className="cf-body">

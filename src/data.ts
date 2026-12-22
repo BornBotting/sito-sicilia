@@ -3,6 +3,11 @@ import type { T } from "./i18n"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
 
+export type Sun = "sunrise" | "sunset"
+
+/** Partenza consigliata nel modulo: minuti prima dell'alba o del tramonto. */
+export const SUN_START: Record<Sun, number> = { sunrise: 90, sunset: 150 }
+
 export type CoupleTour = {
   id: string
   name: T
@@ -20,6 +25,8 @@ export type CoupleTour = {
   variants?: T[]
   /** Primo giorno prenotabile ogni anno, "MM-DD". */
   fromDay?: string
+  /** Il modulo mostra l'ora di alba o tramonto per la data scelta. */
+  sun?: Sun
   /** Al posto delle domande standard il modulo chiede di descrivere l'idea. */
   custom?: boolean
 }
@@ -40,6 +47,7 @@ export const COUPLE_TOURS: CoupleTour[] = [
     img: FOTO + "cratere-coppia.jpg",
     focus: "50% 30%",
     level: EASY_MED,
+    sun: "sunrise",
     includes: { it: "Colazione siciliana", en: "Sicilian breakfast", de: "Sizilianisches Frühstück" },
   },
   {
@@ -54,6 +62,7 @@ export const COUPLE_TOURS: CoupleTour[] = [
     img: FOTO + "tramonto.jpg",
     focus: "58% 80%",
     level: EASY_MED,
+    sun: "sunset",
     includes: { it: "Aperitivo al tramonto", en: "Sunset aperitivo", de: "Aperitivo bei Sonnenuntergang" },
   },
   {
@@ -106,18 +115,20 @@ export const COUPLE_TOURS: CoupleTour[] = [
   },
 ]
 
-export type PrivateTour = { id: string; name: T; text: T }
+export type PrivateTour = { id: string; name: T; text: T; sun?: Sun; fromDay?: string }
 
 /** Tour privati con una sola guida, senza cibo. Prezzo unico in PRIVATE_PRICE. */
 export const PRIVATE_PRICE = 149
 export const PRIVATE_TOURS: PrivateTour[] = [
   {
     id: "sunset",
+    sun: "sunset",
     name: { it: "Sunset", en: "Sunset", de: "Sunset" },
     text: { it: "Il tramonto dai crateri dell'Etna.", en: "Sunset from Etna's craters.", de: "Sonnenuntergang an den Kratern des Ätna." },
   },
   {
     id: "alba",
+    sun: "sunrise",
     name: { it: "Alba", en: "Sunrise", de: "Sonnenaufgang" },
     text: { it: "L'Etna che si accende alle prime luci.", en: "Etna lighting up at first light.", de: "Der Ätna im ersten Licht." },
   },
@@ -128,6 +139,7 @@ export const PRIVATE_TOURS: PrivateTour[] = [
   },
   {
     id: "acquatrekking",
+    fromDay: "05-15",
     name: { it: "Acquatrekking", en: "River trekking", de: "Flusswandern" },
     text: { it: "Risalire un fiume tra rocce e pozze, d'estate.", en: "Wading up a river between rocks and pools, in summer.", de: "Im Sommer einen Fluss zwischen Felsen und Becken hinauf." },
   },
