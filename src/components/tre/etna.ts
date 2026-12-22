@@ -5,7 +5,7 @@
 // Usata da Giorno.tsx, che la scarica solo quando la sezione sta per comparire.
 import * as THREE from "three"
 import mappa from "./etna-quote.webp?inline"
-import { caso, passo, rumore, RUMORE } from "./stile"
+import { caso, gabbiano, passo, rumore, RUMORE } from "./stile"
 
 /* ---------- terreno ---------- */
 const LATO = 20
@@ -224,6 +224,8 @@ export class Scena {
   }
   private vie: THREE.Vector3[] = []
   private eruzione: THREE.Object3D[] = []
+  /** Quello che si sposta sul mare: a ogni disegno riceve i secondi e rimette a posto i suoi pezzi. */
+  private mobili: ((t: number) => void)[] = []
   /** Dove stanno le tappe lungo il sentiero (0 = inizio, 1 = fine), nell'ordine delle ore. */
   tappe: number[] = []
   private dati = new Float32Array(K * K * 4)
@@ -249,6 +251,8 @@ export class Scena {
     s.creaSentiero()
     s.creaFumo()
     s.creaEruzione()
+    s.creaGabbiani()
+    s.creaDelfini()
     return s
   }
 
@@ -449,7 +453,11 @@ export class Scena {
       `varying vec3 vP; void main(){
         vec3 v = vP - cameraPosition; float d = length(v);
         vec3 o = cielo(normalize(vec3(v.x, .03, v.z)));
-        vec3 c = mix(o, mix(acqua(vP), o, 1.0 - exp(-pow(d * .04, 2.2))), smoothstep(3.0, 6.0, vP.x));
+        // Schiuma che va e viene attorno ai faraglioni
+        vec3 a = acqua(vP); float s = 0.0, r;
+        ${[[0, 0, 0.27], [0.28, 0.51, 0.22], [-0.2, -0.45, 0.18], [0.5, -0.15, 0.14], [0.1, 1, 0.15]].map(([x, z, r], i) => `r = length(vP.xz - vec2(${(ACI[0] + x).toFixed(2)}, ${(ACI[1] + z).toFixed(2)})) + (rumore(vP.xz * 14.0) - .5) * .05; s = max(s, (1.0 - smoothstep(.012, .03, abs(r - ${r} - .02 - .09 * fract(uT * .3 + ${(i * 0.23).toFixed(2)})))) * (1.0 - fract(uT * .3 + ${(i * 0.23).toFixed(2)})));`).join("\n        ")}
+        a = mix(a, uAmb * .6 + uSoleCol * .9, s * .7);
+        vec3 c = mix(o, mix(a, o, 1.0 - exp(-pow(d * .04, 2.2))), smoothstep(3.0, 6.0, vP.x));
         ${FINE}
       }`,
     )
@@ -457,11 +465,12 @@ export class Scena {
   }
 
   /** Una forma ripetuta, con colore e luce propri: alberi e cespugli. */
-  private ripeti(g: THREE.BufferGeometry, posti: { m: THREE.Matrix4; c: THREE.Color }[], corpo: string, extra = "") {
+  private ripeti(g: THREE.BufferGeometry, posti: { m: THREE.Matrix4; c: THREE.Color }[], corpo: string, extra = "", prima = "") {
     const im = new THREE.InstancedMesh(g, this.mat(
       `attribute vec3 aTinta; varying vec3 vP, vC, vN; varying float vY;
       void main(){
-        vec4 w = instanceMatrix * vec4(position, 1.0); vP = w.xyz; vY = position.y; vC = aTinta;
+        vec3 q = position; ${prima}
+        vec4 w = instanceMatrix * vec4(q, 1.0); vP = w.xyz; vY = position.y; vC = aTinta;
         vN = normalize(mat3(instanceMatrix) * normal); ${extra}
         gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
       }`,
@@ -475,6 +484,24 @@ export class Scena {
     g.setAttribute("aTinta", new THREE.InstancedBufferAttribute(tinte, 3))
     im.frustumCulled = false
     this.s.add(im)
+    return im
+  }
+
+  /** Fa girare i pezzi di una forma ripetuta su un'ovale attorno a un punto del mare, sempre con la prua avanti. */
+  private naviga(im: THREE.InstancedMesh[], centro: number[], raggi: number[], passoT: number, fasi: number[], y: number, scala: number, prua = 0) {
+    const o = new THREE.Object3D()
+    this.mobili.push((t) => {
+      fasi.forEach((fase, i) => {
+        const a = fase + t * passoT, k = 1 + (caso(i, 91) - 0.5) * 0.3
+        const dx = -Math.sin(a) * raggi[0], dz = Math.cos(a) * raggi[1]
+        o.position.set(centro[0] + Math.cos(a) * raggi[0] * k, y, centro[1] + Math.sin(a) * raggi[1] * k)
+        o.rotation.y = Math.atan2(-dz, dx) + prua
+        o.scale.setScalar(scala)
+        o.updateMatrix()
+        for (const m of im) m.setMatrixAt(i, o.matrix)
+      })
+      for (const m of im) m.instanceMatrix.needsUpdate = true
+    })
   }
 
   /** Unisce forme semplici in una sola, tenendo le normali. */
@@ -581,7 +608,8 @@ export class Scena {
       o.updateMatrix()
       return { m: o.matrix.clone(), c: C("#fbf3ea") }
     })
-    this.ripeti(barca, vele, `c = mix(vec3(.62, .22, .12), vC, step(.029, vY)) * (uAmb * .9 + uSoleCol * .75);`, `vP.y += sin(uT * .8 + vP.z) * .004;`)
+    const barche = this.ripeti(barca, vele, `c = mix(vec3(.62, .22, .12), vC, step(.029, vY)) * (uAmb * .9 + uSoleCol * .75);`, `vP.y += sin(uT * 1.2 + vP.z) * .008;`)
+    this.naviga([barche], [ACI[0] + 1.7, ACI[1] - 0.9], [0.75, 2.7], 0.05, [2.6, 5.6, 0.7], 0.012, 1, Math.PI)
   }
 
   /** Il pennacchio: tante velature morbide portate dal vento. */
@@ -756,8 +784,67 @@ export class Scena {
       o.updateMatrix()
       return { m: o.matrix.clone(), c: C(c as string) }
     })
-    this.ripeti(g, posti, `vec3 t = vY < .024 ? vec3(.96, .86, .66) : vY < .092 ? vec3(.23, .12, .18) : vY < .166 ? vC : vec3(.42, .24, .15);
-      c = tempera(t, n, 1.0) + t * uSoleCol * .12;`, `vP.y += sin(uT * .9 + instanceMatrix[3].z * 5.0) * .005;`)
+    // Chi pagaia gira il busto a ogni colpo; dietro la tavola resta la scia
+    const sup = this.ripeti(g, posti, `vec3 t = vY < .024 ? vec3(.96, .86, .66) : vY < .092 ? vec3(.23, .12, .18) : vY < .166 ? vC : vec3(.42, .24, .15);
+      c = tempera(t, n, 1.0) + t * uSoleCol * .12;`, `vP.y += sin(uT * 1.4 + float(gl_InstanceID) * 2.0) * .006;`,
+      `if (q.y > .024 || abs(q.z) > .04) { float a = sin(uT * 2.6 + float(gl_InstanceID) * 1.7) * .55 * smoothstep(.0, .12, q.y); q.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * q.xz; q.x += abs(sin(uT * 2.6 + float(gl_InstanceID) * 1.7)) * q.y * .14; }`)
+    const scia = new THREE.PlaneGeometry(0.8, 0.22, 1, 1).rotateX(-Math.PI / 2).translate(-0.5, 0.006, 0)
+    const scie = new THREE.InstancedMesh(scia, this.mat(
+      `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+      `varying vec2 vU; void main(){
+        // Una V che si allarga e si spegne
+        float k = 1.0 - vU.x, d = abs(abs(vU.y - .5) - k * .42);
+        float a = (1.0 - smoothstep(.03, .09, d)) * (1.0 - k) * smoothstep(.2, .5, rumore(vec2(vU.x * 9.0 + uT * 1.6, vU.y * 4.0)));
+        gl_FragColor = vec4(min(uAmb * .6 + uSoleCol * .9, vec3(1.0)), a * .75);
+        #include <colorspace_fragment>
+      }`,
+      { transparent: true, depthWrite: false },
+    ), posti.length)
+    scie.frustumCulled = false
+    this.s.add(scie)
+    this.naviga([sup, scie], [ACI[0] + 1.0, ACI[1] + 0.35], [0.3, 1.05], 0.16, [0.2, 1.7, 3.3, 4.9], 0.014, 0.95)
+  }
+
+  /** Gabbiani in cerchio sopra i faraglioni. */
+  private creaGabbiani() {
+    const posti = Array.from({ length: 9 }, () => ({ m: new THREE.Matrix4(), c: C("#ffffff") }))
+    const g = this.ripeti(gabbiano(), posti, `c = vec3(.98, .96, .94) * (uAmb * .8 + uSoleCol * .7);`, "", `q.y += sin(uT * 6.0 + float(gl_InstanceID) * 2.3) * abs(q.z) * .5;`)
+    ;(g.material as THREE.ShaderMaterial).side = THREE.DoubleSide
+    const o = new THREE.Object3D()
+    this.mobili.push((t) => {
+      for (let i = 0; i < 9; i++) {
+        const a = caso(i, 81) * 6.28 + t * (0.32 + caso(i, 82) * 0.18), r = 0.45 + caso(i, 83) * 0.75
+        o.position.set(ACI[0] + 0.35 + Math.cos(a) * r, 0.75 + caso(i, 84) * 0.55 + Math.sin(a * 2) * 0.06, ACI[1] + 0.2 + Math.sin(a) * r * 1.2)
+        o.rotation.set(0.3, Math.atan2(-Math.cos(a), -Math.sin(a)), 0)
+        o.scale.setScalar(0.075 + caso(i, 85) * 0.03)
+        o.updateMatrix()
+        g.setMatrixAt(i, o.matrix)
+      }
+      g.instanceMatrix.needsUpdate = true
+    })
+  }
+
+  /** Tre delfini che saltano al largo, uno dopo l'altro. */
+  private creaDelfini() {
+    const corpo = new THREE.SphereGeometry(1, 14, 10).scale(0.15, 0.036, 0.034)
+    const pinna = new THREE.ConeGeometry(0.018, 0.05, 5).rotateZ(0.5).translate(-0.02, 0.05, 0)
+    const coda = new THREE.SphereGeometry(1, 8, 6).scale(0.03, 0.007, 0.055).translate(-0.16, 0, 0)
+    const muso = new THREE.SphereGeometry(1, 8, 6).scale(0.045, 0.014, 0.014).translate(0.15, -0.006, 0)
+    const posti = [0, 1, 2].map(() => ({ m: new THREE.Matrix4(), c: C("#5f7f93") }))
+    const d = this.ripeti(this.unisci([corpo, pinna, coda, muso]), posti, `c = tempera(mix(vec3(.82, .86, .86), vC, smoothstep(-.012, .008, vY)), n, 1.0) + uSoleCol * .06;`, "", `q.y -= q.x * q.x * 1.6;`)
+    const o = new THREE.Object3D()
+    this.mobili.push((t) => {
+      for (let i = 0; i < 3; i++) {
+        // Un salto ogni quattro secondi e mezzo, poi sott'acqua
+        const v = ((t + 40 - i * 0.45) % 4.5) / 1.5, s = Math.min(1, v)
+        o.position.set(ACI[0] + 1.55 + i * 0.13, v > 1 ? -1 : Math.sin(s * Math.PI) * 0.34 - 0.06, ACI[1] + 0.95 - s * 0.95 + i * 0.12)
+        o.rotation.set(0, Math.PI / 2, (0.5 - s) * 2.1)
+        o.scale.setScalar(0.85)
+        o.updateMatrix()
+        d.setMatrixAt(i, o.matrix)
+      }
+      d.instanceMatrix.needsUpdate = true
+    })
   }
 
   /** Vero se la montagna copre quel punto del sentiero. */
@@ -797,9 +884,12 @@ export class Scena {
     u.uFoschia.value = a.foschia + (b.foschia - a.foschia) * k
     // Il sole d'estate: sorge dal mare verso nord-est, a mezzogiorno è a sud, tramonta dietro il fianco dell'Etna.
     const ang = ((-62 + 273 * t) * Math.PI) / 180, su = Math.sin(t * Math.PI)
-    u.uSole.value.set(Math.cos(ang), Math.pow(su, 1.25) * 1.05, Math.sin(ang)).normalize()
+    // Prima dell'alba e dopo il tramonto il sole è sotto l'orizzonte
+    const altezza = Math.sign(su) * Math.pow(Math.abs(su), 1.25) * 1.05
+    u.uSole.value.set(Math.cos(ang), altezza, Math.sin(ang)).normalize()
     u.uNotte.value = passo(1.02, 1.15, t)
     u.uT.value = tempo
+    for (const m of this.mobili) m(tempo)
     u.uLava.value = passo(2.45, 2.98, cap)
     u.uVia.value = via
     for (const o of this.eruzione) o.visible = u.uLava.value > 0.01
@@ -812,7 +902,7 @@ export class Scena {
       return { ang: m(p.ang, q.ang), r: m(p.r, q.r), y: m(p.y, q.y), mira: [0, 1, 2].map((i) => m(p.mira[i], q.mira[i])) as Vista["mira"] }
     }
     const v = fra(VISTE[j], VISTE[j + 1], f)
-    const g = ((v.ang + this.giro) * Math.PI) / 180
+    const g = ((v.ang + this.giro + Math.sin(tempo * 0.3) * 2) * Math.PI) / 180
     const r = v.r * (alto ? 1.1 : 1.17)
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)

@@ -3,7 +3,7 @@
 // Usata da Mappa.tsx, che la scarica solo quando la sezione sta per comparire.
 import * as THREE from "three"
 import mappa from "./sicilia.png?inline"
-import { caso, passo, rumore, RUMORE } from "./stile"
+import { caso, gabbiano, passo, rumore, RUMORE } from "./stile"
 
 const LON = [12.2, 15.8]
 const LAT = [36.5, 38.5]
@@ -18,6 +18,10 @@ const cono = (x: number, z: number, riva: number) => {
   const d = Math.hypot(x - ETNA.x, z - ETNA.z)
   return (1.28 * Math.pow(Math.max(0, 1 - Math.max(d, 0.085) / 1.05), 1.45) - 0.1 * Math.exp(-((d / 0.05) ** 2))) * passo(0.5, 0.4, riva)
 }
+
+/** Le nuvole: x di partenza, z, grandezza. Vanno da ovest a est e ricominciano. */
+const NUVOLE = [[-4.6, -1.5, 1.05], [-1.4, 0.7, 0.8], [1.1, -2.3, 1.15], [3.0, 2.3, 0.85], [-3.2, 2.7, 1.1], [5.2, -1.1, 0.8]]
+const VIAGGIO = "mod(centro + 6.5 + uT * .16, 13.0) - 6.5"
 
 /** Luce di metà mattina, con gli stessi colori della scena dell'Etna. */
 const LUCE = /* glsl */ `
@@ -64,9 +68,11 @@ const SUOLO = /* glsl */ `
     t = mix(t, vec3(.36, .26, .31), taglio(2150.0, b) * etna);
     vec2 e = vP.xz - vec2(${ETNA.x.toFixed(3)}, ${ETNA.z.toFixed(3)});
     t = mix(t, vec3(.97, .93, .90), taglio(.52, rumore(vec2(atan(e.y, e.x) * 5.0, re * 5.0)) + (a - 2650.0) * .0007) * step(2350.0, a) * etna);
-    t = mix(t, vec3(1.0, .42, .12) * 1.7, 1.0 - smoothstep(.03, .06, re));
+    t = mix(t, vec3(1.0, .42, .12) * (1.7 + .7 * sin(uT * 2.1) * sin(uT * .9)), 1.0 - smoothstep(.03, .06, re));
     t *= .93 + .14 * g3;
     vec3 c = tempera(t, n);
+    float ombra = 0.0, centro;
+    ${NUVOLE.map(([x, z, k]) => `centro = ${x.toFixed(2)}; ombra = max(ombra, 1.0 - smoothstep(.2, .42, length((vP.xz - vec2(${VIAGGIO} + .55, ${(z - 0.45).toFixed(2)})) * vec2(.8, 1.5)) / ${k.toFixed(2)}));`).join("\n    ")}
 
     // Mare a pennellate, più chiaro vicino a riva
     float o = rumore(vec2(vP.x * 2.2 + uT * .1, vP.z * 6.0)) * .55 + rumore(vec2(vP.x * 5.0 - uT * .22, vP.z * 15.0)) * .45;
@@ -77,6 +83,7 @@ const SUOLO = /* glsl */ `
     float onda = d * 24.0 - uT * .16;
     mare += vec3(.5, .55, .5) * (1.0 - smoothstep(.0, .16, abs(fract(onda) - .5))) * exp(-d * 13.0) * .35 * step(.35, rumore(vP.xz * 6.0));
     c = mix(c, mare, smoothstep(-fg, fg, m.g - .5));
+    c *= 1.0 - ombra * .26;
     c = mix(c, vec3(.93, .88, .76), (1.0 - smoothstep(.6, 1.7, abs(m.g - .5) / fg)) * .75);
     // Foschia chiara verso il fondo
     c = mix(c, vec3(.62, .78, .76), smoothstep(-2.4, -9.0, vP.z) * .9);
@@ -157,6 +164,8 @@ export class Isola {
     this.creaFaraglioni()
     this.creaVele()
     this.creaFumo()
+    this.creaNuvole()
+    this.creaGabbiani()
   }
 
   /** Altezza nella scena, a coordinate della scena. */
@@ -218,9 +227,28 @@ export class Isola {
     const vela = new THREE.BufferGeometry()
     vela.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.12, 0, 0, 1, 0, 0.55, 0.14, 0, -0.06, 0.14, 0, -0.06, 0.86, 0, -0.42, 0.14, 0, -0.5, 0.08, 0.02, 0.62, 0.08, 0.02, 0.05, -0.05, 0.02], 3))
     vela.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: 27 }, (_, i) => [0, 0.8, 0.6][i % 3]), 3))
-    const m = this.tempera("p.y += sin(uT * .9 + instanceMatrix[3].x * 5.0) * .008;", "if (vY < .1) c = vec3(.62, .27, .14);")
+    const m = this.tempera("p.y += sin(uT * 1.3 + instanceMatrix[3].x * 5.0) * .012; p.x += sin(uT * .2 + instanceMatrix[3].z * 3.0) * .5;", "if (vY < .1) c = vec3(.62, .27, .14);")
     m.side = THREE.DoubleSide
     this.semina(vela, m, [[4.35, 1.15], [3.95, 2.75], [-1.9, 1.95], [0.2, -2.35], [-3.9, 1.1]].map(([x, z], i) => ({ p: [x, 0, z], s: [0.2, 0.22], r: (i % 3) * 0.3 - 0.3, c: "#fbf3ea" })))
+  }
+
+  /** Nuvole a batuffoli che attraversano l'isola col vento; la loro ombra la disegna SUOLO. */
+  private creaNuvole() {
+    const posti = NUVOLE.flatMap(([x, z, k], i) =>
+      [[0, 0, 0.2], [0.2, 0.03, 0.15], [-0.21, -0.02, 0.14], [0.08, 0.09, 0.14], [-0.36, 0.03, 0.09], [0.36, -0.02, 0.09]].map(([dx, dz, r], j) => ({ p: [x + dx * k, 1.25 + r * 0.25 * k + caso(i, j) * 0.02, z + dz * k], s: [r * k, r * 0.62 * k], c: "#ffffff" })),
+    )
+    const m = this.tempera(`float n = ${VIAGGIO}; p.x += n - centro; p.xyz = mix(vec3(n, p.y, p.z), p.xyz, smoothstep(6.4, 5.2, abs(n)));`, "c = vec3(1.02, .99, .96);")
+    // Il centro della nuvola di ogni batuffolo
+    const g = new THREE.SphereGeometry(1, 12, 8)
+    g.setAttribute("aCentro", new THREE.InstancedBufferAttribute(Float32Array.from({ length: posti.length }, (_, i) => NUVOLE[Math.floor(i / 6)][0]), 1))
+    m.vertexShader = "attribute float aCentro;\n" + m.vertexShader.replace("float n =", "float centro = aCentro; float n =")
+    this.semina(g, m, posti)
+  }
+
+  private creaGabbiani() {
+    const m = this.tempera("float f = uT * .5 + instanceMatrix[3].y * 9.0; p.xz += vec2(sin(f), cos(f) * .6) * .55; p.y += (.5 + .5 * sin(uT * 7.0 + instanceMatrix[3].x * 9.0)) * abs(position.z) * .07 + sin(f * 1.7) * .05;", "c = vec3(1.1);")
+    m.side = THREE.DoubleSide
+    this.semina(gabbiano(), m, [[4.2, 0.2], [4.45, 0.35], [4.05, 0.5], [3.6, 2.9], [3.8, 3.05], [-2.2, 1.4], [-2.0, 1.55], [-2.6, -1.9]].map(([x, z], i) => ({ p: [x, 0.55 + caso(i, 8) * 0.25, z], s: [0.11, 0.11], r: caso(i, 9) * 6, c: "#ffffff" })))
   }
 
   private creaFumo() {
@@ -285,7 +313,8 @@ export class Isola {
       this.ora = { x: m(this.da.x, this.a.x), z: m(this.da.z, this.a.z), r: m(this.da.r, this.a.r) + arco, alto: m(this.da.alto, this.a.alto) }
     }
     const { x, z, r, alto } = this.ora
-    const g = (this.giro * Math.PI) / 180
+    // Un dondolio lento: la mappa non è mai ferma del tutto
+    const g = ((this.giro + Math.sin(tempo * 0.28) * 4) * Math.PI) / 180
     this.cam.position.set(x + Math.sin(g) * Math.cos(alto) * r, Math.sin(alto) * r, z + Math.cos(g) * Math.cos(alto) * r)
     this.cam.lookAt(x, 0.1, z)
     this.cam.updateProjectionMatrix()

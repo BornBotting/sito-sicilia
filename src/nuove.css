@@ -130,10 +130,10 @@
 .si-punto[data-on] i { background: var(--lava); scale: 1.3; }
 .si-punto[data-on] i::after, .si-punto[data-id="etna"] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
 @keyframes si-onda { to { scale: 3.6; opacity: 0; } }
-.si-punto span { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 14px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
-.si-punto[data-nome="dx"] span { left: 35px; }
-.si-punto[data-nome="sx"] span { right: 35px; }
-.si-punto[data-nome="no"] span { opacity: 0; }
+.si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgba(59, 30, 46, .9); font: 600 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+.si-punto em { position: absolute; left: 22px; top: 21px; height: 2px; transform-origin: 0 50%; background: var(--vino); pointer-events: none; }
+.si-punto i { z-index: 1; }
+.si-punto:not([data-nome]) :is(span, em) { opacity: 0; }
 .si-punto[data-on] span { background: var(--lava); color: var(--vino); }
 .si-punto[data-id="etna"] { z-index: 4; }
 .si-punto[data-id="etna"] span, .si-entra { padding: 11px 15px 12px; font: 600 17px/1 var(--serif); background: var(--lava); color: var(--vino); box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); }

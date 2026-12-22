@@ -58,6 +58,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       }
       inquadra.current = (subito) => {
         ferma = 0
+        sulBordo = {}
+        posti = {}
         isola.vai(mira(), subito || reduced ? 0 : ora.current.dentro ? 1.3 : 1.1)
       }
       misura()
@@ -81,11 +83,12 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         isola.disegna(reduced ? 0 : (adesso - inizio) / 1000, reduced ? 1 : dt)
         disponi()
       }
-      // Nomi: a destra del punto, o a sinistra se a destra c'è già qualcosa; altrimenti resta solo il punto.
+      // Nomi: accanto al punto se c'è posto, altrimenti un po' più in là con un filo che li lega al punto.
+      let sulBordo: Record<string, boolean> = {}, posti: Record<string, number> = {}
       const peso = (id: string) => (id === ora.current.scelto ? 2 : id === "etna" ? 1 : 0)
       const disponi = () => {
         const presi: number[][] = []
-        const ordine = [...PUNTI].sort((a, b) => peso(b.id) - peso(a.id))
+        const ordine = [...PUNTI].sort((a, b) => peso(b.id) - peso(a.id) || b.lat - a.lat)
         const pos = new Map(PUNTI.map((p) => [p.id, isola.proietta(dove.get(p.id)!)]))
         for (const p of ordine) {
           const q = pos.get(p.id)!
@@ -98,14 +101,33 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
           const fuori = x < 0 || y < 0 || x > w || y > h
           el.style.visibility = fuori || ora.current.dentro ? "hidden" : ""
-          const largo = (el.lastElementChild as HTMLElement).offsetWidth
-          const prova = (x1: number) => {
-            const b = [x1, y - 13, x1 + largo, y + 13]
-            const libero = x1 > 4 && x1 + largo < w - 4 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
-            if (libero) presi.push(b)
-            return libero
+          const nome = el.lastElementChild as HTMLElement, filo = el.children[1] as HTMLElement
+          const largo = nome.offsetWidth, m = nome.offsetHeight / 2
+          const accanto = Math.max(4, Math.min(w - 4 - largo, x - largo / 2)) - x
+          // Dove può stare il nome, dal posto migliore al peggiore: x del bordo sinistro e y del centro, dal punto
+          const prove = [[13, 0], [-13 - largo, 0]]
+          // Contro il bordo destro il nome sta meglio sopra il punto, sul mare
+          const bordo = (sulBordo[p.id] ??= x > w * 0.89)
+          if (bordo) for (let d = 26; d < 62; d += 2) prove.splice(prove.length - 1, 0, [accanto, -d])
+          for (let d = 3; d < 62; d += 3) prove.push([-28 - largo, d], [-28 - largo, -d], [28, d], [28, -d])
+          for (let d = 28; d < 62; d += 4) prove.push([accanto, d], [accanto, -d])
+          const libero = ([dx, dy]: number[]) => {
+            const b = [x + dx, y + dy - m, x + dx + largo, y + dy + m]
+            return b[0] > 3 && b[2] < w - 3 && b[1] > 3 && b[3] < h - 3 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
           }
-          el.dataset.nome = fuori ? "no" : prova(x + 13) ? "dx" : prova(x - 13 - largo) ? "sx" : "no"
+          // La mappa dondola: finché il posto di prima è libero, il nome resta lì
+          const prima = posti[p.id]
+          const k = fuori ? -1 : prima >= 0 && libero(prove[prima]) ? prima : prove.findIndex(libero)
+          posti[p.id] = k
+          const posto = prove[k]
+          el.toggleAttribute("data-nome", !!posto)
+          if (!posto) continue
+          const [dx, dy] = posto
+          presi.push([x + dx, y + dy - m, x + dx + largo, y + dy + m])
+          nome.style.transform = `translate(${dx.toFixed(1)}px, ${(dy - m).toFixed(1)}px)`
+          const fx = Math.max(dx + 8, Math.min(dx + largo - 8, 0)), lungo = dy ? Math.hypot(fx, dy) : 0
+          filo.style.width = lungo + "px"
+          filo.style.rotate = Math.atan2(dy, fx) + "rad"
         }
       }
       const giu = (e: PointerEvent) => {
@@ -162,8 +184,9 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       <canvas ref={tela} aria-hidden="true" />
       {pronta ? (
         PUNTI.map((x) => (
-          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-nome="no" data-on={scelto === x.id ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
+          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
             <i />
+            <em />
             <span>{x.id === "etna" ? tr(si.enter, l) : tr(x.name, l)}</span>
           </button>
         ))

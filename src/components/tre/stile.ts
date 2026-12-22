@@ -1,3 +1,5 @@
+import { BufferGeometry, Float32BufferAttribute } from "three"
+
 // Quello che le due scene illustrate (etna.ts e isola.ts) hanno in comune.
 
 export const caso = (x: number, y: number) => {
@@ -22,3 +24,12 @@ export const RUMORE = /* glsl */ `
     vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(caso(i), caso(i + vec2(1.0, 0.0)), f.x), mix(caso(i + vec2(0.0, 1.0)), caso(i + 1.0), f.x), f.y);
   }`
+
+/** Un gabbiano: due ali larghe 2 in tutto, lungo x. Il battito lo dà chi lo disegna, muovendo in su i punti lontani da z = 0. */
+export const gabbiano = () => {
+  const g = new BufferGeometry()
+  const ala = (l: number) => [0.16, 0, 0, -0.2, 0, 0, 0, 0.05, 0.5 * l, -0.2, 0, 0, -0.2, 0.05, 0.45 * l, 0, 0.05, 0.5 * l, 0, 0.05, 0.5 * l, -0.2, 0.05, 0.45 * l, -0.26, 0, l]
+  g.setAttribute("position", new Float32BufferAttribute([...ala(1), ...ala(-1)], 3))
+  g.setAttribute("normal", new Float32BufferAttribute(Array.from({ length: 54 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3))
+  return g
+}

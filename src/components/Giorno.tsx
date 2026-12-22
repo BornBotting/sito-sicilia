@@ -9,34 +9,33 @@ import { euro } from "./Booking"
 import { Foto } from "./Foto"
 import { regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
 
-/** Tour e ora solare (0 = alba, 1 = tramonto). L'ordine segue le inquadrature di tre/etna.ts, da 1 a 4. Il picnic ha la sua sezione. */
-const ORE = [
-  { id: "alba-etna", t: 0.022 },
-  { id: "avventura-acqua", t: 0.68 },
-  { id: "tramonto-etna", t: 0.957 },
-  { id: "tailor-made", t: 1.2 },
-].map((o) => ({ ...o, tour: COUPLE_TOURS.find((t) => t.id === o.id)! }))
-const FINE = ORE.length - 1
+/** I momenti della giornata. L'ordine segue le inquadrature di tre/etna.ts. Il picnic ha la sua sezione. */
+const ORE = ["alba-etna", "avventura-acqua", "tramonto-etna", "tailor-made"].map((id) => ({ id, tour: COUPLE_TOURS.find((t) => t.id === id)! }))
 /** I tour che hanno una tappa dentro l'Etna. */
 export const TAPPE = ORE.map((o) => o.id)
-/** La giornata che scorre da sola: secondi fra un'ora e la successiva, fino all'eruzione di notte, poi una sosta e si ricomincia. */
-const PASSI = [12, 7, 6]
-const SOSTA = 9
-/** L'alba dura di più: nel primo tratto (fino a ALBA) il tempo va piano, poi prende il passo degli altri. */
-const ALBA = 0.09
-const lentezza = (p: number) => (p < ALBA ? 7 : p < 2 * ALBA ? 7 - (6 * (p - ALBA)) / ALBA : 1)
+/** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. Alla fine il buio, e si ricomincia. */
+const FINE = ORE.length
+const MOMENTO = 5
 const BUIO = 0.7
+/** Dove ci si ferma scegliendo un momento: poco dopo il suo inizio, con la camera già ferma. */
+const FERMATA = 0.45
+/** Ora solare (0 = alba, 1 = tramonto) lungo la giornata: il sole sorge, corre fino al pomeriggio, tramonta, ed è notte. */
+const SOLE = [[0, -0.04], [0.45, 0.022], [0.78, 0.055], [1.2, 0.6], [1.45, 0.68], [1.8, 0.75], [2.2, 0.925], [2.45, 0.957], [2.82, 1.0], [3.2, 1.17], [4, 1.2]]
+const oraSolare = (p: number) => {
+  const i = Math.max(1, SOLE.findIndex(([x]) => x >= p)), [a, b] = [SOLE[i - 1], SOLE[i]]
+  return a[1] + ((b[1] - a[1]) * (p - a[0])) / (b[0] - a[0])
+}
+/** L'inquadratura: ferma durante un momento, si sposta a cavallo fra due. */
+const inquadratura = (p: number) => {
+  const j = Math.min(FINE - 1, Math.max(1, Math.round(p))), x = Math.min(1, Math.max(0, (p - j + 0.22) / 0.44))
+  return j - 1 + x * x * (3 - 2 * x)
+}
+const momento = (p: number) => Math.min(FINE - 1, Math.floor(p))
 
 const oggi = () => {
   const d = new Date()
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
 }
-/** Trascinando il sole ogni ora resta ferma per un tratto, poi si passa alla successiva. */
-const morbido = (v: number) => {
-  const x = Math.min(1, Math.max(0, (v - 0.22) / 0.56))
-  return x * x * (3 - 2 * x)
-}
-
 type Props = {
   lang: Lang
   reduced: boolean
@@ -65,7 +64,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   /** Il tour nel riquadro: quello dell'ora che scorre, o la tappa scelta. */
   const [corrente, setCorrente] = useState(0)
   const nomi = useRef<(HTMLButtonElement | null)[]>([])
-  /** Dove si sta andando, letto a ogni fotogramma: p = ora (0..3, con decimali mentre si trascina il sole). */
+  /** Dove si sta andando, letto a ogni fotogramma: p = punto della giornata, da 0 a FINE. */
   const meta = useRef({ dentro: false, p: 0 })
   const acceso = useRef(false)
   acceso.current = visibile && attiva && !paused
@@ -88,8 +87,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       const regola = scena && regolatore(scena, misura)
       const inizio = performance.now()
       let raf = 0, tocco = false, x0 = 0, g0 = 0, prima = "", ultimo = inizio
-      // scorre = 1 quando il giorno va da solo, 0 davanti a una tappa.
-      let scorre = 1, via = 0, p = 0, sosta = 0
+      let via = 0, p = 0, sosta = 0
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return
@@ -104,22 +102,19 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           via = sosta = 0
         }
         via = verso(via, 1, 2.6)
-        scorre = verso(scorre, m.dentro ? 0 : 1, 1)
         if (m.dentro) {
           sosta = 0
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
-        } else if (reduced) p = 1 // Senza animazioni: fermi a metà mattina, con tutte le tappe in vista.
+        } else if (reduced) p = 1 + FERMATA // Senza animazioni: fermi al pomeriggio, con tutte le tappe in vista.
         else if (!tocco) {
-          if (p < PASSI.length) p = Math.min(PASSI.length, p + dt / PASSI[Math.floor(p)] / lentezza(p))
-          else if ((sosta += dt) > SOSTA + BUIO) p = sosta = 0
+          if (p < FINE) p = Math.min(FINE, p + dt / MOMENTO)
+          else if ((sosta += dt) > BUIO) p = sosta = 0
         }
-        c.toggleAttribute("data-buio", sosta > SOSTA)
-        const j = Math.min(FINE - 1, Math.floor(p))
-        const cap = p + (j + morbido(p - j) - p) * (1 - scorre)
-        const t = ORE[j].t + (ORE[j + 1].t - ORE[j].t) * (cap - j)
+        c.toggleAttribute("data-buio", sosta > 0)
+        const cap = inquadratura(p), t = oraSolare(p)
         const adessoSono = new Date(alba + (tramonto - alba) * t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
         if (orologio.current && orologio.current.textContent !== adessoSono) orologio.current.textContent = adessoSono
-        const corrente = Math.round(cap)
+        const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
         if (sole.current) {
           if (document.activeElement !== sole.current) sole.current.value = String(p)
@@ -140,7 +135,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
           // L'ultima tappa sta accanto al cratere: il nome va a sinistra, per non coprire l'eruzione.
-          const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE && p[0] - 32 - larghezze[i] > 0)
+          const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE - 1 && p[0] - 32 - larghezze[i] > 0)
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
@@ -172,7 +167,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       ro.observe(c)
       misura()
       // Un primo disegno a vuoto: il lavoro pesante si fa adesso e non quando si tocca l'Etna.
-      scena?.disegna(0, ORE[0].t, 0, 0)
+      scena?.disegna(0, oraSolare(0), 0, 0)
       raf = requestAnimationFrame(giro)
       setStato(scena ? "pronta" : "senza")
       spegni = () => {
@@ -196,8 +191,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   }, [vicina, carica, reduced])
 
   /** Il giorno si ferma a quest'ora. */
-  const ferma = (i: number) => {
-    Object.assign(meta.current, { dentro: true, p: i })
+  const ferma = (i: number, p = i + FERMATA) => {
+    Object.assign(meta.current, { dentro: true, p })
     setOra(i)
     setCorrente(i)
   }
@@ -245,8 +240,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           <b ref={orologio as never} aria-hidden="true" />
           <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
             const v = +e.currentTarget.value
-            ferma(Math.round(v))
-            meta.current.p = v
+            ferma(momento(v), v)
           }} onPointerUp={(e) => e.currentTarget.blur()} />
         </div>
         <div className="gi-schede">
