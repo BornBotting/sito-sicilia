@@ -95,9 +95,9 @@ const comeScheda = (p: Luogo): CoupleTour => ({
   slug: { it: "", en: "", de: "" }, steps: [], custom: true,
 })
 
-/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. */
+/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. Il picnic ha la sua sezione. */
 export const SCHEDE: CoupleTour[] = [
-  ...["alba-etna", "picnic-boschi", "tramonto-etna", "avventura-acqua"].map((id) => COUPLE_TOURS.find((t) => t.id === id)!),
+  ...["alba-etna", "tramonto-etna", "avventura-acqua"].map((id) => COUPLE_TOURS.find((t) => t.id === id)!),
   ...LUOGHI.map(comeScheda),
   COUPLE_TOURS.find((t) => t.id === "tailor-made")!,
 ]

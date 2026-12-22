@@ -210,7 +210,6 @@
   .couples { padding-bottom: 32px; }
   .couples .pp-links { margin-top: 24px; }
   .hero-in { padding-bottom: 20px; }
-  .how + .about { padding-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-formiche { display: none; }

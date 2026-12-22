@@ -7,7 +7,7 @@ import type { CoupleTour } from "../data"
 import { LUOGHI, PREZZI_DI_PROVA, puntoDi, SCHEDE, schedaDi } from "../luoghi"
 import { euro } from "./Booking"
 import { Coverflow } from "./Coverflow"
-import { Giorno } from "./Giorno"
+import { Giorno, TAPPE } from "./Giorno"
 import { Mappa } from "./Mappa"
 
 type Props = {
@@ -50,10 +50,10 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const onAttiva = useCallback((id: string, dito: boolean) => {
     const punto = puntoDi(id)
     setScelto(punto)
-    // Dal carosello, dentro l'Etna: un suo tour ferma il giorno a quell'ora, un altro posto riporta alla mappa.
-    if (!dito) return
-    if (punto === "etna") setTappa({ id })
-    else if (dove.current.dentro) {
+    // Dal carosello, dentro l'Etna: un tour che ha una tappa ferma il giorno a quell'ora, un altro posto riporta alla mappa.
+    if (!dito || !dove.current.dentro) return
+    if (TAPPE.includes(id)) setTappa({ id })
+    else {
       setDentro(false)
       dove.current.allinea()
     }

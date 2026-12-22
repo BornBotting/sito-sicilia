@@ -223,14 +223,14 @@ export const tv = {
 /** La giornata sull'Etna (src/components/Giorno.tsx). */
 export const gi = {
   title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
-  text: { it: "Toccate l'Etna per viverla dall'alba al tramonto, o scegliete un altro posto.", en: "Tap Etna to live it from sunrise to sunset, or pick another place.", de: "Tippt auf den Ätna und erlebt ihn von früh bis spät, oder wählt einen anderen Ort." },
+  text: { it: "Toccate l'Etna per viverla dall'alba alla notte, o scegliete un altro posto.", en: "Tap Etna to live it from sunrise to night, or pick another place.", de: "Tippt auf den Ätna und erlebt ihn von früh bis spät, oder wählt einen anderen Ort." },
   pick: { it: "Scegliete una tappa", en: "Pick a stop", de: "Wählt eine Station" },
   idea: { it: "Scriveteci", en: "Write to us", de: "Schreibt uns" },
   day: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
   stop: { it: "Fermate il giorno", en: "Pause the day", de: "Den Tag anhalten" },
   play: { it: "Fate ripartire il giorno", en: "Resume the day", de: "Den Tag weiterlaufen lassen" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
-  night: { it: "La notte la inventate voi", en: "The night is yours to invent", de: "Die Nacht erfindet ihr" },
+  night: { it: "Tour su misura", en: "Tailor-made tour", de: "Tour nach Maß" },
   note: { it: "Illustrazioni sul rilievo vero (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distanze, altezze e sentiero non sono in scala.", en: "Illustrations on real relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distances, heights and trail are not to scale.", de: "Illustrationen auf echtem Relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Entfernungen, Höhen und Weg sind nicht maßstäblich." },
 } satisfies Record<string, T>
 

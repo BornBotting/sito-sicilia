@@ -192,13 +192,12 @@ const FINE = /* glsl */ `
   #include <colorspace_fragment>`
 
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
-/** Inquadrature delle ore, da 0 a 4: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
+/** Inquadrature delle ore, da 0 a 3: sempre tutta la montagna. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
   { ang: 119, r: 12.8, y: 3.4, mira: [1.5, 1, 1] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
-  { ang: 38, r: 11.8, y: 3.9, mira: [1.5, 0.8, 1.1] }, // boschi
   { ang: 25, r: 12, y: 1.9, mira: [2.3, 0.85, 0.9] }, // Aci Trezza e i faraglioni, con l'Etna intera
   { ang: 26, r: 12.6, y: 1.8, mira: [1.3, 1.15, 0.7] }, // tramonto: il sole scende dietro il fianco
-  { ang: 25, r: 11.4, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: la colata nella Valle del Bove, con la luna
+  { ang: 25, r: 12.6, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
 ]
 
 /** Direzione del sentiero, in gradi come sopra: verso il mare. */
@@ -208,8 +207,8 @@ const VERSANTE = 27
  * poi su a ovest per il tramonto e ai crateri per la notte. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
  */
 const CAMMINO = [[2.0, -0.95], [2.45, -1.25], [3.0, -1.2], [3.6, -0.9], [4.3, -0.95], [5.0, -0.6], [5.75, -0.1], [5.2, 0.7], [4.5, 0.95], [3.8, 1.55], [3.0, 1.6], [2.2, 2.0], [1.15, 2.05], [1.05, 1.45], [0.95, 0.9], [0.75, 0.45]]
-/** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, picnic, Aci Trezza, tramonto, notte. */
-const SOSTE = [0, 3, 6, 12, 15]
+/** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, Aci Trezza, tramonto, notte. */
+const SOSTE = [0, 6, 12, 15]
 const PUNTI = 260
 
 export class Scena {
@@ -224,6 +223,7 @@ export class Scena {
     uColata: { value: [] as THREE.Vector2[] },
   }
   private vie: THREE.Vector3[] = []
+  private eruzione: THREE.Object3D[] = []
   /** Dove stanno le tappe lungo il sentiero (0 = inizio, 1 = fine), nell'ordine delle ore. */
   tappe: number[] = []
   private dati = new Float32Array(K * K * 4)
@@ -248,6 +248,7 @@ export class Scena {
     s.creaSup()
     s.creaSentiero()
     s.creaFumo()
+    s.creaEruzione()
     return s
   }
 
@@ -427,11 +428,12 @@ export class Scena {
         if (uLava > .01){
           vec2 l = colata(vP.xz + (vec2(rumore(vP.zx * 9.0), rumore(vP.xz * 9.0)) - .5) * .07);
           float largo = mix(.055, .11, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7);
-          float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y);
+          float fronte = 1.0 - smoothstep(uLava * 1.1 - .12, uLava * 1.1, l.y);
+          float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y) * fronte;
           float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
           float bocca = smoothstep(.5, .7, dati.a);
           c = mix(c, mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore), max(viva, bocca) * uLava);
-          c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 + exp(-r * 2.6) * .22) * uLava * (.92 + .08 * sin(uT * 1.3));
+          c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 * fronte + exp(-r * 2.2) * .4) * uLava * (.92 + .08 * sin(uT * 1.3));
         }
         ${FINE}
       }`.replace("for (int i = 0; i < 1; i++) t *=", "t *="),
@@ -595,7 +597,8 @@ export class Scena {
       void main(){
         float v = fract(aK.x + uT * .012);
         vec3 c = vec3(${CIMA.map((x) => x.toFixed(2)).join(", ")}) + vec3(v * 3.0 + v * v * 1.6, .02 + sqrt(v) * .62, v * .5) + (vec3(aK.y, aK.z, fract(aK.y * 7.0)) - .5) * vec3(.5, .42, .6) * v;
-        float r = .09 + v * .8;
+        c.y += uLava * (sqrt(v) * 1.1 + v * .5);
+        float r = .09 + v * (.8 + uLava * .35);
         vU = position.xy; vK = aK; vP = c;
         vA = smoothstep(0.0, .06, v) * pow(1.0 - v, 1.6);
         vec4 e = viewMatrix * vec4(c, 1.0); e.xy += position.xy * r * vec2(1.25, .8);
@@ -620,6 +623,51 @@ export class Scena {
     f.frustumCulled = false
     f.renderOrder = 2
     this.s.add(f)
+  }
+
+  /** L'eruzione di fine giornata: una fontana di lava dal cratere di Sud-Est, a sbuffi, con l'alone sul cielo. */
+  private creaEruzione() {
+    const n = 520, [x, z] = CRATERI[3], y = this.quota(x, z)
+    const bocca = `vec3(${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3))
+    g.setAttribute("aK", new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => caso(i, 71)), 4))
+    const lapilli = this.mat(
+      `attribute vec4 aK; uniform vec2 uSchermo; varying float vE, vA;
+      void main(){
+        float giro = uT * (.42 + aK.y * .16) + aK.x, v = fract(giro), t = v * 2.3;
+        // Ogni lancio ha la sua forza: la fontana pulsa
+        float forza = (.55 + .45 * rumore(vec2(floor(giro) * 3.7 + aK.x * 2.0, uT * .5))) * (.6 + aK.z * .6) * smoothstep(.15, 1.0, uLava);
+        float a = aK.w * 6.283, largo = (.05 + aK.y * aK.y * .5) * forza;
+        vec3 p = ${bocca} + vec3(cos(a) * largo * t, 2.35 * forza * t - 1.0 * t * t, sin(a) * largo * t);
+        vE = v; vA = smoothstep(.1, .4, uLava) * (1.0 - smoothstep(.7, 1.0, v));
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_PointSize = uSchermo.y * mix(.034, .02, v) * (.6 + aK.z * .8) * 2.4 / gl_Position.w;
+      }`,
+      `varying float vE, vA;
+      void main(){
+        float d = length(gl_PointCoord - .5) * 2.0;
+        vec3 c = mix(vec3(1.0, .62, .18), vec3(1.0, .17, .03), smoothstep(.0, .5, vE));
+        gl_FragColor = vec4(c, (1.0 - smoothstep(.35, 1.0, d)) * vA * .75);
+        #include <colorspace_fragment>
+      }`,
+      { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending },
+    )
+    const alone = this.mat(
+      `varying vec2 vU; void main(){ vU = position.xy; vec4 e = viewMatrix * vec4(${bocca} + vec3(0.0, .45, 0.0), 1.0); e.xy += position.xy * vec2(2.8, 2.6); gl_Position = projectionMatrix * e; }`,
+      `varying vec2 vU; void main(){
+        float d = length(vU), battito = .82 + .18 * rumore(vec2(uT * 1.7, 3.0));
+        gl_FragColor = vec4(vec3(1.0, .30, .08) * exp(-d * 3.0) * pow(max(1.0 - d, 0.0), 1.6) * .8 * uLava * battito, 1.0);
+        #include <colorspace_fragment>
+      }`,
+      { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending },
+    )
+    for (const [o, ordine] of [[new THREE.Mesh(new THREE.PlaneGeometry(2, 2), alone), 3], [new THREE.Points(g, lapilli), 4]] as const) {
+      o.frustumCulled = false
+      o.renderOrder = ordine
+      this.s.add(o)
+      this.eruzione.push(o)
+    }
   }
 
   private linea() {
@@ -732,7 +780,7 @@ export class Scena {
   }
 
   /**
-   * cap = inquadratura con decimali (0.5 = a metà fra alba e boschi), t = ora solare 0..1, tempo = secondi.
+   * cap = inquadratura con decimali (0.5 = a metà fra alba e Aci Trezza), t = ora solare 0..1, tempo = secondi.
    * via = quanto sentiero è già disegnato, 0..1.
    */
   disegna(cap: number, t: number, tempo: number, via: number) {
@@ -752,8 +800,9 @@ export class Scena {
     u.uSole.value.set(Math.cos(ang), Math.pow(su, 1.25) * 1.05, Math.sin(ang)).normalize()
     u.uNotte.value = passo(1.02, 1.15, t)
     u.uT.value = tempo
-    u.uLava.value = passo(3.4, 3.95, cap)
+    u.uLava.value = passo(2.45, 2.98, cap)
     u.uVia.value = via
+    for (const o of this.eruzione) o.visible = u.uLava.value > 0.01
 
     const j = Math.min(VISTE.length - 2, Math.max(0, Math.floor(cap)))
     const f = passo(0, 1, cap - j)

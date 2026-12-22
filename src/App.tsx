@@ -13,7 +13,7 @@ import { TourSheet, type Rect } from "./components/TourSheet"
 import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
-import { REVIEWS } from "./data"
+import { COUPLE_TOURS, REVIEWS } from "./data"
 import { LUOGHI, PREZZI_DI_PROVA, SCHEDE } from "./luoghi"
 import { gf, LOCALE, PHRASES, pp, tr, ui } from "./i18n"
 import { useLang } from "./lang"
@@ -373,7 +373,7 @@ export default function App() {
 
       {sheet && (
         <TourSheet
-          tour={SCHEDE.find((t) => t.id === sheet.id)!}
+          tour={[...SCHEDE, ...COUPLE_TOURS].find((t) => t.id === sheet.id)!}
           prova={PREZZI_DI_PROVA && !!luogo}
           conGuida={luogo && { price: luogo.privato, onBook: () => setBooking({ kind: "private", id: luogo.id }) }}
           from={sheet.from}

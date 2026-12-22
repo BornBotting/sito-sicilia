@@ -81,7 +81,7 @@ export function toOutings(rows: string[][], today = new Date()): Outing[] {
     .sort((a, b) => +a.date - +b.date)
 }
 
-type SiteEvent = {
+export type SiteEvent = {
   day: string
   name: string
   description: string
@@ -125,6 +125,10 @@ async function loadCalendar(): Promise<Outing[]> {
 }
 
 export async function loadOutings(): Promise<{ outings: Outing[]; sample: boolean }> {
+  if (import.meta.env.VITE_ANTEPRIMA === "1") {
+    const { USCITE } = await import("./anteprima/uscite")
+    return { outings: await loadCalendar().catch(() => fromCalendar(USCITE)), sample: false }
+  }
   if (CALENDAR.url) return { outings: await loadCalendar(), sample: false }
   const sample = !GROUP_SHEET_CSV
   // Online, senza foglio collegato, niente esempi: nessuno deve poter prenotare un'uscita finta.

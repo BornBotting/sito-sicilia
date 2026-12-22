@@ -1,4 +1,4 @@
-// "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba al tramonto, e ricomincia.
+// "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba alla notte, quando l'Etna erutta, e ricomincia.
 // Il riquadro mostra sempre il tour dell'ora in cui si è.
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
@@ -9,18 +9,22 @@ import { euro } from "./Booking"
 import { Foto } from "./Foto"
 import { regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
 
-/** Tour e ora solare (0 = alba, 1 = tramonto). L'ordine segue le inquadrature di tre/etna.ts, da 1 a 5. */
+/** Tour e ora solare (0 = alba, 1 = tramonto). L'ordine segue le inquadrature di tre/etna.ts, da 1 a 4. Il picnic ha la sua sezione. */
 const ORE = [
   { id: "alba-etna", t: 0.022 },
-  { id: "picnic-boschi", t: 0.42 },
   { id: "avventura-acqua", t: 0.68 },
   { id: "tramonto-etna", t: 0.957 },
   { id: "tailor-made", t: 1.2 },
 ].map((o) => ({ ...o, tour: COUPLE_TOURS.find((t) => t.id === o.id)! }))
 const FINE = ORE.length - 1
-/** La giornata che scorre da sola: secondi fra un'ora e la successiva, fino al tramonto, poi una sosta e si ricomincia. */
-const PASSI = [8, 6, 6]
-const SOSTA = 4
+/** I tour che hanno una tappa dentro l'Etna. */
+export const TAPPE = ORE.map((o) => o.id)
+/** La giornata che scorre da sola: secondi fra un'ora e la successiva, fino all'eruzione di notte, poi una sosta e si ricomincia. */
+const PASSI = [12, 7, 6]
+const SOSTA = 9
+/** L'alba dura di più: nel primo tratto (fino a ALBA) il tempo va piano, poi prende il passo degli altri. */
+const ALBA = 0.09
+const lentezza = (p: number) => (p < ALBA ? 7 : p < 2 * ALBA ? 7 - (6 * (p - ALBA)) / ALBA : 1)
 const BUIO = 0.7
 
 const oggi = () => {
@@ -61,7 +65,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   /** Il tour nel riquadro: quello dell'ora che scorre, o la tappa scelta. */
   const [corrente, setCorrente] = useState(0)
   const nomi = useRef<(HTMLButtonElement | null)[]>([])
-  /** Dove si sta andando, letto a ogni fotogramma: p = ora (0..4, con decimali mentre si trascina il sole). */
+  /** Dove si sta andando, letto a ogni fotogramma: p = ora (0..3, con decimali mentre si trascina il sole). */
   const meta = useRef({ dentro: false, p: 0 })
   const acceso = useRef(false)
   acceso.current = visibile && attiva && !paused
@@ -106,7 +110,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
         } else if (reduced) p = 1 // Senza animazioni: fermi a metà mattina, con tutte le tappe in vista.
         else if (!tocco) {
-          if (p < PASSI.length) p = Math.min(PASSI.length, p + dt / PASSI[Math.floor(p)])
+          if (p < PASSI.length) p = Math.min(PASSI.length, p + dt / PASSI[Math.floor(p)] / lentezza(p))
           else if ((sosta += dt) > SOSTA + BUIO) p = sosta = 0
         }
         c.toggleAttribute("data-buio", sosta > SOSTA)
@@ -135,7 +139,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           const p = scena.punto(k)
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
-          const sinistra = p[0] + 26 + larghezze[i] > innerWidth
+          // L'ultima tappa sta accanto al cratere: il nome va a sinistra, per non coprire l'eruzione.
+          const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE && p[0] - 32 - larghezze[i] > 0)
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - 19, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + 19]
