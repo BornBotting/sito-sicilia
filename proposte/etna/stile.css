@@ -9,7 +9,8 @@ html { -webkit-text-size-adjust: 100%; background: #1b2357; }
 body { margin: 0; color: var(--ink); font: 17px/1.5 var(--sans); overflow-x: clip; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2 { font-weight: 560; line-height: 1; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+h1, h2 { font-weight: 560; line-height: 1; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: break-word; }
+:lang(de) :is(h2, h3) { hyphens: auto; }
 h2 { font-size: clamp(38px, 5.4vw, 68px); }
 a { color: inherit; text-underline-offset: 4px; }
 button { font: inherit; color: inherit; }

@@ -11,7 +11,8 @@ body { margin: 0; color: var(--ink); font: 17px/1.5 var(--sans); overflow-x: cli
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; }
-h1, h2 { font-family: var(--serif); font-weight: 850; font-stretch: 88%; line-height: .96; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+h1, h2 { font-family: var(--serif); font-weight: 850; font-stretch: 88%; line-height: .96; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: break-word; }
+:lang(de) :is(h2, h3) { hyphens: auto; }
 h2 { font-size: clamp(42px, 7.4vw, 104px); }
 .bk h2, .sk h2 { font-stretch: 80%; }
 .sk h3 { font-weight: 800; }
@@ -37,7 +38,7 @@ button { font: inherit; color: inherit; }
 .m-anna { background: var(--anna); clip-path: polygon(0 0, calc(var(--s) * 100% + var(--pende)) 0, calc(var(--s) * 100% - var(--pende)) 100%, 0 100%); }
 .m-andre { background: var(--andre); }
 .segni { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nome { position: absolute; top: 66px; font: 900 clamp(88px, 27vw, 150px)/.8 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.nome { position: absolute; top: 66px; font: 900 clamp(88px, 27vw, 150px)/.8 var(--serif); letter-spacing: .025em; white-space: nowrap; }
 .m-anna .nome { left: 2.5vw; transform-origin: 0 0; color: #fff; }
 .m-andre .nome { right: 2.5vw; transform-origin: 100% 0; color: var(--lime); }
 .meta img { position: absolute; bottom: 0; max-width: none; width: auto; transform-origin: 50% 100%; pointer-events: none; -webkit-user-drag: none; }

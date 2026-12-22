@@ -13,7 +13,8 @@ body { margin: 0; color: var(--ink); font: 17px/1.5 var(--sans); overflow-x: cli
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; }
+:lang(de) :is(h2, h3) { hyphens: auto; }
 h2 { font-size: clamp(42px, 7vw, 84px); }
 a { color: inherit; text-underline-offset: 4px; }
 button { font: inherit; color: inherit; }
