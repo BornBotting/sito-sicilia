@@ -246,6 +246,29 @@ export default function App() {
           </div>
         </section>
 
+        <Groups lang={l} />
+
+        <section className="band how" aria-labelledby="how-title">
+          <div className="wrap how-in">
+            <div>
+              <h2 id="how-title">{t("howTitle")}</h2>
+              <ol className="steps">
+                <li>{t("how1")}</li>
+                <li>{t("how2")}</li>
+                <li>{t("how3")}</li>
+              </ol>
+            </div>
+            <div className="policy" data-rv="">
+              <h3>{t("policyTitle")}</h3>
+              <ul>
+                <li>{t("policyWeather")}</li>
+                <li>{t("policy72")}</li>
+                <li>{t("policyLate")}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
         <section className="band about" id="chi-siamo" aria-labelledby="about-title">
           <div className="wrap">
             <div className="sec-head">
@@ -326,29 +349,6 @@ export default function App() {
                 </a>
               </div>
             )}
-          </div>
-        </section>
-
-        <Groups lang={l} />
-
-        <section className="band how" aria-labelledby="how-title">
-          <div className="wrap how-in">
-            <div>
-              <h2 id="how-title">{t("howTitle")}</h2>
-              <ol className="steps">
-                <li>{t("how1")}</li>
-                <li>{t("how2")}</li>
-                <li>{t("how3")}</li>
-              </ol>
-            </div>
-            <div className="policy" data-rv="">
-              <h3>{t("policyTitle")}</h3>
-              <ul>
-                <li>{t("policyWeather")}</li>
-                <li>{t("policy72")}</li>
-                <li>{t("policyLate")}</li>
-              </ul>
-            </div>
           </div>
         </section>
       </main>

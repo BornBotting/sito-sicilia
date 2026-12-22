@@ -21,12 +21,12 @@ const FINE = ORE.length - 1
 const SENTIERO = [
   { ora: 2, nome: "dx" },
   { ora: 1, nome: "dx" },
-  { ora: 4, nome: "dx" },
+  { ora: 4, nome: "sx" },
   { ora: 3, nome: "sx" },
   { ora: 0, nome: "dx" },
 ]
-/** Ora solare della vista d'insieme: mattina piena. */
-const INSIEME = 0.3
+/** Ora solare della vista d'insieme: pomeriggio, con la luce di lato. */
+const INSIEME = 0.7
 
 const oggi = () => {
   const d = new Date()
@@ -188,7 +188,7 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
             {SENTIERO.map(({ ora: i, nome }, k) => (
               <button key={i} type="button" data-nome={nome} style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
                 <i />
-                <span>{tr(tv.names[ORE[i].id as keyof typeof tv.names], l)}</span>
+                <span>{ORE[i].id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[ORE[i].id as keyof typeof tv.names], l)}</span>
               </button>
             ))}
           </div>

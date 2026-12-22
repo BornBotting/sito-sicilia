@@ -1,26 +1,81 @@
-// L'Etna vera: rilievo e foto da satellite, illuminati dal sole dell'ora che si sta guardando.
-// etna-foto.webp: Copernicus Sentinel-2 (7/6/2024, con il lato ovest del 7/5/2023), 46 × 46 km.
-// etna-quote.webp: quote a passi di 2 m in rosso e verde (Terrain Tiles), centri abitati in blu (ESA WorldCover 2021).
+// L'Etna illustrata: forme semplificate, campiture morbide e luce dell'ora che si sta guardando. Non è una mappa.
 // Usata da Giorno.tsx, che la scarica solo quando la sezione sta per comparire.
+// Tutto è calcolato qui: nessun modello o immagine da scaricare.
 import * as THREE from "three"
-import foto from "./etna-foto.webp?inline"
-import mappa from "./etna-quote.webp?inline"
 
-/** Lato del quadrato nella scena: 20 unità = 46 km. */
-const LATO = 20
-/** Unità per metro, con le altezze esagerate 1,7 volte. */
-const SCALA = (LATO / 46000) * 1.7
-const N = 380
-const CIMA = [-0.56, 2.43, -0.75]
+/* ---------- terreno ---------- */
+const LATO = 22
+/** Punti per lato della griglia delle quote e della maglia. */
+const K = 440
+const N = 300
 
+const caso = (x: number, y: number) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
+  return s - Math.floor(s)
+}
+const rumore = (x: number, y: number) => {
+  const ix = Math.floor(x), iy = Math.floor(y)
+  let fx = x - ix, fy = y - iy
+  fx = fx * fx * (3 - 2 * fx)
+  fy = fy * fy * (3 - 2 * fy)
+  const a = caso(ix, iy), b = caso(ix + 1, iy), c = caso(ix, iy + 1), d = caso(ix + 1, iy + 1)
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy
+}
 const passo = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
-const caso = (n: number, k: number) => {
-  const s = Math.sin(n * 127.1 + k * 311.7) * 43758.5453
-  return s - Math.floor(s)
+/** Creste: 1 sul filo, 0 in fondo ai canaloni. */
+const cresta = (v: number) => 1 - Math.abs(v * 2 - 1)
+
+/** Crateri laterali: x, z, altezza, raggio. */
+const CONI = [
+  [-1.7, 1.75, 0.3, 0.42], [-1.15, 2.75, 0.26, 0.36], [1.35, 2.35, 0.27, 0.36], [2.35, 1.35, 0.2, 0.3], [0.2, 3.55, 0.2, 0.3],
+  [-2.8, 0.5, 0.28, 0.42], [-1.4, -2.2, 0.28, 0.4], [1.0, -2.5, 0.26, 0.38], [-3.1, 2.7, 0.2, 0.34], [2.3, -1.5, 0.2, 0.32],
+]
+const riva = (z: number) => 5.35 + Math.sin(z * 0.7 + 1) * 0.28 + (rumore(z * 1.1 + 3, 1) - 0.5) * 0.8
+
+function quota(x: number, z: number) {
+  const r = Math.hypot(x, z) + 1e-4
+  const dx = x / r, dz = z / r
+  let h = 2.35 * Math.exp(-r / 2.35) + 0.42 * Math.max(0, 1 - r / 9)
+  // La bocca in cima, con il bordo un po' sbrecciato, e il cratere di sud-est
+  h += 0.4 * Math.exp(-Math.pow(r / 0.46, 2))
+  h = Math.min(h, 2.66 + 0.09 * dx - 0.06 * dz + 0.05 * Math.sin(dx * 5 + dz * 3)) - 0.36 * Math.exp(-Math.pow(r / 0.13, 2))
+  const e = Math.hypot(x - 0.5, z - 0.3) / 0.24, o = Math.hypot(x + 0.46, z - 0.22) / 0.2
+  h += 0.34 * Math.exp(-e * e) - 0.2 * Math.exp(-Math.pow(e / 0.3, 2)) + 0.2 * Math.exp(-o * o)
+  // La valle del Bove, sul lato del mare
+  h -= 0.34 * Math.exp(-(Math.pow((x - 1.75) / 0.95, 2) + Math.pow((z - 0.1) / 0.6, 2)))
+  // Costoni e canaloni che scendono dalla cima, sempre più larghi
+  const c1 = cresta(rumore(dx * 2.6 + 11 + r * 0.22, dz * 2.6 + 4 - r * 0.16))
+  const c2 = cresta(rumore(dx * 6.5 + 31 + r * 0.5, dz * 6.5 + r * 0.35))
+  const fianco = passo(0.25, 1.1, r) * Math.exp(-r / 3.2)
+  h += (c1 - 0.55) * 0.5 * fianco + (c2 - 0.5) * 0.24 * fianco
+  // Colline dolci in basso
+  h += (rumore(x * 0.75 + 20, z * 0.75) - 0.5) * 0.3 * passo(1.6, 3.4, r) + (rumore(x * 1.9, z * 1.9 + 9) - 0.5) * 0.09 * passo(1.6, 3, r)
+  for (const [cx, cz, ch, cr] of CONI) {
+    const d = Math.hypot(x - cx, z - cz) / cr
+    if (d < 2) h += ch * (Math.exp(-d * d * 1.9) * 1.25 - 0.72 * Math.exp(-Math.pow(d / 0.3, 2)))
+  }
+  // La costa a est
+  const k = riva(z) - x
+  h = Math.max(h, 0.09) * passo(-0.05, 0.5, k) + 0.04
+  return k < 0 ? 0.04 - Math.min(0.3, -k) : h
 }
+/** Vecchie colate che scendono nel verde: 1 = lava. */
+const colataVecchia = (x: number, z: number, h: number) => {
+  const r = Math.hypot(x, z) + 1e-4
+  return passo(0.66, 0.72, rumore((x / r) * 6.4 + 7 + Math.sin(r * 2.6) * 0.16, (z / r) * 6.4 + 2 + r * 0.12)) * passo(0.42, 0.7, h)
+}
+/** Dove crescono i boschi. */
+const bosco = (x: number, z: number, h: number, lava: number) => {
+  const n = rumore(x * 1.15 + 40, z * 1.15) * 0.65 + rumore(x * 3.1, z * 3.1 + 8) * 0.35
+  const a = h + (n - 0.5) * 0.5
+  return passo(0.46, 0.6, a) * (1 - passo(1.12, 1.34, a)) * (1 - lava) * passo(0.24, 0.4, n)
+}
+
+/** La bocca del vulcano. */
+const CIMA = [0, 2.62, 0]
 
 /* ---------- luce ---------- */
 const C = (s: string) => new THREE.Color(s)
@@ -28,33 +83,34 @@ type Luce = { t: number; alto: THREE.Color; basso: THREE.Color; sole: THREE.Colo
 const L = (t: number, alto: string, basso: string, sole: string, amb: string, foschia: number): Luce => ({ t, alto: C(alto), basso: C(basso), sole: C(sole), amb: C(amb), foschia })
 /** t = 0 all'alba, 1 al tramonto. Sotto 0 e sopra 1 è notte. */
 const LUCI: Luce[] = [
-  L(-0.02, "#3a3350", "#dd8a68", "#d9683c", "#5c5470", 0.5),
-  L(0.04, "#5b6a90", "#f2bf90", "#ffa663", "#5f6280", 0.42),
-  L(0.22, "#4f83ad", "#dfe0d8", "#ffe2b4", "#7a889c", 0.25),
-  L(0.5, "#3c7aa8", "#d3dfe2", "#fff0d6", "#8596a8", 0.12),
-  L(0.72, "#4680a6", "#e2dfd0", "#ffe6b6", "#7e8b9c", 0.16),
-  L(0.88, "#5c5f86", "#f0be82", "#ffab5c", "#665f7a", 0.35),
-  L(0.957, "#473350", "#ec8450", "#ff8440", "#544862", 0.45),
-  L(1.04, "#2a1729", "#93414a", "#5a1c22", "#463650", 0.35),
-  L(1.2, "#0d0710", "#33202f", "#000000", "#2b2634", 0.2),
+  L(-0.02, "#5b4a78", "#f59a78", "#e8764a", "#7a6288", 0.5),
+  L(0.04, "#7f8fc0", "#ffc79a", "#ffab62", "#8a7fa6", 0.42),
+  L(0.22, "#3f9bc6", "#f6e0ba", "#f7d79a", "#7f93b4", 0.2),
+  L(0.5, "#2f8fc0", "#cfe6e4", "#f5deb0", "#8199b8", 0.1),
+  L(0.72, "#2f90c6", "#d3e6e2", "#fbd890", "#7c8eb0", 0.14),
+  L(0.88, "#8a7bae", "#ffce84", "#ffb056", "#8d789c", 0.34),
+  L(0.957, "#74426e", "#ff9350", "#ff8238", "#825a7c", 0.42),
+  L(1.04, "#3a2048", "#c4524e", "#6a2224", "#604468", 0.35),
+  L(1.2, "#170d2a", "#55294c", "#000000", "#473a66", 0.22),
 ]
 
-/** Colata nella valle del Bove, per la notte: segue la discesa più ripida del rilievo. */
-const COLATA = [[-0.3, -0.56], [-0.02, -0.3], [0.156, -0.125], [0.38, 0.13], [0.594, 0.312], [0.82, 0.5], [1.031, 0.633], [1.3, 0.76], [1.469, 0.801]]
+/** La colata della notte: dalla bocca segue la discesa, come farebbe davvero. Punti in uColata. */
+const PASSI = 14
 const COLATA_GLSL = `
+  uniform vec2 uColata[${PASSI}];
   vec2 colata(vec2 p){
     vec2 m = vec2(9.0, 0.0);
-    ${COLATA.slice(1).map(([bx, bz], i) => {
-      const [ax, az] = COLATA[i]
-      const v = (a: number, b: number) => `vec2(${a.toFixed(3)}, ${b.toFixed(3)})`
-      return `{ vec2 a = ${v(ax, az)}, e = ${v(bx - ax, bz - az)}; float t = clamp(dot(p - a, e) / dot(e, e), 0.0, 1.0); float d = length(p - a - e * t); if (d < m.x) m = vec2(d, (${i.toFixed(1)} + t) / ${(COLATA.length - 1).toFixed(1)}); }`
-    }).join("\n    ")}
+    for (int i = 0; i < ${PASSI - 1}; i++){
+      vec2 a = uColata[i], e = uColata[i + 1] - a;
+      float t = clamp(dot(p - a, e) / dot(e, e), 0.0, 1.0), d = length(p - a - e * t);
+      if (d < m.x) m = vec2(d, (float(i) + t) / ${(PASSI-1)}.0);
+    }
     return m;
   }`
 
 /* ---------- shader ---------- */
 const COMUNE = /* glsl */ `
-  uniform vec3 uSole, uSoleCol, uAmb, uBasso, uAlto;
+  uniform vec3 uSole, uSoleCol, uAmb, uBasso, uAlto, uMare;
   uniform float uNotte, uLava, uT, uFoschia;
   float caso(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float rumore(vec2 p){
@@ -65,58 +121,58 @@ const COMUNE = /* glsl */ `
     float y = max(d.y, 0.0);
     vec3 c = mix(uBasso, uAlto, 1.0 - exp(-y * 4.6));
     float s = max(dot(d, uSole), 0.0);
-    return c + uSoleCol * (pow(s, 5.0) * .16 + pow(s, 40.0) * .28 + pow(s, 400.0) * .5) * (1.0 - uNotte);
+    return c + uSoleCol * (pow(s, 5.0) * .14 + pow(s, 50.0) * .3) * (1.0 - uNotte);
   }
-  // Aria fra chi guarda e il punto: lontananza, foschia bassa e bordi della mappa che si perdono nell'orizzonte.
+  // Aria: lontananza, foschia bassa e bordi che si perdono nell'orizzonte.
   vec3 aria(vec3 c, vec3 p){
     vec3 v = p - cameraPosition; float d = length(v);
-    vec3 dir = normalize(vec3(v.x, 0.015, v.z));
-    float a = 1.0 - exp(-pow(d * .037, 2.1));
-    a = max(a, uFoschia * .75 * exp(-max(p.y, 0.0) * 3.2) * (1.0 - exp(-d * .13)));
-    a = max(a, smoothstep(7.2, 9.8, max(abs(p.x) * step(p.x, 0.0), abs(p.z))));
+    vec3 dir = normalize(vec3(v.x, .03, v.z));
+    float a = (1.0 - exp(-pow(d * .046, 2.4))) * .92;
+    a = max(a, uFoschia * .7 * exp(-max(p.y, 0.0) * 3.4) * (1.0 - exp(-max(d - 4.0, 0.0) * .16)));
+    a = max(a, smoothstep(7.6, 10.6, max(-p.x, abs(p.z))));
     return mix(c, cielo(dir), min(a, 1.0));
+  }
+  // Luce a campiture: ombra colorata, mezza luce e luce piena, con passaggi morbidi come a tempera
+  vec3 tempera(vec3 t, vec3 n, float ombra){
+    float l = dot(n, uSole) * ombra;
+    float r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
+    vec3 luna = vec3(.16, .15, .3) * smoothstep(.1, .7, dot(n, normalize(vec3(.65, .55, -.2)))) * uNotte;
+    return t * (uAmb * (.62 + .4 * n.y) + uSoleCol * r * 1.12 + luna);
   }
   vec3 acqua(vec3 p){
     vec3 v = normalize(p - cameraPosition); float d = length(p - cameraPosition);
-    float k = exp(-d * .1);
-    vec2 o = vec2(rumore(p.xz * 14.0 + uT * .25) - .5, rumore(p.zx * 17.0 - uT * .2) - .5) * .10 * k + vec2(rumore(p.xz * 2.2) - .5, rumore(p.zx * 2.6) - .5) * .025;
-    vec3 r = reflect(v, normalize(vec3(o.x, 1.0, o.y)));
-    float fr = .05 + .95 * pow(1.0 - max(-v.y, 0.0), 5.0);
-    vec3 c = mix(vec3(.012, .045, .075) * (.35 + uSoleCol * 1.2 + uAmb * .5), cielo(vec3(r.x, abs(r.y), r.z)), fr * .85);
-    return c + uSoleCol * pow(max(dot(r, uSole), 0.0), 220.0) * .9 * (1.0 - uNotte);
+    vec3 c = mix(uMare, cielo(vec3(v.x, abs(v.y) + .04, v.z)), .2 + .6 * pow(1.0 - max(-v.y, 0.0), 4.0));
+    // Onde come pennellate orizzontali
+    float o = rumore(vec2(p.x * 3.0 + uT * .12, p.z * 1.1)) * .55 + rumore(vec2(p.x * 9.0 - uT * .3, p.z * 2.6)) * .45;
+    c = mix(c, c * 1.18 + uBasso * .06, smoothstep(.56, .6, o) * exp(-d * .07));
+    c = mix(c, c * .86, smoothstep(.40, .36, o) * exp(-d * .07));
+    vec3 r = reflect(v, normalize(vec3((o - .5) * .12, 1.0, (o - .5) * .1)));
+    return c + uSoleCol * smoothstep(.9, .99, dot(r, uSole)) * smoothstep(.5, .62, o) * .8 * (1.0 - uNotte);
   }`
 const FINE = /* glsl */ `
-  // Curva morbida sulle alte luci, come una pellicola
-  c = c / (c * .28 + .86);
-  c += (caso(gl_FragCoord.xy) - .5) / 200.0;
+  c = c / (c * .2 + .84);
+  c += (caso(gl_FragCoord.xy) - .5) / 220.0;
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>`
 
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
 /** Inquadrature dei capitoli, da 1 a 5. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
-  { ang: 66, r: 11.8, y: 2.3, mira: [-0.2, 1.25, -0.3] }, // il vulcano intero, ancora da toccare
-  { ang: 104, r: 8.8, y: 3.0, mira: [-0.2, 1.5, -0.6] }, // alba: da sud, la luce arriva dal mare a destra
-  { ang: -36, r: 7.6, y: 2.2, mira: [-0.1, 1.3, -1.0] }, // boschi del versante nord-est
-  { ang: 41, r: 13.2, y: 1.15, mira: [0.4, 1.35, 0.6] }, // dal mare della riviera dei Ciclopi
-  { ang: -78, r: 8.6, y: 2.9, mira: [-0.5, 1.5, -0.6] }, // tramonto: da nord, il sole scende a destra
-  { ang: 32, r: 6.6, y: 2.75, mira: [0.0, 1.62, -0.3] }, // notte: sulla valle del Bove
+  { ang: 66, r: 11.4, y: 1.9, mira: [0, 1.3, 0.2] }, // il vulcano intero, ancora da toccare
+  { ang: 106, r: 7.4, y: 2.3, mira: [0.1, 1.45, 0] }, // alba: da sud, la luce arriva dal mare a destra
+  { ang: 121, r: 6.7, y: 1.75, mira: [-0.3, 1.2, 0.6] }, // boschi e crateri spenti
+  { ang: 12, r: 11.9, y: 1.15, mira: [4, 0.5, 1.1] }, // dal mare, con i faraglioni
+  { ang: -80, r: 7.6, y: 2.2, mira: [-0.2, 1.45, 0] }, // tramonto: da nord, il sole scende a destra
+  { ang: 62, r: 6.2, y: 1.9, mira: [0, 1.75, 0.2] }, // notte: davanti alla colata
 ]
 
 /** Lo stesso versante, un po' più da vicino e dall'alto, quando compare il sentiero. */
-const SENTIERO: Vista = { ang: 62, r: 11.6, y: 4.1, mira: [0.15, 0.95, 0.35] }
-/** Un sentiero di fantasia dal mare verso i crateri: distanza dalla cima e scarto di lato. NON è una traccia vera. */
-const CAMMINO = [[6.3, -0.7], [5.7, -0.35], [5.1, 0.75], [4.5, 1.15], [3.9, 0.5], [3.45, -0.6], [2.95, -1.1], [2.45, -0.5], [2.1, 0.5], [1.75, 0.85], [1.4, 0.35], [1.1, -0.1]]
+const SENTIERO: Vista = { ang: 62, r: 11, y: 4.3, mira: [0.45, 0.72, 0.95] }
+/** Un sentiero di fantasia dalla costa verso i crateri: distanza dalla cima e scarto di lato. NON è una traccia vera. */
+const CAMMINO = [[5.5, 0.1], [5.05, 0.25], [4.6, 0.85], [4.1, 1.1], [3.6, 0.5], [3.2, -0.45], [2.8, -0.85], [2.35, -0.4], [2.0, 0.45], [1.7, 0.75], [1.35, 0.35], [1.1, -0.1]]
 /** Punti del sentiero (0 = inizio, 1 = fine) dove stanno le tappe, dal basso. */
-export const TAPPE = [0.03, 0.27, 0.52, 0.76, 1]
+export const TAPPE = [0.03, 0.27, 0.57, 0.78, 1]
 const PUNTI = 260
-
-const carica = async (src: string) => {
-  const i = new Image()
-  i.src = src
-  await i.decode()
-  return i
-}
 
 export class Scena {
   private r: THREE.WebGLRenderer
@@ -126,11 +182,11 @@ export class Scena {
     uSole: { value: new THREE.Vector3(0, 1, 0) }, uSoleCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
     uBasso: { value: new THREE.Color() }, uAlto: { value: new THREE.Color() }, uFoschia: { value: 0 },
     uNotte: { value: 0 }, uLava: { value: 0 }, uVia: { value: 0 }, uViaForza: { value: 1 }, uSchermo: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 },
-    uQuote: { value: null as THREE.Texture | null }, uFoto: { value: null as THREE.Texture | null },
+    uMare: { value: new THREE.Color() }, uQuote: { value: null as THREE.Texture | null },
+    uColata: { value: [] as THREE.Vector2[] },
   }
   private vie: THREE.Vector3[] = []
-  private quote = new Float32Array(0)
-  private lato = 0
+  private dati = new Float32Array(K * K * 4)
   /** Rotazione data dal dito, in gradi. */
   giro = 0
   /** 1 = nitidezza piena. Si abbassa da sola sui telefoni che non tengono il passo. */
@@ -140,12 +196,15 @@ export class Scena {
 
   static async crea(canvas: HTMLCanvasElement) {
     const s = new Scena(canvas)
-    const [f, q] = await Promise.all([carica(foto), carica(mappa)])
-    s.leggiQuote(q)
-    s.leggiFoto(f)
+    s.creaQuote()
     s.creaCielo()
+    s.creaMonti()
     s.creaTerra()
     s.creaMare()
+    s.creaAlberi()
+    s.creaCase()
+    s.creaFaraglioni()
+    s.creaSup()
     s.creaSentiero()
     s.creaFumo()
     return s
@@ -160,37 +219,42 @@ export class Scena {
     return new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: COMUNE + vs, fragmentShader: COMUNE + fs, ...extra })
   }
 
-  private leggiFoto(img: HTMLImageElement) {
-    const t = new THREE.Texture(img)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.flipY = false
-    t.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy())
-    t.needsUpdate = true
-    this.u.uFoto.value = t
-  }
-
-  private leggiQuote(img: HTMLImageElement) {
-    const c = document.createElement("canvas")
-    const n = (this.lato = c.width = c.height = img.width)
-    const g = c.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" })!
-    g.drawImage(img, 0, 0)
-    const px = g.getImageData(0, 0, n, n).data
-    const q = (this.quote = new Float32Array(n * n))
-    const dati = new Uint16Array(n * n * 2)
-    for (let i = 0; i < n * n; i++) {
-      q[i] = (px[i * 4] * 256 + px[i * 4 + 1]) * 2 * SCALA
-      dati[i * 2] = THREE.DataUtils.toHalfFloat(q[i])
-      dati[i * 2 + 1] = THREE.DataUtils.toHalfFloat(px[i * 4 + 2] / 255)
-    }
-    const t = new THREE.DataTexture(dati, n, n, THREE.RGFormat, THREE.HalfFloatType)
+  /** Quote, boschi e vecchie colate in una texture: servono al suolo, alle ombre e a chi ci si appoggia sopra. */
+  private creaQuote() {
+    const d = this.dati, mezzi = new Uint16Array(K * K * 4)
+    for (let j = 0; j < K; j++)
+      for (let i = 0; i < K; i++) {
+        const x = ((i + 0.5) / K - 0.5) * LATO, z = ((j + 0.5) / K - 0.5) * LATO, o = (j * K + i) * 4
+        const h = quota(x, z), lava = colataVecchia(x, z, h)
+        d.set([h, bosco(x, z, h, lava), lava, 1], o)
+        for (let k = 0; k < 4; k++) mezzi[o + k] = THREE.DataUtils.toHalfFloat(d[o + k])
+      }
+    const t = new THREE.DataTexture(mezzi, K, K, THREE.RGBAFormat, THREE.HalfFloatType)
     t.minFilter = t.magFilter = THREE.LinearFilter
     t.needsUpdate = true
     this.u.uQuote.value = t
+    // La colata: si parte dal bordo della bocca e si scende
+    let x = 0.13, z = 0.26, vx = 0.45, vz = 0.9
+    for (let i = 0; i < PASSI; i++) {
+      this.u.uColata.value.push(new THREE.Vector2(x, z))
+      for (let k = 0; k < 5; k++) {
+        const e = 0.07
+        const gx = quota(x - e, z) - quota(x + e, z), gz = quota(x, z - e) - quota(x, z + e), g = Math.hypot(gx, gz) + 1e-4
+        vx = vx * 0.72 + (gx / g) * 0.28
+        vz = vz * 0.72 + (gz / g) * 0.28
+        const v = Math.hypot(vx, vz)
+        x += (vx / v) * 0.032
+        z += (vz / v) * 0.032
+      }
+    }
   }
 
+  private leggi(x: number, z: number, k = 0) {
+    const i = Math.floor((x / LATO + 0.5) * K), j = Math.floor((z / LATO + 0.5) * K)
+    return i < 0 || j < 0 || i >= K || j >= K ? 0 : this.dati[(j * K + i) * 4 + k]
+  }
   private quota(x: number, z: number) {
-    const i = Math.round((x / LATO + 0.5) * this.lato), j = Math.round((z / LATO + 0.5) * this.lato)
-    return i < 0 || j < 0 || i >= this.lato || j >= this.lato ? 0 : this.quote[j * this.lato + i]
+    return this.leggi(x, z)
   }
 
   private creaCielo() {
@@ -199,13 +263,17 @@ export class Scena {
       `varying vec3 vD;
       void main(){
         vec3 d = normalize(vD); vec3 c = cielo(d);
-        c += uSoleCol * smoothstep(.99955, .99985, dot(d, uSole)) * 1.4 * step(-.01, d.y) * (1.0 - uNotte);
-        // Velature alte, appena accennate
-        vec2 p = d.xz / (d.y + .22);
-        float v = rumore(p * vec2(1.1, 3.4)) * .6 + rumore(p * vec2(2.7, 8.0) + 7.0) * .4;
-        c += (uSoleCol * .5 + uBasso * .4) * smoothstep(.5, .95, v) * .16 * smoothstep(.03, .25, d.y) * (1.0 - uNotte);
-        vec2 q = vec2(atan(d.z, d.x) * 90.0, d.y * 95.0), k = floor(q); float s = caso(k);
-        c += vec3(1.0, .93, .85) * step(.975, s) * smoothstep(.13, .0, length(fract(q) - .5)) * uNotte * smoothstep(.05, .4, d.y) * (.35 + .5 * caso(k + 9.0));
+        // Nuvole lunghe e piatte, a due toni
+        vec2 p = vec2(atan(d.z, -d.x) * 1.5, d.y * 9.0);
+        float v = rumore(p + vec2(uT * .006, 0.0)) * .62 + rumore(p * vec2(2.7, 2.3) + 7.0) * .38;
+        float alta = smoothstep(.04, .16, d.y);
+        c = mix(c, mix(uBasso, vec3(1.0, .97, .92), .45) * (1.0 - uNotte * .75), smoothstep(.55, .62, v) * .38 * alta);
+        c = mix(c, uSoleCol * .35 + uBasso * .75, smoothstep(.66, .72, v) * .3 * alta * (1.0 - uNotte));
+        // Il sole: un disco pieno con un alone
+        float s = dot(d, uSole);
+        c = mix(c, min(uSoleCol * .5 + vec3(.62, .58, .48), vec3(1.15)), smoothstep(.9983, .9986, s) * (1.0 - uNotte));
+        vec2 q = vec2(atan(d.z, d.x) * 60.0, d.y * 62.0), k = floor(q); float st = caso(k);
+        c += vec3(1.0, .93, .82) * step(.965, st) * smoothstep(.17, .05, length(fract(q) - .5)) * uNotte * smoothstep(.05, .3, d.y) * (.5 + .5 * sin(uT + st * 900.0));
         ${FINE}
       }`,
       { side: THREE.BackSide, depthWrite: false, depthTest: false },
@@ -216,84 +284,253 @@ export class Scena {
     this.s.add(c)
   }
 
+  /** Profili di monti lontani, a ovest e a nord: strati di carta che sfumano nel cielo. */
+  private creaMonti() {
+    for (const [raggio, alto, seme] of [[19, 1.5, 3], [16, 1.0, 17], [13.5, 0.62, 41]]) {
+      const pos: number[] = [], ind: number[] = [], n = 160
+      for (let i = 0; i <= n; i++) {
+        const a = Math.PI * (0.42 + (i / n) * 1.16), b = Math.sin((i / n) * Math.PI)
+        const h = alto * Math.pow(b, 0.5) * (0.35 + rumore(a * 5 + seme, seme) * 0.75 + rumore(a * 14, seme) * 0.22)
+        const x = Math.cos(a) * raggio, z = Math.sin(a) * raggio
+        pos.push(x, -0.3, z, x, h, z)
+        if (i < n) ind.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
+      }
+      const g = new THREE.BufferGeometry()
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+      g.setIndex(ind)
+      const m = this.mat(
+        `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+        `varying vec3 vP; void main(){
+          vec3 v = normalize(vP - cameraPosition); vec3 o = cielo(normalize(vec3(v.x, .03, v.z)));
+          vec3 c = mix(o, uAlto * .75 + uAmb * .15, ${((19.5 - raggio) * 0.05 + 0.1).toFixed(2)} * smoothstep(-.1, .7, vP.y + .35));
+          ${FINE}
+        }`,
+        { side: THREE.DoubleSide },
+      )
+      this.s.add(new THREE.Mesh(g, m))
+    }
+  }
+
   private creaTerra() {
     const g = new THREE.PlaneGeometry(LATO, LATO, N, N)
     g.rotateX(-Math.PI / 2)
     const m = this.mat(
       `uniform sampler2D uQuote; varying vec3 vP; varying float vO;
       void main(){
-        vP = position; vec2 u = position.xz / ${LATO.toFixed(1)} + .5;
-        vP.y = texture2D(uQuote, u).r;
+        vP = position; vP.y = texture2D(uQuote, position.xz / ${LATO.toFixed(1)} + .5).r;
         // Ombre lunghe del mattino e della sera
         float o = 1.0;
-        for (int i = 1; i < 26; i++){
-          vec3 a = vP + vec3(0.0, .02, 0.0) + uSole * (float(i) * .05 + float(i * i) * .008);
-          o = min(o, 1.0 - smoothstep(.0, .07, texture2D(uQuote, a.xz / ${LATO.toFixed(1)} + .5).r - a.y));
+        for (int i = 1; i < 24; i++){
+          vec3 a = vP + vec3(0.0, .03, 0.0) + uSole * (float(i) * .06 + float(i * i) * .008);
+          o = min(o, 1.0 - smoothstep(.0, .1, texture2D(uQuote, a.xz / ${LATO.toFixed(1)} + .5).r - a.y));
         }
         vO = o;
         gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
       }`,
-      `uniform sampler2D uQuote, uFoto; varying vec3 vP; varying float vO;
+      `uniform sampler2D uQuote; varying vec3 vP; varying float vO;
       ${COLATA_GLSL}
-      const float E = ${(1 / 640).toFixed(7)};
+      const float E = ${(1 / K).toFixed(7)};
       float q(vec2 u){ return texture2D(uQuote, u).r; }
+      // Bordo netto ma non seghettato, a qualsiasi distanza
+      float taglio(float a, float v){ float f = max(fwidth(v), .006); return smoothstep(a - f, a + f, v); }
       void main(){
         vec2 u = vP.xz / ${LATO.toFixed(1)} + .5;
-        vec2 dati = texture2D(uQuote, u).rg;
-        float dist = length(vP - cameraPosition);
-        float s = max(1.0, fwidth(u.x) / E);
-        vec3 n = normalize(vec3(q(u - vec2(E * s, 0.0)) - q(u + vec2(E * s, 0.0)), 2.0 * E * s * ${LATO.toFixed(1)}, q(u - vec2(0.0, E * s)) - q(u + vec2(0.0, E * s))));
-        // Da vicino la foto non basta: un po' di grana di roccia e di chiome
-        float vicino = exp(-dist * .28);
-        float gr = rumore(vP.xz * 90.0) * .6 + rumore(vP.xz * 210.0) * .4 - .5;
-        n = normalize(n + vec3(rumore(vP.xz * 70.0) - .5, 0.0, rumore(vP.zx * 70.0) - .5) * .5 * vicino);
+        vec4 dati = texture2D(uQuote, u);
+        float h = dati.r, dist = length(vP - cameraPosition), r = length(vP.xz);
+        vec3 n = normalize(vec3(q(u - vec2(E, 0.0)) - q(u + vec2(E, 0.0)), 2.0 * E * ${LATO.toFixed(1)}, q(u - vec2(0.0, E)) - q(u + vec2(0.0, E))));
+        float g1 = rumore(vP.xz * 2.3 + 5.0), g2 = rumore(vP.xz * 7.0), g3 = rumore(vP.xz * 22.0);
+        float bordo = (g1 - .5) * .34 + (g2 - .5) * .16;
+        float a = h + bordo;
 
-        vec3 t = texture2D(uFoto, u).rgb;
-        t = mix(vec3(dot(t, vec3(.3, .59, .11))), t, .74) * vec3(1.06, .98, .9);
-        t = pow(t, vec3(.86)) * 1.25 * (1.0 + gr * vicino * .9);
+        // In basso: campi, vigne a filari, agrumeti. Ogni appezzamento ha il suo colore e il suo verso.
+        vec2 w = vP.xz * 2.3 + vec2(g1, rumore(vP.zx * 2.0)) * .5, cella = floor(w), f = fract(w);
+        float s = caso(cella), giro = caso(cella + 5.0) * 3.14;
+        vec3 t = s < .3 ? vec3(.80, .60, .22) : s < .55 ? vec3(.56, .58, .20) : s < .8 ? vec3(.38, .47, .18) : vec3(.86, .69, .34);
+        float filari = sin(dot(vP.xz, vec2(cos(giro), sin(giro))) * 62.0);
+        t = mix(t, t * .72, smoothstep(.0, .5, filari) * step(.3, s) * step(s, .8) * smoothstep(9.0, 5.0, dist));
+        float siepe = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+        t = mix(vec3(.25, .33, .14), t, smoothstep(.015, .045, siepe));
+        // Prati, poi il sottobosco
+        t = mix(t, vec3(.47, .52, .20), taglio(.40, a));
+        t = mix(t, mix(vec3(.27, .33, .13), vec3(.62, .30, .10), smoothstep(.45, .7, g1)), smoothstep(.15, .6, dati.g));
+        // Lava, ruggine e cenere
+        vec3 lava = mix(vec3(.17, .11, .15), vec3(.24, .16, .19), g2);
+        t = mix(t, lava, max(taglio(1.16, a), smoothstep(.3, .6, dati.b)));
+        t = mix(t, vec3(.40, .17, .13), smoothstep(.56, .62, g1 * .6 + g2 * .4) * taglio(1.3, a) * .85);
+        t = mix(t, vec3(.29, .20, .26), taglio(1.75, a));
+        t = mix(t, vec3(.42, .31, .34), taglio(2.12, a));
+        // Neve nei canaloni, dove il sole arriva meno
+        float neve = taglio(.62, rumore(vec2(atan(vP.z, vP.x) * 8.0, r * 1.3)) * .8 + g2 * .2 + (h - 2.2) * .28) * smoothstep(1.72, 1.8, a);
+        t = mix(t, vec3(.97, .93, .90), neve * smoothstep(.12, .3, r));
+        t = mix(t, vec3(.42, .13, .09), smoothstep(.24, .1, r));
+        for (int i = 0; i < 1; i++) t *= .93 + .14 * g3;
+        // Spiaggia nera e schiuma
+        t = mix(vec3(.24, .18, .20), t, smoothstep(.06, .13, h));
 
-        float luce = max(dot(n, uSole), 0.0) * vO;
-        vec3 luna = vec3(.055, .05, .075) * max(dot(n, normalize(vec3(.5, .6, .5))), 0.0) * uNotte;
-        vec3 c = t * (uAmb * (.34 + .36 * n.y) + uSoleCol * luce * mix(2.7, 1.8, smoothstep(.05, .5, uSole.y)) + luna * 3.0);
-        c = mix(c, acqua(vP), (1.0 - smoothstep(.0008, .004, dati.r)) * step(1.0, vP.x));
-
-        // Paesi accesi
-        float paese = dati.g * (.35 + 1.3 * step(.55, caso(floor(vP.xz * 46.0)))) ;
-        c += vec3(1.0, .55, .22) * paese * uNotte * .75;
+        vec3 c = tempera(t, n, vO);
+        // Filo di luce sulle creste in controluce
+        vec3 v = normalize(vP - cameraPosition);
+        c += uSoleCol * pow(1.0 - max(dot(-v, n), 0.0), 4.0) * pow(max(dot(v, uSole), 0.0), 2.0) * .5 * vO * (1.0 - uNotte);
+        float schiuma = smoothstep(.022, .03, h + sin(uT * .7 + vP.z * 5.0) * .006) * (1.0 - smoothstep(.04, .05, h));
+        c = mix(c, (uAmb + uSoleCol * .6) * vec3(1.0, .98, .95), schiuma * .8 * step(3.0, vP.x));
 
         c = aria(c, vP);
-
         if (uLava > .01){
-          vec2 a = colata(vP.xz + (vec2(rumore(vP.zx * 16.0), rumore(vP.xz * 16.0)) - .5) * .09);
-          float w = mix(.02, .045, a.y);
-          float coda = 1.0 - smoothstep(.8, 1.0, a.y);
-          float calda = (1.0 - smoothstep(w * .4, w, a.x)) * coda;
-          float croste = smoothstep(.35, .75, rumore(vP.xz * 42.0 + vec2(-uT * .10, -uT * .12)));
-          c += vec3(1.0, .20, .035) * calda * (.8 + 1.1 * (1.0 - croste)) * uLava;
-          c += vec3(1.0, .55, .16) * calda * calda * (1.0 - croste) * mix(1.2, .3, a.y) * uLava;
-          c += vec3(1.0, .20, .05) * (exp(-a.x * 13.0) * coda * .16 + exp(-length(vP - vec3(-.3, 2.3, -.56)) * 6.0) * .5) * uLava * (.9 + .1 * sin(uT * 1.3));
+          vec2 l = colata(vP.xz + (vec2(rumore(vP.zx * 9.0), rumore(vP.xz * 9.0)) - .5) * .07);
+          float largo = mix(.045, .085, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7);
+          float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y);
+          float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
+          float bocca = 1.0 - smoothstep(.1, .17, r);
+          c = mix(c, mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore), max(viva, bocca) * uLava);
+          c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 + exp(-r * 2.6) * .22) * uLava * (.92 + .08 * sin(uT * 1.3));
         }
+        ${FINE}
+      }`.replace("for (int i = 0; i < 1; i++) t *=", "t *="),
+    )
+    this.s.add(new THREE.Mesh(g, m))
+  }
+
+  private creaMare() {
+    const g = new THREE.RingGeometry(0.1, 70, 64, 1)
+    g.rotateX(-Math.PI / 2)
+    const m = this.mat(
+      `varying vec3 vP; void main(){ vP = position + vec3(0.0, .015, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
+      `varying vec3 vP; void main(){
+        vec3 v = vP - cameraPosition; float d = length(v);
+        vec3 o = cielo(normalize(vec3(v.x, .03, v.z)));
+        vec3 c = mix(o, mix(acqua(vP), o, 1.0 - exp(-pow(d * .04, 2.2))), smoothstep(3.0, 6.0, vP.x));
         ${FINE}
       }`,
     )
     this.s.add(new THREE.Mesh(g, m))
   }
 
-  /** Il mare oltre la mappa, e a ovest la foschia. */
-  private creaMare() {
-    const g = new THREE.RingGeometry(0.1, 70, 64, 1)
-    g.rotateX(-Math.PI / 2)
-    const m = this.mat(
-      `varying vec3 vP; void main(){ vP = position + vec3(0.0, -.03, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
-      `varying vec3 vP; void main(){
-        vec3 v = vP - cameraPosition; float d = length(v);
-        vec3 o = cielo(normalize(vec3(v.x, .015, v.z)));
-        float mare = smoothstep(6.0, 9.5, vP.x + max(-vP.z, 0.0) * -.35);
-        vec3 c = mix(o, mix(acqua(vP), o, 1.0 - exp(-pow(d * .04, 1.9))), mare);
-        ${FINE}
+  /** Una forma ripetuta, con colore e luce propri: alberi e case. */
+  private ripeti(g: THREE.BufferGeometry, posti: { m: THREE.Matrix4; c: THREE.Color }[], corpo: string, extra = "") {
+    const im = new THREE.InstancedMesh(g, this.mat(
+      `attribute vec3 aTinta; varying vec3 vP, vC, vN; varying float vY;
+      void main(){
+        vec4 w = instanceMatrix * vec4(position, 1.0); vP = w.xyz; vY = position.y; vC = aTinta;
+        vN = normalize(mat3(instanceMatrix) * normal); ${extra}
+        gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
       }`,
-    )
-    this.s.add(new THREE.Mesh(g, m))
+      `varying vec3 vP, vC, vN; varying float vY; void main(){ vec3 n = normalize(vN); vec3 c; ${corpo} c = aria(c, vP); ${FINE} }`,
+    ), posti.length)
+    const tinte = new Float32Array(posti.length * 3)
+    posti.forEach((p, i) => {
+      im.setMatrixAt(i, p.m)
+      p.c.toArray(tinte, i * 3)
+    })
+    g.setAttribute("aTinta", new THREE.InstancedBufferAttribute(tinte, 3))
+    im.frustumCulled = false
+    this.s.add(im)
+  }
+
+  /** Unisce forme semplici in una sola, tenendo le normali. */
+  private unisci(parti: THREE.BufferGeometry[]) {
+    const pos: number[] = [], nor: number[] = []
+    for (const p of parti) {
+      const q = p.index ? p.toNonIndexed() : p
+      pos.push(...(q.attributes.position.array as Float32Array))
+      nor.push(...(q.attributes.normal.array as Float32Array))
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3))
+    return g
+  }
+
+  private creaAlberi() {
+    const chioma = (r: number, h: number, y: number) => new THREE.ConeGeometry(r, h, 8, 1, true).translate(0, y, 0)
+    const pino = this.unisci([chioma(0.046, 0.085, 0.052), chioma(0.036, 0.075, 0.092), chioma(0.024, 0.06, 0.13)])
+    const palla = (r: number, x: number, y: number, z: number) => new THREE.SphereGeometry(r, 8, 6).scale(1, 0.92, 1).translate(x, y, z)
+    const quercia = this.unisci([palla(0.045, 0, 0.056, 0), palla(0.033, 0.03, 0.045, 0.014), palla(0.031, -0.026, 0.046, -0.016)])
+    const verdi = ["#3f5a35", "#4d6a38", "#35503a", "#5b7340"].map(C)
+    const autunno = ["#cf8a3a", "#bf6630", "#d9a94e", "#8f9145", "#6f8040"].map(C)
+    const pini: { m: THREE.Matrix4; c: THREE.Color }[] = [], querce: typeof pini = []
+    const o = new THREE.Object3D()
+    const cammino = this.linea()
+    for (let i = 0; pini.length + querce.length < 4200 && i < 40000; i++) {
+      // Metà sparsi ovunque, metà sul versante che si guarda da vicino
+      const x = i % 2 ? (caso(i, 11) - 0.5) * 9 : 0.7 + (caso(i, 11) - 0.5) * 5
+      const z = i % 2 ? (caso(i, 12) - 0.5) * 9 : 2.0 + (caso(i, 12) - 0.5) * 3.6
+      if (this.leggi(x, z, 1) < 0.35 + caso(i, 17) * 0.5) continue
+      if (cammino.some((p) => Math.abs(p.x - x) < 0.09 && Math.abs(p.z - z) < 0.09)) continue
+      const h = this.quota(x, z), k = 0.75 + caso(i, 13) * 0.65
+      o.position.set(x, h - 0.006, z)
+      o.scale.set(k, k * (0.9 + caso(i, 14) * 0.35), k)
+      o.rotation.y = caso(i, 15) * 6
+      o.updateMatrix()
+      // I pini in alto e a macchie, le querce d'autunno in mezzo
+      const macchia = rumore(x * 1.6 + 9, z * 1.6) + (h - 0.8) * 0.5
+      const pinoSi = macchia > 0.5
+      const c = pinoSi ? verdi[Math.floor(caso(i, 16) * 3.99)] : autunno[Math.floor(caso(i, 16) * 4.99)]
+      ;(pinoSi ? pini : querce).push({ m: o.matrix.clone(), c })
+    }
+    const corpo = `n = normalize(n + vec3(0.0, .25, 0.0)); c = tempera(vC, n, 1.0) * mix(.55, 1.08, smoothstep(.0, .11, vY));`
+    const vento = `vP.x += sin(uT * 1.1 + vP.x * 3.0 + vP.z * 2.0) * .004 * smoothstep(.03, .15, position.y);`
+    this.ripeti(pino, pini, corpo, vento)
+    this.ripeti(quercia, querce, corpo, vento)
+  }
+
+  /** Casolari chiari col tetto di coppi, con le finestre accese la notte. */
+  private creaCase() {
+    const falda = new THREE.Shape([new THREE.Vector2(-0.04, 0), new THREE.Vector2(0.04, 0), new THREE.Vector2(0, 0.026)])
+    const tetto = new THREE.ExtrudeGeometry(falda, { depth: 0.09, bevelEnabled: false }).translate(0, 0.045, -0.045).rotateY(Math.PI / 2)
+    const casa = this.unisci([new THREE.BoxGeometry(0.08, 0.044, 0.062).translate(0, 0.022, 0), tetto])
+    const posti: { m: THREE.Matrix4; c: THREE.Color }[] = []
+    const o = new THREE.Object3D(), muri = ["#f6e6cb", "#f3d3ab", "#fbf3ea", "#e9b99a"].map(C)
+    for (let i = 0; posti.length < 170 && i < 6000; i++) {
+      // Raccolte in paesi, soprattutto vicino al mare
+      const x = 1.2 + caso(i, 31) * 4.1, z = (caso(i, 32) - 0.35) * 9
+      const h = this.quota(x, z)
+      if (h < 0.1 || h > 0.46 || this.leggi(x, z, 1) > 0.1 || this.leggi(x, z, 2) > 0.2) continue
+      if (rumore(x * 1.5 + 3, z * 1.5) + passo(3.4, 5.2, x) * 0.16 < 0.66) continue
+      o.position.set(x, h - 0.004, z)
+      o.rotation.y = Math.floor(caso(i, 33) * 4) * 0.5 + 0.2
+      o.scale.setScalar(0.7 + caso(i, 34) * 0.55)
+      o.updateMatrix()
+      posti.push({ m: o.matrix.clone(), c: muri[Math.floor(caso(i, 35) * 3.99)] })
+    }
+    this.ripeti(casa, posti, `float t = step(.0445, vY); c = tempera(mix(vC, vec3(.66, .25, .12), t), n, 1.0);
+      c = mix(c, vec3(1.0, .66, .28), uNotte * (1.0 - t) * step(.012, vY) * step(vY, .034) * step(.3, caso(floor(vP.xz * 30.0))));`)
+  }
+
+  /** I faraglioni di Aci Trezza, e due vele. */
+  private creaFaraglioni() {
+    const posti: { m: THREE.Matrix4; c: THREE.Color }[] = []
+    const g = new THREE.CylinderGeometry(0.1, 0.24, 1, 40, 24).translate(0, 0.5, 0)
+    const p = g.attributes.position as THREE.BufferAttribute
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i))
+      // Colonne di basalto, con la cima arrotondata
+      const k = (0.86 + 0.14 * Math.abs(Math.cos(a * 5.0)) + (rumore(Math.cos(a) * 2 + 4, Math.sin(a) * 2 + y * 4) - 0.5) * 0.55) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, y - 0.55) / 0.46, 2)))
+      p.setX(i, p.getX(i) * k + y * 0.05)
+      p.setZ(i, p.getZ(i) * k)
+    }
+    g.computeVertexNormals()
+    const o = new THREE.Object3D()
+    for (const [x, z, h, l] of [[6.5, 1.35, 0.72, 1.05], [6.78, 1.86, 0.46, 0.85], [6.3, 0.9, 0.3, 0.7], [7.0, 1.2, 0.2, 0.55], [6.6, 2.35, 0.16, 0.6], [6.15, 1.6, 0.13, 0.5]]) {
+      o.position.set(x, -0.02, z)
+      o.scale.set(l, h, l)
+      o.rotation.y = x * 7
+      o.updateMatrix()
+      posti.push({ m: o.matrix.clone(), c: C("#70555a") })
+    }
+    this.ripeti(g, posti, `vec3 t = mix(vC, vec3(.40, .46, .18), smoothstep(.55, .8, n.y) * smoothstep(.12, .2, vP.y)); c = tempera(mix(t * .55, t, smoothstep(.02, .06, vP.y)), n, 1.0);`)
+
+    const vela = new THREE.Shape([new THREE.Vector2(0.012, 0.03), new THREE.Vector2(0.012, 0.3), new THREE.Vector2(0.14, 0.03)])
+    const fiocco = new THREE.Shape([new THREE.Vector2(-0.006, 0.03), new THREE.Vector2(-0.006, 0.25), new THREE.Vector2(-0.09, 0.03)])
+    const scafo = new THREE.SphereGeometry(0.11, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.24, 0.3).translate(0.01, 0.026, 0)
+    const barca = this.unisci([new THREE.ShapeGeometry(vela), new THREE.ShapeGeometry(vela).rotateY(Math.PI).scale(-1, 1, 1), new THREE.ShapeGeometry(fiocco), new THREE.ShapeGeometry(fiocco).rotateY(Math.PI).scale(-1, 1, 1), scafo])
+    const vele = [[7.4, 0.1, 0.9], [7.9, 3.4, 0.6], [7.2, -2.4, 0.3]].map(([x, z, a]) => {
+      o.position.set(x, 0.012, z)
+      o.scale.setScalar(1)
+      o.rotation.y = Math.PI / 2 + a
+      o.updateMatrix()
+      return { m: o.matrix.clone(), c: C("#fbf3ea") }
+    })
+    this.ripeti(barca, vele, `c = mix(vec3(.62, .22, .12), vC, step(.029, vY)) * (uAmb * .9 + uSoleCol * .75);`, `vP.y += sin(uT * .8 + vP.z) * .004;`)
   }
 
   /** Il pennacchio: tante velature morbide portate dal vento. */
@@ -309,7 +546,7 @@ export class Scena {
       void main(){
         float v = fract(aK.x + uT * .012);
         vec3 c = vec3(${CIMA.map((x) => x.toFixed(2)).join(", ")}) + vec3(v * 3.0 + v * v * 1.6, .02 + sqrt(v) * .62, v * .5) + (vec3(aK.y, aK.z, fract(aK.y * 7.0)) - .5) * vec3(.5, .42, .6) * v;
-        float r = .07 + v * .85;
+        float r = .09 + v * .8;
         vU = position.xy; vK = aK; vP = c;
         vA = smoothstep(0.0, .06, v) * pow(1.0 - v, 1.6);
         vec4 e = viewMatrix * vec4(c, 1.0); e.xy += position.xy * r * vec2(1.25, .8);
@@ -319,12 +556,12 @@ export class Scena {
       void main(){
         float d = length(vU);
         float f = rumore(vU * 2.0 + vK.yz * 40.0 + uT * .05) * .6 + rumore(vU * 4.6 + vK.zy * 30.0) * .4;
-        float a = smoothstep(1.0, .1, d + (f - .5) * .9) * vA * .26;
+        float a = smoothstep(1.0, .1, d + (f - .5) * .9) * vA * .62;
         vec3 v = normalize(vP - cameraPosition);
         vec3 c = mix(uAmb * 1.25 + uSoleCol * (.38 + .5 * pow(max(dot(v, uSole), 0.0), 3.0)) + vU.y * uSoleCol * .12, cielo(v), .3);
-        c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .45);
+        c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .7) * 1.08;
         c += vec3(1.0, .24, .06) * uLava * exp(-length(vP - vec3(${CIMA.map((x) => x.toFixed(2)).join(", ")})) * 2.6) * .9;
-        c = c / (c * .28 + .86);
+        c = c / (c * .2 + .84);
         gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
@@ -336,11 +573,15 @@ export class Scena {
     this.s.add(f)
   }
 
-  /** Una linea d'oro posata sul rilievo, larga sempre uguale sullo schermo. */
-  private creaSentiero() {
+  private linea() {
     const a = (SENTIERO.ang * Math.PI) / 180
     const curva = new THREE.CatmullRomCurve3(CAMMINO.map(([d, l]) => new THREE.Vector3(CIMA[0] + Math.cos(a) * d - Math.sin(a) * l, 0, CIMA[2] + Math.sin(a) * d + Math.cos(a) * l)))
-    this.vie = curva.getSpacedPoints(PUNTI)
+    return curva.getSpacedPoints(PUNTI)
+  }
+
+  /** Una linea d'oro posata sul rilievo, larga sempre uguale sullo schermo. */
+  private creaSentiero() {
+    this.vie = this.linea()
     for (const p of this.vie) p.y = this.quota(p.x, p.z) + 0.035
     const pos: number[] = [], dopo: number[] = [], lato: number[] = [], ind: number[] = []
     this.vie.forEach((p, i) => {
@@ -391,6 +632,27 @@ export class Scena {
     return [(v.x * 0.5 + 0.5) * this.largo, (0.5 - v.y * 0.5) * this.alto]
   }
 
+  /** Le tavole da SUP fra i faraglioni, con chi pagaia. */
+  private creaSup() {
+    const tavola = new THREE.SphereGeometry(0.16, 20, 8).scale(1, 0.07, 0.24).translate(0, 0.012, 0)
+    const gamba = (z: number) => new THREE.CapsuleGeometry(0.011, 0.045, 3, 8).translate(0, 0.055, z)
+    const busto = new THREE.CapsuleGeometry(0.021, 0.04, 4, 10).rotateZ(-0.12).translate(0.003, 0.125, 0)
+    const testa = new THREE.SphereGeometry(0.0185, 12, 10).translate(0.012, 0.188, 0)
+    const pagaia = this.unisci([new THREE.CylinderGeometry(0.0035, 0.0035, 0.2, 6), new THREE.SphereGeometry(0.02, 8, 6).scale(0.35, 1.2, 0.8).translate(0, -0.105, 0)]).rotateZ(-0.3).rotateX(0.16).translate(0.055, 0.095, 0.045)
+    const braccio = (z: number, y: number) => new THREE.CapsuleGeometry(0.007, 0.05, 3, 6).rotateZ(1.15).translate(0.034, y, z)
+    const g = this.unisci([tavola, gamba(0.014), gamba(-0.014), busto, testa, pagaia, braccio(0.018, 0.14), braccio(-0.012, 0.158)])
+    const o = new THREE.Object3D()
+    const posti = [[7.45, 1.28, 0.5, "#e9c46a"], [7.62, 1.62, 0.8, "#e9c46a"], [7.75, 2.1, 0.4, "#f2673a"], [7.3, 2.32, 0.7, "#fbf3ea"]].map(([x, z, a, c]) => {
+      o.position.set(x as number, 0.014, z as number)
+      o.scale.setScalar(0.95)
+      o.rotation.y = 1.9 + (a as number)
+      o.updateMatrix()
+      return { m: o.matrix.clone(), c: C(c as string) }
+    })
+    this.ripeti(g, posti, `vec3 t = vY < .024 ? vec3(.96, .86, .66) : vY < .092 ? vec3(.23, .12, .18) : vY < .166 ? vC : vec3(.42, .24, .15);
+      c = tempera(t, n, 1.0) + t * uSoleCol * .12;`, `vP.y += sin(uT * .9 + instanceMatrix[3].z * 5.0) * .005;`)
+  }
+
   misura(w: number, h: number) {
     this.largo = w
     this.alto = h
@@ -414,6 +676,7 @@ export class Scena {
     u.uBasso.value.lerpColors(a.basso, b.basso, k)
     u.uSoleCol.value.lerpColors(a.sole, b.sole, k)
     u.uAmb.value.lerpColors(a.amb, b.amb, k)
+    u.uMare.value.setRGB(0.02, 0.2, 0.27).multiplyScalar(0.25 + u.uAmb.value.b * 0.9 + u.uSoleCol.value.g * 0.75)
     u.uFoschia.value = a.foschia + (b.foschia - a.foschia) * k
     const ang = t * Math.PI
     u.uSole.value.set(Math.cos(ang), Math.sin(ang) * 0.8, Math.max(0, Math.sin(ang)) * 0.62 + 0.1).normalize()

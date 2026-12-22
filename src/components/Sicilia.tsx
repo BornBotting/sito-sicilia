@@ -53,7 +53,7 @@ export function Sicilia({ lang: l, reduced, paused, onBook, onTour }: { lang: La
       isola.vai({ x: etna.x, z: etna.z, r: 1.5, alto: 0.5 }, 0)
       const regola = regolatore(isola, misura)
       const inizio = performance.now()
-      let raf = 0, ultimo = 0, tocco = false, x0 = 0, g0 = 0, fermo = false
+      let raf = 0, ultimo = 0, tocco = false, x0 = 0, y0 = 0, g0 = 0, fermo = false
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
@@ -103,12 +103,17 @@ export function Sicilia({ lang: l, reduced, paused, onBook, onTour }: { lang: La
         if ((e.target as HTMLElement).closest("button, a")) return
         tocco = true
         x0 = e.clientX
+        y0 = e.clientY
         g0 = isola.giro
       }
       const muovi = (e: PointerEvent) => {
         if (tocco) isola.giro = Math.max(-40, Math.min(40, g0 - (e.clientX - x0) * 0.12))
       }
-      const su = () => (tocco = false)
+      const su = (e: PointerEvent) => {
+        // Un tocco sul mare o sulla terra, senza trascinare, riporta a tutta l'isola.
+        if (tocco && e.type === "pointerup" && Math.hypot(e.clientX - x0, e.clientY - y0) < 8) setScelto(null)
+        tocco = false
+      }
       box.addEventListener("pointerdown", giu)
       window.addEventListener("pointermove", muovi)
       window.addEventListener("pointerup", su)
@@ -163,6 +168,12 @@ export function Sicilia({ lang: l, reduced, paused, onBook, onTour }: { lang: La
                 <span>{tr(x.name, l)}</span>
               </button>
             ))}
+            {scelto && (
+              <button type="button" className="si-intera" onClick={() => setScelto(null)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+                {tr(si.whole, l)}
+              </button>
+            )}
           </div>
         )}
         <div className="wrap si-lato">

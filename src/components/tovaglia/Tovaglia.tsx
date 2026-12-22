@@ -10,14 +10,14 @@ import { CestoDavanti, CestoDietro, Formica, Oggetto, Tovagliolo } from "./ogget
 
 /** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. */
 const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
-  "alba-etna": { tel: [18, 15, 31], pc: [11, 27, 15], rot: -7 },
-  "tramonto-etna": { tel: [50, 11, 30], pc: [30, 20, 14.5], rot: 5 },
-  "picnic-boschi": { tel: [82, 16, 32], pc: [70, 20, 15.5], rot: 6 },
-  "avventura-acqua": { tel: [17, 51, 32], pc: [89, 28, 16], rot: -12 },
-  "tailor-made": { tel: [50, 46, 27], pc: [50, 17, 13], rot: 4 },
-  "kit-proposta": { tel: [81, 50, 28], pc: [80, 72, 12.5], rot: -4 },
-  kodak: { tel: [14.5, 77, 22], pc: [13, 75, 12], rot: 8 },
-  vini: { tel: [88, 77, 22], pc: [93, 74, 11.5], rot: 10 },
+  "alba-etna": { tel: [15, 12, 23], pc: [11, 25, 12], rot: -7 },
+  "tramonto-etna": { tel: [50, 12, 23], pc: [30, 20, 12], rot: 5 },
+  "picnic-boschi": { tel: [84, 12, 24], pc: [70, 20, 12.5], rot: 6 },
+  "avventura-acqua": { tel: [15, 43, 24], pc: [89, 25, 12.5], rot: -12 },
+  "tailor-made": { tel: [50, 41, 21], pc: [50, 17, 11], rot: 4 },
+  "kit-proposta": { tel: [82, 43, 23], pc: [79, 70, 11], rot: -4 },
+  kodak: { tel: [13, 75, 19], pc: [13, 72, 10.5], rot: 8 },
+  vini: { tel: [88, 75, 20], pc: [93, 71, 10.5], rot: 10 },
 }
 const TOUR = COUPLE_TOURS.map((t) => t.id)
 const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
