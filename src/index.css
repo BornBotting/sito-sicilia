@@ -233,7 +233,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .groups .btn-ghost { color: var(--panna); }
 @media (min-width: 760px) {
   .outing { grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; }
-  .outing > img { grid-column: auto; grid-row: span 1; }
+  .outing:has(> img) { grid-template-columns: 170px 72px minmax(0, 1fr) auto; }
+  .outing > img { grid-column: auto; aspect-ratio: 4 / 3; }
   .o-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 6px; }
   .o-side .btn, .o-side .tag { margin-left: 0; }
 }

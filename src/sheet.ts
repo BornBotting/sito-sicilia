@@ -118,6 +118,8 @@ async function loadCalendar(): Promise<Outing[]> {
     headers: { apikey: CALENDAR.key },
     cache: "no-store",
   })
+  // 404: la tabella non è ancora stata creata (sql/uscite-sito.sql), quindi nessuna uscita
+  if (res.status === 404) return []
   if (!res.ok) throw new Error("HTTP " + res.status)
   return fromCalendar(await res.json())
 }
