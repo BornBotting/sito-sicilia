@@ -20,6 +20,9 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 | Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
 | Foto (basta sostituire il JPG: le versioni leggere si creano da sole) | `public/foto/` |
 | Pagina "Proposta sull'Etna" | `src/Proposta.tsx`, testi in `src/i18n.ts` (`pp`) |
+| Pagine dei singoli tour: tappe, cosa portare, indirizzo (`slug`) | `src/data.ts`; le pagine le crea `scripts/pagine.ts` durante il build |
+| Pagina "Buono regalo" | `src/Regalo.tsx`, testi in `src/i18n.ts` (`gf`) |
+| Indirizzo del sito, da cambiare con il dominio nuovo | `SITE` in `src/config.ts` |
 | Partenza consigliata per alba e tramonto | `SUN_START` in `src/data.ts` |
 
 ## Uscite di gruppo dal Google Sheet

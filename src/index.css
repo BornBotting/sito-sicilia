@@ -469,7 +469,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bk-sun small { grid-column: 1 / -1; font-size: 13px; color: #f6e9dc; }
 
 /* Invito alla pagina della proposta, sotto i tour di coppia. */
-.pp-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 640px; margin: 40px auto 0; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
+.pp-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
+.pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
 .pp-link b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.25; color: var(--oro); }
 .pp-link svg { width: 24px; height: 24px; flex: none; }
@@ -499,3 +500,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pp-policy { margin-top: 28px; }
 .pp-legal { margin-top: 40px !important; }
 .pp-bar .langs { margin-left: auto; }
+
+/* Pagina di un tour */
+.pp-hero .tp-badge { margin-bottom: 14px; }
+.tp-facts { color: var(--oro); font-weight: 600; margin-bottom: 26px; }
+.pp-hero .lead:has(+ .tp-facts) { margin-bottom: 14px; }
+.tp-photo { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7); }
+.tp-in { display: grid; gap: 40px; }
+@media (min-width: 900px) { .tp-in { grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: start; } }
+.tp-side { display: grid; gap: 18px; }
+/* Tappe unite da una linea, come un sentiero sulla mappa. */
+.tp-steps { list-style: none; margin: 32px 0 0; padding: 0; }
+.tp-steps li { position: relative; padding: 0 0 34px 44px; }
+.tp-steps li::before { content: ""; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--lava); box-shadow: 0 0 0 5px var(--panna), 0 0 0 6.5px var(--lava); }
+.tp-steps li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 38px; bottom: 6px; border-left: 2px dashed var(--lava); }
+.tp-steps li:last-child { padding-bottom: 0; }
+.tp-steps p { color: var(--mute); margin-top: 6px; }
+.tp-others { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .tp-others { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tp-others a { display: grid; gap: 10px; text-decoration: none; font-weight: 600; }
+.tp-others img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+.sh-full { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
+.sh-full svg { width: 18px; height: 18px; }
+
+/* Pagina "Buono regalo" */
+.gf-in { display: grid; gap: 40px; }
+@media (min-width: 900px) { .gf-in { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } .gf-side { position: sticky; top: 24px; } }
+.gf-form, .gf-side, .gf-foot { display: grid; gap: 16px; }
+.gf-card { position: relative; background: var(--oro); color: var(--vino); border-radius: 22px; padding: 28px; display: grid; gap: 8px; overflow: hidden; }
+/* I due tagli ai lati, come un biglietto da staccare. */
+.gf-card::before, .gf-card::after { content: ""; position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; background: var(--panna); }
+.gf-card::before { left: -14px; } .gf-card::after { right: -14px; }
+.gf-card img { position: absolute; right: 24px; top: 22px; height: 84px; width: auto; }
+.gf-kind { font-weight: 600; }
+.gf-card h2 { font-size: clamp(28px, 4vw, 38px); padding-right: 84px; overflow-wrap: anywhere; }
+.gf-names { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed rgba(59, 30, 46, .35); }
+.gf-card blockquote { margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 19px; overflow-wrap: anywhere; }

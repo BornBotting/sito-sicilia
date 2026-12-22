@@ -2,8 +2,8 @@
 // (e torna a rimpicciolirsi sulla card quando si chiude).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { WHATSAPP } from "../config"
-import { EXTRAS, type CoupleTour } from "../data"
-import { tr, ui, type Lang } from "../i18n"
+import { EXTRAS, tourHref, type CoupleTour } from "../data"
+import { tp, tr, ui, type Lang } from "../i18n"
 import { euro } from "./Booking"
 import { useBackClose } from "../history"
 import { Foto } from "./Foto"
@@ -144,6 +144,10 @@ export function TourSheet({
               <p>{tr(ui.extrasText, l)}</p>
             </div>
           )}
+          <a className="sh-full" href={tourHref(t, l)}>
+            {tr(tp.full, l)}
+            <Icon name="arrow" />
+          </a>
           <div className="sh-act">
             <button type="button" className="btn btn-lava" onClick={onBook}>
               {t.custom ? tr(ui.requestQuote, l) : tr(ui.customize, l)}
