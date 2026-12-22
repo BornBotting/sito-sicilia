@@ -260,6 +260,7 @@ export const gf = {
   title2: { it: "da ricordare.", en: "to remember.", de: "zum Erinnern." },
   lead: { it: "Scegli il tour e scrivi la dedica: il buono prende forma mentre scrivi. La data la decidono loro, insieme a noi.", en: "Pick the tour and write your message: the voucher takes shape as you type. They choose the date later, with us.", de: "Wähle die Tour und schreib deine Widmung: Der Gutschein entsteht beim Tippen. Den Termin suchen die beiden später mit uns aus." },
   kind: { it: "Buono regalo", en: "Gift voucher", de: "Gutschein" },
+  valid: { it: "Valido 1 anno", en: "Valid for 1 year", de: "1 Jahr gültig" },
   forTwo: { it: "Tour privato per due con Anna e Andre", en: "Private tour for two with Anna and Andre", de: "Private Tour für zwei mit Anna und Andre" },
   to: { it: "Per", en: "To", de: "Für" },
   toPh: { it: "Es. Giulia e Marco", en: "E.g. Julia and Mark", de: "Z. B. Julia und Markus" },
@@ -269,7 +270,7 @@ export const gf = {
   err: { it: "Scrivi per chi è il buono e da parte di chi.", en: "Tell us who the voucher is for and who it's from.", de: "Schreib, für wen der Gutschein ist und von wem." },
   preview: { it: "Anteprima del buono", en: "Voucher preview", de: "Vorschau des Gutscheins" },
   send: { it: "Richiedi il buono su WhatsApp", en: "Request the voucher on WhatsApp", de: "Gutschein per WhatsApp anfragen" },
-  after: { it: "Nessun pagamento ora. Ti rispondiamo noi con pagamento, validità e consegna del buono.", en: "No payment now. We'll reply with payment, validity and how you'll get the voucher.", de: "Jetzt keine Zahlung. Wir melden uns mit Zahlung, Gültigkeit und Zustellung des Gutscheins." },
+  after: { it: "Nessun pagamento ora. Ti rispondiamo noi con pagamento e consegna del buono.", en: "No payment now. We'll reply with payment details and how you'll get the voucher.", de: "Jetzt keine Zahlung. Wir melden uns mit Zahlung und Zustellung des Gutscheins." },
   home: { it: "Torna al sito", en: "Back to the site", de: "Zurück zur Website" },
   msg: { it: "Ciao Anna e Andre! Vorrei un buono regalo per un vostro tour.", en: "Hi Anna and Andre! I'd like a gift voucher for one of your tours.", de: "Hallo Anna und Andre! Ich hätte gern einen Gutschein für eine eurer Touren." },
 } satisfies Record<string, T>

@@ -109,6 +109,7 @@ export default function Regalo() {
                   <span>{t("from")} <b>{from.trim() || "…"}</b></span>
                 </p>
                 {note.trim() && <blockquote>{note.trim()}</blockquote>}
+                <p className="gf-valid">{t("valid")}</p>
               </div>
               <div className="gf-foot">
                 <div className="bk-total">
