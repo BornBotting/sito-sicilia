@@ -1,4 +1,4 @@
-// Prossime uscite di gruppo, lette dal Google Sheet (vedi src/sheet.ts e src/config.ts).
+// Prossime uscite di gruppo, lette dal calendario dell'app escursioni (vedi src/sheet.ts e src/config.ts).
 import { useEffect, useState } from "react"
 import { INSTAGRAM, WHATSAPP, WHATSAPP_CHANNEL } from "../config"
 import { bk, LOCALE, tr, ui, type Lang } from "../i18n"

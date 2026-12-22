@@ -1,9 +1,10 @@
-// Legge le uscite di gruppo dal Google Sheet pubblicato come CSV.
+// Legge le uscite di gruppo dal calendario dell'app escursioni (CALENDAR in config.ts)
+// oppure, se il calendario non è impostato, da un Google Sheet pubblicato come CSV.
 // Colonne (la prima riga del foglio, maiuscole e accenti non contano):
 //   nome · descrizione · data · ora · durata · difficolta · prezzo · posti · foto · visibile
 // data: 29/12/2026 oppure 2026-12-29 · prezzo: 25 · posti: numero rimasto, vuoto = non mostrato
 // visibile: "no" nasconde la riga, qualsiasi altro valore (anche vuoto) la mostra.
-import { GROUP_SHEET_CSV } from "./config"
+import { CALENDAR, GROUP_SHEET_CSV } from "./config"
 
 export type Outing = {
   name: string
@@ -80,7 +81,49 @@ export function toOutings(rows: string[][], today = new Date()): Outing[] {
     .sort((a, b) => +a.date - +b.date)
 }
 
+type SiteEvent = {
+  day: string
+  name: string
+  description: string
+  start_time: string
+  duration: string
+  level: string
+  price: number | null
+  spots: number | null
+  photo: string
+}
+
+/** Uscite caricate sul sito dall'app escursioni, dalla più vicina. */
+export function fromCalendar(events: SiteEvent[], today = new Date()): Outing[] {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  return events
+    .map((e) => ({
+      name: e.name,
+      text: e.description,
+      date: parseDate(e.day)!,
+      time: e.start_time,
+      duration: e.duration,
+      level: e.level,
+      price: e.price,
+      spots: e.spots,
+      photo: e.photo,
+    }))
+    .filter((o) => o.date >= start)
+    .sort((a, b) => +a.date - +b.date || a.time.localeCompare(b.time))
+}
+
+async function loadCalendar(): Promise<Outing[]> {
+  const columns = "day,name,description,start_time,duration,level,price,spots,photo"
+  const res = await fetch(CALENDAR.url + "/rest/v1/site_events?select=" + columns, {
+    headers: { apikey: CALENDAR.key },
+    cache: "no-store",
+  })
+  if (!res.ok) throw new Error("HTTP " + res.status)
+  return fromCalendar(await res.json())
+}
+
 export async function loadOutings(): Promise<{ outings: Outing[]; sample: boolean }> {
+  if (CALENDAR.url) return { outings: await loadCalendar(), sample: false }
   const sample = !GROUP_SHEET_CSV
   const url = GROUP_SHEET_CSV || import.meta.env.BASE_URL + "uscite-esempio.csv"
   const res = await fetch(url, { cache: "no-store" })

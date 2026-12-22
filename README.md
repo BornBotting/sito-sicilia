@@ -1,6 +1,6 @@
 # Anna e Andre · Guide naturalistiche in Sicilia
 
-Sito di una pagina per prenotare i tour di Anna e Andre: tour di coppia in primo piano, tour privati con una guida, extra, chi siamo, uscite di gruppo lette da un Google Sheet, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
+Sito di una pagina per prenotare i tour di Anna e Andre: tour di coppia in primo piano, tour privati con una guida, extra, chi siamo, uscite di gruppo lette dal calendario dell'app escursioni, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
 
 ```bash
 npm install
@@ -14,20 +14,29 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 
 | Cosa | File |
 |---|---|
-| Numero WhatsApp, email, Instagram, canale WhatsApp, recensioni Google, Partita IVA, link del Google Sheet | `src/config.ts` |
+| Numero WhatsApp, email, Instagram, canale WhatsApp, recensioni Google, Partita IVA, calendario delle uscite | `src/config.ts` |
 | Tour di coppia, tour con una guida, prezzi, extra | `src/data.ts` |
 | Tutti gli altri testi, nelle tre lingue | `src/i18n.ts` |
 | Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
 | Foto | `public/foto/` |
 
-## Uscite di gruppo dal Google Sheet
+## Uscite di gruppo dal calendario
+
+Si caricano dall'app [escursioni](https://github.com/BornBotting/escursioni): quando aggiungi un'uscita in calendario spunta "Carica anche sul sito" e completa i dati pubblici. Il sito legge solo la tabella `site_events` di Supabase (creata da `sql/uscite-sito.sql` in quel repository), che non contiene il punto d'incontro. Togliendo l'uscita dal calendario sparisce anche da qui; quelle passate spariscono da sole.
+
+L'indirizzo è in `CALENDAR`, dentro `src/config.ts`.
+
+### In alternativa: Google Sheet
+
+Vale solo se `CALENDAR.url` è vuoto.
+
 
 1. Crea un Google Sheet con questa prima riga: `nome, descrizione, data, ora, durata, difficolta, prezzo, posti, foto, visibile`. Puoi importare `docs/uscite-modello.csv` come punto di partenza.
 2. Una riga per uscita. `data` come 29/12/2026; `prezzo` solo il numero; `posti` i posti rimasti (vuoto = non mostrato, 0 = completo); `foto` un link a un'immagine (facoltativo); `visibile` = "no" per nascondere una riga.
 3. Non scrivere il punto d'incontro: lo mandate in privato a chi prenota.
 4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/config.ts`.
 
-Le uscite già passate spariscono da sole. Finché il link è vuoto il sito mostra le uscite di esempio di `public/uscite-esempio.csv`.
+Le uscite già passate spariscono da sole. Se anche questo link è vuoto il sito mostra le uscite di esempio di `public/uscite-esempio.csv`.
 
 ## Da completare
 
