@@ -133,7 +133,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
         regola!(adesso)
         scena.disegna(cap, t, reduced ? 3 : (adesso - inizio) / 1000, via)
         const posa = (el: HTMLElement | null, [x, y]: number[]) => el && (el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`)
-        const viste: number[][] = []
+        const viste: number[][] = [], mezza = innerWidth < 900 ? 15 : 19
         // Prima la tappa dell'ora corrente: un'altra che le finisce sopra aspetta che la scena giri.
         scena.tappe.map((k, i) => [k, i]).sort((a, b) => +(b[1] === corrente) - +(a[1] === corrente)).forEach(([k, i]) => {
           const p = scena.punto(k)
@@ -143,7 +143,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE && p[0] - 32 - larghezze[i] > 0)
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Punto e nome insieme: x da, y da, x a, y a
-          const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - 19, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + 19]
+          const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
           const libera = via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1])
           if (libera) viste.push(q)
           nomi.current[i]?.toggleAttribute("data-su", libera)
