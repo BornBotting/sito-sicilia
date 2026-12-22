@@ -88,7 +88,7 @@ export function TourSheet({
   return (
     <>
       <div className="sh-veil" data-st={st} onClick={close} />
-      <div className="sh" data-st={st} style={box} role="dialog" aria-modal="true" aria-label={tr(t.name, l)} lang={l}>
+      <div className="sh" data-id={t.id} data-st={st} style={box} role="dialog" aria-modal="true" aria-label={tr(t.name, l)} lang={l}>
         <div className="sh-media">
           <Foto src={t.img} sizes="(max-width: 859px) 100vw, 640px" alt="" style={{ objectPosition: t.focus }} />
           <div className="sh-cap">

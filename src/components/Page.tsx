@@ -34,6 +34,7 @@ export function PageEnd({ lang: l, title, text, children }: { lang: Lang; title:
         <p className="legal pp-legal">
           © {new Date().getFullYear()} Anna e Andre · {tr(ui.tagline, l)}
           {PIVA && " · " + tr(ui.vat, l) + " " + PIVA}
+          {" · " + tr(ui.conta, l)}
         </p>
       </div>
     </footer>

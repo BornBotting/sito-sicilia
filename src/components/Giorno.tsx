@@ -225,7 +225,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       {stato !== "senza" && (
         <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
           {ORE.map((o, i) => (
-            <button key={i} type="button" data-on={i === ora ? "" : undefined} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
+            <button key={i} type="button" data-id={o.id} data-on={i === ora ? "" : undefined} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
               <i />
               <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
             </button>
@@ -245,7 +245,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
         </div>
         <div className="gi-schede">
           {ORE.map(({ id, tour: t }, i) => (
-            <article key={id} className="gi-scheda" data-on={i === corrente ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== corrente)}>
+            <article key={id} data-id={id} className="gi-scheda" data-on={i === corrente ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== corrente)}>
               <button type="button" className="gi-mini" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget) }} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
                 <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
               </button>

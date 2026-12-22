@@ -363,6 +363,7 @@ export default function App() {
           <p className="legal">
             © {new Date().getFullYear()} Anna e Andre · {t("tagline")}
             {PIVA && " · " + t("vat") + " " + PIVA}
+            {" · " + t("conta")}
           </p>
         </div>
       </footer>

@@ -1,6 +1,6 @@
 # Anna e Andre · Guide naturalistiche in Sicilia
 
-Sito di una pagina per prenotare i tour di Anna e Andre: tour privati (Etna, Sicilia), tour di coppia, extra, chi siamo, uscite di gruppo lette dal calendario dell'app escursioni, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato.
+Sito di una pagina per prenotare i tour di Anna e Andre: tour privati (Etna, Sicilia), tour di coppia, extra, chi siamo, uscite di gruppo lette dal calendario dell'app escursioni, regole di cancellazione e contatti. In italiano, inglese e tedesco. Le prenotazioni aprono WhatsApp (o l'email) con un messaggio già scritto: il sito non salva nessun dato delle persone, conta solo i clic in modo anonimo (vedi sotto).
 
 ```bash
 npm install
@@ -24,6 +24,10 @@ React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts ester
 | Pagina "Buono regalo" | `src/Regalo.tsx`, testi in `src/i18n.ts` (`gf`) |
 | Indirizzo del sito, da cambiare con il dominio nuovo | `SITE` in `src/config.ts` |
 | Partenza consigliata per alba e tramonto | `SUN_START` in `src/data.ts` |
+
+## Clic e percorsi
+
+`src/segna.ts` conta in modo anonimo e senza cookie i clic, i tocchi a vuoto, il tempo sulle sezioni e i passi del modulo (mai cosa ci si scrive). I dati vanno nella tabella `site_clicks` di Supabase, creata da `sql/clic-sito.sql` nel repository escursioni, e si leggono in quell'app alla voce "Clic". Per non contare le proprie visite aprire una volta il sito con `?conta=no`. L'anteprima non spedisce niente: mostra i segni in un bottoncino in basso.
 
 ## Uscite di gruppo dal calendario
 

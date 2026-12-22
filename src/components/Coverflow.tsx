@@ -238,6 +238,7 @@ export function Coverflow({
             ref={(el) => {
               cards.current[i] = el
             }}
+            data-id={t.id}
             className={"cf-card" + (t.custom ? " cf-custom" : "")}
             data-hide={hidden === i ? "" : undefined}
             role="group"

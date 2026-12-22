@@ -51,7 +51,7 @@ export function Groups({ lang: l }: { lang: Lang }) {
               {s.outings.map((o, i) => {
                 const full = o.spots !== null && o.spots <= 0
                 return (
-                  <li key={i} className="outing">
+                  <li key={i} className="outing" data-id={o.name}>
                     {o.photo && <img src={o.photo} alt="" loading="lazy" />}
                     <div className="o-date">
                       <b>{o.date.getDate()}</b>

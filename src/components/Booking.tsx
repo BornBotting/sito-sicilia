@@ -6,6 +6,7 @@ import { COUPLE_TOURS, EXTRAS, type CoupleTour } from "../data"
 import { bk, LANGS, LOCALE, si, tr, ui, type Lang } from "../i18n"
 import { LUOGHI, PREZZI_DI_PROVA } from "../luoghi"
 import { useBackClose } from "../history"
+import { segna } from "../segna"
 import { sunPlan } from "../sun"
 import { Icon } from "./Icon"
 
@@ -20,6 +21,12 @@ export const coupleChoice = (id: string): Choice => ({ id, kind: "couple" })
 export const privateChoice = (id: string): Choice => ({ id, kind: "private" })
 
 const LANG_NAMES: Record<Lang, string> = { it: "Italiano", en: "English", de: "Deutsch" }
+
+/** Come si chiamano i campi nei marker. */
+const CAMPI: Record<string, string> = {
+  "bk-tour": "tour", "bk-variant": "attività", "bk-date": "data", "bk-date2": "data di riserva", "bk-lang": "lingua", "bk-occ": "occasione", "bk-fit": "allenamento",
+  "bk-diet": "dieta", "bk-name": "nome", "bk-phone": "telefono", "bk-quiet": "riservatezza", "bk-about": "note",
+}
 
 const pad = (n: number) => String(n).padStart(2, "0")
 const isoDay = (d: Date) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
@@ -64,6 +71,23 @@ export function Booking({ lang: l, initial, secret = false, askPeople = false, s
   const paidExtras = EXTRAS.filter((e) => e.price > 0)
 
   useBackClose(onClose)
+
+  // Marker del modulo: aperto, campi toccati (mai cosa ci si scrive) e, se si rinuncia, l'ultimo campo.
+  const campo = useRef("nessuno")
+  const spedito = useRef(false)
+  useEffect(() => {
+    segna("modulo", "aperto")
+    return () => {
+      if (!spedito.current) segna("modulo", "lasciato dopo: " + campo.current)
+    }
+  }, [])
+  const toccato = (e: React.FocusEvent) => {
+    const el = e.target as HTMLInputElement
+    const nome = CAMPI[el.id || el.name] ?? (el.type === "checkbox" ? "extra" : "")
+    if (!nome || nome === campo.current) return
+    campo.current = nome
+    segna("modulo", "campo: " + nome)
+  }
 
   useEffect(() => {
     closeBtn.current?.focus({ preventScroll: true })
@@ -132,10 +156,13 @@ export function Booking({ lang: l, initial, secret = false, askPeople = false, s
   const send = (e: React.MouseEvent) => {
     if (!valid) {
       e.preventDefault()
+      if (!dateOk || !date2Ok) segna("modulo", "errore: data")
+      if (!nameOk) segna("modulo", "errore: nome")
       setTried(false)
       requestAnimationFrame(() => setTried(true))
       return
     }
+    spedito.current = true
     // Lascia partire il link prima di mostrare la conferma.
     setTimeout(() => setSent(true), 400)
   }
@@ -145,7 +172,7 @@ export function Booking({ lang: l, initial, secret = false, askPeople = false, s
   return (
     <>
       <div className="bk-veil" onClick={onClose} />
-      <div className="bk" role="dialog" aria-modal="true" aria-labelledby="bk-title" lang={l}>
+      <div className="bk" data-id={id} role="dialog" aria-modal="true" aria-labelledby="bk-title" lang={l}>
         <div className="bk-head">
           <div>
             <h2 id="bk-title">{tr(secret ? bk.secretTitle : bk.title, l)}</h2>
@@ -166,7 +193,7 @@ export function Booking({ lang: l, initial, secret = false, askPeople = false, s
           </div>
         ) : (
           <>
-            <form className="bk-body" onSubmit={(e) => e.preventDefault()} noValidate>
+            <form className="bk-body" onFocus={toccato} onSubmit={(e) => e.preventDefault()} noValidate>
               <label className="fld">
                 <span>{tr(bk.tour, l)}</span>
                 <select id="bk-tour" value={choice} onChange={(e) => setChoice(e.target.value)}>

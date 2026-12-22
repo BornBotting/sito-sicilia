@@ -35,6 +35,7 @@ export const ui = {
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
   photo: { it: "Foto", en: "Photo", de: "Foto" },
+  conta: { it: "Contiamo i clic in modo anonimo, senza cookie.", en: "We count clicks anonymously, without cookies.", de: "Wir zählen Klicks anonym und ohne Cookies." },
   close: { it: "Chiudi", en: "Close", de: "Schließen" },
   price: { it: "Prezzo", en: "Price", de: "Preis" },
   guides: { it: "Guide", en: "Guides", de: "Guides" },
