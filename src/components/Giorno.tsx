@@ -17,16 +17,10 @@ const ORE = [
   { id: "tailor-made", t: 1.2 },
 ].map((o) => ({ ...o, tour: COUPLE_TOURS.find((t) => t.id === o.id)! }))
 const FINE = ORE.length - 1
-/** Le tappe lungo il sentiero, dal mare in su: indice in ORE e lato del nome. */
-const SENTIERO = [
-  { ora: 2, nome: "dx" },
-  { ora: 1, nome: "dx" },
-  { ora: 4, nome: "sx" },
-  { ora: 3, nome: "sx" },
-  { ora: 0, nome: "dx" },
-]
-/** Ora solare della vista d'insieme: pomeriggio, con la luce di lato. */
-const INSIEME = 0.7
+/** Le tappe lungo il sentiero, dal mare in su: indici in ORE. */
+const SENTIERO = [2, 1, 4, 3, 0]
+/** Ora solare della vista d'insieme: mezzogiorno, con il sole da sud che disegna la Valle del Bove. */
+const INSIEME = 0.5
 
 const oggi = () => {
   const d = new Date()
@@ -185,8 +179,8 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
           <canvas ref={tela} aria-hidden="true" />
           <button type="button" className="gi-cima" ref={cima} aria-label={tr(gi.touch, l)} />
           <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
-            {SENTIERO.map(({ ora: i, nome }, k) => (
-              <button key={i} type="button" data-nome={nome} style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
+            {SENTIERO.map((i, k) => (
+              <button key={i} type="button" style={{ "--i": k } as CSSProperties} ref={(el) => void (nomi.current[k] = el)} onClick={() => scegli(i)}>
                 <i />
                 <span>{ORE[i].id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[ORE[i].id as keyof typeof tv.names], l)}</span>
               </button>

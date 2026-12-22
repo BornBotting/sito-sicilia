@@ -1,13 +1,16 @@
-// L'Etna illustrata: forme semplificate, campiture morbide e luce dell'ora che si sta guardando. Non è una mappa.
+// L'Etna illustrata: la forma è quella vera, dal rilievo; colori, boschi e luci sono disegnati qui.
+// etna-quote.webp: 46 × 46 km, quote a passi di 2 m in rosso e verde (Terrain Tiles).
+// Vicino alla cima le proporzioni sono reali (altezze × 2); più lontano le distanze si accorciano, così il mare
+// e Aci Trezza stanno nella stessa scena del vulcano.
 // Usata da Giorno.tsx, che la scarica solo quando la sezione sta per comparire.
-// Tutto è calcolato qui: nessun modello o immagine da scaricare.
 import * as THREE from "three"
+import mappa from "./etna-quote.webp?inline"
 
 /* ---------- terreno ---------- */
-const LATO = 22
+const LATO = 20
 /** Punti per lato della griglia delle quote e della maglia. */
-const K = 440
-const N = 300
+const K = 480
+const N = 340
 
 const caso = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -27,55 +30,107 @@ const passo = (a: number, b: number, v: number) => {
 }
 /** Creste: 1 sul filo, 0 in fondo ai canaloni. */
 const cresta = (v: number) => 1 - Math.abs(v * 2 - 1)
+const campana = (x: number, z: number, cx: number, cz: number, r: number) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r))
 
-/** Crateri laterali: x, z, altezza, raggio. */
-const CONI = [
-  [-1.7, 1.75, 0.3, 0.42], [-1.15, 2.75, 0.26, 0.36], [1.35, 2.35, 0.27, 0.36], [2.35, 1.35, 0.2, 0.3], [0.2, 3.55, 0.2, 0.3],
-  [-2.8, 0.5, 0.28, 0.42], [-1.4, -2.2, 0.28, 0.4], [1.0, -2.5, 0.26, 0.38], [-3.1, 2.7, 0.2, 0.34], [2.3, -1.5, 0.2, 0.32],
+/** Unità per metro: 20 unità = 46 km, con le altezze raddoppiate. */
+const SCALA = (LATO / 46000) * 2
+/** Dove sta la cima nella mappa, in unità dal centro. Nella scena la cima è l'origine. */
+const CENTRO = [-0.56, -0.7]
+/** Lato della mappa in punti, e quote già in unità, con creste e valli un po' marcate. */
+let lato = 0
+let rilievo = new Float32Array(0)
+
+async function leggiRilievo() {
+  if (lato) return
+  const img = new Image()
+  img.src = mappa
+  await img.decode()
+  const c = document.createElement("canvas")
+  const n = (c.width = c.height = img.width)
+  const g = c.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" })!
+  g.drawImage(img, 0, 0)
+  const px = g.getImageData(0, 0, n, n).data
+  const h = new Float32Array(n * n)
+  for (let i = 0; i < n * n; i++) h[i] = (px[i * 4] * 256 + px[i * 4 + 1]) * 2 * SCALA
+  // Media dei dintorni, a colonne e poi a righe: quello che ne esce viene accentuato.
+  const media = (q: Float32Array, r: number) => {
+    let a = q
+    for (const [passoP, passoR] of [[1, n], [n, 1]]) {
+      const b = new Float32Array(n * n)
+      for (let k = 0; k < n; k++) {
+        let s = 0
+        for (let i = -r; i < n; i++) {
+          if (i + r < n) s += a[k * passoR + (i + r) * passoP]
+          if (i - r - 1 >= 0) s -= a[k * passoR + (i - r - 1) * passoP]
+          if (i >= 0) b[k * passoR + i * passoP] = s / (Math.min(n - 1, i + r) - Math.max(0, i - r) + 1)
+        }
+      }
+      a = b
+    }
+    return a
+  }
+  const liscia = media(h, 1), larga = media(media(h, 13), 13)
+  for (let i = 0; i < n * n; i++) if (h[i] > 0) h[i] = Math.max(0.09, liscia[i] + (liscia[i] - larga[i]) * 0.75 * passo(0.5, 1.2, larga[i]))
+  rilievo = h
+  lato = n
+}
+
+/** I crateri sommitali, più grandi del vero perché si riconoscano: x, z, altezza, raggio del cono, raggio della bocca. */
+const CRATERI = [
+  [0.02, 0.0, 0.05, 0.24, 0.1], // Voragine
+  [-0.17, 0.15, 0.05, 0.2, 0.09], // Bocca Nuova
+  [0.08, -0.36, 0.27, 0.19, 0.065], // Nord-Est
+  [0.4, 0.33, 0.36, 0.2, 0.065], // Sud-Est
 ]
-const riva = (z: number) => 5.35 + Math.sin(z * 0.7 + 1) * 0.28 + (rumore(z * 1.1 + 3, 1) - 0.5) * 0.8
+/** Dentro una bocca = 1. */
+const bocca = (x: number, z: number) => CRATERI.reduce((m, [cx, cz, , , rb]) => Math.max(m, campana(x, z, cx, cz, rb * 1.15)), 0)
 
 function quota(x: number, z: number) {
   const r = Math.hypot(x, z) + 1e-4
+  // Oltre i fianchi alti le distanze si accorciano
+  const f = Math.max(0, r - 2.7), k = 1 + (0.95 * f * f) / (f + 0.9) / r
+  const u = ((x * k + CENTRO[0]) / LATO + 0.5) * lato - 0.5, v = ((z * k + CENTRO[1]) / LATO + 0.5) * lato - 0.5
+  const lim = (a: number) => Math.min(lato - 1.001, Math.max(0, a))
+  const a = lim(u), b = lim(v), i = Math.floor(a), j = Math.floor(b), fa = a - i, fb = b - j
+  const q = (i: number, j: number) => rilievo[j * lato + i]
+  let h = (q(i, j) * (1 - fa) + q(i + 1, j) * fa) * (1 - fb) + (q(i, j + 1) * (1 - fa) + q(i + 1, j + 1) * fa) * fb
+  // Oltre il bordo della mappa e lontano dalla scena i monti si abbassano
+  const orlo = passo(0, 40, Math.min(u, v, lato - u, lato - v)) * (1 - 0.6 * passo(5, 7.5, r) * passo(1.5, -1, x))
+  if (h > 0.09) h = 0.09 + (h - 0.09) * orlo
+  // Il mare è solo a est; altrove la terra continua
+  if (h < 0.012) return x > 1 ? -0.12 : 0.05
+  // La Valle del Bove, un po' più incavata del vero
+  h -= 0.2 * Math.exp(-(((x - 1.95) / 1.05) ** 2 + ((z - 0.8) / 0.62) ** 2))
+  // Qualche piega in più sui fianchi, per il disegno
   const dx = x / r, dz = z / r
-  let h = 2.35 * Math.exp(-r / 2.35) + 0.42 * Math.max(0, 1 - r / 9)
-  // La bocca in cima, con il bordo un po' sbrecciato, e il cratere di sud-est
-  h += 0.4 * Math.exp(-Math.pow(r / 0.46, 2))
-  h = Math.min(h, 2.66 + 0.09 * dx - 0.06 * dz + 0.05 * Math.sin(dx * 5 + dz * 3)) - 0.36 * Math.exp(-Math.pow(r / 0.13, 2))
-  const e = Math.hypot(x - 0.5, z - 0.3) / 0.24, o = Math.hypot(x + 0.46, z - 0.22) / 0.2
-  h += 0.34 * Math.exp(-e * e) - 0.2 * Math.exp(-Math.pow(e / 0.3, 2)) + 0.2 * Math.exp(-o * o)
-  // La valle del Bove, sul lato del mare
-  h -= 0.34 * Math.exp(-(Math.pow((x - 1.75) / 0.95, 2) + Math.pow((z - 0.1) / 0.6, 2)))
-  // Costoni e canaloni che scendono dalla cima, sempre più larghi
-  const c1 = cresta(rumore(dx * 2.6 + 11 + r * 0.22, dz * 2.6 + 4 - r * 0.16))
-  const c2 = cresta(rumore(dx * 6.5 + 31 + r * 0.5, dz * 6.5 + r * 0.35))
-  const fianco = passo(0.25, 1.1, r) * Math.exp(-r / 3.2)
-  h += (c1 - 0.55) * 0.5 * fianco + (c2 - 0.5) * 0.24 * fianco
-  // Colline dolci in basso
-  h += (rumore(x * 0.75 + 20, z * 0.75) - 0.5) * 0.3 * passo(1.6, 3.4, r) + (rumore(x * 1.9, z * 1.9 + 9) - 0.5) * 0.09 * passo(1.6, 3, r)
-  for (const [cx, cz, ch, cr] of CONI) {
-    const d = Math.hypot(x - cx, z - cz) / cr
-    if (d < 2) h += ch * (Math.exp(-d * d * 1.9) * 1.25 - 0.72 * Math.exp(-Math.pow(d / 0.3, 2)))
+  const fianco = passo(0.35, 1.1, r) * Math.exp(-r / 3)
+  h += (cresta(rumore(dx * 6.5 + 31 + r * 0.5, dz * 6.5 + r * 0.35)) - 0.5) * 0.14 * fianco
+  if (r < 1) {
+    h = Math.min(h, 2.7 + (rumore(x * 9, z * 9) - 0.5) * 0.06)
+    for (const [cx, cz, alto, rc] of CRATERI) h += alto * campana(x, z, cx, cz, rc)
+    for (const [cx, cz, , , rb] of CRATERI) h -= 0.24 * campana(x, z, cx, cz, rb)
   }
-  // La costa a est
-  const k = riva(z) - x
-  h = Math.max(h, 0.09) * passo(-0.05, 0.5, k) + 0.04
-  return k < 0 ? 0.04 - Math.min(0.3, -k) : h
+  return h
 }
-/** Vecchie colate che scendono nel verde: 1 = lava. */
+/** Lava senza boschi: 1 = lava. Il fondo della Valle del Bove e le vecchie colate che scendono nel verde. */
 const colataVecchia = (x: number, z: number, h: number) => {
   const r = Math.hypot(x, z) + 1e-4
-  return passo(0.66, 0.72, rumore((x / r) * 6.4 + 7 + Math.sin(r * 2.6) * 0.16, (z / r) * 6.4 + 2 + r * 0.12)) * passo(0.42, 0.7, h)
+  const bove = Math.hypot((x - 1.95) / 1.3, (z - 0.85) / 0.8) + (rumore(x * 2.6, z * 2.6) - 0.5) * 0.35
+  const lingua = passo(0.69, 0.76, rumore((x / r) * 6.4 + 7 + Math.sin(r * 2.6) * 0.16, (z / r) * 6.4 + 2 + r * 0.12) + (rumore(x * 4, z * 4) - 0.5) * 0.16) * passo(1, 1.3, h + (rumore(x * 2, z * 2) - 0.5) * 0.4)
+  return Math.max(1 - passo(0.86, 1, bove), lingua)
 }
 /** Dove crescono i boschi. */
 const bosco = (x: number, z: number, h: number, lava: number) => {
   const n = rumore(x * 1.15 + 40, z * 1.15) * 0.65 + rumore(x * 3.1, z * 3.1 + 8) * 0.35
-  const a = h + (n - 0.5) * 0.5
+  const a = h * 0.85 + (n - 0.5) * 0.5
   return passo(0.46, 0.6, a) * (1 - passo(1.12, 1.34, a)) * (1 - lava) * passo(0.24, 0.4, n)
 }
 
+/** Aci Trezza: il mare davanti ai faraglioni. Nella realtà è più a sud. */
+const ACI = [5.95, 2.5]
+
 /** La bocca del vulcano. */
-const CIMA = [0, 2.62, 0]
+const CIMA = [0, 2.72, 0]
 
 /* ---------- luce ---------- */
 const C = (s: string) => new THREE.Color(s)
@@ -127,7 +182,7 @@ const COMUNE = /* glsl */ `
   vec3 aria(vec3 c, vec3 p){
     vec3 v = p - cameraPosition; float d = length(v);
     vec3 dir = normalize(vec3(v.x, .03, v.z));
-    float a = (1.0 - exp(-pow(d * .046, 2.4))) * .92;
+    float a = (1.0 - exp(-pow(d * .037, 2.6))) * .92;
     a = max(a, uFoschia * .7 * exp(-max(p.y, 0.0) * 3.4) * (1.0 - exp(-max(d - 4.0, 0.0) * .16)));
     a = max(a, smoothstep(7.6, 10.6, max(-p.x, abs(p.z))));
     return mix(c, cielo(dir), min(a, 1.0));
@@ -158,20 +213,20 @@ const FINE = /* glsl */ `
 type Vista = { ang: number; r: number; y: number; mira: [number, number, number] }
 /** Inquadrature dei capitoli, da 1 a 5. ang in gradi: 0 = da est (mare), 90 = da sud, 180 = da ovest, -90 = da nord. */
 const VISTE: Vista[] = [
-  { ang: 66, r: 11.4, y: 1.9, mira: [0, 1.3, 0.2] }, // il vulcano intero, ancora da toccare
-  { ang: 106, r: 7.4, y: 2.3, mira: [0.1, 1.45, 0] }, // alba: da sud, la luce arriva dal mare a destra
-  { ang: 121, r: 6.7, y: 1.75, mira: [-0.3, 1.2, 0.6] }, // boschi e crateri spenti
-  { ang: 12, r: 11.9, y: 1.15, mira: [4, 0.5, 1.1] }, // dal mare, con i faraglioni
-  { ang: -80, r: 7.6, y: 2.2, mira: [-0.2, 1.45, 0] }, // tramonto: da nord, il sole scende a destra
-  { ang: 62, r: 6.2, y: 1.9, mira: [0, 1.75, 0.2] }, // notte: davanti alla colata
+  { ang: 27, r: 12.2, y: 2.3, mira: [1.4, 0.92, 0.8] }, // dal mare: Aci Trezza davanti, la Valle del Bove e la cima dietro
+  { ang: 98, r: 7.8, y: 2.5, mira: [0.1, 1.6, 0] }, // alba: da sud, la luce arriva dal mare a destra
+  { ang: 121, r: 7, y: 1.9, mira: [-0.3, 1.3, 0.6] }, // boschi e crateri spenti
+  { ang: 26, r: 11.4, y: 1.35, mira: [3.4, 0.62, 1.7] }, // Aci Trezza e i faraglioni
+  { ang: -80, r: 7, y: 2.5, mira: [-0.2, 1.6, 0] }, // tramonto: da nord, il sole scende a destra
+  { ang: 24, r: 6.6, y: 2.7, mira: [0.2, 1.8, 0.2] }, // notte: la colata nella Valle del Bove
 ]
 
-/** Lo stesso versante, un po' più da vicino e dall'alto, quando compare il sentiero. */
-const SENTIERO: Vista = { ang: 62, r: 11, y: 4.3, mira: [0.45, 0.72, 0.95] }
+/** Lo stesso versante, un po' più dall'alto, quando compare il sentiero. */
+const SENTIERO: Vista = { ang: 27, r: 12.4, y: 4.6, mira: [2.1, 0.55, 1.1] }
 /** Un sentiero di fantasia dalla costa verso i crateri: distanza dalla cima e scarto di lato. NON è una traccia vera. */
-const CAMMINO = [[5.5, 0.1], [5.05, 0.25], [4.6, 0.85], [4.1, 1.1], [3.6, 0.5], [3.2, -0.45], [2.8, -0.85], [2.35, -0.4], [2.0, 0.45], [1.7, 0.75], [1.35, 0.35], [1.1, -0.1]]
+const CAMMINO = [[5.75, -0.1], [5.35, 0.25], [4.8, 0.9], [4.3, 0.75], [3.8, 0.95], [3.2, 1.45], [2.6, 1.45], [2.1, 1.35], [1.6, 1.25], [1.2, 1.0], [0.95, 0.65], [0.75, 0.42]]
 /** Punti del sentiero (0 = inizio, 1 = fine) dove stanno le tappe, dal basso. */
-export const TAPPE = [0.03, 0.27, 0.57, 0.78, 1]
+export const TAPPE = [0.03, 0.37, 0.58, 0.78, 1]
 const PUNTI = 260
 
 export class Scena {
@@ -196,6 +251,7 @@ export class Scena {
 
   static async crea(canvas: HTMLCanvasElement) {
     const s = new Scena(canvas)
+    await leggiRilievo()
     s.creaQuote()
     s.creaCielo()
     s.creaMonti()
@@ -226,7 +282,7 @@ export class Scena {
       for (let i = 0; i < K; i++) {
         const x = ((i + 0.5) / K - 0.5) * LATO, z = ((j + 0.5) / K - 0.5) * LATO, o = (j * K + i) * 4
         const h = quota(x, z), lava = colataVecchia(x, z, h)
-        d.set([h, bosco(x, z, h, lava), lava, 1], o)
+        d.set([h, bosco(x, z, h, lava), lava, bocca(x, z)], o)
         for (let k = 0; k < 4; k++) mezzi[o + k] = THREE.DataUtils.toHalfFloat(d[o + k])
       }
     const t = new THREE.DataTexture(mezzi, K, K, THREE.RGBAFormat, THREE.HalfFloatType)
@@ -234,7 +290,7 @@ export class Scena {
     t.needsUpdate = true
     this.u.uQuote.value = t
     // La colata: si parte dal bordo della bocca e si scende
-    let x = 0.13, z = 0.26, vx = 0.45, vz = 0.9
+    let x = 0.38, z = 0.3, vx = 1, vz = 0.1
     for (let i = 0; i < PASSI; i++) {
       this.u.uColata.value.push(new THREE.Vector2(x, z))
       for (let k = 0; k < 5; k++) {
@@ -340,7 +396,7 @@ export class Scena {
         vec3 n = normalize(vec3(q(u - vec2(E, 0.0)) - q(u + vec2(E, 0.0)), 2.0 * E * ${LATO.toFixed(1)}, q(u - vec2(0.0, E)) - q(u + vec2(0.0, E))));
         float g1 = rumore(vP.xz * 2.3 + 5.0), g2 = rumore(vP.xz * 7.0), g3 = rumore(vP.xz * 22.0);
         float bordo = (g1 - .5) * .34 + (g2 - .5) * .16;
-        float a = h + bordo;
+        float a = h * .85 + bordo;
 
         // In basso: campi, vigne a filari, agrumeti. Ogni appezzamento ha il suo colore e il suo verso.
         vec2 w = vP.xz * 2.3 + vec2(g1, rumore(vP.zx * 2.0)) * .5, cella = floor(w), f = fract(w);
@@ -360,9 +416,14 @@ export class Scena {
         t = mix(t, vec3(.29, .20, .26), taglio(1.75, a));
         t = mix(t, vec3(.42, .31, .34), taglio(2.12, a));
         // Neve nei canaloni, dove il sole arriva meno
-        float neve = taglio(.62, rumore(vec2(atan(vP.z, vP.x) * 8.0, r * 1.3)) * .8 + g2 * .2 + (h - 2.2) * .28) * smoothstep(1.72, 1.8, a);
+        float neve = taglio(.62, rumore(vec2(atan(vP.z, vP.x) * 8.0, r * 1.3)) * .8 + g2 * .2 + (h - 2.5) * .28) * smoothstep(1.72, 1.8, a);
         t = mix(t, vec3(.97, .93, .90), neve * smoothstep(.12, .3, r));
-        t = mix(t, vec3(.42, .13, .09), smoothstep(.24, .1, r));
+        // Fondo della Valle del Bove: colate nere una sull'altra
+        float strati = rumore(vP.xz * vec2(2.2, 7.0) + g1 * 2.0);
+        t = mix(t, mix(vec3(.12, .08, .11), vec3(.25, .18, .21), smoothstep(.42, .55, strati)), smoothstep(.35, .65, dati.b));
+        // Bocche: orlo giallo di zolfo, dentro rosso bruno
+        t = mix(t, vec3(.72, .52, .26), smoothstep(.12, .3, dati.a) * .75);
+        t = mix(t, vec3(.34, .09, .07), smoothstep(.42, .6, dati.a));
         for (int i = 0; i < 1; i++) t *= .93 + .14 * g3;
         // Spiaggia nera e schiuma
         t = mix(vec3(.24, .18, .20), t, smoothstep(.06, .13, h));
@@ -372,7 +433,7 @@ export class Scena {
         vec3 v = normalize(vP - cameraPosition);
         c += uSoleCol * pow(1.0 - max(dot(-v, n), 0.0), 4.0) * pow(max(dot(v, uSole), 0.0), 2.0) * .5 * vO * (1.0 - uNotte);
         float schiuma = smoothstep(.022, .03, h + sin(uT * .7 + vP.z * 5.0) * .006) * (1.0 - smoothstep(.04, .05, h));
-        c = mix(c, (uAmb + uSoleCol * .6) * vec3(1.0, .98, .95), schiuma * .8 * step(3.0, vP.x));
+        c = mix(c, (uAmb + uSoleCol * .6) * vec3(1.0, .98, .95), schiuma * .4 * step(3.0, vP.x));
 
         c = aria(c, vP);
         if (uLava > .01){
@@ -380,7 +441,7 @@ export class Scena {
           float largo = mix(.045, .085, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7);
           float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y);
           float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
-          float bocca = 1.0 - smoothstep(.1, .17, r);
+          float bocca = smoothstep(.5, .7, dati.a);
           c = mix(c, mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore), max(viva, bocca) * uLava);
           c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 + exp(-r * 2.6) * .22) * uLava * (.92 + .08 * sin(uT * 1.3));
         }
@@ -510,8 +571,8 @@ export class Scena {
     }
     g.computeVertexNormals()
     const o = new THREE.Object3D()
-    for (const [x, z, h, l] of [[6.5, 1.35, 0.72, 1.05], [6.78, 1.86, 0.46, 0.85], [6.3, 0.9, 0.3, 0.7], [7.0, 1.2, 0.2, 0.55], [6.6, 2.35, 0.16, 0.6], [6.15, 1.6, 0.13, 0.5]]) {
-      o.position.set(x, -0.02, z)
+    for (const [x, z, h, l] of [[0, 0, 0.72, 1.05], [0.28, 0.51, 0.46, 0.85], [-0.2, -0.45, 0.3, 0.7], [0.5, -0.15, 0.2, 0.55], [0.1, 1, 0.16, 0.6], [-0.35, 0.25, 0.13, 0.5]]) {
+      o.position.set(ACI[0] + x, -0.02, ACI[1] + z)
       o.scale.set(l, h, l)
       o.rotation.y = x * 7
       o.updateMatrix()
@@ -523,8 +584,8 @@ export class Scena {
     const fiocco = new THREE.Shape([new THREE.Vector2(-0.006, 0.03), new THREE.Vector2(-0.006, 0.25), new THREE.Vector2(-0.09, 0.03)])
     const scafo = new THREE.SphereGeometry(0.11, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.24, 0.3).translate(0.01, 0.026, 0)
     const barca = this.unisci([new THREE.ShapeGeometry(vela), new THREE.ShapeGeometry(vela).rotateY(Math.PI).scale(-1, 1, 1), new THREE.ShapeGeometry(fiocco), new THREE.ShapeGeometry(fiocco).rotateY(Math.PI).scale(-1, 1, 1), scafo])
-    const vele = [[7.4, 0.1, 0.9], [7.9, 3.4, 0.6], [7.2, -2.4, 0.3]].map(([x, z, a]) => {
-      o.position.set(x, 0.012, z)
+    const vele = [[0.9, -1.25, 0.9], [1.4, 2.05, 0.6], [0.7, -3.75, 0.3]].map(([x, z, a]) => {
+      o.position.set(ACI[0] + x, 0.012, ACI[1] + z)
       o.scale.setScalar(1)
       o.rotation.y = Math.PI / 2 + a
       o.updateMatrix()
@@ -582,7 +643,12 @@ export class Scena {
   /** Una linea d'oro posata sul rilievo, larga sempre uguale sullo schermo. */
   private creaSentiero() {
     this.vie = this.linea()
-    for (const p of this.vie) p.y = this.quota(p.x, p.z) + 0.035
+    const y = this.vie.map((p) => this.quota(p.x, p.z))
+    this.vie.forEach((p, i) => {
+      // Altezza media dei passi vicini: la linea scorre senza scalini
+      const v = y.slice(Math.max(0, i - 4), i + 5)
+      p.y = Math.max(y[i], v.reduce((a, b) => a + b) / v.length) + 0.035
+    })
     const pos: number[] = [], dopo: number[] = [], lato: number[] = [], ind: number[] = []
     this.vie.forEach((p, i) => {
       const q = this.vie[Math.min(PUNTI, i + 1)], o = this.vie[Math.max(0, i - 1)]
@@ -642,8 +708,8 @@ export class Scena {
     const braccio = (z: number, y: number) => new THREE.CapsuleGeometry(0.007, 0.05, 3, 6).rotateZ(1.15).translate(0.034, y, z)
     const g = this.unisci([tavola, gamba(0.014), gamba(-0.014), busto, testa, pagaia, braccio(0.018, 0.14), braccio(-0.012, 0.158)])
     const o = new THREE.Object3D()
-    const posti = [[7.45, 1.28, 0.5, "#e9c46a"], [7.62, 1.62, 0.8, "#e9c46a"], [7.75, 2.1, 0.4, "#f2673a"], [7.3, 2.32, 0.7, "#fbf3ea"]].map(([x, z, a, c]) => {
-      o.position.set(x as number, 0.014, z as number)
+    const posti = [[0.95, -0.07, 0.5, "#e9c46a"], [1.12, 0.27, 0.8, "#e9c46a"], [1.25, 0.75, 0.4, "#f2673a"], [0.8, 0.97, 0.7, "#fbf3ea"]].map(([x, z, a, c]) => {
+      o.position.set(ACI[0] + (x as number), 0.014, ACI[1] + (z as number))
       o.scale.setScalar(0.95)
       o.rotation.y = 1.9 + (a as number)
       o.updateMatrix()
@@ -695,10 +761,12 @@ export class Scena {
     }
     const v = fra(fra(VISTE[0], SENTIERO, passo(0, 1, apre)), fra(VISTE[j], VISTE[j + 1], f), passo(0, 1, entra))
     const g = ((v.ang + this.giro) * Math.PI) / 180
-    const r = v.r * (alto ? 1.1 : 1)
+    const largo = alto ? 0 : 1 - passo(0, 1, entra)
+    const r = v.r * (alto ? 1.1 : 1 + 0.17 * largo)
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)
-    this.cam.lookAt(...v.mira)
+    // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
+    this.cam.lookAt(v.mira[0], v.mira[1] - 0.14 * largo, v.mira[2])
     this.cam.fov = alto ? 46 : 34
     // Dentro un capitolo il vulcano sta nella parte di schermo libera dal testo.
     const e = passo(0, 1, entra)

@@ -228,7 +228,7 @@ export const gi = {
   back: { it: "Torna al sentiero", en: "Back to the trail", de: "Zurück zum Weg" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
   night: { it: "La notte la inventate voi", en: "The night is yours to invent", de: "Die Nacht erfindet ihr" },
-  note: { it: "L'Etna disegnata da noi: forme, sentiero e colata sono un'illustrazione, non una mappa.", en: "Etna as we draw it: shapes, trail and lava flow are an illustration, not a map.", de: "Der Ätna, von uns gezeichnet: Formen, Weg und Lavastrom sind eine Illustration, keine Karte." },
+  note: { it: "L'Etna disegnata sul suo rilievo vero (Terrain Tiles). Distanze accorciate; sentiero e colata sono un'illustrazione, non una mappa.", en: "Etna drawn on its real relief (Terrain Tiles). Distances shortened; trail and lava flow are an illustration, not a map.", de: "Der Ätna, gezeichnet auf seinem echten Relief (Terrain Tiles). Entfernungen verkürzt; Weg und Lavastrom sind eine Illustration, keine Karte." },
 } satisfies Record<string, T>
 
 /** Il resto della Sicilia (src/components/Sicilia.tsx). I luoghi stanno in src/luoghi.ts. */

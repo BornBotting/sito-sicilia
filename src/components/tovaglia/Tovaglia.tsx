@@ -54,6 +54,13 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
     // Il pulsante sparisce: chi usa la tastiera riparte dal cestino.
     campo.current!.querySelector<HTMLElement>(".tv-apri")!.focus({ preventScroll: true })
   }
+  const chiudi = () => {
+    setAperto(false)
+    // La tovaglia si accorcia: se l'inizio è uscito dallo schermo, lo si riporta in vista.
+    const alto = campo.current!.getBoundingClientRect().top
+    if (alto < 90) window.scrollTo({ top: alto + scrollY - 130, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
+    campo.current!.querySelector<HTMLElement>(".tv-apri")!.focus({ preventScroll: true })
+  }
   const agire = useRef({ metti, togli })
   agire.current = { metti, togli }
   /** true subito dopo un trascinamento: il "click" che segue non deve contare. */
@@ -191,7 +198,7 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
         })}
         <div className="tv-cesto tv-telo"><Tovagliolo /></div>
         <div className="tv-cesto tv-davanti" ref={cesto}>
-          <button type="button" className="tv-apri" aria-expanded={aperto} aria-label={tr(aperto ? tv.close : tv.open, l)} onClick={() => setAperto((a) => !a)}>
+          <button type="button" className="tv-apri" aria-expanded={aperto} aria-label={tr(aperto ? tv.close : tv.open, l)} onClick={aperto ? chiudi : apri}>
             <CestoDavanti key={salta} />
           </button>
           <p className="tv-cartellino">
@@ -220,6 +227,12 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
           <p className="tv-vuoto">{tr(extra.length ? tv.needTour : tv.empty, l)}</p>
         )}
       </div>
+      {aperto && (
+        <button type="button" className="tv-chiudi" onClick={chiudi}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+          {tr(tv.close, l)}
+        </button>
+      )}
     </div>
   )
 }
