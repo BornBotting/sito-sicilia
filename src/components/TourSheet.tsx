@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { WHATSAPP } from "../config"
 import { EXTRAS, tourHref, type CoupleTour } from "../data"
-import { tp, tr, ui, type Lang } from "../i18n"
+import { gi, si, tp, tr, ui, type Lang } from "../i18n"
 import { euro } from "./Booking"
 import { useBackClose } from "../history"
 import { Foto } from "./Foto"
@@ -13,8 +13,8 @@ export type Rect = { left: number; top: number; width: number; height: number }
 
 export function TourSheet({
   tour: t,
-  index,
-  total,
+  prova,
+  conGuida,
   from,
   lang: l,
   reduced,
@@ -24,8 +24,10 @@ export function TourSheet({
   booking,
 }: {
   tour: CoupleTour
-  index: number
-  total: number
+  /** Il prezzo è di prova (solo nell'anteprima). */
+  prova?: boolean
+  /** Il posto si può visitare anche con una guida sola: prezzo (null = su preventivo) e prenotazione. */
+  conGuida?: { price: number | null; onBook: () => void }
   from: Rect
   lang: Lang
   reduced: boolean
@@ -97,7 +99,7 @@ export function TourSheet({
           <Icon name="close" />
         </button>
         <div className="sh-body">
-          <span className="pill">{tr(ui.couplesTitle, l) + " · " + String(index + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0")}</span>
+          <span className="pill">{tr(gi.title, l)}</span>
           <h2>{tr(t.name, l)}</h2>
           {t.badge && <span className="tag tag-gold">{tr(t.badge, l)}</span>}
           <p>{tr(t.text, l)}</p>
@@ -105,10 +107,10 @@ export function TourSheet({
             <div>
               <span>{t.price ? tr(ui.from, l) : tr(ui.price, l)}</span>
               <b>{t.price ? euro(t.price, l) : tr(ui.onRequest, l)}</b>
-              {t.price && <small>{tr(ui.perCouple, l)}</small>}
+              {t.price && <small>{tr(ui.perCouple, l) + (prova ? ", " + tr(si.trial, l) : "")}</small>}
             </div>
             <div>
-              <span>{tr(ui.duration, l)}</span>
+              <span>{tr(conGuida ? si.where : ui.duration, l)}</span>
               <b>{t.custom ? tr(t.level, l) : "3-4 h"}</b>
             </div>
             {!t.custom && (
@@ -144,13 +146,21 @@ export function TourSheet({
               <p>{tr(ui.extrasText, l)}</p>
             </div>
           )}
-          <a className="sh-full" href={tourHref(t, l)}>
-            {tr(tp.full, l)}
-            <Icon name="arrow" />
-          </a>
+          {t.slug[l] && (
+            <a className="sh-full" href={tourHref(t, l)}>
+              {tr(tp.full, l)}
+              <Icon name="arrow" />
+            </a>
+          )}
+          {conGuida && (
+            <button type="button" className="sh-full" onClick={conGuida.onBook}>
+              {tr(si.private, l) + ", " + tr(si.privateSub, l).toLowerCase() + ": " + (conGuida.price === null ? tr(ui.onRequest, l) : euro(conGuida.price, l) + (prova ? " (" + tr(si.trial, l) + ")" : ""))}
+              <Icon name="arrow" />
+            </button>
+          )}
           <div className="sh-act">
             <button type="button" className="btn btn-lava" onClick={onBook}>
-              {t.custom ? tr(ui.requestQuote, l) : tr(ui.customize, l)}
+              {t.custom && !conGuida ? tr(ui.requestQuote, l) : tr(ui.customize, l)}
             </button>
             <a className="btn btn-ghost" href={wa} target="_blank" rel="noopener">
               <Icon name="whatsapp" />

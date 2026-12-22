@@ -96,19 +96,58 @@
 }
 .couples .pp-links { margin-top: 36px; }
 
+/* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
+.pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
+.pv-testa p { font-size: 18px; line-height: 1.4; color: #e6d3c6; max-width: 46ch; }
+.pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
+.pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
+.pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
+/* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
+[data-vista="etna"] .pv-strato:first-child { opacity: 0; pointer-events: none; transition-delay: .8s; }
+[data-vista="sicilia"] .pv-strato:last-child { opacity: 0; pointer-events: none; }
+[data-vista="etna"] .pv-strato:last-child { transition-delay: .7s; }
+.pv-sfondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv-carosello { padding-top: 14px; }
+.pv-nota { padding-top: 16px; font-size: 13px; color: #cbb3ab; }
+.pv .cf-arrow { color: var(--panna); box-shadow: inset 0 0 0 1.6px rgba(251, 243, 234, .7); }
+.pv .cf-arrow:hover { background: var(--panna); color: var(--vino); }
+.pv .cf-dots i { background: rgba(251, 243, 234, .3); }
+.pv .cf-dots i[data-on] { background: var(--lava); }
+.pv .cf-hint { display: none; }
+.pv-sopra { font-weight: 600; color: var(--lava-scuro, #a83c17); }
+
+/* La mappa */
+.si { position: relative; height: max(var(--mappa), 290px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: clip; }
+.si canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
+.si[data-pronta] canvas { opacity: 1; }
+/* Il mare nasce dal colore della sezione e ci ritorna. */
+.si::before, .gi::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--vino), rgba(59, 30, 46, 0) 12%), linear-gradient(rgba(59, 30, 46, 0) 86%, var(--vino)); }
+.si-punto { position: absolute; z-index: 2; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.si-punto i { position: absolute; inset: 15px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 3px var(--vino), 0 2px 8px rgba(0, 0, 0, .5); transition: scale .35s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+@media (hover: hover) { .si-punto:hover i { scale: 1.25; } }
+.si-punto[data-on] { z-index: 3; }
+.si-punto[data-on] i { background: var(--lava); scale: 1.3; }
+.si-punto[data-on] i::after, .si-punto[data-id="etna"] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+@keyframes si-onda { to { scale: 3.6; opacity: 0; } }
+.si-punto span { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 14px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+.si-punto[data-nome="dx"] span { left: 35px; }
+.si-punto[data-nome="sx"] span { right: 35px; }
+.si-punto[data-nome="no"] span { opacity: 0; }
+.si-punto[data-on] span { background: var(--lava); color: var(--vino); }
+.si-punto[data-id="etna"] { z-index: 4; }
+.si-punto[data-id="etna"] span, .si-entra { padding: 11px 15px 12px; font: 600 17px/1 var(--serif); background: var(--lava); color: var(--vino); box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); }
+.si-entra { position: absolute; z-index: 2; left: 50%; bottom: 18%; translate: -50% 0; min-height: 44px; border: 0; border-radius: 99px; white-space: nowrap; cursor: pointer; }
+
 /* Un giorno sul vulcano */
-.gi { background: var(--vino); color: var(--panna); }
-.gi-testa, .si-testa { display: grid; gap: 14px; }
-.gi-testa { padding-block: clamp(32px, 8vw, 104px) 4px; }
-.gi-testa p, .si-testa p { font-size: 18px; color: #e6d3c6; max-width: 46ch; }
-.gi-palco { position: relative; height: 88svh; min-height: 540px; outline: 0; overflow: clip; background: linear-gradient(var(--vino), #8a4650 60%, var(--vino)); touch-action: pan-y; }
-.gi-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s; cursor: grab; }
-.gi-palco canvas:active { cursor: grabbing; }
-.gi-palco[data-stato="pronta"] canvas { opacity: 1; }
-.gi-palco canvas[data-buio] { opacity: 0; transition-duration: .6s; }
-.gi-tappe { transition: opacity .35s, visibility .35s; }
-.gi-palco[data-stato="senza"][data-fase="tappa"] .gi-tappe { opacity: 0; visibility: hidden; }
-.gi-tappe button { position: absolute; z-index: 2; left: -24px; top: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; opacity: 0; transition: opacity .5s; -webkit-tap-highlight-color: transparent; }
+.gi { position: relative; height: max(var(--giorno), 500px); overflow: clip; touch-action: pan-y; }
+.gi canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s; cursor: grab; }
+.gi canvas:active { cursor: grabbing; }
+.gi[data-stato="pronta"] canvas { opacity: 1; }
+.gi[data-stato="pronta"] canvas[data-buio] { opacity: 0; transition-duration: .6s; }
+.gi-sicilia { position: absolute; z-index: 4; left: 12px; top: 12px; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 17px 0 11px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 15px/1 var(--sans); cursor: pointer; box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); }
+.gi-sicilia:hover { background: var(--oro); }
+.gi-tappe button { position: absolute; z-index: 2; left: -24px; top: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; opacity: 0; transition: opacity .15s; -webkit-tap-highlight-color: transparent; }
 .gi-tappe button[data-su] { opacity: 1; }
 .gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--panna); box-shadow: 0 0 0 4px var(--lava), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
 .gi-tappe [data-su] i { scale: 1; }
@@ -122,26 +161,15 @@
 .gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 16px/1 var(--serif); transition: background-color .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
 @media (hover: hover) { .gi-tappe button:hover span { background: var(--lava); color: var(--vino); } }
-.gi-guida { position: absolute; z-index: 2; inset: auto 0 calc(100px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; }
-.gi-guida p { display: flex; align-items: baseline; gap: 10px; padding: 9px 18px 11px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 500 17px/1.3 var(--serif); }
-.gi-guida b { min-width: 2.7em; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
-.gi-guida b:empty, .gi-palco[data-stato="senza"] .gi-guida b { display: none; }
-.gi-indietro { position: absolute; z-index: 4; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .14); color: var(--panna); cursor: pointer; }
-.gi-indietro:hover { background: var(--panna); color: var(--vino); }
-.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgba(59, 30, 46, .93); box-shadow: 0 24px 44px -20px rgba(20, 8, 14, .8); transition: opacity .4s, translate .5s cubic-bezier(.2, .8, .2, 1), visibility .4s; }
-.gi-palco:not([data-fase="tappa"]) .gi-pannello { opacity: 0; visibility: hidden; translate: 0 24px; }
-/* Senza 3D: una foto e le tappe in colonna */
-.gi-palco[data-stato="senza"] .gi-tappe { position: absolute; z-index: 2; inset: 0; display: grid; gap: 14px; place-content: center; }
-.gi-palco[data-stato="senza"] .gi-tappe button { pointer-events: auto; position: relative; left: 0; top: 0; width: auto; opacity: 1; }
-.gi-palco[data-stato="senza"] .gi-tappe i { display: none; }
-.gi-palco[data-stato="senza"] .gi-tappe span { position: static; display: block; translate: none; padding: 14px 26px 15px; }
+.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgba(59, 30, 46, .93); box-shadow: 0 24px 44px -20px rgba(20, 8, 14, .8); }
+.gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .14); color: var(--panna); cursor: pointer; }
+.gi-pausa:hover { background: var(--panna); color: var(--vino); }
+/* Senza 3D: le foto, una per ora */
 .gi-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .gi-foto[data-on] { opacity: 1; }
-/* Il cielo nasce dal colore della sezione e la terra ci ritorna. */
-.gi-palco::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--vino), rgba(59, 30, 46, 0) 9%), linear-gradient(rgba(59, 30, 46, 0) 86%, var(--vino)); }
 .gi-schede { display: grid; align-items: end; }
 .gi-scheda { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
-.gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
+.gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
 .gi-mini { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; }
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
 .gi-mini:hover img { scale: 1.08; }
@@ -162,11 +190,13 @@
 .gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, #e9c46a 22%, #fbf3ea 45%, #e9c46a 66%, #f2673a 80%, #7a4a60); }
 .gi-ore input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(233, 196, 106, .22), 0 0 26px rgba(233, 196, 106, .6); }
 .gi-ore input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(233, 196, 106, .22), 0 0 26px rgba(233, 196, 106, .6); }
-.gi-nota, .si-nota { font-size: 13px; color: #cbb3ab; }
-.gi-nota { padding-top: 6px; }
 @media (min-width: 900px) {
+  .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
+  .pv-carosello { padding-top: 32px; }
+  .si-punto span { font-size: 17px; padding: 7px 12px 8px; }
+  .si-punto[data-id="etna"] span { font-size: 20px; padding: 13px 19px 14px; }
+  .gi-sicilia { left: max(24px, calc(50vw - 600px)); top: 24px; }
   .gi-tappe span { font-size: 20px; padding: 9px 16px 10px; }
-  .gi-palco { height: 100svh; min-height: 560px; }
   .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 28px; width: 430px; padding: 12px 20px 20px; }
   .gi-scheda h3 { font-size: 27px; }
   .gi-mini { width: 76px; height: 76px; border-radius: 20px; }
@@ -174,43 +204,6 @@
   .gi-scheda .row-links { padding-right: 0; }
 }
 
-/* Il resto della Sicilia */
-.si { background: var(--vino); color: var(--panna); overflow-x: clip; padding-block: clamp(40px, 9vw, 120px) clamp(32px, 6vw, 80px); }
-.si-corpo { position: relative; }
-.si-palco { position: relative; height: 46svh; min-height: 330px; max-height: 480px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: clip; }
-.si-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-mask: linear-gradient(transparent, #000 12% 88%, transparent); mask: linear-gradient(transparent, #000 12% 88%, transparent); }
-.si-punto { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.si-punto i { position: absolute; inset: 14px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 4px rgba(233, 196, 106, .28), 0 2px 8px rgba(0, 0, 0, .5); transition: scale .35s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
-.si-punto:hover i { scale: 1.3; }
-.si-punto[data-on] { z-index: 2; }
-.si-punto[data-on] i { background: var(--lava); scale: 1.5; }
-.si-punto[data-on] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--oro); animation: si-onda 2.4s ease-out infinite; }
-@keyframes si-onda { to { scale: 3.6; opacity: 0; } }
-.si-punto span { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; font: 600 16px/26px var(--serif); text-shadow: 0 0 8px var(--ink), 0 1px 3px var(--ink), 0 0 16px var(--ink); transition: opacity .25s; pointer-events: none; }
-.si-punto[data-nome="dx"] span { left: 33px; }
-.si-punto[data-nome="sx"] span { right: 33px; }
-.si-punto[data-nome="no"] span { opacity: 0; }
-.si-intera { position: absolute; z-index: 3; left: 20px; top: 14px; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px 0 16px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7); animation: rise .5s .3s both; }
-.si-intera:hover { background: var(--oro); }
-.si-nomi { display: flex; flex-wrap: wrap; gap: 8px; }
-.si-nomi button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.4px rgba(251, 243, 234, .4); font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color .25s, color .25s, box-shadow .25s; }
-.si-nomi button:hover { box-shadow: inset 0 0 0 1.4px var(--oro); }
-.si-nomi button[aria-pressed="true"] { background: var(--oro); color: var(--vino); box-shadow: none; font-weight: 600; }
-.si-nomi .si-altro { color: var(--oro); box-shadow: none; text-decoration: underline; text-underline-offset: 4px; padding-inline: 8px; }
-.si-scheda { margin-top: 16px; }
-.si-dentro { display: grid; gap: 12px; justify-items: start; animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
-.si-dentro h3 { font-size: clamp(30px, 3.4vw, 42px); }
-.si-dentro > p { color: #f6e9dc; }
-.si-invito { font: 500 19px/1.35 var(--serif); color: var(--oro); }
-.si-modi { display: grid; gap: 10px; width: 100%; margin-top: 6px; }
-.si-modi button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 13px 18px; background: var(--vino-2); cursor: pointer; transition: background-color .25s, transform .25s; }
-.si-modi button:first-child { background: var(--lava); color: var(--vino); }
-.si-modi button:hover { transform: translateY(-1px); }
-.si-modi span { font-size: 14px; line-height: 1.35; }
-.si-modi b { display: block; font-size: 16px; font-weight: 600; }
-.si-modi em { flex: none; font: 650 22px/1.1 var(--serif); text-align: right; }
-.si-modi small { display: block; font: 600 12px/1.4 var(--sans); }
-.si-nota { margin-top: 18px !important; }
 /* Telefono: meno aria fra una sezione e l'altra */
 @media (max-width: 699px) {
   .band { padding-block: 40px; }
@@ -219,18 +212,8 @@
   .hero-in { padding-bottom: 20px; }
   .how + .about { padding-top: 8px; }
 }
-@media (min-width: 900px) {
-  .si-scheda { min-height: 290px; }
-  .si-palco { height: min(86svh, 780px); max-height: none; margin-top: -60px; }
-  .si-lato { position: absolute; inset: 0 max(0px, calc((100vw - 1240px) / 2)) 0 auto; width: 440px; margin: 0; padding-right: 4vw; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
-  .si-lato > * { pointer-events: auto; }
-  .si-testa { position: relative; z-index: 1; }
-  .si-intera { left: max(4vw, calc((100vw - 1240px) / 2)); top: 84px; }
-  .si-corpo[data-piatta] .si-lato { position: static; width: auto; margin: 0 auto; padding-inline: 4vw; padding-top: 24px; }
-  .si-corpo[data-piatta] .si-dentro { max-width: 560px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .tv-formiche { display: none; }
-  .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso, .si-dentro, .si-intera, .si-punto[data-on] i::after { animation: none; }
-  .gi-pannello, .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso, .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }
+  .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso, .si-punto i::after { animation: none !important; }
+  .pv-riquadro, .pv-strato, .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso, .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }
 }

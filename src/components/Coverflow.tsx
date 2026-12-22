@@ -1,15 +1,16 @@
-// Carosello 3D curvo dei tour di coppia, su una molla. Si trascina, si lancia, si usano le frecce
+// Carosello 3D curvo delle esperienze, su una molla. Si trascina, si lancia, si usano le frecce
 // (tastiera o pulsanti) e gira da solo; fa il giro in entrambe le direzioni. Toccando la card centrale si apre la scheda.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react"
 import type { CoupleTour } from "../data"
 import { tr, ui, type Lang } from "../i18n"
 import { cardPose, loopOffset, springStep } from "../motion"
-import { euro } from "./Booking"
 import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
 const CW = 372
 const CH = 500
+/** Sul telefono la scheda è più bassa (vedi index.css), così la mappa resta in vista. */
+const CH_TEL = 430
 
 export function Coverflow({
   tours,
@@ -17,6 +18,10 @@ export function Coverflow({
   reduced,
   hidden,
   paused,
+  etichetta,
+  prezzo,
+  mostra,
+  onAttiva,
   onOpen,
 }: {
   tours: CoupleTour[]
@@ -24,13 +29,19 @@ export function Coverflow({
   reduced: boolean
   hidden: number
   paused: boolean
+  etichetta: string
+  prezzo: (t: CoupleTour) => string
+  /** Scheda da portare al centro; cambia oggetto a ogni richiesta. */
+  mostra: { id: string } | null
+  /** La scheda al centro è cambiata; dito = l'ha spostata chi guarda. */
+  onAttiva: (id: string, dito: boolean) => void
   onOpen: (i: number, el: HTMLElement) => void
 }) {
   const n = tours.length
-  const start = Math.floor(n / 2) - 1
+  const start = 0
   const stage = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
-  const m = useRef({ pos: start, v: 0, target: start, k: 1, gap1: 330, gap2: 236, raf: 0, last: 0, drag: false, sx: 0, sp: 0, moved: 0, vx: 0, lx: 0, lt: 0, hover: false, visible: true })
+  const m = useRef({ pos: start, v: 0, target: start, k: 1, gap1: 330, gap2: 236, raf: 0, last: 0, drag: false, sx: 0, sp: 0, moved: 0, vx: 0, lx: 0, lt: 0, hover: false, visible: true, toccato: false })
   const [active, setActive] = useState(start)
   const [h, setH] = useState(560)
 
@@ -73,15 +84,21 @@ export function Coverflow({
     st.raf = requestAnimationFrame(tick)
   }, [paint, reduced])
 
+  const avvisa = useRef(onAttiva)
+  avvisa.current = onAttiva
+
   const go = useCallback(
-    (t: number) => {
+    (t: number, dito = true) => {
+      const i = ((Math.round(t) % n) + n) % n
       m.current.target = t
-      setActive(((Math.round(t) % n) + n) % n)
+      setActive(i)
+      if (dito) m.current.toccato = true
+      avvisa.current(tours[i].id, dito)
       run()
     },
-    [n, run],
+    [n, run, tours],
   )
-  const step = useCallback((dir: number) => go(Math.round(m.current.target) + dir), [go])
+  const step = useCallback((dir: number, dito = true) => go(Math.round(m.current.target) + dir, dito), [go])
   const goTo = useCallback(
     (i: number) => {
       const r = Math.round(m.current.target)
@@ -90,17 +107,28 @@ export function Coverflow({
     [go, n],
   )
 
+  // Una scelta fatta sulla mappa porta qui la sua scheda.
+  useEffect(() => {
+    const i = mostra ? tours.findIndex((t) => t.id === mostra.id) : -1
+    if (i < 0) return
+    const st = m.current, r = Math.round(st.target)
+    st.toccato = true
+    st.target = r + Math.round(loopOffset(i, r, n))
+    setActive(i)
+    run()
+  }, [mostra, tours, n, run])
+
   useLayoutEffect(() => {
     const el = stage.current
     if (!el) return
     const fit = () => {
       const W = el.clientWidth
       const st = m.current
-      const cw = W < 760 ? Math.min(330, W * 0.72) : Math.max(260, Math.min(CW, W * 0.27))
+      const cw = W < 760 ? Math.min(300, W * 0.62) : Math.max(260, Math.min(CW, W * 0.27))
       st.k = cw / CW
       st.gap1 = W < 760 ? cw * 0.74 : cw * 0.875
       st.gap2 = W < 760 ? cw * 0.56 : cw * 0.7
-      setH(Math.round(CH * st.k + 24))
+      setH(Math.round((W < 760 ? CH_TEL : CH) * st.k + 24))
       paint()
     }
     fit()
@@ -116,9 +144,9 @@ export function Coverflow({
     io.observe(el)
     const t = window.setInterval(() => {
       const st = m.current
-      if (reduced || paused || st.hover || st.drag || !st.visible || document.hidden) return
-      step(1)
-    }, 5200)
+      if (reduced || paused || st.toccato || st.hover || st.drag || !st.visible || document.hidden) return
+      step(1, false)
+    }, 4200)
     return () => {
       window.clearInterval(t)
       io.disconnect()
@@ -148,7 +176,10 @@ export function Coverflow({
       stage.current?.setAttribute("data-drag", "")
       if (!stage.current?.hasPointerCapture(e.pointerId)) stage.current?.setPointerCapture(e.pointerId)
     }
+    const prima = Math.round(st.pos)
     st.pos = st.sp - dx / st.gap1
+    // Trascinando, la mappa accende subito il posto della scheda che passa al centro.
+    if (Math.round(st.pos) !== prima) avvisa.current(tours[((Math.round(st.pos) % n) + n) % n].id, false)
     const now = performance.now()
     const dt = Math.max(1, now - st.lt)
     st.vx = 0.8 * ((e.clientX - st.lx) / dt) + 0.2 * st.vx
@@ -184,7 +215,7 @@ export function Coverflow({
         tabIndex={0}
         role="region"
         aria-roledescription="carousel"
-        aria-label={tr(ui.couplesTitle, l)}
+        aria-label={etichetta}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -222,7 +253,7 @@ export function Coverflow({
             <div className="cf-body">
               <div className="cf-head">
                 <h3>{tr(t.name, l)}</h3>
-                <span className="cf-price">{t.price ? tr(ui.from, l) + " " + euro(t.price, l) : tr(ui.onRequest, l)}</span>
+                <span className="cf-price">{prezzo(t)}</span>
               </div>
               <p>{tr(t.text, l)}</p>
               <div className="cf-chips">
@@ -238,7 +269,7 @@ export function Coverflow({
           </div>
         ))}
       </div>
-      <span className="sr" aria-live="polite">{tr(now.name, l) + ", " + (now.price ? euro(now.price, l) : tr(ui.onRequest, l))}</span>
+      <span className="sr" aria-live="polite">{tr(now.name, l) + ", " + prezzo(now)}</span>
       <div className="cf-ctrl">
         <button type="button" className="cf-arrow" aria-label={tr(ui.prev, l)} onClick={() => step(-1)}>
           <span style={{ transform: "scaleX(-1)", display: "grid" }}>

@@ -1,12 +1,13 @@
-// Tour privati, "Un giorno sul vulcano": arrivando alla sezione la giornata scorre da sola, dall'alba al tramonto, e ricomincia.
+// "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba al tramonto, e ricomincia.
+// Il riquadro mostra sempre il tour dell'ora in cui si è.
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "../data"
-import { gi, tr, tv, ui, type Lang } from "../i18n"
+import { gi, si, tr, tv, ui, type Lang } from "../i18n"
 import { sunTime } from "../sun"
 import { euro } from "./Booking"
 import { Foto } from "./Foto"
-import { regolatore, useVicinanza } from "./tre/usaScena"
+import { regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
 
 /** Tour e ora solare (0 = alba, 1 = tramonto). L'ordine segue le inquadrature di tre/etna.ts, da 1 a 5. */
 const ORE = [
@@ -18,8 +19,8 @@ const ORE = [
 ].map((o) => ({ ...o, tour: COUPLE_TOURS.find((t) => t.id === o.id)! }))
 const FINE = ORE.length - 1
 /** La giornata che scorre da sola: secondi fra un'ora e la successiva, fino al tramonto, poi una sosta e si ricomincia. */
-const PASSI = [8, 5, 5]
-const SOSTA = 2.4
+const PASSI = [8, 6, 6]
+const SOSTA = 4
 const BUIO = 0.7
 
 const oggi = () => {
@@ -32,7 +33,23 @@ const morbido = (v: number) => {
   return x * x * (3 - 2 * x)
 }
 
-export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lang; reduced: boolean; paused: boolean; onOpen: (id: string, foto: HTMLElement) => void; onBook: (id: string) => void }) {
+type Props = {
+  lang: Lang
+  reduced: boolean
+  paused: boolean
+  /** La vista è dentro l'Etna. */
+  attiva: boolean
+  /** Si può cominciare a scaricare la scena. */
+  carica: boolean
+  /** Tappa chiesta dal carosello; cambia oggetto a ogni richiesta. */
+  richiesta: { id: string } | null
+  onScelta: (id: string) => void
+  onIndietro: () => void
+  onOpen: (id: string, foto: HTMLElement) => void
+  onBook: (id: string) => void
+}
+
+export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, onScelta, onIndietro, onOpen, onBook }: Props) {
   const sezione = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
@@ -41,15 +58,18 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
   /** Tappa scelta (indice in ORE), o null mentre la giornata scorre da sola. */
   const [ora, setOra] = useState<number | null>(null)
-  const guida = useRef<HTMLElement>(null)
+  /** Il tour nel riquadro: quello dell'ora che scorre, o la tappa scelta. */
+  const [corrente, setCorrente] = useState(0)
   const nomi = useRef<(HTMLButtonElement | null)[]>([])
   /** Dove si sta andando, letto a ogni fotogramma: p = ora (0..4, con decimali mentre si trascina il sole). */
   const meta = useRef({ dentro: false, p: 0 })
   const acceso = useRef(false)
-  acceso.current = visibile && !paused
+  acceso.current = visibile && attiva && !paused
+  const entrata = useRef(false)
+  if (!attiva) entrata.current = false
 
   useEffect(() => {
-    if (!vicina) return
+    if (!vicina || !carica) return
     let vivo = true
     let spegni = () => {}
     const box = sezione.current!, c = tela.current!
@@ -64,8 +84,8 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
       const regola = scena && regolatore(scena, misura)
       const inizio = performance.now()
       let raf = 0, tocco = false, x0 = 0, g0 = 0, prima = "", ultimo = inizio
-      // partita = la sezione è arrivata sullo schermo; scorre = 1 quando il giorno va da solo, 0 davanti a una tappa.
-      let partita = false, scorre = 1, via = 0, p = 0, sosta = 0
+      // scorre = 1 quando il giorno va da solo, 0 davanti a una tappa.
+      let scorre = 1, via = 0, p = 0, sosta = 0
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return
@@ -73,14 +93,19 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
         const dt = Math.min(0.05, (adesso - ultimo) / 1000)
         ultimo = adesso
         const verso = (v: number, a: number, durata: number) => (reduced ? a : v < a ? Math.min(a, v + dt / durata) : Math.max(a, v - dt / durata))
-        partita ||= reduced || box.getBoundingClientRect().top < innerHeight * 0.5
-        if (partita) via = verso(via, 1, 2.6)
+        // Ogni volta che si entra nell'Etna la giornata ricomincia dall'alba.
+        if (!entrata.current) {
+          entrata.current = true
+          p = m.dentro ? m.p : 0
+          via = sosta = 0
+        }
+        via = verso(via, 1, 2.6)
         scorre = verso(scorre, m.dentro ? 0 : 1, 1)
         if (m.dentro) {
           sosta = 0
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
         } else if (reduced) p = 1 // Senza animazioni: fermi a metà mattina, con tutte le tappe in vista.
-        else if (partita && !tocco) {
+        else if (!tocco) {
           if (p < PASSI.length) p = Math.min(PASSI.length, p + dt / PASSI[Math.floor(p)])
           else if ((sosta += dt) > SOSTA + BUIO) p = sosta = 0
         }
@@ -89,7 +114,9 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
         const cap = p + (j + morbido(p - j) - p) * (1 - scorre)
         const t = ORE[j].t + (ORE[j + 1].t - ORE[j].t) * (cap - j)
         const adessoSono = new Date(alba + (tramonto - alba) * t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
-        for (const el of [orologio.current, guida.current]) if (el && el.textContent !== adessoSono) el.textContent = adessoSono
+        if (orologio.current && orologio.current.textContent !== adessoSono) orologio.current.textContent = adessoSono
+        const corrente = Math.round(cap)
+        if (!m.dentro) setCorrente(corrente)
         if (sole.current) {
           if (document.activeElement !== sole.current) sole.current.value = String(p)
           sole.current.setAttribute("aria-valuetext", orologio.current?.textContent ?? "")
@@ -103,15 +130,17 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
         scena.disegna(cap, t, reduced ? 3 : (adesso - inizio) / 1000, via)
         const posa = (el: HTMLElement | null, [x, y]: number[]) => el && (el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`)
         const viste: number[][] = []
-        const corrente = Math.round(cap)
         // Prima la tappa dell'ora corrente: un'altra che le finisce sopra aspetta che la scena giri.
         scena.tappe.map((k, i) => [k, i]).sort((a, b) => +(b[1] === corrente) - +(a[1] === corrente)).forEach(([k, i]) => {
           const p = scena.punto(k)
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
-          nomi.current[i]?.toggleAttribute("data-sinistra", p[0] + 26 + larghezze[i] > innerWidth)
-          const libera = via >= k - 0.001 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((q) => Math.abs(q[0] - p[0]) < 90 && Math.abs(q[1] - p[1]) < 38)
-          if (libera) viste.push(p)
+          const sinistra = p[0] + 26 + larghezze[i] > innerWidth
+          nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
+          // Punto e nome insieme: x da, y da, x a, y a
+          const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - 19, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + 19]
+          const libera = via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1])
+          if (libera) viste.push(q)
           nomi.current[i]?.toggleAttribute("data-su", libera)
         })
       }
@@ -137,6 +166,8 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
       })
       ro.observe(c)
       misura()
+      // Un primo disegno a vuoto: il lavoro pesante si fa adesso e non quando si tocca l'Etna.
+      scena?.disegna(0, ORE[0].t, 0, 0)
       raf = requestAnimationFrame(giro)
       setStato(scena ? "pronta" : "senza")
       spegni = () => {
@@ -157,88 +188,84 @@ export function Giorno({ lang: l, reduced, paused, onOpen, onBook }: { lang: Lan
       vivo = false
       spegni()
     }
-  }, [vicina, reduced])
+  }, [vicina, carica, reduced])
 
-  const fuoco = (scelta: string) => requestAnimationFrame(() => sezione.current?.querySelector<HTMLElement>(scelta)?.focus({ preventScroll: true }))
-  /** La scena riempie lo schermo solo se la sezione è allineata in alto. */
-  const allinea = () => window.scrollTo({ top: sezione.current!.getBoundingClientRect().top + scrollY, behavior: reduced ? "instant" : "smooth" })
-  const scegli = (i: number) => {
-    allinea()
+  /** Il giorno si ferma a quest'ora. */
+  const ferma = (i: number) => {
     Object.assign(meta.current, { dentro: true, p: i })
     setOra(i)
-    fuoco(".gi-indietro")
+    setCorrente(i)
   }
-  const indietro = () => {
+  const scegli = (i: number) => {
+    ferma(i)
+    onScelta(ORE[i].id)
+  }
+  const riparti = () => {
     meta.current.dentro = false
     setOra(null)
-    fuoco(".gi-palco")
   }
+  useEffect(() => {
+    if (!attiva) riparti()
+  }, [attiva])
+  useEffect(() => {
+    const i = richiesta ? ORE.findIndex((o) => o.id === richiesta.id) : -1
+    if (i >= 0) ferma(i)
+    else riparti()
+  }, [richiesta])
 
   return (
-    <section className="gi" id="etna" aria-labelledby="gi-title">
-      <div className="wrap gi-testa" data-rv="">
-        <h2 id="gi-title">{tr(gi.title, l)}</h2>
-        <p>{tr(gi.text, l)}</p>
-      </div>
-      <div className="gi-corsa" ref={sezione}>
-        <div className="gi-palco" tabIndex={-1} data-stato={stato} data-fase={ora === null ? "sentiero" : "tappa"}>
-          {stato === "senza" && ORE.map((o, i) => <Foto key={o.id} className="gi-foto" data-on={i === (ora ?? 3) ? "" : undefined} src={o.tour.img} sizes="100vw" alt="" style={{ objectPosition: o.tour.focus }} />)}
-          <canvas ref={tela} aria-hidden="true" />
-          <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
-            {ORE.map((o, i) => (
-              <button key={i} type="button" data-on={i === ora ? "" : undefined} style={{ "--i": i } as CSSProperties} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
-                <i />
-                <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
-              </button>
-            ))}
-          </div>
-          <div className="gi-guida">
-            {ora === null && (
-              <p>
-                <b ref={guida} aria-hidden="true" />
-                {tr(gi.pick, l)}
-              </p>
-            )}
-          </div>
-          <div className="gi-pannello">
-          {ora !== null && (
-            <button type="button" className="gi-indietro" onClick={indietro} aria-label={tr(gi.back, l)}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    <div className="gi" id="etna" ref={sezione} data-stato={stato} role="group" aria-label={tr(gi.day, l)}>
+      <Sfondo nome="etna" />
+      {stato === "senza" && ORE.map((o, i) => <Foto key={o.id} className="gi-foto" data-on={i === corrente ? "" : undefined} src={o.tour.img} sizes="100vw" alt="" style={{ objectPosition: o.tour.focus }} />)}
+      <canvas ref={tela} aria-hidden="true" />
+      <button type="button" className="gi-sicilia" onClick={onIndietro}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        {tr(si.whole, l)}
+      </button>
+      {stato !== "senza" && (
+        <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
+          {ORE.map((o, i) => (
+            <button key={i} type="button" data-on={i === ora ? "" : undefined} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
+              <i />
+              <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
             </button>
-          )}
-          <div className="gi-ore" ref={(el) => el?.toggleAttribute("inert", ora === null)}>
-            <b ref={orologio as never} aria-hidden="true" />
-            <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
-              const v = +e.currentTarget.value
-              meta.current.p = v
-              setOra(Math.round(v))
-            }} onPointerUp={(e) => e.currentTarget.blur()} />
-          </div>
-          <div className="gi-schede">
-            {ORE.map(({ id, tour: t }, i) => (
-              <article key={id} className="gi-scheda" data-on={i === ora ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== ora)}>
-                <button type="button" className="gi-mini" onClick={(e) => onOpen(id, e.currentTarget)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
-                  <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
-                </button>
-                <div className="gi-nome">
-                <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
-                <p className="gi-prezzo">
-                  {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
-                  {t.badge && <em>{tr(t.badge, l)}</em>}
-                </p>
-                </div>
-                <p className="gi-testo">{tr(t.text, l)}</p>
-                <div className="row-links">
-                  <button type="button" className="btn btn-lava" onClick={() => onBook(id)}>{t.custom ? tr(gi.idea, l) : tr(ui.navBook, l)}</button>
-                  <button type="button" className="btn btn-ghost" onClick={(e) => onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!)}>{tr(tv.how, l)}</button>
-                </div>
-              </article>
-            ))}
-          </div>
-          </div>
+          ))}
+        </div>
+      )}
+      <div className="gi-pannello">
+        <button type="button" className="gi-pausa" onClick={() => (ora === null ? ferma(corrente) : riparti())} aria-label={tr(ora === null ? gi.stop : gi.play, l)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={ora === null ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l11 7-11 7z"} /></svg>
+        </button>
+        <div className="gi-ore">
+          <b ref={orologio as never} aria-hidden="true" />
+          <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
+            const v = +e.currentTarget.value
+            ferma(Math.round(v))
+            meta.current.p = v
+          }} onPointerUp={(e) => e.currentTarget.blur()} />
+        </div>
+        <div className="gi-schede">
+          {ORE.map(({ id, tour: t }, i) => (
+            <article key={id} className="gi-scheda" data-on={i === corrente ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== corrente)}>
+              <button type="button" className="gi-mini" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget) }} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+                <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
+              </button>
+              <div className="gi-nome">
+              <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
+              <p className="gi-prezzo">
+                {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
+                {t.badge && <em>{tr(t.badge, l)}</em>}
+              </p>
+              </div>
+              <p className="gi-testo">{tr(t.text, l)}</p>
+              <div className="row-links">
+                <button type="button" className="btn btn-lava" onClick={() => { ferma(i); onBook(id) }}>{t.custom ? tr(gi.idea, l) : tr(ui.navBook, l)}</button>
+                <button type="button" className="btn btn-ghost" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!) }}>{tr(tv.how, l)}</button>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
-      <p className="wrap gi-nota">{tr(gi.note, l)}</p>
-    </section>
+    </div>
   )
 }

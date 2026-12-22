@@ -30,3 +30,14 @@ export function regolatore(scena: { qualita: number }, rimisura: () => void) {
     rimisura()
   }
 }
+
+/** La figura ferma sotto una scena 3D: si vede subito, mentre la scena si scarica. Le figure stanno in public/scene. */
+export function Sfondo({ nome }: { nome: "sicilia" | "etna" }) {
+  const base = import.meta.env.BASE_URL + "scene/" + nome
+  return (
+    <picture className="pv-sfondo">
+      <source media="(min-width: 700px)" srcSet={base + "-pc.webp"} />
+      <img src={base + "-tel.webp"} alt="" decoding="async" />
+    </picture>
+  )
+}

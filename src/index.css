@@ -360,7 +360,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cf-badge { position: absolute; top: 16px; left: 16px; z-index: 1; }
 .cf-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 10px 10px; display: flex; flex-direction: column; }
 .cf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 12px; }
-.cf-head h3 { font-size: 27px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-head h3 { font-size: 27px; line-height: 1.12; }
 .cf-price { flex: none; font-weight: 700; font-size: 15px; color: var(--oro); }
 .cf-body p { margin: 10px 12px 0; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .85); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 12px 16px; }
@@ -379,6 +379,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cf-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--panna-2); transition: width .4s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
 .cf-dots i[data-on] { width: 28px; background: var(--lava); }
 .cf-hint { text-align: center; color: var(--mute); font-size: 14px; margin-top: 14px; }
+/* Sul telefono la scheda è rimpicciolita per intero: poche scritte, grandi. */
+@media (max-width: 759px) {
+  .cf-card { height: 430px; margin-top: -215px; }
+  .cf-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cf-head h3 { font-size: 35px; }
+  .cf-price { font-size: 25px; }
+  .cf-body p, .cf-chips { display: none; }
+  .cf-badge { font-size: 21px; }
+  .cf-explore { height: 78px; margin-top: 16px; font-size: 27px; }
+  .cf-ctrl { margin-top: 14px; gap: 18px; }
+  .cf-arrow { width: 48px; height: 48px; }
+}
 
 /* Scheda del tour */
 .sh-veil { position: fixed; inset: 0; z-index: 90; background: rgba(42, 21, 32, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .55s; }

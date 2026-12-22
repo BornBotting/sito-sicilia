@@ -1,29 +1,98 @@
-// La Sicilia in rilievo: altezze vere (Terrain Tiles, dati SRTM/GMTED2010/ETOPO1), esagerate in verticale.
+// La Sicilia illustrata, nello stesso stile di etna.ts: altezze vere (Terrain Tiles, dati SRTM/GMTED2010/ETOPO1), esagerate in verticale.
 // sicilia.png: rosso = radice dell'altezza (0..3400 m), verde = distanza dalla riva (0.5 = riva, sopra = mare).
-// Usata da Sicilia.tsx, che la scarica solo quando la sezione sta per comparire.
+// Usata da Mappa.tsx, che la scarica solo quando la sezione sta per comparire.
 import * as THREE from "three"
 import mappa from "./sicilia.png?inline"
+import { caso, passo, rumore, RUMORE } from "./stile"
 
 const LON = [12.2, 15.8]
 const LAT = [36.5, 38.5]
 const LARGO = 10
 const PROFONDO = (LARGO * (LAT[1] - LAT[0])) / ((LON[1] - LON[0]) * Math.cos((37.5 * Math.PI) / 180))
-/** Altezza dell'Etna nella scena, in unità. */
+/** Altezza di 3400 metri nella scena, in unità. */
 const ALTO = 0.62
+/** L'Etna, a coordinate della scena. È alzata oltre il vero, perché si veda da lontano e venga voglia di toccarla. */
+const ETNA = { x: ((14.995 - LON[0]) / (LON[1] - LON[0]) - 0.5) * LARGO, z: ((LAT[1] - 37.751) / (LAT[1] - LAT[0]) - 0.5) * PROFONDO }
+/** Il cono in più, solo sulla terra (riva = distanza dalla riva, 0.5 sul mare), con la cima tronca e la bocca. Uguale a "alto" in TERRENO. */
+const cono = (x: number, z: number, riva: number) => {
+  const d = Math.hypot(x - ETNA.x, z - ETNA.z)
+  return (1.28 * Math.pow(Math.max(0, 1 - Math.max(d, 0.085) / 1.05), 1.45) - 0.1 * Math.exp(-((d / 0.05) ** 2))) * passo(0.5, 0.4, riva)
+}
+
+/** Luce di metà mattina, con gli stessi colori della scena dell'Etna. */
+const LUCE = /* glsl */ `
+  const vec3 SOLE = vec3(-.62, .58, .53);
+  vec3 tempera(vec3 t, vec3 n){
+    float l = dot(n, normalize(SOLE)), r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
+    return t * (vec3(.219, .319, .479) * (.72 + .4 * n.y) + vec3(.913, .73, .47) * r * 1.12);
+  }`
+const FINE = /* glsl */ `
+  c = c / (c * .2 + .84);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>`
+const TERRENO = /* glsl */ `
+  uniform sampler2D uMappa;
+  float alto(vec2 p){
+    vec2 u = p / vec2(${LARGO.toFixed(3)}, ${PROFONDO.toFixed(3)}) + .5, e = p - vec2(${ETNA.x.toFixed(3)}, ${ETNA.z.toFixed(3)});
+    vec2 m = texture2D(uMappa, u).rg; float d = length(e);
+    float pieghe = 1.0 + (abs(rumore(e / (d + .01) * 5.0 + 9.0) * 2.0 - 1.0) - .5) * .3 * smoothstep(.1, .3, d);
+    return m.r * ${ALTO.toFixed(3)} * (1.0 - .6 * smoothstep(.8, .1, d)) + (1.28 * pow(max(0.0, 1.0 - max(d, .085) / 1.05), 1.45) * pieghe - .1 * exp(-d * d / .0025)) * smoothstep(.5, .4, m.g);
+  }`
+const VERTICI = /* glsl */ `
+  ${RUMORE} ${TERRENO} varying vec3 vP;
+  void main(){ vP = position; if (abs(vP.x) < ${(LARGO / 2 + 0.01).toFixed(2)} && abs(vP.z) < ${(PROFONDO / 2 + 0.01).toFixed(2)}) vP.y += alto(vP.xz); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`
+const SUOLO = /* glsl */ `
+  uniform float uT; varying vec3 vP;
+  ${RUMORE} ${LUCE} ${TERRENO}
+  float taglio(float a, float v){ float f = max(fwidth(v), .006); return smoothstep(a - f, a + f, v); }
+  void main(){
+    vec2 fuori = vP.xz / vec2(${LARGO.toFixed(3)}, ${PROFONDO.toFixed(3)}) + .5, u = clamp(fuori, 0.0, 1.0), m = texture2D(uMappa, u).rg;
+    float d = (m.g - .5) * 2.0 + length(fuori - u) * 5.0, E = max(.014, fwidth(vP.x) * 1.2);
+    float re = length(vP.xz - vec2(${ETNA.x.toFixed(3)}, ${ETNA.z.toFixed(3)})), etna = 1.0 - smoothstep(.62, .95, re);
+    float a = mix(m.r * 3400.0, alto(vP.xz) * 2250.0, etna);
+    vec3 n = normalize(vec3(alto(vP.xz - vec2(E, 0.0)) - alto(vP.xz + vec2(E, 0.0)), E * 1.15, alto(vP.xz - vec2(0.0, E)) - alto(vP.xz + vec2(0.0, E))));
+    float g1 = rumore(vP.xz * 3.1 + 5.0), g2 = rumore(vP.xz * 11.0), g3 = rumore(vP.xz * 34.0), b = a + (g1 - .5) * 420.0 + (g2 - .5) * 200.0;
+
+    // Pianure di erba secca, macchia e ginestre; colline verdi; boschi sui monti
+    vec3 t = mix(vec3(.45, .50, .20), vec3(.74, .62, .28), taglio(.5, rumore(vP.xz * 2.2 + 13.0) * .6 + g2 * .4));
+    t = mix(t, vec3(.33, .42, .19), taglio(.6, rumore(vP.zx * 5.0 + 31.0) * .65 + g3 * .35));
+    t = mix(t, vec3(.47, .52, .20), taglio(430.0, b));
+    t = mix(t, mix(vec3(.27, .33, .13), vec3(.58, .32, .12), smoothstep(.45, .7, g1)), taglio(760.0, b) * .85);
+    // Sull'Etna: lava, ruggine, cenere, neve
+    t = mix(t, vec3(.23, .15, .18), taglio(1420.0, b) * etna);
+    t = mix(t, vec3(.42, .19, .14), taglio(.56, g2 * .6 + g1 * .4) * taglio(1500.0, b) * etna * .8);
+    t = mix(t, vec3(.36, .26, .31), taglio(2150.0, b) * etna);
+    vec2 e = vP.xz - vec2(${ETNA.x.toFixed(3)}, ${ETNA.z.toFixed(3)});
+    t = mix(t, vec3(.97, .93, .90), taglio(.52, rumore(vec2(atan(e.y, e.x) * 5.0, re * 5.0)) + (a - 2650.0) * .0007) * step(2350.0, a) * etna);
+    t = mix(t, vec3(1.0, .42, .12) * 1.7, 1.0 - smoothstep(.03, .06, re));
+    t *= .93 + .14 * g3;
+    vec3 c = tempera(t, n);
+
+    // Mare a pennellate, più chiaro vicino a riva
+    float o = rumore(vec2(vP.x * 2.2 + uT * .1, vP.z * 6.0)) * .55 + rumore(vec2(vP.x * 5.0 - uT * .22, vP.z * 15.0)) * .45;
+    vec3 mare = mix(vec3(.17, .50, .56), vec3(.06, .29, .42), smoothstep(.0, .55, d));
+    mare = mix(mare, mare * 1.24 + .012, smoothstep(.6, .64, o));
+    mare = mix(mare, mare * .84, smoothstep(.36, .32, o));
+    float fg = max(fwidth(m.g), 1e-4);
+    float onda = d * 24.0 - uT * .16;
+    mare += vec3(.5, .55, .5) * (1.0 - smoothstep(.0, .16, abs(fract(onda) - .5))) * exp(-d * 13.0) * .35 * step(.35, rumore(vP.xz * 6.0));
+    c = mix(c, mare, smoothstep(-fg, fg, m.g - .5));
+    c = mix(c, vec3(.93, .88, .76), (1.0 - smoothstep(.6, 1.7, abs(m.g - .5) / fg)) * .75);
+    // Foschia chiara verso il fondo
+    c = mix(c, vec3(.62, .78, .76), smoothstep(-2.4, -9.0, vP.z) * .9);
+    ${FINE}
+  }`
 
 export type Mira = { x: number; z: number; r: number; alto: number }
 
-const passo = (v: number) => {
-  const t = Math.min(1, Math.max(0, v))
-  return t * t * (3 - 2 * t)
-}
 
 export class Isola {
   private r: THREE.WebGLRenderer
   private s = new THREE.Scene()
   private cam = new THREE.PerspectiveCamera(36, 1, 0.05, 60)
-  private u = { uMappa: { value: null as THREE.Texture | null }, uT: { value: 0 }, uAccesa: { value: 0 } }
+  private u = { uMappa: { value: null as THREE.Texture | null }, uT: { value: 0 }, uPx: { value: 1 } }
   private quote = new Float32Array(0)
+  private riva = new Float32Array(0)
   private w = 0
   private h = 0
   private ora: Mira = { x: 0, z: 0, r: 1, alto: 1 }
@@ -47,7 +116,7 @@ export class Isola {
   }
 
   private constructor(canvas: HTMLCanvasElement) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" })
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })
     this.r.outputColorSpace = THREE.SRGBColorSpace
   }
 
@@ -58,6 +127,7 @@ export class Isola {
     g.drawImage(img, 0, 0)
     const px = g.getImageData(0, 0, w, h).data
     const q = (this.quote = new Float32Array(w * h))
+    const riva = (this.riva = new Float32Array(w * h))
     const dati = new Uint16Array(w * h * 2)
     const grezza = (x: number, y: number) => {
       const v = px[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4] / 255
@@ -69,6 +139,7 @@ export class Isola {
         const v = grezza(x, y) * 0.4 + (grezza(x - 1, y) + grezza(x + 1, y) + grezza(x, y - 1) + grezza(x, y + 1)) * 0.15
         const i = y * w + x
         q[i] = v
+        riva[i] = px[i * 4 + 1] / 255
         dati[i * 2] = THREE.DataUtils.toHalfFloat(v)
         dati[i * 2 + 1] = THREE.DataUtils.toHalfFloat(px[i * 4 + 1] / 255)
       }
@@ -77,87 +148,118 @@ export class Isola {
     t.needsUpdate = true
     this.u.uMappa.value = t
 
-    const geo = new THREE.PlaneGeometry(LARGO, PROFONDO, 420, 292)
-    geo.rotateX(-Math.PI / 2)
-    const m = new THREE.ShaderMaterial({
+    // Il plastico dell'isola, e sotto un mare che arriva oltre i bordi.
+    const terra = new THREE.PlaneGeometry(LARGO, PROFONDO, 420, 292).rotateX(-Math.PI / 2)
+    const mare = new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2).translate(0, -0.012, 0)
+    const m = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERTICI, fragmentShader: SUOLO })
+    this.s.add(new THREE.Mesh(mare, m), new THREE.Mesh(terra, m))
+    this.creaVerde()
+    this.creaFaraglioni()
+    this.creaVele()
+    this.creaFumo()
+  }
+
+  /** Altezza nella scena, a coordinate della scena. */
+  private suolo(x: number, z: number) {
+    const u = x / LARGO + 0.5, v = z / PROFONDO + 0.5
+    if (u < 0 || v < 0 || u > 1 || v > 1) return 0
+    const i = Math.round(v * (this.h - 1)) * this.w + Math.round(u * (this.w - 1))
+    return this.quote[i] * ALTO * (1 - 0.6 * passo(0.8, 0.1, Math.hypot(x - ETNA.x, z - ETNA.z))) + cono(x, z, this.riva[i])
+  }
+
+  private tempera(extra: string, corpo: string) {
+    return new THREE.ShaderMaterial({
       uniforms: this.u,
-      transparent: true,
-      vertexShader: /* glsl */ `
-        uniform sampler2D uMappa; varying vec2 vU; varying vec3 vP;
-        void main(){
-          vU = vec2(uv.x, 1.0 - uv.y);
-          vec3 p = position; p.y = texture2D(uMappa, vU).r * ${ALTO.toFixed(2)};
-          vP = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform sampler2D uMappa; uniform float uT, uAccesa; varying vec2 vU; varying vec3 vP;
-        const vec2 PX = vec2(${(1 / w).toFixed(7)}, ${(1 / h).toFixed(7)});
-        float q(vec2 u){ return texture2D(uMappa, u).r; }
-        void main(){
-          vec2 m = texture2D(uMappa, vU).rg;
-          float a = m.r * 3400.0;
-          // Pendenza presa dalla mappa intera: i canyon si leggono anche dove la rete di punti è più larga.
-          // Da lontano il passo cresce con i pixel, così i monti non diventano rumore.
-          float s = max(1.0, fwidth(vU.x) / PX.x * 1.4);
-          float dx = (q(vU + vec2(PX.x * s, 0.0)) - q(vU - vec2(PX.x * s, 0.0))) / s;
-          float dy = (q(vU + vec2(0.0, PX.y * s)) - q(vU - vec2(0.0, PX.y * s))) / s;
-          vec3 n = normalize(vec3(-dx * 34.0, 1.0, -dy * 34.0));
-          vec3 sole = normalize(vec3(-.72, .5, -.42));
-          float luce = max(dot(n, sole), 0.0);
-
-          vec3 terra = mix(vec3(.80, .60, .36), vec3(.52, .50, .27), smoothstep(40.0, 420.0, a));
-          terra = mix(terra, vec3(.36, .33, .20), smoothstep(500.0, 1000.0, a));
-          terra = mix(terra, vec3(.42, .19, .15), smoothstep(1300.0, 2000.0, a));
-          terra = mix(terra, vec3(.98, .93, .87), smoothstep(2450.0, 2900.0, a));
-          vec3 col = terra * (vec3(.30, .20, .27) + vec3(1.35, 1.02, .70) * luce);
-
-          // Curve di livello dorate, ogni 200 metri
-          float k = a / 200.0, f = fwidth(k);
-          float riga = 1.0 - smoothstep(0.0, 1.1, abs(fract(k - .5) - .5) / max(f, 1e-4));
-          col += vec3(.91, .77, .42) * riga * .16 * (1.0 - smoothstep(.25, .7, f)) * step(60.0, a);
-
-          // Mare: vino, con linee di costa come sulle carte antiche
-          float d = (m.g - .5) * 2.0;
-          vec3 mare = mix(vec3(.38, .20, .27), vec3(.231, .118, .18), smoothstep(0.0, .5, d));
-          float onde = d * 26.0 - uT * .12, fo = fwidth(d * 26.0);
-          float anello = 1.0 - smoothstep(0.0, 1.2, abs(fract(onde - .5) - .5) / max(fo, 1e-4));
-          mare += vec3(.91, .66, .36) * anello * .30 * exp(-d * 7.0) * (1.0 - smoothstep(.3, .8, fo));
-          float fg = max(fwidth(m.g), 1e-4);
-          float acqua = smoothstep(-fg, fg, m.g - .5);
-          col = mix(col, mare, acqua);
-          col += vec3(.95, .72, .40) * (1.0 - smoothstep(0.0, 1.6, abs(m.g - .5) / fg)) * .5;
-
-          // Il cratere acceso
-          float c = length((vU - vec2(${((14.995 - LON[0]) / (LON[1] - LON[0])).toFixed(4)}, ${((LAT[1] - 37.751) / (LAT[1] - LAT[0])).toFixed(4)})) * vec2(1.0, .7));
-          col += vec3(1.0, .34, .10) * (exp(-c * 190.0) * 1.3 + exp(-c * 45.0) * .22) * (.85 + .15 * sin(uT * 1.7));
-
-          // I bordi del plastico sfumano nel colore della pagina
-          vec2 b = min(vU, 1.0 - vU);
-          float bordo = smoothstep(0.0, .09, b.x) * smoothstep(0.0, .11, b.y);
-          gl_FragColor = vec4(pow(col, vec3(1.0)), bordo * uAccesa);
-        }`,
+      vertexShader: `attribute vec3 aTinta; varying vec3 vN, vC; varying float vY; uniform float uT;
+        void main(){ vN = normalize(mat3(instanceMatrix) * normal); vC = aTinta; vY = position.y; vec4 p = instanceMatrix * vec4(position, 1.0); ${extra} gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `${LUCE} varying vec3 vN, vC; varying float vY; void main(){ vec3 c = vC; ${corpo} c = tempera(c, normalize(vN)); ${FINE} }`,
     })
-    this.s.add(new THREE.Mesh(geo, m))
+  }
+  private semina(g: THREE.BufferGeometry, m: THREE.Material, posti: { p: number[]; s: number[]; r?: number; c: string }[]) {
+    const f = new THREE.InstancedMesh(g, m, posti.length), o = new THREE.Object3D(), tinte = new Float32Array(posti.length * 3)
+    posti.forEach((q, i) => {
+      o.position.set(q.p[0], q.p[1], q.p[2])
+      o.scale.set(q.s[0], q.s[1], q.s[0])
+      o.rotation.y = q.r ?? 0
+      o.updateMatrix()
+      f.setMatrixAt(i, o.matrix)
+      new THREE.Color(q.c).toArray(tinte, i * 3)
+    })
+    g.setAttribute("aTinta", new THREE.InstancedBufferAttribute(tinte, 3))
+    f.frustumCulled = false
+    this.s.add(f)
+  }
+
+  /** Pini sui monti, querce d'autunno più in basso, macchia e ulivi in pianura. */
+  private creaVerde() {
+    const pini: Parameters<Isola["semina"]>[2] = [], chiome: typeof pini = []
+    for (let i = 0; i < 9000; i++) {
+      const x = (caso(i, 1) - 0.5) * LARGO, z = (caso(i, 2) - 0.5) * PROFONDO, h = this.suolo(x, z)
+      const re = Math.hypot(x - ETNA.x, z - ETNA.z), a = re < 0.95 ? h * 2250 : (h / ALTO) * 3400, k = 0.7 + caso(i, 3) * 0.6
+      if (a < 25) continue
+      const n = rumore(x * 2.6 + 9, z * 2.6), monte = a + (n - 0.5) * 500
+      if (monte > 780 && a < (re < 0.95 ? 1450 : 2200) && n > 0.42) pini.push({ p: [x, h - 0.006, z], s: [0.03 * k, 0.1 * k], c: ["#3f6146", "#4c7048", "#35553f"][i % 3] })
+      else if (a < 1100 && n > 0.56 && caso(i, 5) < 0.62) {
+        const alto = a > 480
+        chiome.push({ p: [x, h + 0.012, z], s: [0.031 * k, 0.027 * k], c: (alto ? ["#b9622f", "#d08a3a", "#66743c", "#7e8a46"] : ["#6f7f4a", "#7f8c5c", "#8d9a68", "#d9b13c"])[Math.floor(caso(i, 6) * 4)] })
+      }
+    }
+    this.semina(new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0), this.tempera("", "c *= .72 + .5 * vY;"), pini)
+    this.semina(new THREE.SphereGeometry(1, 7, 5), this.tempera("", "c *= .85 + .25 * vY;"), chiome)
+  }
+
+  /** I faraglioni di Aci Trezza, fuori scala perché si riconoscano. */
+  private creaFaraglioni() {
+    const p = this.punto(15.163, 37.562)
+    this.semina(new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), this.tempera("", ""), [[0.17, 0.02, 0.055, 0.17], [0.25, 0.1, 0.04, 0.11], [0.12, 0.13, 0.035, 0.08]].map(([x, z, r, h], i) => ({ p: [p.x + x, -0.01, p.z + z], s: [r, h], r: i, c: "#4f383d" })))
+  }
+
+  private creaVele() {
+    const vela = new THREE.BufferGeometry()
+    vela.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.12, 0, 0, 1, 0, 0.55, 0.14, 0, -0.06, 0.14, 0, -0.06, 0.86, 0, -0.42, 0.14, 0, -0.5, 0.08, 0.02, 0.62, 0.08, 0.02, 0.05, -0.05, 0.02], 3))
+    vela.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: 27 }, (_, i) => [0, 0.8, 0.6][i % 3]), 3))
+    const m = this.tempera("p.y += sin(uT * .9 + instanceMatrix[3].x * 5.0) * .008;", "if (vY < .1) c = vec3(.62, .27, .14);")
+    m.side = THREE.DoubleSide
+    this.semina(vela, m, [[4.35, 1.15], [3.95, 2.75], [-1.9, 1.95], [0.2, -2.35], [-3.9, 1.1]].map(([x, z], i) => ({ p: [x, 0, z], s: [0.2, 0.22], r: (i % 3) * 0.3 - 0.3, c: "#fbf3ea" })))
+  }
+
+  private creaFumo() {
+    const n = 34, g = new THREE.BufferGeometry()
+    const cima = this.punto(15.0, 37.752)
+    g.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => [cima.x, cima.y, cima.z][i % 3]), 3))
+    g.setAttribute("aK", new THREE.Float32BufferAttribute(Array.from({ length: n }, (_, i) => i / n), 1))
+    const m = new THREE.ShaderMaterial({
+      uniforms: this.u, transparent: true, depthWrite: false,
+      vertexShader: `attribute float aK; uniform float uT, uPx; varying float vK; void main(){ vK = fract(aK + uT * .035); float s = fract(aK * 7.31) - .5;
+        vec3 p = position + vec3(vK * 1.5 + s * .14 * vK, .03 + sqrt(vK) * .72 + s * .14 * vK, -vK * .3);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); gl_PointSize = uPx * (.12 + vK * .5) / gl_Position.w; }`,
+      fragmentShader: `varying float vK; void main(){ float d = length(gl_PointCoord - .5) * 2.0; float a = (1.0 - smoothstep(.35, 1.0, d)) * smoothstep(0.0, .06, vK) * (1.0 - vK) * .46; gl_FragColor = vec4(mix(vec3(.93, .74, .66), vec3(.97, .95, .95), vK), a); #include <colorspace_fragment>
+      }`.replace("; #include", ";\n#include"),
+    })
+    const f = new THREE.Points(g, m)
+    f.frustumCulled = false
+    this.s.add(f)
   }
 
   /** Punto della scena per una longitudine e una latitudine. */
   punto(lon: number, lat: number) {
     const u = (lon - LON[0]) / (LON[1] - LON[0]), v = (LAT[1] - lat) / (LAT[1] - LAT[0])
-    const q = this.quote[Math.round(v * (this.h - 1)) * this.w + Math.round(u * (this.w - 1))] ?? 0
-    return new THREE.Vector3((u - 0.5) * LARGO, q * ALTO, (v - 0.5) * PROFONDO)
+    const x = (u - 0.5) * LARGO, z = (v - 0.5) * PROFONDO
+    return new THREE.Vector3(x, this.suolo(x, z), z)
   }
 
   misura(w: number, h: number) {
     this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.qualita)
     this.r.setSize(w, h, false)
     this.cam.aspect = w / h
+    this.u.uPx.value = (h * this.r.getPixelRatio()) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / 1
   }
 
   /** L'inquadratura che fa stare tutta l'isola nello schermo. sposta = quanto lasciare libero a destra (0..1). */
   intera(sposta: number): Mira {
     const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
     const r = Math.max(8.6 / (2 * mezza * this.cam.aspect * (1 - sposta)), 6.4 / (2 * mezza) / 1.05)
-    return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: this.cam.aspect < 1.2 ? 1.2 : 1.02 }
+    return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
   }
 
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */
@@ -175,7 +277,7 @@ export class Isola {
   disegna(tempo: number, dt: number) {
     if (this.volo < 1) {
       this.volo = Math.min(1, this.volo + dt / this.durata)
-      const k = passo(this.volo)
+      const k = passo(0, 1, this.volo)
       const m = (p: number, q: number) => p + (q - p) * k
       // Negli spostamenti lunghi la camera si alza un po' a metà strada.
       const lontano = Math.hypot(this.a.x - this.da.x, this.a.z - this.da.z)
@@ -188,7 +290,6 @@ export class Isola {
     this.cam.lookAt(x, 0.1, z)
     this.cam.updateProjectionMatrix()
     this.u.uT.value = tempo
-    this.u.uAccesa.value = Math.min(1, this.u.uAccesa.value + dt * 1.2)
     this.r.render(this.s, this.cam)
   }
 

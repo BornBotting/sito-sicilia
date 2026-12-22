@@ -1,6 +1,8 @@
 // I luoghi della Sicilia fuori dall'Etna, per coppie e per tour privati con una guida.
-// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sul rilievo, fra i nomi e nel modulo.
+// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa, nel carosello e nel modulo.
+// La figura della scheda è public/foto/<id>.jpg (per ora un ritaglio della mappa: andrà sostituita con una foto vera).
 // lon e lat indicano la zona, non il punto d'incontro (che non va mai scritto sul sito).
+import { COUPLE_TOURS, type CoupleTour } from "./data"
 import type { T } from "./i18n"
 
 /**
@@ -80,8 +82,26 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
 ]
 
-/** I posti dei tour di coppia che ci sono già: sul rilievo portano al tour. */
+/** I posti dei tour di coppia che ci sono già: sulla mappa portano al tour. */
 export const GIA_SUL_SITO = [
   { id: "etna", lon: 14.995, lat: 37.751, name: { it: "Etna", en: "Etna", de: "Ätna" } },
   { id: "aci-trezza", lon: 15.163, lat: 37.562, name: { it: "Aci Trezza", en: "Aci Trezza", de: "Aci Trezza" } },
 ] satisfies { id: string; lon: number; lat: number; name: T }[]
+
+const comeScheda = (p: Luogo): CoupleTour => ({
+  id: p.id, name: p.name, text: p.text, price: p.coppia, img: import.meta.env.BASE_URL + "foto/" + p.id + ".jpg",
+  level: { it: "Provincia di Siracusa", en: "Syracuse area", de: "Provinz Syrakus" },
+  includes: { it: "Cibo preparato da noi", en: "Food made by us", de: "Essen von uns" },
+  slug: { it: "", en: "", de: "" }, steps: [], custom: true,
+})
+
+/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. */
+export const SCHEDE: CoupleTour[] = [
+  ...["alba-etna", "picnic-boschi", "tramonto-etna", "avventura-acqua"].map((id) => COUPLE_TOURS.find((t) => t.id === id)!),
+  ...LUOGHI.map(comeScheda),
+  COUPLE_TOURS.find((t) => t.id === "tailor-made")!,
+]
+/** Il punto della mappa di una scheda. Il tour su misura non ne ha. */
+export const puntoDi = (id: string) => (LUOGHI.some((p) => p.id === id) ? id : id === "avventura-acqua" ? "aci-trezza" : id === "tailor-made" ? null : "etna")
+/** La prima scheda di un punto della mappa. */
+export const schedaDi = (punto: string) => SCHEDE.find((t) => puntoDi(t.id) === punto)!.id
