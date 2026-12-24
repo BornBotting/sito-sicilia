@@ -64,8 +64,12 @@ function Viso({ donna }: { donna?: boolean }) {
       <g className="pg-occhi">
         <ellipse cx="28" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
         <ellipse cx="42" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
+        <g className="pg-luccichio" fill="#fff">
+          <circle cx="28.9" cy="27.4" r=".9" />
+          <circle cx="42.9" cy="27.4" r=".9" />
+        </g>
       </g>
-      <path d="M35 29.5q-1 4 .8 4.6" fill="none" stroke={OMBRA} strokeWidth="1.1" strokeLinecap="round" />
+      <path className="pg-naso" d="M35 29.5q-1 4 .8 4.6" fill="none" stroke={OMBRA} strokeWidth="1.1" strokeLinecap="round" />
       <path className="pg-bocca" d={donna ? "M31 37.6q4 3 8 0" : "M30 37q5 4.6 10 0z"} fill={donna ? "none" : "#fff"} stroke={donna ? "#b4544a" : SCURO} strokeWidth={donna ? 1.6 : 0.8} strokeLinecap="round" />
       <ellipse cx="24.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
       <ellipse cx="45.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
@@ -120,8 +124,6 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
         <path d="M35 52.500v31" stroke="#2c2f1f" strokeWidth="1.300" />
         <path d="M25 70l5 2M45 70l-5 2" stroke="#2c2f1f" strokeWidth="1.200" strokeLinecap="round" />
         <circle cx="27" cy="57" r="3.400" fill="#e8efe2" stroke="#4f8a4a" strokeWidth="1.200" />
-        <path d="M45 47l-6 16" stroke="#1d1f22" strokeWidth="1.800" />
-        <rect x="36.500" y="61" width="5" height="9" rx="1.500" fill="#1d1f22" />
       </g>
       <Braccio s={-1} manica={giacca} cosa={cosa} />
       <Braccio s={1} manica={giacca} />
@@ -131,7 +133,7 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
         <ellipse cx="50.200" cy="29" rx="2.600" ry="3.600" fill={PELLE} />
         <path d="M20.500 25q0-15 14.500-15t14.500 15q0 9-4 14.500t-10.500 5.500q-6.500 0-10.500-5.500t-4-14.500z" fill={PELLE} />
         {/* barba corta e baffi */}
-        <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".4" />
+        <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".4" className="pg-barba" />
         <Viso />
         {/* cappellino portato al contrario, con il ciuffo che esce davanti */}
         <path d="M19.500 26q-.500-5 2-9l3 2q-2.500 4-2.500 9zM50.500 26q.500-5-2-9l-3 2q2.500 4 2.500 9z" fill="#3a2012" />
