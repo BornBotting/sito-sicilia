@@ -1,9 +1,16 @@
 .guide { position: fixed; left: 0; bottom: 4px; z-index: 38; pointer-events: none; transition: opacity .2s; }
 /* Sul telefono sono appoggiati alla pagina e scorrono con lei. */
 @media (max-width: 899px) {
+  /* Niente di loro (fumetto, fuga) allarga la pagina di lato. */
+  .guide-campo { position: absolute; top: 0; left: 0; width: 100%; height: 0; overflow-x: clip; overflow-y: visible; }
   .guide { position: absolute; top: 0; bottom: auto; transform-origin: 50% 100%; }
-  /* Lo spazio per la gag e per la fuga, in fondo alle uscite di gruppo */
+  /* I loro posti nella pagina (palchi.ts): una striscia libera in ogni sezione. Nelle uscite di gruppo serve anche per la fuga. */
   html[data-guide] #gruppi { padding-bottom: 104px; }
+  html[data-guide] .pv { padding-bottom: 96px; }
+  html[data-guide] .couples .pp-links, html[data-guide] .trust { margin-top: 94px; }
+  html[data-guide] .outings, html[data-guide] .people { margin-top: 90px; }
+  html[data-guide] .how { padding-bottom: 104px; }
+  html[data-guide] .foot .legal { padding-top: 60px; }
   .segni { display: none; }
 }
 .guide[data-via] { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }

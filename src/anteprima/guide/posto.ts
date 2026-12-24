@@ -101,11 +101,6 @@ export function trovaX(w: number, h: number, y: number, voglio: number) {
   return voglio
 }
 
-/** Vero se tra un posto e l'altro non c'è niente da coprire: allora ci si arriva saltando. */
-export function stradaLibera(w: number, h: number, x0: number, y0: number, x1: number, y1: number) {
-  return !ostacoli().some((o) => tocca(o.r, Math.min(x0, x1) + 4, Math.min(y0, y1) - h - 40, Math.max(x0, x1) + w - 4, Math.max(y0, y1) - 8))
-}
-
 /** Vero se il posto dove stanno è ancora libero. */
 export function ancoraLibero(w: number, h: number, x: number, y: number) {
   return !ostacoli().some((o) => tocca(o.r, x + 4, y - h + 6, x + w - 4, y - 8))

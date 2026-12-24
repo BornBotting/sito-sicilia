@@ -5,7 +5,8 @@ import type { Lang, T } from "../../i18n"
 import { DEBOLE } from "../../leggero"
 import { Andre, Anna, type Cosa } from "./Figure"
 import { apertura, cammina as faiPasso, corri, falcata, fermo } from "./camminata"
-import { ancoraLibero, stradaLibera, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
+import { ancoraLibero, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
+import { palcoOra } from "./palchi"
 import "./guide.css"
 
 type Posa = "ferma" | "saluta" | "indica" | "guarda" | "festa"
@@ -26,6 +27,8 @@ const SCENE: Record<string, Scena> = {
   cestino: s("ferma", 1, "Aprite il cestino.", "Open the basket.", "Öffnet den Korb.", null, "cesto"),
   cestinoAperto: s("festa", 1, "Tutto fatto da noi!", "All home-made!", "Alles selbst gemacht!"),
   gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
+  uscite: s("saluta", 1, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
+  fiducia: s("ferma", 0, "Con noi siete in buone mani.", "You're in good hands.", "Bei uns seid ihr gut aufgehoben."),
   come: s("saluta", 0.5, "Basta un messaggio.", "Just one message.", "Eine Nachricht genügt."),
   chiSiamo: s("saluta", 0.5, "Questi siamo noi dal vivo.", "That's the real us.", "Das sind wir in echt."),
   contatti: s("saluta", 0.3, "A presto!", "See you soon!", "Bis bald!"),
@@ -34,6 +37,15 @@ const SCENE: Record<string, Scena> = {
 }
 
 const TAPPE: Record<string, string> = { "alba-etna": "alba", "avventura-acqua": "mare", "tramonto-etna": "tramonto", "tailor-made": "sera" }
+
+/** Sul telefono la scena è quella del loro posto (palchi.ts), quando si vede; null = resta quella di prima. */
+function scenaTelefono(posto: { nome: string; visto: boolean }): string | null {
+  if (document.querySelector(".bk, .sh")) return scenaOra()
+  if (!posto.visto) return null
+  if (posto.nome === "mappa" && document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
+  return posto.nome === "cestino" && document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : posto.nome
+}
+const tappaOra = () => TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
 
 /** Cosa sta guardando la persona: prima le finestre aperte, poi ciò che sta al centro dello schermo. */
 function scenaOra(): string {
@@ -46,7 +58,7 @@ function scenaOra(): string {
     return !!r && r.top <= meta && r.bottom > meta
   }
   if (qui(".pv-riquadro")) {
-    if (document.querySelector('.pv-riquadro[data-vista="etna"]')) return TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
+    if (document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
     return "mappa"
   }
   if (qui(".pv-carosello")) return "carosello"
@@ -80,8 +92,6 @@ const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scappa", scappa
 const RIPOSO = 40000
 /** La fuga di Andre: quanto è veloce, quanto resta nascosto e a che passo torna (px e ms). */
 const FUGA = { corsa: 330, nascosto: 1300, ritorno: 105 }
-/** Sul telefono, nelle uscite di gruppo, hanno un loro spazio in fondo alla sezione (guide.css): lì c'è posto per correre. */
-const PALCO = "#gruppi"
 const telefono = () => innerWidth < 900
 
 /** Il bersaglio del laser, se si vede. */
@@ -100,10 +110,6 @@ function altezza(r: Riga | null): number | null {
 }
 /** La riga obbligata di una scena, se ce l'ha. x = null: ci si mette dove dice la scena. */
 function obbligata(scena: string): Riga | null {
-  if (scena === "gruppi" && telefono()) {
-    const riga: Riga = { el: document.querySelector(PALCO)!, lato: "bottom", giu: -8, x: innerWidth - 100, da: innerWidth - 100, bolla: null }
-    return altezza(riga) === null ? null : riga
-  }
   const el = FISSE[scena] && document.querySelector(FISSE[scena][0])
   return el ? { el, lato: FISSE[scena][1], giu: 0, x: -1, da: -1, bolla: null } : null
 }
@@ -176,6 +182,8 @@ export default function Guide() {
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
   const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "", gag: null as Gag | null, parla: false })
   const tornato = useRef(() => {})
+  /** Il loro posto sul telefono. */
+  const palco = useRef({ nome: "", visto: false })
   const sveglia = useRef(() => {})
   const [bolla, setBolla] = useState<Bolla | null>("sx")
   const [gag, setGag] = useState<Gag | null>(null)
@@ -186,9 +194,11 @@ export default function Guide() {
     const id = setInterval(() => {
       if (document.hidden) return
       sveglia.current()
-      const ora = scenaOra()
-      setScena(ora)
-      setCuore(preferito(ora))
+      const ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
+      if (ora) {
+        setScena(ora)
+        setCuore(preferito(ora))
+      }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
     }, 350)
@@ -203,8 +213,9 @@ export default function Guide() {
     let x = -130, y = innerHeight - 4
     let salto: { t0: number; y: number; giu: boolean; x: number } | null = null
     let prima = 0, finoA = 0
-    let stato = "", posto = ""
+    let stato = ""
     let puntoDa = 0
+    let posto = "", mosso: HTMLElement | null = null
     let cercato = 0, nascosti = false, via = true
     let fase = 0, corsa = 0, vel = 0, braccia = false
     let scorso = 0, scrollPrima = scrollY
@@ -230,29 +241,46 @@ export default function Guide() {
       const dt = prima && t - prima < 200 ? t - prima : 16
       prima = t
       const v = vai.current
-      if (!salto) {
+      const tel = telefono()
+      if (scrollY !== scrollPrima) scorso = t
+      scrollPrima = scrollY
+      // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
+      let piedi: number | null = null
+      if (tel) {
+        const finestra = obbligata(v.scena === "scheda" || v.scena === "inviato" ? v.scena : "")
+        const p = finestra ? null : palcoOra(palco.current.nome, el.offsetWidth, el.offsetHeight)
+        if (finestra) {
+          riga = finestra
+          piedi = finestra.el.getBoundingClientRect()[finestra.lato]
+        } else if (p) {
+          riga = p.riga
+          piedi = p.y
+          if (p.nome !== palco.current.nome) {
+            x = calmi ? p.riga.x : p.riga.da
+            corsa = 0
+            setBolla(null)
+          }
+          // Fanno due passi quando si vedono, non prima.
+          if (!(p.visto && p.y < innerHeight + 10)) riga = { ...p.riga, x }
+          if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
+          palco.current = { nome: p.nome, visto: p.visto }
+        }
+        nascosti = piedi === null
+        salto = null
+      } else if (!salto) {
         let nuova = riga
         const fissa = obbligata(v.scena), qui = altezza(riga)
         const w = el.offsetWidth, h = el.offsetHeight
-        const tel = telefono()
-        if (scrollY !== scrollPrima) scorso = t
-        scrollPrima = scrollY
         if (v.gag && qui === null) interrompi.current()
         if (v.fuori) nuova = null
-        // Durante la gag non si cambia posto, e sul telefono nemmeno mentre la pagina scorre.
-        else if (riga && qui !== null && (v.gag || (tel && t - scorso < 220))) nuova = riga
-        else if (tel && t - scorso < 220) {
-          nuova = null
-          nascosti = true
-        } else if (tel && v.scena === "gruppi" && fissa) {
-          nuova = fissa
-          nascosti = false
-        } else if (FISSE[v.scena]) {
+        // Durante la gag non si cambia posto.
+        else if (riga && qui !== null && v.gag) nuova = riga
+        else if (FISSE[v.scena]) {
           nuova = fissa && altezza(fissa) !== null ? fissa : null
           nascosti = false
         } else if (t - cercato > 340 || !riga || qui === null || riga.x < 0) {
           // Restano sulla loro riga finché si vede bene ed è libera; poi scendono (o salgono) su un'altra.
-          const comoda = riga && riga.x >= 0 && qui !== null && qui > (tel ? 165 : innerHeight * 0.36) && ancoraLibero(w, h, riga.x, qui)
+          const comoda = riga && riga.x >= 0 && qui !== null && qui > innerHeight * 0.36 && ancoraLibero(w, h, riga.x, qui)
           if (!comoda && t - cercato > 120) nuova = trovaPosto(w, h, x, v.x)
           if (t - cercato > 120) {
             cercato = t
@@ -263,21 +291,19 @@ export default function Guide() {
         if (nuova && !uguali(nuova, riga) && !calmi) {
           const arriva = nuova.x < 0 ? v.x : nuova.da
           // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
-          // Sul telefono è tutto fitto: saltano solo se in mezzo non c'è niente, se no spuntano al posto nuovo.
-          const spunta = tel && (via || !stradaLibera(w, h, x, y, arriva, ny))
-          if (via || spunta) {
+          if (via) {
             x = arriva
-            y = ny - (spunta ? 0 : 90)
+            y = ny - 90
           }
-          if (spunta) el.animate([{ opacity: 0, scale: ".5 .3" }, { opacity: 1, scale: ".94 1.12", offset: 0.6 }, { opacity: 1, scale: "1 1" }], { duration: 420, easing: "ease-out" })
-          else if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
+          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
         }
         riga = nuova
       }
       // Senza un posto libero spariscono, e tornano appena ce n'è uno.
       via = v.fuori || nascosti
-      const meta = via ? y : altezza(riga) ?? innerHeight - 4
-      const metaX = via ? x : riga && riga.x >= 0 ? riga.x : libera(v.x, meta, t)
+      const meta = via ? y : piedi ?? altezza(riga) ?? innerHeight - 4
+      const etna = tel && !!riga?.el.matches(".gi-pannello")
+      const metaX = via ? x : riga && riga.x >= 0 && !etna ? riga.x : libera(v.x, meta, t)
       const due = el.querySelectorAll<SVGSVGElement>(".pg")
       let nuovo = ""
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
@@ -366,9 +392,12 @@ export default function Guide() {
         }
       }
       // Sul telefono sono appoggiati alla pagina e scorrono con lei, senza rincorrerla.
-      const qui = telefono() ? `translate(${x.toFixed(1)}px, ${(y + scrollY - el.offsetHeight).toFixed(1)}px)` : `translate(${x.toFixed(1)}px, ${(y - innerHeight + 4).toFixed(1)}px)`
-      if (qui !== posto) el.style.transform = posto = qui
-      if (!telefono()) setBolla(riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx"))
+      const qui = tel ? `translate(${x.toFixed(1)}px, ${(y + scrollY - el.offsetHeight).toFixed(1)}px)` : `translate(${x.toFixed(1)}px, ${(y - innerHeight + 4).toFixed(1)}px)`
+      if (qui !== posto || el !== mosso) {
+        el.style.transform = posto = qui
+        mosso = el
+      }
+      if (!tel) setBolla(riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx"))
       else if (!nuovo && v.parla && t - parlato > 300) {
         // Il fumetto si misura e si mette dove non copre niente; se non c'è posto, stanno zitti.
         parlato = t
@@ -380,7 +409,7 @@ export default function Guide() {
       const laser = raggio.current
       let acceso = false
       if (laser && due.length > 1) {
-        const q = nuovo || via || (telefono() && t - scorso < 160) ? "" : v.laser
+        const q = nuovo || via || (tel && t - scorso < 160) ? "" : v.laser
         if (q && !puntoDa) puntoDa = t + 250
         acceso = !!q && t >= puntoDa && mira(due, laser, q, calmi ? 1 : (t - puntoDa) / 350, q === LASER_PRENOTA)
         if (!q) puntoDa = 0
@@ -447,14 +476,13 @@ export default function Guide() {
   // A destra resta libero il tondo di WhatsApp.
   // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
   const dove = scena === "scheda" && largo < 900 ? 1 : sc.dove
-  // Sul telefono l'apertura resta com'è: entrano saltellando quando si comincia a scorrere.
   // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
-  const fuori = largo < 900 && (scena === "apertura" || (scena === "scheda" && !cuore))
+  const fuori = largo < 900 && scena === "scheda" && !cuore
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
   // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
-  const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || obbligata("gruppi") !== null)
+  const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || (palco.current.nome === "gruppi" && document.querySelector("#gruppi")!.getBoundingClientRect().bottom < innerHeight + 4))
   prontiOra.current = pronti
   const tocca = () => {
     if (gag) return
@@ -483,9 +511,6 @@ export default function Guide() {
   if (via) return <button type="button" className="guide-torna" onClick={() => setVia(false)}>Anna e Andre</button>
   // Nel modulo il fumetto e la figura coprirebbero i campi: restano nascosti finché non si invia.
   if (scena === "modulo" && largo < 900) return null
-  // Sugli oggetti della tovaglia, sul telefono fanno solo capolino dal bordo.
-  const capolino = largo < 900 && scena === "cestinoAperto"
-
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
@@ -502,6 +527,7 @@ export default function Guide() {
       <circle className="guide-alone" r="8" />
       <circle className="guide-punto" r="3.500" />
     </svg>
+    <div className="guide-campo">
     <div className="guide" ref={box} data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
       {parla && <p key={gag ?? scena} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
@@ -516,6 +542,7 @@ export default function Guide() {
         <Anna cosa={mani(sc.anna)} />
       </button>
       <button type="button" className="guide-via" aria-label="×" onClick={() => setVia(true)}>×</button>
+    </div>
     </div>
     </>
   )
