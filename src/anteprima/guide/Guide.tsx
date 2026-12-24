@@ -244,7 +244,7 @@ export default function Guide() {
       const el = box.current
       if (!el) return
       if (DEBOLE && t - prima < 30) return void (raf = requestAnimationFrame(passo))
-      const dt = prima && t - prima < 200 ? t - prima : 16
+      const dt = prima && t - prima < 1000 ? Math.min(120, t - prima) : 16
       prima = t
       const v = vai.current
       const tel = telefono()
@@ -266,7 +266,6 @@ export default function Guide() {
           if (p.nome !== palco.current.nome) {
             corsa = 0
             lontani = false
-            arrivati = t
             if (calmi) x = p.riga.x
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
@@ -444,6 +443,7 @@ export default function Guide() {
           el.querySelectorAll<SVGGElement>(".pg-br").forEach((b) => (b.style.transform = ""))
         }
       }
+      if (nuovo) arrivati = t
       if (nuovo !== stato) {
         el.dataset.moto = nuovo
         stato = nuovo
