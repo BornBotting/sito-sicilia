@@ -1,0 +1,42 @@
+.guide { position: fixed; left: 0; bottom: calc(2px + env(safe-area-inset-bottom)); z-index: 38; pointer-events: none; transition: transform 1.600s cubic-bezier(.45, .05, .35, 1); }
+.guide-due { display: flex; align-items: flex-end; pointer-events: auto; cursor: pointer; border: 0; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.pg { width: 46px; height: 84px; overflow: visible; filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)) drop-shadow(0 4px 6px rgba(42, 21, 32, .3)); }
+.pg + .pg { margin-left: -8px; }
+@media (min-width: 900px) { .pg { width: 64px; height: 117px; } }
+.pg-br, .pg-gamba, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.pg-occhi { transform-origin: 35px 28.400px; transform-box: view-box; animation: pg-ciglia 4.600s infinite; }
+.pg-anna .pg-occhi { animation-delay: 1.900s; }
+.pg-busto, .pg-testa { animation: pg-respiro 3.400s ease-in-out infinite; }
+@keyframes pg-ciglia { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes pg-respiro { 50% { translate: 0 1px; } }
+/* cammino */
+[data-cammina] .pg-gamba.pg-sx, [data-cammina] .pg-br.pg-dx { animation: pg-passo .5s ease-in-out infinite alternate; }
+[data-cammina] .pg-gamba.pg-dx, [data-cammina] .pg-br.pg-sx { animation: pg-passo .5s ease-in-out infinite alternate-reverse; }
+[data-cammina] .pg { animation: pg-molleggio .25s ease-in-out infinite alternate; }
+@keyframes pg-passo { from { rotate: -17deg; } to { rotate: 17deg; } }
+@keyframes pg-molleggio { to { translate: 0 -2px; } }
+/* pose: saluta (braccio alzato), indica, braccio (tiene qualcosa davanti) */
+[data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out infinite alternate; }
+[data-posa="saluta"] .pg-andre .pg-br.pg-dx { transform: rotate(-140deg); }
+[data-posa="saluta"] .pg-anna .pg-br.pg-sx { transform: rotate(140deg); }
+@keyframes pg-ciao { from { rotate: -12deg; } to { rotate: 14deg; } }
+[data-posa="indica"] .pg-andre .pg-br.pg-dx { transform: rotate(-118deg); }
+[data-posa="indica"] .pg-testa { transform: rotate(5deg); }
+[data-posa="guarda"] .pg-testa { transform: rotate(9deg) translateY(-1px); }
+[data-posa="festa"] .pg-br.pg-dx { transform: rotate(-145deg); }
+[data-posa="festa"] .pg-br.pg-sx { transform: rotate(145deg); }
+[data-posa="festa"] .pg { animation: pg-salto .55s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
+[data-posa="festa"] .pg + .pg { animation-delay: .2s; }
+@keyframes pg-salto { to { translate: 0 -14px; } }
+[data-cosa="mappa"] .pg-andre .pg-br.pg-sx { transform: rotate(-42deg); }
+[data-cosa="binocolo"] .pg-anna .pg-br.pg-sx { transform: rotate(-150deg) scaleY(.8); }
+[data-cosa="binocolo"] .pg-anna .pg-br.pg-dx { transform: rotate(150deg) scaleY(.8); }
+.pg-luce { animation: pg-luce 2s ease-in-out infinite alternate; }
+@keyframes pg-luce { to { opacity: .15; } }
+/* fumetto e chiusura */
+.guide-dice { position: absolute; left: 8px; bottom: 100%; margin-bottom: 4px; width: max-content; max-width: min(230px, 70vw); padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #fbf3ea; color: #3b1e2e; font-size: 13.500px; line-height: 1.3; box-shadow: 0 8px 22px -10px rgba(42, 21, 32, .6); animation: pg-dice .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes pg-dice { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+.guide-via { position: absolute; left: -2px; top: -4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(42, 21, 32, .7); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; pointer-events: auto; opacity: .75; }
+.guide-torna { position: fixed; right: 10px; top: 118px; z-index: 38; border: 0; border-radius: 99px; padding: 9px 14px; background: rgba(42, 21, 32, .85); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.segni { bottom: auto !important; top: 118px; }
+@media (prefers-reduced-motion: reduce) { .guide, .guide * { animation: none !important; transition: none !important; } }
