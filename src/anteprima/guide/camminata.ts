@@ -52,6 +52,15 @@ export function cammina(pg: Element, fase: number, verso: number, a: number) {
   for (const e of volto) e.style.transform = `translate(${verso * 3}px, 0)`
 }
 
+/** Corre alla Naruto: busto buttato in avanti, braccia tese all'indietro, pugni chiusi. */
+export function corri(pg: Element, fase: number, verso: number) {
+  cammina(pg, fase, verso, 33)
+  const { gambe, su } = pezzi(pg)
+  const trema = Math.sin(fase * 4 * Math.PI) * 4
+  for (const e of su) e.style.transform += ` rotate(${verso * 24}deg)`
+  for (const g of gambe) g.braccio.style.transform = `translate(${-g.s * 5}px, 0) rotate(${verso * (68 + (g.s > 0 ? 9 : -4)) + trema}deg)`
+}
+
 /** Torna fermo: da qui le pose le dà guide.css. */
 export function fermo(pg: Element) {
   const { gambe, su, volto } = pezzi(pg)

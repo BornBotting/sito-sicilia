@@ -24,8 +24,11 @@ const BUIO = 0.7
 const FERMATA = 0.45
 /** Ora solare (0 = alba, 1 = tramonto) lungo la giornata: si apre al buio con le stelle, il sole sorge dal mare, corre fino al pomeriggio, tramonta, ed è notte. */
 const SOLE = [[0, -0.2], [0.14, -0.13], [0.34, -0.012], [0.45, 0.014], [0.82, 0.036], [1.2, 0.6], [1.45, 0.68], [1.8, 0.75], [2.2, 0.925], [2.45, 0.957], [2.82, 1.0], [3.2, 1.17], [4, 1.2]]
+/** Sul telefono il sole sale più piano: è piccolo, e deve vedersi spuntare dal mare. */
+const SOLE_TELEFONO = [[0, -0.16], [0.12, -0.09], [0.26, -0.028], [0.64, 0.008], [0.85, 0.018], ...SOLE.slice(5)]
 const oraSolare = (p: number) => {
-  const i = Math.max(1, SOLE.findIndex(([x]) => x >= p)), [a, b] = [SOLE[i - 1], SOLE[i]]
+  const ore = innerWidth < 900 ? SOLE_TELEFONO : SOLE
+  const i = Math.max(1, ore.findIndex(([x]) => x >= p)), [a, b] = [ore[i - 1], ore[i]]
   return a[1] + ((b[1] - a[1]) * (p - a[0])) / (b[0] - a[0])
 }
 /** L'inquadratura: ferma durante un momento, si sposta a cavallo fra due. */

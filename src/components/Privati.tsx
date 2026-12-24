@@ -33,7 +33,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 
   const allinea = () => {
     const nav = document.querySelector(".nv")?.getBoundingClientRect().bottom ?? 0
-    window.scrollTo({ top: riquadro.current!.getBoundingClientRect().top + scrollY - nav - 8, behavior: reduced ? "instant" : "smooth" })
+    window.scrollTo({ top: riquadro.current!.getBoundingClientRect().top + scrollY - nav - (innerWidth < 980 ? 0 : 8), behavior: reduced ? "instant" : "smooth" })
   }
   const dove = useRef({ dentro, allinea })
   useEffect(() => void (dove.current = { dentro, allinea }))

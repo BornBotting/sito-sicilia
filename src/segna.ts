@@ -33,7 +33,7 @@ export function segna(tipo: Tipo, nome: string, valore?: number) {
 }
 
 const SEZIONI: [string, string][] = [
-  [".bk", "Modulo"], [".sh", "Scheda del tour"], [".nv, .pp-top", "Barra in alto"], [".fab", "WhatsApp fisso"],
+  [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
   [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
   [".how", "Come si prenota"], ["#chi-siamo", "Chi siamo"], [".foot", "Contatti"],

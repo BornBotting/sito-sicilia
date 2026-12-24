@@ -2,10 +2,12 @@
 
 /** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, il punto
  * da cui ci arrivano camminando (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
-export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: "sx" | "dx" | null }
+export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: Bolla | null }
+/** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, oppure di fianco. */
+export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
-const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-entra, .fab, .nv, .trust li"
+const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
 const RIPIANI = ".policy, .outing, .person, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
 
@@ -82,6 +84,26 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
     if (Math.abs(px - m.x) > 40) return { ...m, da: px }
   }
   return m
+}
+
+/** Dove il fumetto, largo l e alto a, non copre niente; null se non c'è posto. Con y = piedi della coppia. */
+export function trovaBolla(w: number, h: number, x: number, y: number, l: number, a: number): Bolla | null {
+  const pieni = ostacoli()
+  const prove: [Bolla, number, number][] = [["sx", x + 8, y - h - 4 - a], ["dx", x + w - l, y - h - 4 - a], ["lato-sx", x - l - 8, y - h * 0.5 - a / 2], ["lato-dx", x + w + 8, y - h * 0.5 - a / 2]]
+  return prove.find(([, sx, su]) => sx > 5 && sx + l < innerWidth - 5 && su > 84 && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2)))?.[0] ?? null
+}
+
+/** Lungo una riga obbligata, la x libera più vicina a quella voluta; se non ce n'è, quella voluta. */
+export function trovaX(w: number, h: number, y: number, voglio: number) {
+  const pieni = ostacoli()
+  for (let d = 0; d < innerWidth; d += 8)
+    for (const x of [voglio + d, voglio - d]) if (x >= 8 && x + w <= innerWidth - 14 && !pieni.some((o) => tocca(o.r, x - 2, y - h, x + w + 2, y - 8))) return x
+  return voglio
+}
+
+/** Vero se tra un posto e l'altro non c'è niente da coprire: allora ci si arriva saltando. */
+export function stradaLibera(w: number, h: number, x0: number, y0: number, x1: number, y1: number) {
+  return !ostacoli().some((o) => tocca(o.r, Math.min(x0, x1) + 4, Math.min(y0, y1) - h - 40, Math.max(x0, x1) + w - 4, Math.max(y0, y1) - 8))
 }
 
 /** Vero se il posto dove stanno è ancora libero. */

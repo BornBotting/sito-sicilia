@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import type { Lang, T } from "../../i18n"
 import { DEBOLE } from "../../leggero"
 import { Andre, Anna, type Cosa } from "./Figure"
-import { apertura, cammina as faiPasso, falcata, fermo } from "./camminata"
-import { ancoraLibero, trovaPosto, type Riga } from "./posto"
+import { apertura, cammina as faiPasso, corri, falcata, fermo } from "./camminata"
+import { ancoraLibero, stradaLibera, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
 import "./guide.css"
 
 type Posa = "ferma" | "saluta" | "indica" | "guarda" | "festa"
@@ -68,20 +68,27 @@ const FISSE: Record<string, [string, "top" | "bottom"]> = {
 const LASER_ETNA = '.si-punto[data-id="etna"], .si-entra'
 const LASER_PRENOTA = ".outings .o-side a"
 
-type Gag = "punta" | "sgrida" | "scusa"
-const GAG: Record<Gag, { dura: number; chi: "andre" | "anna"; testo: T }> = {
+type Gag = "punta" | "sgrida" | "scappa" | "scusa"
+/** dura in ms; 0 = finisce quando Andre è tornato. */
+const GAG: Record<Gag, { dura: number; chi: "andre" | "anna"; testo: T | null }> = {
   punta: { dura: 2600, chi: "andre", testo: { it: "Psst… si prenota qui!", en: "Psst… book here!", de: "Psst… hier buchen!" } },
   sgrida: { dura: 3400, chi: "anna", testo: { it: "Andre! Il laser è per l'Etna, non per vendere!", en: "Andre! The laser is for Etna, not for selling!", de: "Andre! Der Laser ist für den Ätna, nicht zum Verkaufen!" } },
+  scappa: { dura: 0, chi: "andre", testo: null },
   scusa: { dura: 2200, chi: "andre", testo: { it: "Scusa…", en: "Sorry…", de: "'tschuldigung…" } },
 }
-const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scusa", scusa: null }
+const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scappa", scappa: "scusa", scusa: null }
 /** Prima di rifarla passa almeno questo tempo. */
 const RIPOSO = 40000
+/** La fuga di Andre: quanto è veloce, quanto resta nascosto e a che passo torna (px e ms). */
+const FUGA = { corsa: 330, nascosto: 1300, ritorno: 105 }
+/** Sul telefono, nelle uscite di gruppo, hanno un loro spazio in fondo alla sezione (guide.css): lì c'è posto per correre. */
+const PALCO = "#gruppi"
+const telefono = () => innerWidth < 900
 
 /** Il bersaglio del laser, se si vede. */
 function bersaglio(q: string) {
   const b = document.querySelector(q)?.getBoundingClientRect()
-  return b && b.width && b.bottom > 90 && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
+  return b && b.width && (telefono() ? b.top > 88 : b.bottom > 90) && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
 }
 
 /** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */
@@ -94,6 +101,10 @@ function altezza(r: Riga | null): number | null {
 }
 /** La riga obbligata di una scena, se ce l'ha. x = null: ci si mette dove dice la scena. */
 function obbligata(scena: string): Riga | null {
+  if (scena === "gruppi" && telefono()) {
+    const riga: Riga = { el: document.querySelector(PALCO)!, lato: "bottom", giu: -8, x: innerWidth - 100, da: innerWidth - 100, bolla: null }
+    return altezza(riga) === null ? null : riga
+  }
   const el = FISSE[scena] && document.querySelector(FISSE[scena][0])
   return el ? { el, lato: FISSE[scena][1], giu: 0, x: -1, da: -1, bolla: null } : null
 }
@@ -164,12 +175,13 @@ export default function Guide() {
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
-  const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "" })
+  const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "", gag: null as Gag | null, parla: false })
+  const tornato = useRef(() => {})
   const sveglia = useRef(() => {})
-  const [bolla, setBolla] = useState<Riga["bolla"]>("sx")
-  const [zitti, setZitti] = useState(false)
+  const [bolla, setBolla] = useState<Bolla | null>("sx")
   const [gag, setGag] = useState<Gag | null>(null)
   const ultimaGag = useRef(-RIPOSO)
+  const prontiOra = useRef((): boolean => false)
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -196,7 +208,21 @@ export default function Guide() {
     let puntoDa = 0
     let cercato = 0, nascosti = false, via = true
     let fase = 0, corsa = 0, vel = 0, braccia = false
+    let scorso = 0, scrollPrima = scrollY
+    /** La fuga: spostamento di Andre dal suo posto, e a che punto è. */
+    let fuga: { dx: number; verso: number; via: number; fase: number; passo: number } | null = null
+    let parlato = 0
+    /** Sul pannello dell'Etna, sul telefono: la x che non copre i nomi delle tappe. */
+    let largoX: { scena: string; x: number; t: number } | null = null
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const libera = (voglio: number, y: number, t: number) => {
+      const el = box.current!, scena = vai.current.scena
+      if (!telefono() || !["alba", "mare", "tramonto", "sera"].includes(scena)) return voglio
+      const w = el.offsetWidth, h = el.offsetHeight
+      if (largoX?.scena !== scena || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { scena, x: trovaX(w, h, y, voglio), t }
+      else if (t - largoX.t > 500) largoX.t = t
+      return largoX.x
+    }
     const passo = (t: number) => {
       raf = 0
       const el = box.current
@@ -209,13 +235,25 @@ export default function Guide() {
         let nuova = riga
         const fissa = obbligata(v.scena), qui = altezza(riga)
         const w = el.offsetWidth, h = el.offsetHeight
+        const tel = telefono()
+        if (scrollY !== scrollPrima) scorso = t
+        scrollPrima = scrollY
+        if (v.gag && qui === null) interrompi.current()
         if (v.fuori) nuova = null
-        else if (FISSE[v.scena]) {
+        // Durante la gag non si cambia posto, e sul telefono nemmeno mentre la pagina scorre.
+        else if (riga && qui !== null && (v.gag || (tel && t - scorso < 220))) nuova = riga
+        else if (tel && t - scorso < 220) {
+          nuova = null
+          nascosti = true
+        } else if (tel && v.scena === "gruppi" && fissa) {
+          nuova = fissa
+          nascosti = false
+        } else if (FISSE[v.scena]) {
           nuova = fissa && altezza(fissa) !== null ? fissa : null
           nascosti = false
         } else if (t - cercato > 340 || !riga || qui === null || riga.x < 0) {
           // Restano sulla loro riga finché si vede bene ed è libera; poi scendono (o salgono) su un'altra.
-          const comoda = riga && riga.x >= 0 && qui !== null && qui > innerHeight * 0.36 && ancoraLibero(w, h, riga.x, qui)
+          const comoda = riga && riga.x >= 0 && qui !== null && qui > (tel ? 165 : innerHeight * 0.36) && ancoraLibero(w, h, riga.x, qui)
           if (!comoda && t - cercato > 120) nuova = trovaPosto(w, h, x, v.x)
           if (t - cercato > 120) {
             cercato = t
@@ -226,18 +264,21 @@ export default function Guide() {
         if (nuova && !uguali(nuova, riga) && !calmi) {
           const arriva = nuova.x < 0 ? v.x : nuova.da
           // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
-          if (via) {
+          // Sul telefono è tutto fitto: saltano solo se in mezzo non c'è niente, se no spuntano al posto nuovo.
+          const spunta = tel && (via || !stradaLibera(w, h, x, y, arriva, ny))
+          if (via || spunta) {
             x = arriva
-            y = ny - 90
+            y = ny - (spunta ? 0 : 90)
           }
-          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
+          if (spunta) el.animate([{ opacity: 0, scale: ".5 .3" }, { opacity: 1, scale: ".94 1.12", offset: 0.6 }, { opacity: 1, scale: "1 1" }], { duration: 420, easing: "ease-out" })
+          else if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
         }
         riga = nuova
       }
       // Senza un posto libero spariscono, e tornano appena ce n'è uno.
       via = v.fuori || nascosti
       const meta = via ? y : altezza(riga) ?? innerHeight - 4
-      const metaX = via ? x : riga && riga.x >= 0 ? riga.x : v.x
+      const metaX = via ? x : riga && riga.x >= 0 ? riga.x : libera(v.x, meta, t)
       const due = el.querySelectorAll<SVGSVGElement>(".pg")
       let nuovo = ""
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
@@ -263,6 +304,48 @@ export default function Guide() {
         }
       } else {
         const dx = metaX - x, resta = Math.abs(dx)
+        if (v.gag === "scappa" && due.length > 1) {
+          if (calmi) tornato.current()
+          else {
+            const u = due[0].clientWidth / 70 || 1
+            // Scappa dalla parte dove c'è più strada, finché esce dallo schermo; poi torna piano piano.
+            fuga ??= { dx: 0, verso: x > innerWidth * 0.3 ? -1 : 1, via: 0, fase: 0, passo: 0 }
+            const qui = x + fuga.dx, sparito = qui < -90 || qui > innerWidth + 30
+            if (!fuga.via && !sparito) {
+              const strada = (Math.max(FUGA.corsa * u * 1.5, innerWidth / 2) * dt) / 1000
+              fuga.dx += fuga.verso * strada
+              fuga.fase = (fuga.fase + strada / u / 130) % 1
+              corri(due[0], fuga.fase, fuga.verso)
+              el.dataset.verso = fuga.verso > 0 ? "dx" : "sx"
+              nuovo = "scappa"
+            } else {
+              fuga.via ||= t
+              nuovo = "scappa"
+              if (t - fuga.via > FUGA.nascosto) {
+                fuga.passo ||= Math.max(FUGA.ritorno * u, Math.abs(fuga.dx) / 2.4)
+                const strada = Math.min(Math.abs(fuga.dx), (fuga.passo * dt) / 1000), a = apertura(fuga.passo / u)
+                fuga.dx += -Math.sign(fuga.dx) * strada
+                fuga.fase = (fuga.fase + strada / u / falcata(a)) % 1
+                faiPasso(due[0], fuga.fase, -fuga.verso, a)
+                el.dataset.verso = fuga.verso > 0 ? "sx" : "dx"
+                nuovo = "torna"
+              }
+            }
+            due[0].style.transform = `translateX(${fuga.dx.toFixed(1)}px)`
+            if (nuovo === "torna" && Math.abs(fuga.dx) < 0.5) {
+              fuga = null
+              nuovo = ""
+              due[0].style.transform = ""
+              fermo(due[0])
+              tornato.current()
+            }
+          }
+        } else if (fuga) {
+          // Interrotta: la pagina è scorsa via
+          fuga = null
+          due[0].style.transform = ""
+          fermo(due[0])
+        } else
         if (resta > 1 && !calmi && due.length > 1) {
           const u = due[0].clientWidth / 70 || 1, verso = Math.sign(dx)
           // Se la strada è lunga allungano il passo; partono e si fermano dolcemente.
@@ -283,15 +366,22 @@ export default function Guide() {
           if (stato === "cammina") due.forEach(fermo)
         }
       }
-      const qui = `translate(${x.toFixed(1)}px, ${(y - innerHeight + 4).toFixed(1)}px)`
+      // Sul telefono sono appoggiati alla pagina e scorrono con lei, senza rincorrerla.
+      const qui = telefono() ? `translate(${x.toFixed(1)}px, ${(y + scrollY - el.offsetHeight).toFixed(1)}px)` : `translate(${x.toFixed(1)}px, ${(y - innerHeight + 4).toFixed(1)}px)`
       if (qui !== posto) el.style.transform = posto = qui
-      setBolla(riga?.bolla ?? (metaX > innerWidth / 2 ? "dx" : "sx"))
-      setZitti(!!riga && riga.x >= 0 && !riga.bolla)
+      if (!telefono()) setBolla(riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx"))
+      else if (!nuovo && v.parla && t - parlato > 300) {
+        // Il fumetto si misura e si mette dove non copre niente; se non c'è posto, stanno zitti.
+        parlato = t
+        const f = el.querySelector<HTMLElement>(".guide-dice")
+        if (f) setBolla(trovaBolla(el.offsetWidth, el.offsetHeight, x, y, f.offsetWidth, f.offsetHeight))
+      }
       el.toggleAttribute("data-via", via)
+      if (via && v.gag) interrompi.current()
       const laser = raggio.current
       let acceso = false
       if (laser && due.length > 1) {
-        const q = nuovo || via ? "" : v.laser
+        const q = nuovo || via || (telefono() && t - scorso < 160) ? "" : v.laser
         if (q && !puntoDa) puntoDa = t + 250
         acceso = !!q && t >= puntoDa && mira(due, laser, q, calmi ? 1 : (t - puntoDa) / 350, q === LASER_PRENOTA)
         if (!q) puntoDa = 0
@@ -327,21 +417,31 @@ export default function Guide() {
     }
   }, [])
 
+  // Se la pagina scorre via a metà, la gag si interrompe.
+  const interrompi = useRef(() => {})
+  interrompi.current = () => setGag(null)
+
   // La gag parte quando sono fermi accanto alle uscite di gruppo e il pulsante "Prenota" si vede.
   useEffect(() => {
     if (scena !== "gruppi") return setGag(null)
     const id = setInterval(() => {
-      if (document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via") || performance.now() - ultimaGag.current < RIPOSO || !bersaglio(LASER_PRENOTA)) return
+      if (document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via") || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
       ultimaGag.current = performance.now()
       setGag("punta")
     }, 500)
     return () => clearInterval(id)
   }, [scena])
   useEffect(() => {
-    if (!gag) return
+    if (!gag || !GAG[gag].dura) return
     const fine = setTimeout(() => setGag(POI[gag]), GAG[gag].dura)
     return () => clearTimeout(fine)
   }, [gag])
+
+  // Finché ci sono, la pagina tiene libero il loro palco.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-guide", !via)
+    return () => document.documentElement.removeAttribute("data-guide")
+  }, [via])
 
   const sc = SCENE[scena]
   const due = largo >= 900 ? 120 : 72
@@ -353,6 +453,20 @@ export default function Guide() {
   const fuori = largo < 900 && (scena === "apertura" || (scena === "scheda" && !cuore))
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
+  tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
+  // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
+  const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || obbligata("gruppi") !== null)
+  prontiOra.current = pronti
+  const tocca = () => {
+    if (gag) return
+    // Toccati accanto alle uscite di gruppo, rifanno la gag.
+    if (scena === "gruppi" && !cammina && pronti()) {
+      ultimaGag.current = performance.now()
+      return setGag("punta")
+    }
+    setSalto(true)
+    setDetto(true)
+  }
 
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
   useEffect(() => {
@@ -376,7 +490,9 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
-  vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && detto && !cuore ? LASER_ETNA : "" }
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : detto ? sc.testo : null
+  const parla = !!testo && !cammina && !fuori
+  vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && detto && !cuore ? LASER_ETNA : "", gag, parla }
 
   return (
     <>
@@ -387,8 +503,8 @@ export default function Guide() {
       <circle className="guide-alone" r="8" />
       <circle className="guide-punto" r="3.500" />
     </svg>
-    <div className="guide" ref={box} data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && !moto ? gag : undefined}>
-      {(detto || gag) && (!zitti || gag || scena === "mappa") && !cammina && !fuori && <p key={gag ?? scena} className="guide-dice" data-chi={gag ? GAG[gag].chi : undefined} role="status" style={bolla === "dx" ? { left: "auto", right: 0, borderRadius: "16px 16px 4px 16px" } : undefined}>{(gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : sc.testo)[lang]}</p>}
+    <div className="guide" ref={box} data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
+      {parla && <p key={gag ?? scena} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>
@@ -396,7 +512,7 @@ export default function Guide() {
           <i>♥</i>
         </span>
       )}
-      <button type="button" className="guide-due" aria-label="Anna e Andre" onClick={() => { setSalto(true); setDetto(true) }}>
+      <button type="button" className="guide-due" aria-label="Anna e Andre" onClick={tocca}>
         <Andre cosa={mani(sc.andre)} />
         <Anna cosa={mani(sc.anna)} />
       </button>

@@ -79,6 +79,9 @@
 .tv-conto .btn { flex: none; padding: 0 20px; }
 .tv-link { border: 0; background: none; padding: 5px 0; color: var(--oro); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (max-width: 480px) {
+  /* Prezzo sotto il nome: su una riga sola il cartellino uscirebbe dallo schermo. */
+  .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13.5px; text-align: center; }
+  .tv-extra i { display: block; margin-top: 1px; font-size: 12px; line-height: 1.1; }
   .tv-conto[data-pieno] { flex-wrap: wrap; }
   .tv-conto .btn { width: 100%; }
 }
@@ -175,7 +178,7 @@
 .gi-mini:hover img { scale: 1.08; }
 .gi-scheda h3 { font-size: 22px; line-height: 1.15; }
 .gi-testo { display: none; }
-.gi-scheda .row-links { grid-column: 1 / -1; padding-right: 74px; flex-wrap: nowrap; gap: 8px; }
+.gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
 .gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
 .gi-scheda p { font-size: 16px; line-height: 1.45; color: #f6e9dc; max-width: 44ch; }
 .gi-prezzo { margin-top: 3px; }
@@ -204,6 +207,11 @@
   .gi-scheda .row-links { padding-right: 0; }
 }
 
+/* Telefono e tavoletta: la barra è attaccata in alto (80 px), la giornata riempie quello che resta. */
+@media (max-width: 979px) { .pv { --giorno: calc(100svh - 80px); } }
+@media (max-width: 420px) { .gi-scheda .gi-prezzo { font-size: 14.5px; } .gi-prezzo em { margin-left: 3px; padding: 2px 7px; font-size: 11px; } }
+@media (max-width: 899px) { .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; } }
+
 /* Telefono: meno aria fra una sezione e l'altra */
 @media (max-width: 699px) {
   .band { padding-block: 40px; }
@@ -221,7 +229,8 @@
 [data-fuori], [data-fuori] *, [data-fuori]::before, [data-fuori]::after { animation-play-state: paused !important; }
 /* Le sfocature costano molto a un telefono, a ogni fotogramma di scorrimento. */
 @media (pointer: coarse) {
-  .nv[data-compact] { background: rgba(59, 30, 46, .97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cf-blur { display: none; }
+  .cf-shade { background: linear-gradient(180deg, rgba(59, 30, 46, 0) 34%, rgba(59, 30, 46, .55) 60%, rgba(59, 30, 46, .88) 100%); }
   .sh-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(42, 21, 32, .72); }
 }
 /* Dispositivi con poca memoria o poco processore */

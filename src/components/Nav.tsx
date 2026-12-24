@@ -3,6 +3,7 @@
 // ritaglia una copia a colori invertiti delle voci, e i suoi due bordi viaggiano su molle diverse.
 import { useEffect, useRef, useState } from "react"
 import { LANGS, tr, ui, type Lang } from "../i18n"
+import { Icon } from "./Icon"
 import { springStep } from "../motion"
 
 export const SECTIONS = [
@@ -12,7 +13,7 @@ export const SECTIONS = [
   { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
 ]
 
-export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang; setLang: (x: Lang) => void; active: string; compact: boolean; reduced: boolean }) {
+export function Nav({ lang: l, setLang, active, compact, reduced, wa }: { /** Collegamento a WhatsApp: sul telefono sta qui, al posto del tondo. */ wa: string; lang: Lang; setLang: (x: Lang) => void; active: string; compact: boolean; reduced: boolean }) {
   const row = useRef<HTMLDivElement>(null)
   const ink = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState("")
@@ -121,6 +122,9 @@ export function Nav({ lang: l, setLang, active, compact, reduced }: { lang: Lang
             {items(true)}
           </div>
         </div>
+        <a className="nv-wa" href={wa} target="_blank" rel="noopener" aria-label={tr(ui.heroCta2, l)}>
+          <Icon name="whatsapp" />
+        </a>
         <Langs lang={l} setLang={setLang} className="langs langs-bar" />
         <button type="button" className="nv-menu" aria-label={tr(ui.menu, l)} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <i />

@@ -45,8 +45,6 @@ export default function App() {
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [active, setActive] = useState("")
-  /** I pulsanti dell'apertura sono ancora sullo schermo. */
-  const [apertura, setApertura] = useState(true)
   const [sheet, setSheet] = useState<null | { id: string; from: Rect; extras?: string[]; persone?: boolean; carta?: boolean }>(null)
   const cardEl = useRef<HTMLElement | null>(null)
   const heroImg = useRef<HTMLDivElement>(null)
@@ -86,8 +84,7 @@ export default function App() {
       // Il segnaposto in fondo all'apertura è passato sotto la barra: vale anche con scorrimenti molto veloci.
       // Sul telefono la barra si chiude subito, altrimenti i pulsanti le passano sotto e non si legge niente.
       const fine = end.getBoundingClientRect().top
-      setCompact(fine < 100 || (window.innerWidth < 900 && window.scrollY > 24))
-      setApertura(fine > window.innerHeight * 0.45)
+      setCompact(fine < 100 || (window.innerWidth < 980 && window.scrollY > 24))
       const line = Math.min(window.innerHeight * 0.3, 260)
       let cur = ""
       for (const x of SECTIONS) {
@@ -165,7 +162,7 @@ export default function App() {
 
   return (
     <>
-      <Nav lang={l} setLang={setL} active={active} compact={compact} reduced={reduced} />
+      <Nav lang={l} setLang={setL} active={active} compact={compact} reduced={reduced} wa={wa} />
 
       <main id="inizio">
         <section className="hero">
@@ -378,7 +375,7 @@ export default function App() {
         </div>
       </footer>
 
-      <a className="fab" data-attesa={apertura ? "" : undefined} href={wa} target="_blank" rel="noopener" aria-label={t("heroCta2")}>
+      <a className="fab" href={wa} target="_blank" rel="noopener" aria-label={t("heroCta2")}>
         <Icon name="whatsapp" />
       </a>
 

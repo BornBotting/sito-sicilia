@@ -110,7 +110,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           const scritto = nome.textContent + (el.hasAttribute("data-on") ? "*" : "")
           if (misure[p.id]?.scritto !== scritto) misure[p.id] = { scritto, largo: nome.offsetWidth, m: nome.offsetHeight / 2 }
           const { largo, m } = misure[p.id]
-          const accanto = Math.max(4, Math.min(w - 4 - largo, x - largo / 2)) - x
+          const accanto = Math.max(8, Math.min(w - 8 - largo, x - largo / 2)) - x
           // Dove può stare il nome, dal posto migliore al peggiore: x del bordo sinistro e y del centro, dal punto
           const prove = [[13, 0], [-13 - largo, 0]]
           // Contro il bordo destro il nome sta meglio sopra il punto, sul mare
@@ -120,7 +120,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           for (let d = 28; d < 62; d += 4) prove.push([accanto, d], [accanto, -d])
           const libero = ([dx, dy]: number[]) => {
             const b = [x + dx, y + dy - m, x + dx + largo, y + dy + m]
-            return b[0] > 3 && b[2] < w - 3 && b[1] > 3 && b[3] < h - 3 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
+            return b[0] > 7 && b[2] < w - 7 && b[1] > 3 && b[3] < h - 3 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
           }
           // La mappa dondola: finché il posto di prima è libero, il nome resta lì
           const prima = posti[p.id]

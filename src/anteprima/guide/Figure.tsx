@@ -67,6 +67,10 @@ function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?
       {corto && <path d={`M${x} 50 q${s * 2.6} 5 ${s * 3.4} 11`} fill="none" stroke={manica} strokeWidth="8" strokeLinecap="round" />}
       <path className="pg-dito" d={`M${x + s * 4} 80v7.500`} stroke={PELLE} strokeWidth="2.600" strokeLinecap="round" />
       <circle cx={x + s * 4} cy="79" r="3.6" fill={PELLE} />
+      <g className="pg-pugno">
+        <circle cx={x + s * 4} cy="80" r="4.700" fill={PELLE} />
+        <path d={`M${x + s * 4 - 2.4} 80.500v3M${x + s * 4} 80.800v3.400M${x + s * 4 + 2.4} 80.500v3M${x + s * 4 - 3.6} 79.400h7.200`} fill="none" stroke={OMBRA} strokeWidth="1" strokeLinecap="round" />
+      </g>
       {cosa && inMano[cosa] && <g transform={`translate(${x + s * 4} 79)`}>{inMano[cosa]}</g>}
     </g>
   )

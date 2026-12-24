@@ -206,6 +206,9 @@ const VISTE: Vista[] = [
   { ang: 25, r: 12.6, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
 ]
 
+/** Su uno schermo stretto il sole dell'alba resterebbe dietro la montagna: si guarda più da est, e sorge dal mare lì accanto. */
+const ALBA_STRETTA: Vista = { ang: 101, r: 13.2, y: 3.1, mira: [1.7, 1, 0.6] }
+
 /** Direzione del sentiero, in gradi come sopra: verso il mare. */
 const VERSANTE = 27
 /**
@@ -902,7 +905,7 @@ export class Scena {
       const m = (x: number, y: number) => x + (y - x) * k
       return { ang: m(p.ang, q.ang), r: m(p.r, q.r), y: m(p.y, q.y), mira: [0, 1, 2].map((i) => m(p.mira[i], q.mira[i])) as Vista["mira"] }
     }
-    const v = fra(VISTE[j], VISTE[j + 1], f)
+    const v = fra(alto && !j ? ALBA_STRETTA : VISTE[j], VISTE[j + 1], f)
     const g = ((v.ang + this.giro + Math.sin(tempo * 0.3) * 2) * Math.PI) / 180
     const r = v.r * (alto ? 1.1 : 1.17)
     const x = Math.cos(g) * r, z = Math.sin(g) * r
