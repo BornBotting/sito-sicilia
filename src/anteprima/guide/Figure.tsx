@@ -59,17 +59,34 @@ function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?
 
 function Viso({ donna }: { donna?: boolean }) {
   return (
-    <g className="pg-viso">
-      <path d="M24.5 24.5q3-2 6-.4M39.5 24.1q3-1.6 6 .4" fill="none" stroke={SCURO} strokeWidth="1.3" strokeLinecap="round" />
-      <g className="pg-occhi">
-        <ellipse cx="28" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
-        <ellipse cx="42" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
-      </g>
-      <path className="pg-chiusi" d="M25.500 29q2.500-3 5 0M39.500 29q2.500-3 5 0" fill="none" stroke={SCURO} strokeWidth="1.500" strokeLinecap="round" />
-      <path className="pg-naso" d="M35 29.5q-1 4 .8 4.6" fill="none" stroke={OMBRA} strokeWidth="1.1" strokeLinecap="round" />
-      <path className="pg-bocca" d={donna ? "M31 37.6q4 3 8 0" : "M30 37q5 4.6 10 0z"} fill={donna ? "none" : "#fff"} stroke={donna ? "#b4544a" : SCURO} strokeWidth={donna ? 1.6 : 0.8} strokeLinecap="round" />
-      <ellipse className="pg-guancia" cx="24.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
-      <ellipse className="pg-guancia" cx="45.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
+    <g>
+      <path d="M31.500 37q3.500 2.800 7 0" fill="none" stroke={donna ? "#b4544a" : "#7a3b30"} strokeWidth={donna ? 1.700 : 1.400} strokeLinecap="round" />
+      <ellipse cx="24.500" cy="34.500" rx="3" ry="1.800" fill="#e8766a" opacity=".3" />
+      <ellipse cx="45.500" cy="34.500" rx="3" ry="1.800" fill="#e8766a" opacity=".3" />
+    </g>
+  )
+}
+
+/** Maschera da snowboard: lente unica a specchio e fascia che gira sopra il cappellino. */
+function Maschera() {
+  return (
+    <g>
+      <path d="M19 27.500l4-1M51 27.500l-4-1" stroke="#f2673a" strokeWidth="4.200" />
+      <path d="M22 24.500q13-4 26 0 2.500 1 2 5-1 6.500-8 6.500-3.500 0-5-2.500t-4 0q-1.500 2.500-5 2.500-7 0-8-6.500-.5-4 2-5z" fill="#2a1d24" />
+      <path d="M23.800 26q11.200-3.200 22.400 0 1.500.600 1.200 3.200-.800 5-6 5-3 0-4.400-2.400-2-2-4 0-1.400 2.400-4.400 2.400-5.200 0-6-5-.3-2.600 1.200-3.200z" fill="url(#pg-specchio)" />
+      <path className="pg-riflesso" d="M26 26.500l3-.6-4 7.5-1.500-1z" fill="#fff" />
+    </g>
+  )
+}
+
+/** Occhiali sportivi avvolgenti, viola. */
+function Occhiali() {
+  return (
+    <g>
+      <path d="M22 27l-2.500 1M48 27l2.500 1" stroke="#3a1d5c" strokeWidth="1.800" strokeLinecap="round" />
+      <path d="M21.500 25.500q6-2.500 13.500-.500 7.500-2 13.500.500 1 .400.5 2.500-2 6.500-8 5.500-3-.600-4.500-3.500-1.500-1.500-3 0-1.500 2.900-4.500 3.500-6 1-8-5.500-.5-2.100.5-2.500z" fill="url(#pg-viola)" stroke="#4b2178" strokeWidth=".9" />
+      <path d="M22.500 25.600q5.500-2 12.500-.200 7-1.800 12.500.200" fill="none" stroke="#2a1240" strokeWidth="1.700" strokeLinecap="round" />
+      <path className="pg-riflesso" d="M24.500 27l2.500-.5-3 5.500-1.300-.8z" fill="#fff" />
     </g>
   )
 }
@@ -101,6 +118,13 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
   const giacca = "#5d6141", scuro = "#3f432c", pant = "#4d4c3c"
   return (
     <svg className="pg pg-andre" viewBox="0 0 70 128" aria-hidden="true">
+      <defs>
+        <linearGradient id="pg-specchio" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe08a" />
+          <stop offset=".45" stopColor="#f2673a" />
+          <stop offset="1" stopColor="#6a2a6e" />
+        </linearGradient>
+      </defs>
       <ellipse cx="35" cy="124" rx="19" ry="2.8" fill="#000" opacity=".18" />
       <g className="pg-gamba pg-sx" style={{ transformOrigin: "30px 80px" }}>
         <path d="M23.500 80h11.500l-1 38h-10q-1.500-19-.500-38z" fill={pant} />
@@ -130,13 +154,14 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
         <ellipse cx="50.200" cy="29" rx="2.600" ry="3.600" fill={PELLE} />
         <path d="M20.500 25q0-15 14.500-15t14.500 15q0 9-4 14.500t-10.500 5.500q-6.500 0-10.500-5.500t-4-14.500z" fill={PELLE} />
         {/* barba corta e baffi */}
-        <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".4" className="pg-barba" />
+        <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".22" />
         <Viso />
         {/* cappellino portato al contrario, con il ciuffo che esce davanti */}
         <path d="M19.500 26q-.500-5 2-9l3 2q-2.500 4-2.500 9zM50.500 26q.500-5-2-9l-3 2q2.500 4 2.500 9z" fill="#3a2012" />
         <path d="M19.500 20q-1-15 15.500-15t15.500 15q-4-3-8-3.500 0-7-7.500-7t-7.500 7q-4 .500-8 3.500z" fill="#c9a97c" />
         <path d="M27.800 17q3-6 7.200-6t7.200 6q-4-2.500-7-.500-3-2.500-7.400.500z" fill="#38200f" />
         <path d="M27.500 17q7.500-3 15 0" fill="none" stroke="#a8875c" strokeWidth="2" strokeLinecap="round" />
+        <Maschera />
         <Addosso cosa={cosa} />
       </g>
     </svg>
@@ -152,6 +177,11 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
           <stop offset=".25" stopColor="#3f1d12" />
           <stop offset=".6" stopColor="#8a3a1a" />
           <stop offset="1" stopColor="#cf7230" />
+        </linearGradient>
+        <linearGradient id="pg-viola" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#d59cff" />
+          <stop offset=".5" stopColor="#8a3fd1" />
+          <stop offset="1" stopColor="#3d1a6e" />
         </linearGradient>
       </defs>
       <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
@@ -192,6 +222,7 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
         <path d="M25 15q-6 5-6 12t-1 9M45 15q6 5 6 12t1 9" fill="none" stroke="#c2682f" strokeWidth="1.300" strokeLinecap="round" />
         <circle cx="21.800" cy="35" r="1.300" fill="#e9c46a" />
         <circle cx="48.200" cy="35" r="1.300" fill="#e9c46a" />
+        <Occhiali />
         <Addosso cosa={cosa} />
       </g>
     </svg>

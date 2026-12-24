@@ -4,10 +4,7 @@
 .pg + .pg { margin-left: -8px; }
 @media (min-width: 900px) { .pg { width: 64px; height: 117px; } }
 .pg-br, .pg-gamba, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
-.pg-occhi { transform-origin: 35px 28.400px; transform-box: view-box; animation: pg-ciglia 4.600s infinite; }
-.pg-anna .pg-occhi { animation-delay: 1.900s; }
 .pg-busto, .pg-testa { animation: pg-respiro 3.400s ease-in-out infinite; }
-@keyframes pg-ciglia { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes pg-respiro { 50% { translate: 0 1px; } }
 /* cammino */
 [data-cammina] .pg-gamba.pg-sx, [data-cammina] .pg-br.pg-dx { animation: pg-passo .5s ease-in-out infinite alternate; }
@@ -45,13 +42,8 @@
 .guide-torna { position: fixed; right: 10px; top: 118px; z-index: 38; border: 0; border-radius: 99px; padding: 9px 14px; background: rgba(42, 21, 32, .85); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
 .segni { bottom: auto !important; top: 118px; }
 @media (prefers-reduced-motion: reduce) { .guide, .guide * { animation: none !important; transition: none !important; } }
-/* visi da scegliere: a = occhi che ridono, b = puntini, c = senza viso */
-.pg-chiusi { display: none; }
-[data-eta] .pg-barba { opacity: .2; }
-[data-eta] .pg-testa { scale: 1.08; }
-[data-eta="a"] .pg-occhi { display: none; }
-[data-eta="a"] .pg-chiusi { display: inline; }
-[data-eta="a"] .pg-bocca, [data-eta="b"] .pg-bocca { d: path("M31.500 37q3.500 2.800 7 0"); fill: none; stroke: #7a3b30; stroke-width: 1.400px; }
-[data-eta="a"] .pg-naso, [data-eta="b"] .pg-naso { display: none; }
-[data-eta="b"] .pg-occhi ellipse { rx: 1.300px; ry: 1.500px; }
-[data-eta="c"] .pg-viso > *:not(.pg-guancia) { display: none; }
+.pg-testa { scale: 1.08; }
+/* un riflesso che ogni tanto attraversa le lenti */
+.pg-riflesso { animation: pg-riflesso 5.200s ease-in-out infinite; opacity: 0; }
+.pg-anna .pg-riflesso { animation-delay: 2.100s; }
+@keyframes pg-riflesso { 0%, 70% { transform: translateX(0); opacity: 0; } 76% { opacity: .9; } 90%, 100% { transform: translateX(22px); opacity: 0; } }
