@@ -9,7 +9,8 @@
   html[data-guide] .pv { padding-bottom: 96px; }
   html[data-guide] .couples .pp-links, html[data-guide] .trust { margin-top: 94px; }
   html[data-guide] .outings, html[data-guide] .people { margin-top: 90px; }
-  html[data-guide] .how { padding-bottom: 104px; }
+  html[data-guide] #gruppi .polaroid, html[data-guide] .policy { margin-top: 64px; }
+  html[data-guide] .how, html[data-guide] .about { padding-bottom: 104px; }
   html[data-guide] .foot .legal { padding-top: 60px; }
   .segni { display: none; }
 }

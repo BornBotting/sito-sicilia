@@ -6,7 +6,7 @@ import { DEBOLE } from "../../leggero"
 import { Andre, Anna, type Cosa } from "./Figure"
 import { apertura, cammina as faiPasso, corri, falcata, fermo } from "./camminata"
 import { ancoraLibero, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
-import { palcoOra } from "./palchi"
+import { palcoOra, sottoBarra } from "./palchi"
 import "./guide.css"
 
 type Posa = "ferma" | "saluta" | "indica" | "guarda" | "festa"
@@ -27,6 +27,9 @@ const SCENE: Record<string, Scena> = {
   cestino: s("ferma", 1, "Aprite il cestino.", "Open the basket.", "Öffnet den Korb.", null, "cesto"),
   cestinoAperto: s("festa", 1, "Tutto fatto da noi!", "All home-made!", "Alles selbst gemacht!"),
   gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
+  foto: s("festa", 1, "Ecco la banda!", "Here's the gang!", "Das ist unsere Truppe!"),
+  regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),
+  stelle: s("festa", 1, "Cinque stelle!", "Five stars!", "Fünf Sterne!"),
   uscite: s("saluta", 1, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
   fiducia: s("ferma", 0, "Con noi siete in buone mani.", "You're in good hands.", "Bei uns seid ihr gut aufgehoben."),
   come: s("saluta", 0.5, "Basta un messaggio.", "Just one message.", "Eine Nachricht genügt."),
@@ -211,7 +214,10 @@ export default function Guide() {
     let raf = 0
     let riga: Riga | null = null
     let x = -130, y = innerHeight - 4
-    let salto: { t0: number; y: number; giu: boolean; x: number } | null = null
+    /** su = quanto sopra (o sotto) il posto nuovo comincia il salto: lo usa il telefono, dove la pagina intanto scorre. */
+    let salto: { t0: number; y: number; giu: boolean; x: number; su?: number } | null = null
+    /** Sul telefono: quando si sono fermati, e se la passeggiata li ha portati dall'altra parte. */
+    let fermiDa = 0, arrivati = 0, lontani = false
     let prima = 0, finoA = 0
     let stato = ""
     let puntoDa = 0
@@ -242,31 +248,47 @@ export default function Guide() {
       prima = t
       const v = vai.current
       const tel = telefono()
-      if (scrollY !== scrollPrima) scorso = t
+      const scorsi = scrollY - scrollPrima
+      if (scorsi) scorso = t
       scrollPrima = scrollY
       // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
       let piedi: number | null = null
       if (tel) {
         const finestra = obbligata(v.scena === "scheda" || v.scena === "inviato" ? v.scena : "")
-        const p = finestra ? null : palcoOra(palco.current.nome, el.offsetWidth, el.offsetHeight)
+        const p = finestra ? null : palcoOra(palco.current.nome, !!v.gag || !!salto, el.offsetWidth, el.offsetHeight)
         if (finestra) {
           riga = finestra
+          salto = null
           piedi = finestra.el.getBoundingClientRect()[finestra.lato]
         } else if (p) {
           riga = p.riga
           piedi = p.y
           if (p.nome !== palco.current.nome) {
-            x = calmi ? p.riga.x : p.riga.da
             corsa = 0
+            lontani = false
+            arrivati = t
+            if (calmi) x = p.riga.x
+            else {
+              // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
+              const h = el.offsetHeight, alto = sottoBarra(), ultimo = palco.current.nome ? y - scorsi : -1
+              const visti = ultimo > alto && ultimo - h < innerHeight
+              const da = Math.max(alto, Math.min(innerHeight + h, ultimo))
+              if (!visti) x = p.riga.da
+              salto = { t0: t, y: da, giu: p.y > da, x: p.riga.da, su: da - p.y }
+            }
             setBolla(null)
           }
-          // Fanno due passi quando si vedono, non prima.
-          if (!(p.visto && p.y < innerHeight + 10)) riga = { ...p.riga, x }
+          // Ogni tanto fanno una passeggiata lungo la loro riga; davanti alla mappa invece usano il laser.
+          if (!p.visto || salto || stato || v.gag || v.parla || calmi) fermiDa = t
+          else if (p.nome !== "mappa" && t - fermiDa > 5000) {
+            lontani = !lontani
+            fermiDa = t
+          }
+          if (lontani && !v.gag) riga = { ...p.riga, x: p.riga.da }
           if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
           palco.current = { nome: p.nome, visto: p.visto }
         }
         nascosti = piedi === null
-        salto = null
       } else if (!salto) {
         let nuova = riga
         const fissa = obbligata(v.scena), qui = altezza(riga)
@@ -309,13 +331,13 @@ export default function Guide() {
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
       y = meta
       if (salto) {
-        const k = (t - salto.t0) / SALTO
+        const k = (t - salto.t0) / (tel ? SALTO * 1.4 : SALTO), alza = salto.su ?? salto.y - meta
         // Uno parte dopo l'altro: il volo con le braccia in aria, l'atterraggio schiacciato e il barcollo.
         due.forEach((pg, i) => {
           if (stato === "cammina") fermo(pg)
           const q = Math.max(0, Math.min(1, (k - i * 0.22) / 0.8))
           const volo = Math.min(1, q / 0.75)
-          const dy = (1 - volo * volo) * (salto!.y - meta) - Math.sin(volo * Math.PI) * (salto!.giu ? 38 : 70)
+          const dy = (1 - volo * volo) * alza - Math.sin(volo * Math.PI) * (salto!.giu ? 38 : 70)
           const storto = Math.sin(volo * Math.PI) * (i ? -22 : 26)
           const botta = q > 0.75 ? Math.sin(((q - 0.75) / 0.25) * Math.PI) : 0
           pg.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${(storto + botta * (i ? 7 : -9)).toFixed(1)}deg) scale(${1 + botta * 0.22}, ${1 - botta * 0.24})`
@@ -409,7 +431,9 @@ export default function Guide() {
       const laser = raggio.current
       let acceso = false
       if (laser && due.length > 1) {
-        const q = nuovo || via || (tel && t - scorso < 160) ? "" : v.laser
+        // Sul telefono il laser torna a intervalli finché si guarda la mappa, non solo appena arrivati.
+        const punta = tel && !v.gag ? (v.scena === "mappa" && palco.current.nome === "mappa" && (t - arrivati) % 9000 < 6500 ? LASER_ETNA : "") : v.laser
+        const q = nuovo || via || (tel && t - scorso < 160) ? "" : punta
         if (q && !puntoDa) puntoDa = t + 250
         acceso = !!q && t >= puntoDa && mira(due, laser, q, calmi ? 1 : (t - puntoDa) / 350, q === LASER_PRENOTA)
         if (!q) puntoDa = 0
@@ -498,7 +522,7 @@ export default function Guide() {
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
   useEffect(() => {
     setDetto(true)
-    const fine = setTimeout(() => setDetto(false), 3800)
+    const fine = setTimeout(() => setDetto(false), telefono() ? 6500 : 3800)
     return () => clearTimeout(fine)
   }, [scena, cuore])
 
