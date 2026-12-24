@@ -22,6 +22,8 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html { scrollbar-gutter: stable; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+/* Con <picture> trasparente alla griglia, <source> occuperebbe una casella. */
+source { display: none; }
 body { margin: 0; background: var(--panna); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
 img { max-width: 100%; display: block; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 650; line-height: 1.08; margin: 0; font-optical-sizing: auto; }
@@ -142,10 +144,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero { display: block; min-height: 0; }
 .hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
 .hero-dots { top: 88px; bottom: auto; right: 16px; }
-.hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 100%); }
+.hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 97%); }
 .hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
 .hero .kicker { display: none; }
 .hero-end { bottom: 40px; }
+/* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
+@media (max-width: 899px) {
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--vino); }
+  .hero-in { z-index: 1; }
+}
+/* Finché si vedono i pulsanti dell'apertura, sul telefono il tondo di WhatsApp coprirebbe il testo: c'è già il pulsante. */
+@media (max-width: 899px) { .fab { transition: opacity .3s, scale .3s; } .fab[data-attesa] { opacity: 0; scale: .6; pointer-events: none; } }
 /* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il viola sfuma solo in basso, dietro al testo. */
 @media (min-width: 900px) {
   .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }

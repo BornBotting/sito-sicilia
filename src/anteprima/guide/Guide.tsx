@@ -5,6 +5,7 @@ import type { Lang, T } from "../../i18n"
 import { DEBOLE } from "../../leggero"
 import { Andre, Anna, type Cosa } from "./Figure"
 import { apertura, cammina as faiPasso, falcata, fermo } from "./camminata"
+import { ancoraLibero, trovaPosto, type Riga } from "./posto"
 import "./guide.css"
 
 type Posa = "ferma" | "saluta" | "indica" | "guarda" | "festa"
@@ -58,12 +59,6 @@ function scenaOra(): string {
   return "apertura"
 }
 
-/** Le righe della pagina su cui possono stare in piedi: il bordo alto (o basso) di un pezzo della pagina. */
-const RIGHE: [string, "top" | "bottom"][] = [
-  [".hero", "bottom"], [".pv-riquadro[data-vista=sicilia]", "bottom"], [".pv-nota", "top"], ["#coppie .sec-head", "bottom"], [".tv", "bottom"], [".pp-links", "bottom"],
-  ["#gruppi figure", "bottom"], [".outings", "bottom"], ["#gruppi", "bottom"], [".how .steps", "bottom"], [".policy", "bottom"],
-  [".people", "top"], [".people", "bottom"], [".trust", "bottom"], [".rating", "bottom"], [".foot .row-links", "top"], [".foot .legal", "top"],
-]
 /** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
 const FISSE: Record<string, [string, "top" | "bottom"]> = {
   alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
@@ -89,40 +84,21 @@ function bersaglio(q: string) {
   return b && b.width && b.bottom > 90 && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
 }
 
-type Riga = { el: Element; lato: "top" | "bottom" }
-/** Altezza della riga sullo schermo (senza riga: il fondo); null se i piedi non ci starebbero. */
+/** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */
 function altezza(r: Riga | null): number | null {
   if (!r) return innerHeight - 4
   if (!r.el.isConnected) return null
   const b = r.el.getBoundingClientRect()
-  const y = b[r.lato]
+  const y = b[r.lato] + r.giu
   return b.width && y > 150 && y < innerHeight - 3 ? y : null
 }
-
-/** Restano sulla loro riga finché si vede bene; poi scendono (o salgono) su quella più comoda. */
-function scegli(scena: string, ora: Riga | null): Riga | null {
-  const fissa = FISSE[scena]
-  if (fissa) {
-    const el = document.querySelector(fissa[0])
-    const r = el ? { el, lato: fissa[1] } : null
-    return r && altezza(r) !== null ? r : null
-  }
-  const y0 = altezza(ora)
-  if (ora && y0 !== null && y0 > innerHeight * 0.45) return ora
-  let meglio: Riga | null = null
-  let scarto = Infinity
-  for (const [q, lato] of RIGHE)
-    for (const el of document.querySelectorAll(q)) {
-      const r = { el, lato }
-      const y = altezza(r)
-      if (y === null || y < innerHeight * 0.5) continue
-      const d = Math.abs(y - innerHeight * 0.82)
-      if (d < scarto) [meglio, scarto] = [r, d]
-    }
-  return meglio
+/** La riga obbligata di una scena, se ce l'ha. x = null: ci si mette dove dice la scena. */
+function obbligata(scena: string): Riga | null {
+  const el = FISSE[scena] && document.querySelector(FISSE[scena][0])
+  return el ? { el, lato: FISSE[scena][1], giu: 0, x: -1, da: -1, bolla: null } : null
 }
 
-const uguali = (a: Riga | null, b: Riga | null) => a?.el === b?.el && a?.lato === b?.lato
+const uguali = (a: Riga | null, b: Riga | null) => a?.el === b?.el && a?.lato === b?.lato && Math.abs((a?.giu ?? 0) - (b?.giu ?? 0)) < 4
 const SALTO = 720
 
 /** Alza il braccio verso il bersaglio e tira il raggio dalla mano fino al suo bordo. Vero se il bersaglio si vede. */
@@ -190,6 +166,8 @@ export default function Guide() {
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
   const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "" })
   const sveglia = useRef(() => {})
+  const [bolla, setBolla] = useState<Riga["bolla"]>("sx")
+  const [zitti, setZitti] = useState(false)
   const [gag, setGag] = useState<Gag | null>(null)
   const ultimaGag = useRef(-RIPOSO)
 
@@ -212,10 +190,11 @@ export default function Guide() {
     let raf = 0
     let riga: Riga | null = null
     let x = -130, y = innerHeight - 4
-    let salto: { t0: number; y: number; giu: boolean } | null = null
+    let salto: { t0: number; y: number; giu: boolean; x: number } | null = null
     let prima = 0, finoA = 0
     let stato = "", posto = ""
     let puntoDa = 0
+    let cercato = 0, nascosti = false, via = true
     let fase = 0, corsa = 0, vel = 0, braccia = false
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
     const passo = (t: number) => {
@@ -227,12 +206,38 @@ export default function Guide() {
       prima = t
       const v = vai.current
       if (!salto) {
-        const nuova = scegli(v.scena, riga)
+        let nuova = riga
+        const fissa = obbligata(v.scena), qui = altezza(riga)
+        const w = el.offsetWidth, h = el.offsetHeight
+        if (v.fuori) nuova = null
+        else if (FISSE[v.scena]) {
+          nuova = fissa && altezza(fissa) !== null ? fissa : null
+          nascosti = false
+        } else if (t - cercato > 340 || !riga || qui === null || riga.x < 0) {
+          // Restano sulla loro riga finché si vede bene ed è libera; poi scendono (o salgono) su un'altra.
+          const comoda = riga && riga.x >= 0 && qui !== null && qui > innerHeight * 0.36 && ancoraLibero(w, h, riga.x, qui)
+          if (!comoda && t - cercato > 120) nuova = trovaPosto(w, h, x, v.x)
+          if (t - cercato > 120) {
+            cercato = t
+            nascosti = !nuova
+          }
+        }
         const ny = altezza(nuova) ?? innerHeight - 4
-        if (!uguali(nuova, riga) && Math.abs(ny - y) > 24 && !calmi) salto = { t0: t, y, giu: ny > y }
+        if (nuova && !uguali(nuova, riga) && !calmi) {
+          const arriva = nuova.x < 0 ? v.x : nuova.da
+          // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
+          if (via) {
+            x = arriva
+            y = ny - 90
+          }
+          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
+        }
         riga = nuova
       }
-      const meta = altezza(riga) ?? innerHeight - 4
+      // Senza un posto libero spariscono, e tornano appena ce n'è uno.
+      via = v.fuori || nascosti
+      const meta = via ? y : altezza(riga) ?? innerHeight - 4
+      const metaX = via ? x : riga && riga.x >= 0 ? riga.x : v.x
       const due = el.querySelectorAll<SVGSVGElement>(".pg")
       let nuovo = ""
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
@@ -249,7 +254,7 @@ export default function Guide() {
           const botta = q > 0.75 ? Math.sin(((q - 0.75) / 0.25) * Math.PI) : 0
           pg.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${(storto + botta * (i ? 7 : -9)).toFixed(1)}deg) scale(${1 + botta * 0.22}, ${1 - botta * 0.24})`
         })
-        x += (v.x - x) * Math.min(1, dt / 260)
+        x += (salto.x - x) * Math.min(1, dt / 200)
         nuovo = "salta"
         corsa = 0
         if (k >= 1.02) {
@@ -257,7 +262,7 @@ export default function Guide() {
           due.forEach((pg) => (pg.style.transform = ""))
         }
       } else {
-        const dx = v.x - x, resta = Math.abs(dx)
+        const dx = metaX - x, resta = Math.abs(dx)
         if (resta > 1 && !calmi && due.length > 1) {
           const u = due[0].clientWidth / 70 || 1, verso = Math.sign(dx)
           // Se la strada è lunga allungano il passo; partono e si fermano dolcemente.
@@ -273,18 +278,20 @@ export default function Guide() {
           el.dataset.verso = verso > 0 ? "dx" : "sx"
           nuovo = "cammina"
         } else {
-          x = v.x
+          x = metaX
           corsa = 0
           if (stato === "cammina") due.forEach(fermo)
         }
       }
       const qui = `translate(${x.toFixed(1)}px, ${(y - innerHeight + 4).toFixed(1)}px)`
       if (qui !== posto) el.style.transform = posto = qui
-      el.style.visibility = v.fuori && x < -100 ? "hidden" : ""
+      setBolla(riga?.bolla ?? (metaX > innerWidth / 2 ? "dx" : "sx"))
+      setZitti(!!riga && riga.x >= 0 && !riga.bolla)
+      el.toggleAttribute("data-via", via)
       const laser = raggio.current
       let acceso = false
       if (laser && due.length > 1) {
-        const q = nuovo ? "" : v.laser
+        const q = nuovo || via ? "" : v.laser
         if (q && !puntoDa) puntoDa = t + 250
         acceso = !!q && t >= puntoDa && mira(due, laser, q, calmi ? 1 : (t - puntoDa) / 350, q === LASER_PRENOTA)
         if (!q) puntoDa = 0
@@ -324,7 +331,7 @@ export default function Guide() {
   useEffect(() => {
     if (scena !== "gruppi") return setGag(null)
     const id = setInterval(() => {
-      if (document.hidden || box.current?.dataset.moto || performance.now() - ultimaGag.current < RIPOSO || !bersaglio(LASER_PRENOTA)) return
+      if (document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via") || performance.now() - ultimaGag.current < RIPOSO || !bersaglio(LASER_PRENOTA)) return
       ultimaGag.current = performance.now()
       setGag("punta")
     }, 500)
@@ -337,12 +344,13 @@ export default function Guide() {
   }, [gag])
 
   const sc = SCENE[scena]
-  const due = largo >= 900 ? 120 : 84
+  const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
   const dove = scena === "scheda" && largo < 900 ? 1 : sc.dove
   // Sul telefono l'apertura resta com'è: entrano saltellando quando si comincia a scorrere.
-  const fuori = scena === "apertura" && largo < 900
+  // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
+  const fuori = largo < 900 && (scena === "apertura" || (scena === "scheda" && !cuore))
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
 
@@ -379,8 +387,8 @@ export default function Guide() {
       <circle className="guide-alone" r="8" />
       <circle className="guide-punto" r="3.500" />
     </svg>
-    <div className="guide" ref={box} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && !moto ? gag : undefined}>
-      {(detto || gag) && !cammina && !fuori && <p key={gag ?? scena} className="guide-dice" data-chi={gag ? GAG[gag].chi : undefined} role="status" style={meta > largo / 2 ? { left: "auto", right: 0, borderRadius: "16px 16px 4px 16px" } : undefined}>{(gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : sc.testo)[lang]}</p>}
+    <div className="guide" ref={box} data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && !moto ? gag : undefined}>
+      {(detto || gag) && (!zitti || gag || scena === "mappa") && !cammina && !fuori && <p key={gag ?? scena} className="guide-dice" data-chi={gag ? GAG[gag].chi : undefined} role="status" style={bolla === "dx" ? { left: "auto", right: 0, borderRadius: "16px 16px 4px 16px" } : undefined}>{(gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : sc.testo)[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>

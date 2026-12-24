@@ -1,0 +1,90 @@
+// Dove possono stare in piedi Anna e Andre: su una riga della pagina con spazio libero sopra, mai davanti a testi, pulsanti e foto.
+
+/** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, il punto
+ * da cui ci arrivano camminando (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
+export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: "sx" | "dx" | null }
+
+const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
+const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-entra, .fab, .nv, .trust li"
+/** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
+const RIPIANI = ".policy, .outing, .person, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
+
+/** Quanto è largo il fumetto, più o meno. */
+const FUMETTO = 176
+
+type Rett = { l: number; t: number; r: number; b: number }
+const tocca = (a: Rett, l: number, t: number, r: number, b: number) => a.l < r && a.r > l && a.t < b && a.b > t
+
+/** Tutto quello che non va coperto, riga di testo per riga di testo. */
+function ostacoli(): { r: Rett; el: Element; testo: boolean }[] {
+  const fuori: { r: Rett; el: Element; testo: boolean }[] = []
+  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .hero, .pv-sfondo, .tv-foglie, [inert]")
+  const metti = (b: DOMRect, el: Element, testo: boolean) => {
+    if (b.width > 2 && b.height > 2 && b.bottom > 0 && b.top < innerHeight) fuori.push({ r: { l: b.left, t: b.top, r: b.right, b: b.bottom }, el, testo })
+  }
+  const vicino = (el: Element) => {
+    const b = el.getBoundingClientRect()
+    return b.bottom > 0 && b.top < innerHeight
+  }
+  const giro = document.createRange()
+  for (const el of document.querySelectorAll(TESTI))
+    if (vicino(el) && conta(el)) {
+      giro.selectNodeContents(el)
+      for (const b of giro.getClientRects()) metti(b, el, true)
+    }
+  for (const el of document.querySelectorAll(PIENI)) if (vicino(el) && conta(el)) metti(el.getBoundingClientRect(), el, false)
+  return fuori
+}
+
+/** Il posto libero più comodo; null se in questa schermata non ce n'è. w, h = misure della coppia, x = dove sono, voglio = x preferita. */
+export function trovaPosto(w: number, h: number, x: number, voglio: number): Riga | null {
+  const pieni = ostacoli()
+  const alto = innerHeight * 0.36, basso = innerHeight - 6
+  const righe: { el: Element; lato: "top" | "bottom"; y: number; giu: number; l: number; r: number }[] = []
+  for (const { r, el, testo } of pieni) {
+    if (el.matches(".fab, .nv, .cf-card, .si-punto span") || el.closest(".cf-card, .pv-riquadro")) continue
+    // Sul testo i piedi toccano le lettere, non l'aria sopra la riga
+    const giu = testo ? (r.b - r.t) * 0.16 : 0
+    righe.push({ el, lato: "top", y: r.t + giu, giu: r.t + giu - el.getBoundingClientRect().top, l: r.l, r: r.r })
+  }
+  for (const el of document.querySelectorAll(RIPIANI)) {
+    if (el.closest(".hero")) continue
+    const b = el.getBoundingClientRect()
+    if (!b.width) continue
+    if (!el.matches(".pv-riquadro, .tv")) righe.push({ el, lato: "top", y: b.top, giu: 0, l: b.left, r: b.right })
+    righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
+  }
+  const libero = (px: number, y: number) => !pieni.some((o) => tocca(o.r, px - 3, y - h - 2, px + w + 3, y - 3))
+  const muto = (l: number, y: number) => l < 4 || l + FUMETTO > innerWidth - 4 || pieni.some((o) => tocca(o.r, l, y - h - 44, l + FUMETTO, y - h - 2))
+  let meglio: Riga | null = null, costo = Infinity
+  for (const q of righe) {
+    if (q.y < alto || q.y > basso) continue
+    const da = Math.max(8, q.l - 6), a = Math.min(innerWidth - w - 8, q.r - w * 0.55)
+    for (let px = da; px <= a; px += 14) {
+      const c0 = Math.abs(q.y - innerHeight * 0.78) * 0.5 + Math.abs(px - voglio) * 0.3 + Math.abs(px - x) * 0.12
+      if (c0 >= costo) continue
+      if (!libero(px, q.y)) continue
+      const bolla = !muto(px, q.y) ? "sx" : !muto(px + w - FUMETTO, q.y) ? "dx" : null
+      const c = c0 + (bolla ? 0 : 70)
+      if (c < costo) {
+        costo = c
+        meglio = { el: q.el, lato: q.lato, giu: q.giu, x: px, da: px, bolla }
+      }
+    }
+  }
+  if (!meglio) return null
+  // Se sulla riga c'è posto, atterrano un po' più in là e fanno due passi.
+  const m = meglio, y = m.el.getBoundingClientRect()[m.lato] + m.giu
+  const b = m.el.getBoundingClientRect(), da = Math.max(8, b.left - 6), a = Math.min(innerWidth - w - 8, b.right - w * 0.55)
+  for (const verso of x < m.x ? [-1, 1] : [1, -1]) {
+    let px = m.x
+    while (px + verso * 10 >= da && px + verso * 10 <= a && Math.abs(px - m.x) < innerWidth * 0.45 && libero(px + verso * 10, y)) px += verso * 10
+    if (Math.abs(px - m.x) > 40) return { ...m, da: px }
+  }
+  return m
+}
+
+/** Vero se il posto dove stanno è ancora libero. */
+export function ancoraLibero(w: number, h: number, x: number, y: number) {
+  return !ostacoli().some((o) => tocca(o.r, x + 4, y - h + 6, x + w - 4, y - 8))
+}
