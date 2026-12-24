@@ -68,15 +68,14 @@ const FISSE: Record<string, [string, "top" | "bottom"]> = {
 const LASER_ETNA = '.si-punto[data-id="etna"], .si-entra'
 const LASER_PRENOTA = ".outings .o-side a"
 
-type Gag = "punta" | "sgrida" | "scappa" | "scusa"
+type Gag = "punta" | "sgrida" | "scappa"
 /** dura in ms; 0 = finisce quando Andre è tornato. */
 const GAG: Record<Gag, { dura: number; chi: "andre" | "anna"; testo: T | null }> = {
   punta: { dura: 2600, chi: "andre", testo: { it: "Psst… si prenota qui!", en: "Psst… book here!", de: "Psst… hier buchen!" } },
   sgrida: { dura: 3400, chi: "anna", testo: { it: "Andre! Il laser è per l'Etna, non per vendere!", en: "Andre! The laser is for Etna, not for selling!", de: "Andre! Der Laser ist für den Ätna, nicht zum Verkaufen!" } },
   scappa: { dura: 0, chi: "andre", testo: null },
-  scusa: { dura: 2200, chi: "andre", testo: { it: "Scusa…", en: "Sorry…", de: "'tschuldigung…" } },
 }
-const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scappa", scappa: "scusa", scusa: null }
+const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scappa", scappa: null }
 /** Prima di rifarla passa almeno questo tempo. */
 const RIPOSO = 40000
 /** La fuga di Andre: quanto è veloce, quanto resta nascosto e a che passo torna (px e ms). */
