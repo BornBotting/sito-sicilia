@@ -97,39 +97,47 @@ function Addosso({ cosa }: { cosa: Cosa }) {
 }
 
 export function Andre({ cosa = null }: { cosa?: Cosa }) {
-  const maglia = "#9ccc34", manica = "#4f7893"
+  const giacca = "#5d6141", scuro = "#3f432c", pant = "#4d4c3c"
   return (
     <svg className="pg pg-andre" viewBox="0 0 70 128" aria-hidden="true">
       <ellipse cx="35" cy="124" rx="19" ry="2.8" fill="#000" opacity=".18" />
       <g className="pg-gamba pg-sx" style={{ transformOrigin: "30px 80px" }}>
-        <path d="M29 90v28" stroke={PELLE} strokeWidth="6.6" strokeLinecap="round" />
-        <path d="M23.5 80h11l-1 17h-9z" fill="#232a36" />
-        <path d="M24 119q5-3 9 0v4.5h-12q0-3 3-4.5z" fill="#6b4a33" />
+        <path d="M23.500 80h11.500l-1 38h-10q-1.500-19-.500-38z" fill={pant} />
+        <path d="M23.500 96h7v7h-7z" fill="none" stroke="#35352a" strokeWidth=".9" />
+        <path d="M23.500 115h10v9.500h-13q-.500-4 3-5.500z" fill="#7a5232" />
+        <path d="M21 123.200h12.500" stroke="#3a2618" strokeWidth="1.800" />
       </g>
       <g className="pg-gamba pg-dx" style={{ transformOrigin: "40px 80px" }}>
-        <path d="M41 90v28" stroke={PELLE} strokeWidth="6.6" strokeLinecap="round" />
-        <path d="M35.5 80h11l-1 17h-9z" fill="#232a36" />
-        <path d="M37 119q4-3 9 0 3 1.500 3 4.500h-12z" fill="#6b4a33" />
+        <path d="M35 80h11.500q1 19-.500 38h-10z" fill={pant} />
+        <path d="M36.500 115h10v4q3.500 1.500 3 5.500h-13z" fill="#7a5232" />
+        <path d="M37 123.200h12.500" stroke="#3a2618" strokeWidth="1.800" />
       </g>
       <g className="pg-busto">
-        <path d="M22.5 48q4-4.500 12.500-4.500t12.5 4.500l-1.5 34q-11 3-22 0z" fill={maglia} />
-        <path d="M29 43.5q6 5.500 12 0" fill="none" stroke="#232a36" strokeWidth="2" />
-        <circle cx="42" cy="56" r="3.600" fill="#fff" />
-        <path d="M40.500 57.500l1.500-4 1.500 4" fill="none" stroke="#3b1e2e" strokeWidth=".9" />
-        <path d="M29 82q-2-20-4-33M41 82q2-20 4-33" fill="none" stroke="#000" strokeOpacity=".07" strokeWidth="2" />
+        <path d="M22 48q4-4.500 13-4.500t13 4.500l-1 35q-12 3.500-24 0z" fill={giacca} />
+        <path d="M22 48q4-4.500 13-4.500t13 4.500l-.300 10q-12.700 3-25.400 0z" fill={scuro} opacity=".75" />
+        <path d="M29 43.500l6 9 6-9z" fill="#232a2e" />
+        <path d="M29 43.500l6 9-4 3-5-9zM41 43.500l-6 9 4 3 5-9z" fill={scuro} />
+        <path d="M35 52.500v31" stroke="#2c2f1f" strokeWidth="1.300" />
+        <path d="M25 70l5 2M45 70l-5 2" stroke="#2c2f1f" strokeWidth="1.200" strokeLinecap="round" />
+        <circle cx="27" cy="57" r="3.400" fill="#e8efe2" stroke="#4f8a4a" strokeWidth="1.200" />
+        <path d="M45 47l-6 16" stroke="#1d1f22" strokeWidth="1.800" />
+        <rect x="36.500" y="61" width="5" height="9" rx="1.500" fill="#1d1f22" />
       </g>
-      <Braccio s={-1} manica={manica} corto cosa={cosa} />
-      <Braccio s={1} manica={manica} corto />
+      <Braccio s={-1} manica={giacca} cosa={cosa} />
+      <Braccio s={1} manica={giacca} />
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         <path d="M31.500 36h7v9q-3.500 2.500-7 0z" fill={OMBRA} />
         <ellipse cx="19.800" cy="29" rx="2.600" ry="3.600" fill={PELLE} />
         <ellipse cx="50.200" cy="29" rx="2.600" ry="3.600" fill={PELLE} />
         <path d="M20.500 25q0-15 14.500-15t14.500 15q0 9-4 14.500t-10.500 5.500q-6.500 0-10.500-5.500t-4-14.500z" fill={PELLE} />
         {/* barba corta e baffi */}
-        <path d="M21.500 30q2 5 6 4.500 3-2 7.500-.500 4.500-1.500 7.500.500 4 .500 6-4.500 0 8-4.500 12.500-9 7-18 0-4.500-4.500-4.500-12.500z" fill="#4a2c1d" opacity=".34" />
+        <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".4" />
         <Viso />
-        <path d="M19.500 28q-3.500-18 10-21 7-5 16-1 8 1.500 7.500 9 1 6-3 13-.500-8-3.500-12-8 1.500-13.500-2.500-3 4-10 5-2.500 3.500-3.500 9.500z" fill="#38200f" />
-        <path d="M30 9q8-6 18 0" fill="none" stroke="#6b432a" strokeWidth="2" strokeLinecap="round" />
+        {/* cappellino portato al contrario, con il ciuffo che esce davanti */}
+        <path d="M19.500 26q-.500-5 2-9l3 2q-2.500 4-2.500 9zM50.500 26q.500-5-2-9l-3 2q2.500 4 2.500 9z" fill="#3a2012" />
+        <path d="M19.500 20q-1-15 15.500-15t15.500 15q-4-3-8-3.500 0-7-7.500-7t-7.500 7q-4 .500-8 3.500z" fill="#c9a97c" />
+        <path d="M27.800 17q3-6 7.200-6t7.200 6q-4-2.500-7-.500-3-2.500-7.400.500z" fill="#38200f" />
+        <path d="M27.500 17q7.500-3 15 0" fill="none" stroke="#a8875c" strokeWidth="2" strokeLinecap="round" />
         <Addosso cosa={cosa} />
       </g>
     </svg>
@@ -137,29 +145,41 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 }
 
 export function Anna({ cosa = null }: { cosa?: Cosa }) {
-  const giacca = "#1f6a73", pant = "#d9cdb8"
+  const giacca = "#155a66", pant = "#c9b595"
   return (
     <svg className="pg pg-anna" viewBox="0 0 70 128" aria-hidden="true">
+      <defs>
+        <linearGradient id="pg-capelli" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="66">
+          <stop offset=".25" stopColor="#3f1d12" />
+          <stop offset=".6" stopColor="#8a3a1a" />
+          <stop offset="1" stopColor="#cf7230" />
+        </linearGradient>
+      </defs>
       <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
-        {/* capelli dietro */}
-        <path d="M35 9q-19 0-18.500 22 .500 7-3 12 4 3 2 8-.500 7 7 9 6 1 6-3h13q0 4 6 3 7.500-2 7-9-2-5 2-8-3.500-5-3-12Q54 9 35 9z" fill="#4a2114" />
+        {/* capelli dietro, lunghi e ricci */}
+        <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill="url(#pg-capelli)" />
+        <path d="M18 34q4 4 0 9t2 10M52 34q-4 4 0 9t-2 10M23 46q-3 4 1 8M47 46q3 4-1 8" fill="none" stroke="#b05a2c" strokeWidth="1.300" strokeLinecap="round" />
       </g>
       <g className="pg-gamba pg-sx" style={{ transformOrigin: "30px 80px" }}>
-        <path d="M24.500 80h10.500l-1 39h-11q-.500-20 1.500-39z" fill={pant} />
-        <path d="M24 119q5-3 9.500 0v4.500h-12.500q0-3 3-4.500z" fill="#5d5148" />
+        <path d="M24.500 80h10.500l-1 38h-10.500q-1-19 1-38z" fill={pant} />
+        <path d="M24 95h7v7h-7z" fill="none" stroke="#a08d6e" strokeWidth=".9" />
+        <path d="M23.500 115h10v9.500h-13q-.500-4 3-5.500z" fill="#6e5440" />
+        <path d="M21 123.200h12.500" stroke="#35281e" strokeWidth="1.800" />
       </g>
       <g className="pg-gamba pg-dx" style={{ transformOrigin: "40px 80px" }}>
-        <path d="M35 80h10.500q2 19 1.500 39h-11z" fill={pant} />
-        <path d="M36.500 119q4.500-3 9.500 0 3 1.500 3 4.500h-12.500z" fill="#5d5148" />
-        <path d="M38 95h7v7h-7z" fill="none" stroke="#b7aa93" strokeWidth=".9" />
+        <path d="M35 80h10.500q2 19 1 38h-10.500z" fill={pant} />
+        <path d="M39 95h7v7h-7z" fill="none" stroke="#a08d6e" strokeWidth=".9" />
+        <path d="M36.500 115h10v4q3.500 1.500 3 5.500h-13z" fill="#6e5440" />
+        <path d="M37 123.200h12.500" stroke="#35281e" strokeWidth="1.800" />
       </g>
       <g className="pg-busto">
-        <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 33q-12.500 4-25 0z" fill={giacca} />
-        <path d="M35 46v36" stroke="#143f46" strokeWidth="1.400" />
-        <path d="M29 43.500l6 8 6-8" fill="#9ccc34" />
-        <path d="M23 72q12 3 24 0" fill="none" stroke="#143f46" strokeWidth="2.600" />
-        <rect x="25" y="55" width="6" height="8" rx="1" fill="#e9c46a" />
+        <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />
+        <path d="M29.500 43.500l5.500 8 5.500-8z" fill="#f0bd99" />
+        <path d="M29.500 43.500l5.500 8-4 2.500-5-8zM40.500 43.500l-5.500 8 4 2.500 5-8z" fill="#0f464f" />
+        <path d="M35 51.500v31" stroke="#0c3a42" strokeWidth="1.300" />
+        <path d="M26 70l5-2M44 70l-5-2" stroke="#0c3a42" strokeWidth="1.200" strokeLinecap="round" />
+        <path d="M38.500 58q3.500 1 5-2.500l1.500 1.200 2.500-.200-3 2q-1 3-4 3.500l1-2.500z" fill="#eef4ee" />
       </g>
       <Braccio s={-1} manica={giacca} cosa={cosa} />
       <Braccio s={1} manica={giacca} />
@@ -167,12 +187,12 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
         <path d="M31.800 36h6.400v9q-3.200 2.500-6.400 0z" fill={OMBRA} />
         <path d="M21 26q0-15 14-15t14 15q0 8.500-4 13.500t-10 5.500q-6 0-10-5.500t-4-13.500z" fill="#f0bd99" />
         <Viso donna />
-        {/* ciocche davanti, con la riga in mezzo */}
-        <path d="M35 9.500q-17 .500-17 19-1 8-3.500 12 4.500 1 3 8 5-1 5.500-6-3-4-1.500-12 8-3 14.500-15z" fill="#5c2a17" />
-        <path d="M35 9.500q17 .500 17 19 1 8 3.500 12-4.500 1-3 8-5-1-5.500-6 3-4 1.500-12-8-3-14.500-15z" fill="#5c2a17" />
-        <path d="M18 40q3 3 1 8M52 40q-3 3-1 8M27 14q-5 4-7 11" fill="none" stroke="#a4532c" strokeWidth="1.400" strokeLinecap="round" />
-        <circle cx="20.800" cy="35" r="1.300" fill="#e9c46a" />
-        <circle cx="49.200" cy="35" r="1.300" fill="#e9c46a" />
+        {/* ciocche ricce davanti, con la riga di lato */}
+        <path d="M35 9q-17 1-17.500 17q-3 3-.500 6.500q-3 3.500.500 6.500q-2 4 2.500 6q4-1 2.500-5q3.500-2.500.5-6q3-3 1-6.500q9-6 12.500-18.500z" fill="url(#pg-capelli)" />
+        <path d="M35 9q17 1 17.500 17q3 3 .500 6.500q3 3.500-.500 6.500q2 4-2.500 6q-4-1-2.500-5q-3.500-2.500-.5-6q-3-3-1-6.500q-9-6-12.500-18.500z" fill="url(#pg-capelli)" />
+        <path d="M25 15q-6 5-6 12t-1 9M45 15q6 5 6 12t1 9" fill="none" stroke="#c2682f" strokeWidth="1.300" strokeLinecap="round" />
+        <circle cx="21.800" cy="35" r="1.300" fill="#e9c46a" />
+        <circle cx="48.200" cy="35" r="1.300" fill="#e9c46a" />
         <Addosso cosa={cosa} />
       </g>
     </svg>
