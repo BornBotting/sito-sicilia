@@ -162,7 +162,7 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
 
   return (
     <div className="tv" ref={campo} data-aperto={aperto ? "" : undefined}>
-      <img className="tv-foglie" src={foglie} alt="" />
+      <img className="tv-foglie" src={foglie} alt="" loading="lazy" decoding="async" />
       <div className="tv-formiche" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <span key={i} style={{ "--i": i } as CSSProperties}><Formica /></span>
@@ -212,7 +212,7 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
         {t ? (
           <>
             <button type="button" className="tv-foto" ref={foto} onClick={() => onOpen(t.id, foto.current!, extra)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
-              <Foto src={t.img} sizes="80px" alt="" style={{ objectPosition: t.focus }} />
+              <Foto src={t.img} sizes="80px" alt="" loading="lazy" style={{ objectPosition: t.focus }} />
             </button>
             <p>
               <b>{tr(t.name, l)}</b>

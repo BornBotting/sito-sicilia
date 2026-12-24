@@ -6,6 +6,12 @@
     <meta name="theme-color" content="#3b1e2e" />
     <link rel="icon" type="image/png" sizes="64x64" href="./logo/icona-64.png" />
     <link rel="apple-touch-icon" href="./logo/icona-180.png" />
+    <!-- La prima foto parte subito, senza aspettare il programma. Stesse misure di HeroSlides.tsx. -->
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="./foto/web/etna-coppia-480.avif 480w, ./foto/web/etna-coppia-960.avif 960w, ./foto/web/etna-coppia-1600.avif 1600w" imagesizes="(max-width: 899px) 190vw, 100vw" />
+    <style>
+      /* Quello che si vede nei primi istanti, con una rete lenta. */
+      .attesa { margin: 0; min-height: 100vh; background: #3b1e2e; display: grid; place-items: center; font: 600 30px Georgia, serif; color: #fbf3ea; }
+    </style>
     <title>Anna e Andre · Guide naturalistiche in Sicilia</title>
     <meta name="description" content="Tour privati per coppie sull'Etna, nei boschi e in acqua, con due guide naturalistiche siciliane. Escursioni di gruppo ogni mese." />
     <meta property="og:title" content="Anna e Andre · Guide naturalistiche in Sicilia" />
@@ -13,7 +19,7 @@
     <meta property="og:image" content="%SITE%foto/etna-coppia.jpg" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p class="attesa">Anna e Andre</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

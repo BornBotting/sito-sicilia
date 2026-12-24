@@ -1,17 +1,19 @@
 // L'Etna illustrata: la forma è quella vera, dal rilievo; colori, boschi e luci sono disegnati qui.
-// etna-quote.webp: 46 × 46 km, quote a passi di 2 m in rosso e verde (Terrain Tiles).
+// etna-quote.webp: 46 × 46 km, quote in unità di 2 m, a passi di 8, in rosso e verde (Terrain Tiles).
 // Vicino alla cima le proporzioni sono reali (altezze × 2); più lontano le distanze si accorciano, così il mare
 // e Aci Trezza stanno nella stessa scena del vulcano.
 // Usata da Giorno.tsx, che la scarica solo quando la sezione sta per comparire.
 import * as THREE from "three"
 import mappa from "./etna-quote.webp?inline"
+import { DEBOLE } from "../../leggero"
 import { caso, gabbiano, passo, rumore, RUMORE } from "./stile"
+import { respiro } from "./usaScena"
 
 /* ---------- terreno ---------- */
 const LATO = 20
 /** Punti per lato della griglia delle quote e della maglia. */
 const K = 480
-const N = 340
+const N = DEBOLE ? 200 : 340
 
 /** Creste: 1 sul filo, 0 in fondo ai canaloni. */
 const cresta = (v: number) => 1 - Math.abs(v * 2 - 1)
@@ -123,8 +125,12 @@ type Luce = { t: number; alto: THREE.Color; basso: THREE.Color; sole: THREE.Colo
 const L = (t: number, alto: string, basso: string, sole: string, amb: string, foschia: number): Luce => ({ t, alto: C(alto), basso: C(basso), sole: C(sole), amb: C(amb), foschia })
 /** t = 0 all'alba, 1 al tramonto. Sotto 0 e sopra 1 è notte. */
 const LUCI: Luce[] = [
-  L(-0.02, "#5b4a78", "#f59a78", "#e8764a", "#7a6288", 0.5),
-  L(0.04, "#7f8fc0", "#ffc79a", "#ffab62", "#8a7fa6", 0.42),
+  L(-0.2, "#070b1f", "#1b2145", "#000000", "#2b3160", 0.2),
+  L(-0.12, "#141a40", "#4a3560", "#000000", "#3a3c6c", 0.3),
+  L(-0.055, "#38346a", "#c0607a", "#5a2a30", "#5a4e80", 0.45),
+  L(-0.02, "#51427a", "#ee7f66", "#e8663c", "#6f5a86", 0.5),
+  L(0.014, "#6a6aa8", "#ff9a62", "#ff8f45", "#7d6b95", 0.42),
+  L(0.05, "#7f8fc0", "#ffc48e", "#ffab62", "#8a7fa6", 0.38),
   L(0.22, "#3f9bc6", "#f6e0ba", "#f7d79a", "#7f93b4", 0.2),
   L(0.5, "#2f8fc0", "#cfe6e4", "#f5deb0", "#8199b8", 0.1),
   L(0.72, "#2f90c6", "#d3e6e2", "#fbd890", "#7c8eb0", 0.14),
@@ -239,25 +245,18 @@ export class Scena {
   static async crea(canvas: HTMLCanvasElement) {
     const s = new Scena(canvas)
     await leggiRilievo()
-    s.creaQuote()
-    s.creaCielo()
-    s.creaMonti()
-    s.creaTerra()
-    s.creaMare()
-    s.creaAlberi()
-    s.creaMacchia()
-    s.creaFaraglioni()
-    s.creaSup()
-    s.creaSentiero()
-    s.creaFumo()
-    s.creaEruzione()
-    s.creaGabbiani()
-    s.creaDelfini()
+    await s.creaQuote()
+    // Un pezzo alla volta, lasciando respirare la pagina.
+    for (const pezzo of ["creaCielo", "creaMonti", "creaTerra", "creaMare", "creaAlberi", "creaMacchia", "creaFaraglioni", "creaSup", "creaSentiero", "creaFumo", "creaEruzione", "creaGabbiani", "creaDelfini"] as const) {
+      s[pezzo]()
+      await respiro()
+    }
+    await s.r.compileAsync(s.s, s.cam)
     return s
   }
 
   private constructor(canvas: HTMLCanvasElement) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: !DEBOLE, powerPreference: DEBOLE ? "default" : "high-performance" })
     this.r.outputColorSpace = THREE.SRGBColorSpace
   }
 
@@ -266,15 +265,17 @@ export class Scena {
   }
 
   /** Quote, boschi e vecchie colate in una texture: servono al suolo, alle ombre e a chi ci si appoggia sopra. */
-  private creaQuote() {
+  private async creaQuote() {
     const d = this.dati, mezzi = new Uint16Array(K * K * 4)
-    for (let j = 0; j < K; j++)
+    for (let j = 0; j < K; j++) {
+      if (j % 24 === 0) await respiro()
       for (let i = 0; i < K; i++) {
         const x = ((i + 0.5) / K - 0.5) * LATO, z = ((j + 0.5) / K - 0.5) * LATO, o = (j * K + i) * 4
         const h = quota(x, z), lava = colataVecchia(x, z, h)
         d.set([h, bosco(x, z, h, lava), lava, bocca(x, z)], o)
         for (let k = 0; k < 4; k++) mezzi[o + k] = THREE.DataUtils.toHalfFloat(d[o + k])
       }
+    }
     const t = new THREE.DataTexture(mezzi, K, K, THREE.RGBAFormat, THREE.HalfFloatType)
     t.minFilter = t.magFilter = THREE.LinearFilter
     t.needsUpdate = true
@@ -324,7 +325,7 @@ export class Scena {
         c = mix(c, vec3(1.0, .95, .84), smoothstep(.9990, .9992, lu) * uNotte);
         c += vec3(.5, .42, .5) * pow(max(lu, 0.0), 180.0) * .5 * uNotte;
         vec2 q = vec2(atan(d.z, d.x) * 60.0, d.y * 62.0), k = floor(q); float st = caso(k);
-        c += vec3(1.0, .93, .82) * step(.965, st) * smoothstep(.17, .05, length(fract(q) - .5)) * uNotte * smoothstep(.05, .3, d.y) * (.5 + .5 * sin(uT + st * 900.0));
+        c += vec3(1.0, .93, .82) * step(.94, st) * smoothstep(.17, .05, length(fract(q) - .5)) * uNotte * smoothstep(.05, .3, d.y) * (.5 + .5 * sin(uT + st * 900.0));
         ${FINE}
       }`,
       { side: THREE.BackSide, depthWrite: false, depthTest: false },
@@ -528,7 +529,7 @@ export class Scena {
     const pini: { m: THREE.Matrix4; c: THREE.Color }[] = [], querce: typeof pini = []
     const o = new THREE.Object3D()
     const cammino = this.linea()
-    for (let i = 0; pini.length + querce.length < 4200 && i < 40000; i++) {
+    for (let i = 0; pini.length + querce.length < (DEBOLE ? 1800 : 4200) && i < 40000; i++) {
       // Metà sparsi ovunque, metà sul versante che si guarda da vicino
       const x = i % 2 ? (caso(i, 11) - 0.5) * 9 : 0.7 + (caso(i, 11) - 0.5) * 5
       const z = i % 2 ? (caso(i, 12) - 0.5) * 9 : 2.0 + (caso(i, 12) - 0.5) * 3.6
@@ -558,7 +559,7 @@ export class Scena {
     const tinte = ["#6f7f4a", "#7f8c5c", "#55683a", "#8d9a68", "#5f7040", "#d9b13c"].map(C)
     const posti: { m: THREE.Matrix4; c: THREE.Color }[] = []
     const o = new THREE.Object3D()
-    for (let i = 0; posti.length < 2600 && i < 30000; i++) {
+    for (let i = 0; posti.length < (DEBOLE ? 1100 : 2600) && i < 30000; i++) {
       const x = i % 2 ? 1 + caso(i, 31) * 5.4 : (caso(i, 31) - 0.5) * 15, z = i % 2 ? (caso(i, 32) - 0.42) * 8 : (caso(i, 32) - 0.5) * 15
       const h = this.quota(x, z)
       if (h < 0.1 || h > 1.1 || this.leggi(x, z, 1) > 0.3 || this.leggi(x, z, 2) > 0.3) continue
@@ -860,7 +861,7 @@ export class Scena {
   misura(w: number, h: number) {
     this.largo = w
     this.alto = h
-    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, w < 700 ? 2 : 1.5) * this.qualita)
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, DEBOLE ? 1.25 : w < 700 ? 2 : 1.5) * this.qualita)
     this.r.setSize(w, h, false)
     this.u.uSchermo.value.set(w, h)
     this.cam.aspect = w / h
@@ -887,7 +888,7 @@ export class Scena {
     // Prima dell'alba e dopo il tramonto il sole è sotto l'orizzonte
     const altezza = Math.sign(su) * Math.pow(Math.abs(su), 1.25) * 1.05
     u.uSole.value.set(Math.cos(ang), altezza, Math.sin(ang)).normalize()
-    u.uNotte.value = passo(1.02, 1.15, t)
+    u.uNotte.value = Math.max(passo(1.02, 1.15, t), passo(-0.045, -0.13, t))
     u.uT.value = tempo
     for (const m of this.mobili) m(tempo)
     u.uLava.value = passo(2.45, 2.98, cap)

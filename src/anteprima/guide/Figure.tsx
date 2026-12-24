@@ -1,6 +1,6 @@
 // I due personaggi, disegnati a mano in SVG. Ogni parte che si muove è un gruppo a sé: le pose sono in guide.css.
 // viewBox 0 0 70 128, piedi a y = 124.
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
 
@@ -36,6 +36,28 @@ function Cartina() {
 }
 const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
 
+/** Una gamba in due pezzi, con il ginocchio e la caviglia: la camminata è in camminata.ts. s = -1 sinistra, 1 destra. */
+function Gamba({ s, tinta, ombra, tasca, scarpa, suola }: { s: -1 | 1; tinta: string; ombra: string; tasca: string; scarpa: string; suola: string }) {
+  const x = 35 + s * 5.5
+  return (
+    <g className={s < 0 ? "pg-gamba pg-sx" : "pg-gamba pg-dx"} style={{ transformOrigin: `${x}px 80px`, "--tinta": tinta, "--ombra": ombra } as CSSProperties}>
+      <path className="pg-panno" d={`M${x - 5.8} 79h11.600l-.6 21h-10.400z`} />
+      <g className="pg-stinco" style={{ transformOrigin: `${x}px 99px` }}>
+        <path className="pg-panno" d={`M${x - 5.2} 99a5.200 5 0 0 1 10.400 0l-.5 19.500h-9.400z`} />
+        <path d={`M${x - 3.5} 101h7v6h-7z`} fill="none" stroke={tasca} strokeWidth=".9" />
+        <g className="pg-piede" style={{ transformOrigin: `${x}px 117px` }}>
+          <g className="pg-scarpa" style={{ transformOrigin: `${x}px 117px` }}>
+            <g transform={`translate(${x} 0) scale(${-s} 1)`}>
+              <path d="M-5.500 115h10.500v9.500h-13.500q-.500-4 3-5.500z" fill={scarpa} />
+              <path d="M-8 123.200h12.800" stroke={suola} strokeWidth="1.800" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  )
+}
+
 /** Un braccio: manica, avambraccio e mano. s = -1 sinistra, 1 destra. */
 function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?: boolean; cosa?: Cosa }) {
   const x = 35 + s * 13
@@ -43,6 +65,7 @@ function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?
     <g className={s < 0 ? "pg-br pg-sx" : "pg-br pg-dx"} style={{ transformOrigin: `${x}px 50px` }}>
       <path d={`M${x} 50 q${s * 5} 10 ${s * 4} 28`} fill="none" stroke={corto ? PELLE : manica} strokeWidth="6.4" strokeLinecap="round" />
       {corto && <path d={`M${x} 50 q${s * 2.6} 5 ${s * 3.4} 11`} fill="none" stroke={manica} strokeWidth="8" strokeLinecap="round" />}
+      <path className="pg-dito" d={`M${x + s * 4} 80v7.500`} stroke={PELLE} strokeWidth="2.600" strokeLinecap="round" />
       <circle cx={x + s * 4} cy="79" r="3.6" fill={PELLE} />
       {cosa && inMano[cosa] && <g transform={`translate(${x + s * 4} 79)`}>{inMano[cosa]}</g>}
     </g>
@@ -52,7 +75,9 @@ function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?
 function Viso({ donna }: { donna?: boolean }) {
   return (
     <g>
-      <path d="M31.500 37q3.500 2.800 7 0" fill="none" stroke={donna ? "#b4544a" : "#7a3b30"} strokeWidth={donna ? 1.700 : 1.400} strokeLinecap="round" />
+      <ellipse className="pg-grida" cx="35" cy="38" rx="3.200" ry="2.700" fill="#6b1f24" />
+      <path className="pg-broncio" d="M31.500 39q3.500-3 7 0" fill="none" stroke="#7a3b30" strokeWidth="1.500" strokeLinecap="round" />
+      <path className="pg-sorriso" d="M31.500 37q3.500 2.800 7 0" fill="none" stroke={donna ? "#b4544a" : "#7a3b30"} strokeWidth={donna ? 1.700 : 1.400} strokeLinecap="round" />
       <ellipse cx="24.500" cy="34.500" rx="3" ry="1.800" fill="#e8766a" opacity=".3" />
       <ellipse cx="45.500" cy="34.500" rx="3" ry="1.800" fill="#e8766a" opacity=".3" />
     </g>
@@ -108,17 +133,9 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
         </linearGradient>
       </defs>
       <ellipse cx="35" cy="124" rx="19" ry="2.8" fill="#000" opacity=".18" />
-      <g className="pg-gamba pg-sx" style={{ transformOrigin: "30px 80px" }}>
-        <path d="M23.500 80h11.500l-1 38h-10q-1.500-19-.500-38z" fill={pant} />
-        <path d="M23.500 96h7v7h-7z" fill="none" stroke="#35352a" strokeWidth=".9" />
-        <path d="M23.500 115h10v9.500h-13q-.500-4 3-5.500z" fill="#7a5232" />
-        <path d="M21 123.200h12.500" stroke="#3a2618" strokeWidth="1.800" />
-      </g>
-      <g className="pg-gamba pg-dx" style={{ transformOrigin: "40px 80px" }}>
-        <path d="M35 80h11.500q1 19-.500 38h-10z" fill={pant} />
-        <path d="M36.500 115h10v4q3.500 1.500 3 5.500h-13z" fill="#7a5232" />
-        <path d="M37 123.200h12.500" stroke="#3a2618" strokeWidth="1.800" />
-      </g>
+      <Gamba s={-1} tinta={pant} ombra="#3a392c" tasca="#35352a" scarpa="#7a5232" suola="#3a2618" />
+      <Gamba s={1} tinta={pant} ombra="#3a392c" tasca="#35352a" scarpa="#7a5232" suola="#3a2618" />
+      <g className="pg-su">
       <g className="pg-busto">
         <path d="M22 48q4-4.500 13-4.500t13 4.500l-1 35q-12 3.500-24 0z" fill={giacca} />
         <path d="M22 48q4-4.500 13-4.500t13 4.500l-.300 10q-12.700 3-25.400 0z" fill={scuro} opacity=".75" />
@@ -137,14 +154,16 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
         <path d="M20.500 25q0-15 14.500-15t14.500 15q0 9-4 14.500t-10.500 5.500q-6.500 0-10.500-5.500t-4-14.500z" fill={PELLE} />
         {/* barba corta e baffi */}
         <path d="M21 29.500q2 6 6.500 5 3-2 7.500-.500 4.500-1.500 7.500.500 4.500 1 6.500-5 .500 9-4.500 13.500-9 7-19 0-5-4.500-4.500-13.500z" fill="#3f2415" opacity=".22" />
-        <Viso />
+        <g className="pg-volto"><Viso /></g>
         {/* cappellino portato al contrario, con il ciuffo che esce davanti */}
         <path d="M19.500 26q-.500-5 2-9l3 2q-2.500 4-2.500 9zM50.500 26q.500-5-2-9l-3 2q2.500 4 2.500 9z" fill="#3a2012" />
         <path d="M19.500 20q-1-15 15.500-15t15.500 15q-4-3-8-3.500 0-7-7.500-7t-7.500 7q-4 .500-8 3.500z" fill="#c9a97c" />
         <path d="M27.800 17q3-6 7.200-6t7.200 6q-4-2.500-7-.500-3-2.500-7.400.500z" fill="#38200f" />
         <path d="M27.500 17q7.500-3 15 0" fill="none" stroke="#a8875c" strokeWidth="2" strokeLinecap="round" />
-        <Maschera />
+        <g className="pg-volto"><Maschera /></g>
+        <path className="pg-goccia" d="M52 14q-4 6 0 7t0-7z" fill="#7cc4e8" />
         <Addosso cosa={cosa} />
+      </g>
       </g>
     </svg>
   )
@@ -167,23 +186,16 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
         </linearGradient>
       </defs>
       <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
+      <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         {/* capelli dietro, lunghi e ricci */}
         <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill="url(#pg-capelli)" />
         <path d="M18 34q4 4 0 9t2 10M52 34q-4 4 0 9t-2 10M23 46q-3 4 1 8M47 46q3 4-1 8" fill="none" stroke="#b05a2c" strokeWidth="1.300" strokeLinecap="round" />
       </g>
-      <g className="pg-gamba pg-sx" style={{ transformOrigin: "30px 80px" }}>
-        <path d="M24.500 80h10.500l-1 38h-10.500q-1-19 1-38z" fill={pant} />
-        <path d="M24 95h7v7h-7z" fill="none" stroke="#a08d6e" strokeWidth=".9" />
-        <path d="M23.500 115h10v9.500h-13q-.500-4 3-5.500z" fill="#6e5440" />
-        <path d="M21 123.200h12.500" stroke="#35281e" strokeWidth="1.800" />
       </g>
-      <g className="pg-gamba pg-dx" style={{ transformOrigin: "40px 80px" }}>
-        <path d="M35 80h10.500q2 19 1 38h-10.500z" fill={pant} />
-        <path d="M39 95h7v7h-7z" fill="none" stroke="#a08d6e" strokeWidth=".9" />
-        <path d="M36.500 115h10v4q3.500 1.500 3 5.500h-13z" fill="#6e5440" />
-        <path d="M37 123.200h12.500" stroke="#35281e" strokeWidth="1.800" />
-      </g>
+      <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      <g className="pg-su">
       <g className="pg-busto">
         <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />
         <path d="M29.500 43.500l5.500 8 5.500-8z" fill="#f0bd99" />
@@ -197,15 +209,17 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         <path d="M31.800 36h6.400v9q-3.200 2.500-6.400 0z" fill={OMBRA} />
         <path d="M21 26q0-15 14-15t14 15q0 8.500-4 13.500t-10 5.500q-6 0-10-5.500t-4-13.500z" fill="#f0bd99" />
-        <Viso donna />
+        <g className="pg-volto"><Viso donna /></g>
         {/* ciocche ricce davanti, con la riga di lato */}
         <path d="M35 9q-17 1-17.500 17q-3 3-.500 6.500q-3 3.500.500 6.500q-2 4 2.500 6q4-1 2.500-5q3.500-2.500.5-6q3-3 1-6.500q9-6 12.500-18.500z" fill="url(#pg-capelli)" />
         <path d="M35 9q17 1 17.500 17q3 3 .500 6.500q3 3.500-.500 6.500q2 4-2.500 6q-4-1-2.500-5q-3.500-2.500-.5-6q-3-3-1-6.500q-9-6-12.500-18.500z" fill="url(#pg-capelli)" />
         <path d="M25 15q-6 5-6 12t-1 9M45 15q6 5 6 12t1 9" fill="none" stroke="#c2682f" strokeWidth="1.300" strokeLinecap="round" />
         <circle cx="21.800" cy="35" r="1.300" fill="#e9c46a" />
         <circle cx="48.200" cy="35" r="1.300" fill="#e9c46a" />
-        <Occhiali />
+        <g className="pg-volto"><Occhiali /></g>
+        <path className="pg-rabbia" d="M55 8l5-5M57 13l7-1M50 5l1-7" stroke="#f2673a" strokeWidth="2.400" strokeLinecap="round" />
         <Addosso cosa={cosa} />
+      </g>
       </g>
     </svg>
   )

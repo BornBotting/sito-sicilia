@@ -216,3 +216,16 @@
   .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso, .si-punto i::after { animation: none !important; }
   .pv-riquadro, .pv-strato, .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso, .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }
 }
+
+/* Le animazioni di quello che non si vede stanno ferme (src/leggero.ts). */
+[data-fuori], [data-fuori] *, [data-fuori]::before, [data-fuori]::after { animation-play-state: paused !important; }
+/* Le sfocature costano molto a un telefono, a ogni fotogramma di scorrimento. */
+@media (pointer: coarse) {
+  .nv[data-compact] { background: rgba(59, 30, 46, .97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sh-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(42, 21, 32, .72); }
+}
+/* Dispositivi con poca memoria o poco processore */
+[data-debole] .cf-blur { display: none; }
+[data-debole] .tv-foglie { animation: none; }
+[data-debole] .tv-formiche span:nth-child(even) { display: none; }
+[data-debole] .hero-slide[data-on] .hero-img { animation: none; }

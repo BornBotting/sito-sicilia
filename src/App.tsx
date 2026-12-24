@@ -17,6 +17,7 @@ import { COUPLE_TOURS, REVIEWS } from "./data"
 import { LUOGHI, PREZZI_DI_PROVA, SCHEDE } from "./luoghi"
 import { gf, LOCALE, PHRASES, pp, tr, ui } from "./i18n"
 import { useLang } from "./lang"
+import { fermaFuori } from "./leggero"
 import { useReducedMotion } from "./motion"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
@@ -68,6 +69,8 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
+  useEffect(() => fermaFuori(document.querySelectorAll(".hero, .si, .gi, .tv")), [])
+
   // Menu compatto dopo l'apertura, e sezione corrente.
   useEffect(() => {
     const end = heroEnd.current
@@ -105,7 +108,8 @@ export default function App() {
 
   // Parallasse della foto di apertura e testo di Chi siamo che si colora scorrendo.
   useEffect(() => {
-    let raf = 0
+    let raf = 0, primaY = -1, primaLuce = -1
+    const words = Array.from(about.current?.querySelectorAll<HTMLElement>(".word") ?? [])
     const frame = () => {
       raf = 0
       const vh = window.innerHeight
@@ -113,15 +117,16 @@ export default function App() {
       if (img && !reduced) {
         const r = (img.closest(".hero") as HTMLElement).getBoundingClientRect()
         const y = Math.min(Math.max(-r.top, 0), r.height)
-        img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
+        if (y !== primaY) img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
+        primaY = y
       }
       const p = about.current
       if (p) {
-        const words = Array.from(p.querySelectorAll(".word")) as HTMLElement[]
         const r = p.getBoundingClientRect()
         const k = reduced ? 1 : Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.55)))
         const lit = k * words.length
-        words.forEach((w, j) => (w.style.opacity = String(0.2 + 0.8 * Math.min(1, Math.max(0, lit - j)))))
+        if (lit !== primaLuce) words.forEach((w, j) => (w.style.opacity = String(0.2 + 0.8 * Math.min(1, Math.max(0, lit - j)))))
+        primaLuce = lit
       }
     }
     const on = () => {

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { si, tr, type Lang, type T } from "../i18n"
 import { GIA_SUL_SITO, LUOGHI } from "../luoghi"
 import type { Isola, Mira } from "./tre/isola"
-import { regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
+import { RISPARMIO } from "../leggero"
+import { daSaltare, regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
 
 const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI]
 
@@ -36,6 +37,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
 
   useEffect(() => {
     if (!vicina) return
+    if (RISPARMIO) return avvisa.current()
     let vivo = true
     let spegni = () => {}
     const c = tela.current!, box = palco.current!
@@ -70,9 +72,10 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
+        if (daSaltare(adesso, ultimo)) return
         // Dentro l'Etna la mappa è coperta: finito il volo non serve più disegnarla.
         if (ora.current.dentro && !isola.inVolo && (ferma += 1) > 30) return
-        const dt = ultimo ? Math.min(0.05, (adesso - ultimo) / 1000) : 0.016
+        const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
         ultimo = adesso
         if (!tocco) isola.giro *= 0.94
         // Con le animazioni ridotte l'immagine cambia solo quando serve.
@@ -85,6 +88,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       }
       // Nomi: accanto al punto se c'è posto, altrimenti un po' più in là con un filo che li lega al punto.
       let sulBordo: Record<string, boolean> = {}, posti: Record<string, number> = {}
+      let misure: Record<string, { scritto: string; largo: number; m: number }> = {}
       const peso = (id: string) => (id === ora.current.scelto ? 2 : id === "etna" ? 1 : 0)
       const disponi = () => {
         const presi: number[][] = []
@@ -102,7 +106,10 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           const fuori = x < 0 || y < 0 || x > w || y > h
           el.style.visibility = fuori || ora.current.dentro ? "hidden" : ""
           const nome = el.lastElementChild as HTMLElement, filo = el.children[1] as HTMLElement
-          const largo = nome.offsetWidth, m = nome.offsetHeight / 2
+          // Misurare un nome costa: lo si fa solo quando cambia
+          const scritto = nome.textContent + (el.hasAttribute("data-on") ? "*" : "")
+          if (misure[p.id]?.scritto !== scritto) misure[p.id] = { scritto, largo: nome.offsetWidth, m: nome.offsetHeight / 2 }
+          const { largo, m } = misure[p.id]
           const accanto = Math.max(4, Math.min(w - 4 - largo, x - largo / 2)) - x
           // Dove può stare il nome, dal posto migliore al peggiore: x del bordo sinistro e y del centro, dal punto
           const prove = [[13, 0], [-13 - largo, 0]]
@@ -126,7 +133,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           presi.push([x + dx, y + dy - m, x + dx + largo, y + dy + m])
           nome.style.transform = `translate(${dx.toFixed(1)}px, ${(dy - m).toFixed(1)}px)`
           const fx = Math.max(dx + 8, Math.min(dx + largo - 8, 0)), lungo = dy ? Math.hypot(fx, dy) : 0
-          filo.style.width = lungo + "px"
+          filo.style.width = lungo.toFixed(0) + "px"
           filo.style.rotate = Math.atan2(dy, fx) + "rad"
         }
       }
@@ -146,6 +153,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       window.addEventListener("pointercancel", su)
       const ro = new ResizeObserver(() => {
         misura()
+        misure = {}
         fermo = false
         inquadra.current(true)
       })

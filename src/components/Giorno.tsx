@@ -7,7 +7,8 @@ import { gi, si, tr, tv, ui, type Lang } from "../i18n"
 import { sunTime } from "../sun"
 import { euro } from "./Booking"
 import { Foto } from "./Foto"
-import { regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
+import { RISPARMIO } from "../leggero"
+import { daSaltare, regolatore, Sfondo, useVicinanza } from "./tre/usaScena"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di tre/etna.ts. Il picnic ha la sua sezione. */
 const ORE = ["alba-etna", "avventura-acqua", "tramonto-etna", "tailor-made"].map((id) => ({ id, tour: COUPLE_TOURS.find((t) => t.id === id)! }))
@@ -16,11 +17,13 @@ export const TAPPE = ORE.map((o) => o.id)
 /** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. Alla fine il buio, e si ricomincia. */
 const FINE = ORE.length
 const MOMENTO = 5
+/** L'alba dura un po' di più: parte dal buio. */
+const ALBA = 7
 const BUIO = 0.7
 /** Dove ci si ferma scegliendo un momento: poco dopo il suo inizio, con la camera già ferma. */
 const FERMATA = 0.45
-/** Ora solare (0 = alba, 1 = tramonto) lungo la giornata: il sole sorge, corre fino al pomeriggio, tramonta, ed è notte. */
-const SOLE = [[0, -0.04], [0.45, 0.022], [0.78, 0.055], [1.2, 0.6], [1.45, 0.68], [1.8, 0.75], [2.2, 0.925], [2.45, 0.957], [2.82, 1.0], [3.2, 1.17], [4, 1.2]]
+/** Ora solare (0 = alba, 1 = tramonto) lungo la giornata: si apre al buio con le stelle, il sole sorge dal mare, corre fino al pomeriggio, tramonta, ed è notte. */
+const SOLE = [[0, -0.2], [0.14, -0.13], [0.34, -0.012], [0.45, 0.014], [0.82, 0.036], [1.2, 0.6], [1.45, 0.68], [1.8, 0.75], [2.2, 0.925], [2.45, 0.957], [2.82, 1.0], [3.2, 1.17], [4, 1.2]]
 const oraSolare = (p: number) => {
   const i = Math.max(1, SOLE.findIndex(([x]) => x >= p)), [a, b] = [SOLE[i - 1], SOLE[i]]
   return a[1] + ((b[1] - a[1]) * (p - a[0])) / (b[0] - a[0])
@@ -90,9 +93,9 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       let via = 0, p = 0, sosta = 0
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
-        if (!acceso.current || document.hidden) return
+        if (!acceso.current || document.hidden || daSaltare(adesso, ultimo)) return
         const m = meta.current
-        const dt = Math.min(0.05, (adesso - ultimo) / 1000)
+        const dt = Math.min(0.1, (adesso - ultimo) / 1000)
         ultimo = adesso
         const verso = (v: number, a: number, durata: number) => (reduced ? a : v < a ? Math.min(a, v + dt / durata) : Math.max(a, v - dt / durata))
         // Ogni volta che si entra nell'Etna la giornata ricomincia dall'alba.
@@ -107,7 +110,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
         } else if (reduced) p = 1 + FERMATA // Senza animazioni: fermi al pomeriggio, con tutte le tappe in vista.
         else if (!tocco) {
-          if (p < FINE) p = Math.min(FINE, p + dt / MOMENTO)
+          if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
           else if ((sosta += dt) > BUIO) p = sosta = 0
         }
         c.toggleAttribute("data-buio", sosta > 0)
@@ -180,8 +183,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
         scena?.chiudi()
       }
     }
-    import("./tre/etna")
-      .then((m) => m.Scena.crea(c))
+    ;(RISPARMIO ? Promise.resolve(null) : import("./tre/etna").then((m) => m.Scena.crea(c)))
       .catch(() => null) // Niente WebGL o niente rete: restano le foto, una per ora.
       .then((s) => (vivo ? avvia(s) : s?.chiudi()))
     return () => {

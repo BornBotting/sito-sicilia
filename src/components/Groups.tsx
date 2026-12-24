@@ -1,5 +1,5 @@
 // Prossime uscite di gruppo, lette dal calendario dell'app escursioni (vedi src/sheet.ts e src/config.ts).
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { INSTAGRAM, WHATSAPP, WHATSAPP_CHANNEL } from "../config"
 import { bk, LOCALE, tr, ui, type Lang } from "../i18n"
 import { loadOutings, type Outing } from "../sheet"
@@ -8,6 +8,19 @@ import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
 type State = { status: "loading" } | { status: "error" } | { status: "ok"; outings: Outing[]; sample: boolean }
+
+/** La foto di un'uscita, che arriva intera dal calendario: si scarica solo quando sta per vedersi. */
+function FotoVicina({ src }: { src: string }) {
+  const img = useRef<HTMLImageElement>(null)
+  const [vicina, setVicina] = useState(!("IntersectionObserver" in window))
+  useEffect(() => {
+    if (vicina) return
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setVicina(true), { rootMargin: "500px 0px" })
+    io.observe(img.current!)
+    return () => io.disconnect()
+  }, [vicina])
+  return <img ref={img} src={vicina ? src : undefined} alt="" decoding="async" />
+}
 
 export function Groups({ lang: l }: { lang: Lang }) {
   const [s, setS] = useState<State>({ status: "loading" })
@@ -52,7 +65,7 @@ export function Groups({ lang: l }: { lang: Lang }) {
                 const full = o.spots !== null && o.spots <= 0
                 return (
                   <li key={i} className="outing" data-id={o.name}>
-                    {o.photo && <img src={o.photo} alt="" loading="lazy" />}
+                    {o.photo && <FotoVicina src={o.photo} />}
                     <div className="o-date">
                       <b>{o.date.getDate()}</b>
                       <span>{o.date.toLocaleDateString(LOCALE[l], { month: "short" })}</span>

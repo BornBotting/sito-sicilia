@@ -1,5 +1,6 @@
 .guide { position: fixed; left: 0; bottom: 4px; z-index: 38; pointer-events: none; }
 .pg { transform-origin: 50% 96%; }
+.pg-su { transform-origin: 35px 82px; }
 .guide-raggio { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 39; pointer-events: none; overflow: visible; }
 .guide-raggio line { stroke-linecap: round; }
 .guide-raggio .guide-alone { stroke: rgba(255, 45, 45, .35); stroke-width: 6px; fill: rgba(255, 45, 45, .3); }
@@ -10,37 +11,55 @@
 .pg { width: 46px; height: 84px; overflow: visible; filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)) drop-shadow(0 4px 6px rgba(42, 21, 32, .3)); }
 .pg + .pg { margin-left: -8px; }
 @media (min-width: 900px) { .pg { width: 64px; height: 117px; } }
-.pg-br, .pg-gamba, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
-.pg-busto, .pg-testa { animation: pg-respiro 3.400s ease-in-out infinite; }
-@keyframes pg-respiro { 50% { translate: 0 1px; } }
-/* cammino */
-[data-cammina] .pg-gamba.pg-sx, [data-cammina] .pg-br.pg-dx { animation: pg-passo .5s ease-in-out infinite alternate; }
-[data-cammina] .pg-gamba.pg-dx, [data-cammina] .pg-br.pg-sx { animation: pg-passo .5s ease-in-out infinite alternate-reverse; }
-[data-cammina] .pg { animation: pg-papera .5s ease-in-out infinite alternate; }
-[data-cammina] .pg + .pg { animation-direction: alternate-reverse; }
-[data-moto] .pg-br, [data-moto] .pg-gamba { transition-duration: .2s; }
+.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-scarpa, .pg-su, .pg-volto, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+/* Il respiro muove la figura intera: la scheda grafica la sposta senza ridisegnarla. */
+.guide:not([data-moto="cammina"], [data-moto="salta"]) .pg { animation: pg-respiro 3.400s ease-in-out infinite; }
+@keyframes pg-respiro { 50% { scale: 1.012 .985; } }
+.pg-panno { fill: var(--tinta); }
+/* cammino: i passi li dà camminata.ts */
+[data-moto="cammina"] :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-volto) { transition: none; }
+[data-moto="cammina"] .pg-gamba.pg-sx .pg-panno { fill: var(--ombra); }
+[data-moto="cammina"][data-verso="dx"] .pg-sx .pg-scarpa, [data-moto="cammina"][data-verso="sx"] .pg-dx .pg-scarpa { scale: -1 1; }
 [data-moto="salta"] .pg { animation: none; }
+[data-moto="salta"] .pg-br, [data-moto="salta"] .pg-gamba { transition-duration: .2s; }
 [data-moto="salta"] .pg-gamba.pg-sx { rotate: 24deg; }
 [data-moto="salta"] .pg-gamba.pg-dx { rotate: -24deg; }
-@keyframes pg-passo { from { rotate: -17deg; } to { rotate: 17deg; } }
-@keyframes pg-papera { from { rotate: -10deg; } to { rotate: 10deg; translate: 0 -3px; } }
+/* la gag: Andre punta "Prenota", Anna lo sgrida, lui chiede scusa */
+.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia { opacity: 0; }
+[data-gag="punta"] .pg-andre .pg-volto { transform: translate(3px, 0); }
+[data-gag="punta"] .pg-anna .pg-volto { transform: translate(-1px, -1px); }
+:is([data-gag="sgrida"], [data-gag="scusa"]) .pg-anna .pg-volto { transform: translate(-3.500px, 1px); }
+[data-gag="sgrida"] .pg-anna .pg-su { transform: rotate(-7deg); }
+[data-gag="sgrida"] .pg-anna .pg-br.pg-sx { transform: rotate(128deg); animation: pg-sgrida .26s ease-in-out infinite alternate; }
+[data-gag="sgrida"] .pg-anna .pg-br.pg-dx { transform: rotate(-38deg); }
+[data-gag="sgrida"] .pg-anna :is(.pg-dito, .pg-grida, .pg-rabbia) { opacity: 1; }
+[data-gag="sgrida"] .pg-anna .pg-grida { animation: pg-parla .2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+[data-gag="sgrida"] .pg-anna .pg-sorriso, :is([data-gag="sgrida"], [data-gag="scusa"]) .pg-andre .pg-sorriso { opacity: 0; }
+:is([data-gag="sgrida"], [data-gag="scusa"]) .pg-andre .pg-broncio { opacity: 1; }
+[data-gag="sgrida"] .pg-andre .pg-su { transform: rotate(-9deg) translate(-2px, 1px); }
+[data-gag="sgrida"] .pg-andre .pg-goccia { opacity: 1; }
+[data-gag="scusa"] .pg-andre .pg-testa { transform: rotate(-6deg) translate(0, 4px); }
+[data-gag="scusa"] .pg-andre .pg-volto { transform: translate(-1px, 3px); }
+@keyframes pg-sgrida { from { rotate: -10deg; } to { rotate: 12deg; } }
+@keyframes pg-parla { from { scale: 1 .4; } to { scale: 1 1; } }
 /* pose: saluta (braccio alzato), indica, braccio (tiene qualcosa davanti) */
-[data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out infinite alternate; }
+[data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out 9 alternate both; }
 [data-posa="saluta"] .pg-andre .pg-br.pg-dx { transform: rotate(-140deg); }
 [data-posa="saluta"] .pg-anna .pg-br.pg-sx { transform: rotate(140deg); }
 @keyframes pg-ciao { from { rotate: -12deg; } to { rotate: 14deg; } }
-[data-posa="indica"] .pg-testa { transform: rotate(5deg); }
 [data-posa="guarda"] .pg-testa { transform: rotate(9deg) translateY(-1px); }
 [data-posa="festa"] .pg-br.pg-dx { transform: rotate(-145deg); }
 [data-posa="festa"] .pg-br.pg-sx { transform: rotate(145deg); }
-[data-posa="festa"] .pg { animation: pg-salto .55s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
-[data-posa="festa"] .pg + .pg { animation-delay: .2s; }
+.guide[data-posa="festa"]:not([data-moto="salta"]) .pg { animation: pg-salto .55s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
+.guide[data-posa="festa"] .pg + .pg { animation-delay: .2s; }
 @keyframes pg-salto { to { translate: 0 -14px; } }
 .pg-luce { animation: pg-luce 2s ease-in-out infinite alternate; }
 @keyframes pg-luce { to { opacity: .15; } }
 /* fumetto e chiusura */
 .guide-dice { position: absolute; left: 8px; bottom: 100%; margin-bottom: 4px; width: max-content; max-width: min(230px, 70vw); padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #fbf3ea; color: #3b1e2e; font-size: 13.500px; line-height: 1.3; box-shadow: 0 8px 22px -10px rgba(42, 21, 32, .6); animation: pg-dice .4s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes pg-dice { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+.guide-dice[data-chi="anna"] { left: 54px; }
+[data-debole] .pg { filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)); }
 .guide-cuori { position: absolute; left: 0; right: 0; bottom: 55%; pointer-events: none; }
 .guide-cuori i { position: absolute; left: 45%; font-style: normal; font-size: 18px; color: #f2673a; text-shadow: 0 0 3px #fbf3ea; opacity: 0; animation: pg-cuore 1.8s ease-out infinite; }
 .guide-cuori i:nth-child(2) { left: 15%; font-size: 14px; animation-delay: .5s; }
@@ -52,6 +71,7 @@
 @media (prefers-reduced-motion: reduce) { .guide, .guide * { animation: none !important; transition: none !important; } }
 .pg-testa { scale: 1.08; }
 /* un riflesso che ogni tanto attraversa le lenti */
-.pg-riflesso { animation: pg-riflesso 5.200s ease-in-out infinite; opacity: 0; }
+.pg-riflesso { animation: pg-riflesso 5.200s ease-in-out 2; opacity: 0; }
 .pg-anna .pg-riflesso { animation-delay: 2.100s; }
 @keyframes pg-riflesso { 0%, 70% { transform: translateX(0); opacity: 0; } 76% { opacity: .9; } 90%, 100% { transform: translateX(22px); opacity: 0; } }
+[data-debole] .guide .pg { animation: none !important; }

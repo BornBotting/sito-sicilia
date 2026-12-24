@@ -1,5 +1,6 @@
 // Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
 import { forwardRef, useEffect, useState } from "react"
+import { RISPARMIO } from "../leggero"
 import { Foto } from "./Foto"
 
 /** tall = foto verticale: su computer si mostra intera, con la stessa foto sfocata ai lati. */
@@ -16,12 +17,13 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
   // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
   const [ready, setReady] = useState(0)
   useEffect(() => {
+    if (RISPARMIO) return
     const id = window.setTimeout(() => setReady((r) => Math.max(r, i + 1)), 1500)
     return () => window.clearTimeout(id)
   }, [i])
 
   useEffect(() => {
-    if (paused || slides.length < 2) return
+    if (paused || RISPARMIO || slides.length < 2) return
     const id = window.setInterval(() => {
       if (!document.hidden) setI((n) => (n + 1) % slides.length)
     }, reduced ? EVERY * 1.6 : EVERY)

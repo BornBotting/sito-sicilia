@@ -7,8 +7,10 @@ import type { CoupleTour } from "../data"
 import { LUOGHI, PREZZI_DI_PROVA, puntoDi, SCHEDE, schedaDi } from "../luoghi"
 import { euro } from "./Booking"
 import { Coverflow } from "./Coverflow"
+import { DEBOLE } from "../leggero"
 import { Giorno, TAPPE } from "./Giorno"
 import { Mappa } from "./Mappa"
+import { useVicinanza } from "./tre/usaScena"
 
 type Props = {
   lang: Lang
@@ -25,6 +27,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
+  const { visibile } = useVicinanza(riquadro)
   const [mostra, setMostra] = useState<{ id: string } | null>(null)
   const [tappa, setTappa] = useState<{ id: string } | null>(null)
 
@@ -80,7 +83,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
             reduced={reduced}
             paused={paused}
             attiva={dentro}
-            carica={mappaPronta || dentro}
+            carica={dentro || (mappaPronta && visibile && !DEBOLE)}
             richiesta={tappa}
             onScelta={(id) => setMostra({ id })}
             onIndietro={esci}

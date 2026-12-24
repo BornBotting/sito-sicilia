@@ -1,8 +1,9 @@
 // La Sicilia illustrata, nello stesso stile di etna.ts: altezze vere (Terrain Tiles, dati SRTM/GMTED2010/ETOPO1), esagerate in verticale.
-// sicilia.png: rosso = radice dell'altezza (0..3400 m), verde = distanza dalla riva (0.5 = riva, sopra = mare).
+// sicilia.webp: rosso = radice dell'altezza (0..3400 m), verde = distanza dalla riva (0.5 = riva, sopra = mare).
 // Usata da Mappa.tsx, che la scarica solo quando la sezione sta per comparire.
 import * as THREE from "three"
-import mappa from "./sicilia.png?inline"
+import mappa from "./sicilia.webp?inline"
+import { DEBOLE } from "../../leggero"
 import { caso, gabbiano, passo, rumore, RUMORE } from "./stile"
 
 const LON = [12.2, 15.8]
@@ -119,11 +120,13 @@ export class Isola {
     img.src = mappa
     await img.decode()
     i.costruisci(img)
+    // Il programma della scheda grafica si prepara senza bloccare la pagina.
+    await i.r.compileAsync(i.s, i.cam)
     return i
   }
 
   private constructor(canvas: HTMLCanvasElement) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: !DEBOLE, powerPreference: DEBOLE ? "default" : "high-performance" })
     this.r.outputColorSpace = THREE.SRGBColorSpace
   }
 
@@ -156,7 +159,7 @@ export class Isola {
     this.u.uMappa.value = t
 
     // Il plastico dell'isola, e sotto un mare che arriva oltre i bordi.
-    const terra = new THREE.PlaneGeometry(LARGO, PROFONDO, 420, 292).rotateX(-Math.PI / 2)
+    const terra = new THREE.PlaneGeometry(LARGO, PROFONDO, DEBOLE ? 210 : 420, DEBOLE ? 146 : 292).rotateX(-Math.PI / 2)
     const mare = new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2).translate(0, -0.012, 0)
     const m = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERTICI, fragmentShader: SUOLO })
     this.s.add(new THREE.Mesh(mare, m), new THREE.Mesh(terra, m))
@@ -202,7 +205,7 @@ export class Isola {
   /** Pini sui monti, querce d'autunno più in basso, macchia e ulivi in pianura. */
   private creaVerde() {
     const pini: Parameters<Isola["semina"]>[2] = [], chiome: typeof pini = []
-    for (let i = 0; i < 9000; i++) {
+    for (let i = 0; i < (DEBOLE ? 4500 : 9000); i++) {
       const x = (caso(i, 1) - 0.5) * LARGO, z = (caso(i, 2) - 0.5) * PROFONDO, h = this.suolo(x, z)
       const re = Math.hypot(x - ETNA.x, z - ETNA.z), a = re < 0.95 ? h * 2250 : (h / ALTO) * 3400, k = 0.7 + caso(i, 3) * 0.6
       if (a < 25) continue
@@ -277,7 +280,7 @@ export class Isola {
   }
 
   misura(w: number, h: number) {
-    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.qualita)
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, DEBOLE ? 1.25 : 2) * this.qualita)
     this.r.setSize(w, h, false)
     this.cam.aspect = w / h
     this.u.uPx.value = (h * this.r.getPixelRatio()) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / 1
