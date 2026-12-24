@@ -1,4 +1,11 @@
-.guide { position: fixed; left: 0; bottom: calc(2px + env(safe-area-inset-bottom)); z-index: 38; pointer-events: none; transition: transform 1.600s cubic-bezier(.45, .05, .35, 1); }
+.guide { position: fixed; left: 0; bottom: 4px; z-index: 38; pointer-events: none; }
+.pg { transform-origin: 50% 96%; }
+.guide-raggio { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 39; pointer-events: none; overflow: visible; }
+.guide-raggio line { stroke-linecap: round; }
+.guide-raggio .guide-alone { stroke: rgba(255, 45, 45, .35); stroke-width: 6px; fill: rgba(255, 45, 45, .3); }
+.guide-raggio circle.guide-alone { stroke: none; animation: pg-luce .5s ease-in-out infinite alternate; }
+.guide-raggio .guide-filo { stroke: #ff2d2d; stroke-width: 1.600px; }
+.guide-raggio .guide-punto { fill: #fff; stroke: #ff2d2d; stroke-width: 2px; }
 .guide-due { display: flex; align-items: flex-end; pointer-events: auto; cursor: pointer; border: 0; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
 .pg { width: 46px; height: 84px; overflow: visible; filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)) drop-shadow(0 4px 6px rgba(42, 21, 32, .3)); }
 .pg + .pg { margin-left: -8px; }
@@ -9,15 +16,19 @@
 /* cammino */
 [data-cammina] .pg-gamba.pg-sx, [data-cammina] .pg-br.pg-dx { animation: pg-passo .5s ease-in-out infinite alternate; }
 [data-cammina] .pg-gamba.pg-dx, [data-cammina] .pg-br.pg-sx { animation: pg-passo .5s ease-in-out infinite alternate-reverse; }
-[data-cammina] .pg { animation: pg-molleggio .25s ease-in-out infinite alternate; }
+[data-cammina] .pg { animation: pg-papera .5s ease-in-out infinite alternate; }
+[data-cammina] .pg + .pg { animation-direction: alternate-reverse; }
+[data-moto] .pg-br, [data-moto] .pg-gamba { transition-duration: .2s; }
+[data-moto="salta"] .pg { animation: none; }
+[data-moto="salta"] .pg-gamba.pg-sx { rotate: 24deg; }
+[data-moto="salta"] .pg-gamba.pg-dx { rotate: -24deg; }
 @keyframes pg-passo { from { rotate: -17deg; } to { rotate: 17deg; } }
-@keyframes pg-molleggio { to { translate: 0 -2px; } }
+@keyframes pg-papera { from { rotate: -10deg; } to { rotate: 10deg; translate: 0 -3px; } }
 /* pose: saluta (braccio alzato), indica, braccio (tiene qualcosa davanti) */
 [data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out infinite alternate; }
 [data-posa="saluta"] .pg-andre .pg-br.pg-dx { transform: rotate(-140deg); }
 [data-posa="saluta"] .pg-anna .pg-br.pg-sx { transform: rotate(140deg); }
 @keyframes pg-ciao { from { rotate: -12deg; } to { rotate: 14deg; } }
-[data-posa="indica"] .pg-andre .pg-br.pg-dx { transform: rotate(-118deg); }
 [data-posa="indica"] .pg-testa { transform: rotate(5deg); }
 [data-posa="guarda"] .pg-testa { transform: rotate(9deg) translateY(-1px); }
 [data-posa="festa"] .pg-br.pg-dx { transform: rotate(-145deg); }
@@ -25,9 +36,6 @@
 [data-posa="festa"] .pg { animation: pg-salto .55s cubic-bezier(.3, 0, .6, 1) infinite alternate; }
 [data-posa="festa"] .pg + .pg { animation-delay: .2s; }
 @keyframes pg-salto { to { translate: 0 -14px; } }
-[data-cosa="mappa"] .pg-andre .pg-br.pg-sx { transform: rotate(-42deg); }
-[data-cosa="binocolo"] .pg-anna .pg-br.pg-sx { transform: rotate(-150deg) scaleY(.8); }
-[data-cosa="binocolo"] .pg-anna .pg-br.pg-dx { transform: rotate(150deg) scaleY(.8); }
 .pg-luce { animation: pg-luce 2s ease-in-out infinite alternate; }
 @keyframes pg-luce { to { opacity: .15; } }
 /* fumetto e chiusura */

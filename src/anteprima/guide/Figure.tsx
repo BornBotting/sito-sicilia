@@ -2,7 +2,7 @@
 // viewBox 0 0 70 128, piedi a y = 124.
 import type { ReactNode } from "react"
 
-export type Cosa = "cesto" | "pagaia" | "binocolo" | "frontale" | "bastone" | "mappa" | null
+export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
 
 const PELLE = "#eab48d", OMBRA = "#d4946d", SCURO = "#2b1712"
 
@@ -26,14 +26,6 @@ function Pagaia() {
     </g>
   )
 }
-function Bastone() {
-  return (
-    <g className="pg-cosa">
-      <path d="M0 -4l5 52" stroke="#5a5f66" strokeWidth="2" strokeLinecap="round" />
-      <path d="M0 -4l1 8" stroke="#3b1e2e" strokeWidth="3.4" strokeLinecap="round" />
-    </g>
-  )
-}
 function Cartina() {
   return (
     <g className="pg-cosa">
@@ -42,7 +34,7 @@ function Cartina() {
     </g>
   )
 }
-const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, bastone: <Bastone />, mappa: <Cartina /> }
+const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
 
 /** Un braccio: manica, avambraccio e mano. s = -1 sinistra, 1 destra. */
 function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?: boolean; cosa?: Cosa }) {
@@ -92,16 +84,6 @@ function Occhiali() {
 }
 
 function Addosso({ cosa }: { cosa: Cosa }) {
-  if (cosa === "binocolo")
-    return (
-      <g>
-        <rect x="23" y="24" width="10" height="9" rx="4" fill="#22252a" />
-        <rect x="37" y="24" width="10" height="9" rx="4" fill="#22252a" />
-        <path d="M32 28h6" stroke="#22252a" strokeWidth="3" />
-        <circle cx="28" cy="28.5" r="2.4" fill="#7fb6c9" />
-        <circle cx="42" cy="28.5" r="2.4" fill="#7fb6c9" />
-      </g>
-    )
   if (cosa === "frontale")
     return (
       <g>
