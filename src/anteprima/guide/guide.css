@@ -45,15 +45,13 @@
 .guide-torna { position: fixed; right: 10px; top: 118px; z-index: 38; border: 0; border-radius: 99px; padding: 9px 14px; background: rgba(42, 21, 32, .85); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
 .segni { bottom: auto !important; top: 118px; }
 @media (prefers-reduced-motion: reduce) { .guide, .guide * { animation: none !important; transition: none !important; } }
-/* versioni più giovani, da scegliere */
-.pg-luccichio { display: none; }
-[data-eta] .pg-luccichio { display: inline; }
-[data-eta] .pg-occhi ellipse { rx: 2.3px; ry: 2.8px; }
-[data-eta] .pg-naso { transform: translate(8.75px, 8.2px) scale(.75); }
-[data-eta] .pg-barba { opacity: .16; }
-[data-eta="b"] .pg-testa { scale: 1.2; }
-[data-eta="b"] .pg-barba { display: none; }
-[data-eta="b"] .pg-occhi ellipse { rx: 2.6px; ry: 3.1px; }
-[data-eta="c"] .pg-testa { scale: 1.08; }
-[data-eta="c"] .pg { filter: drop-shadow(.6px 0 0 #2b1712) drop-shadow(-.6px 0 0 #2b1712) drop-shadow(0 .6px 0 #2b1712) drop-shadow(0 -.6px 0 #2b1712); }
-[data-eta="c"] .pg-busto path, [data-eta="c"] .pg-testa path:not(.pg-bocca):not(.pg-barba):not([fill="none"]), [data-eta="c"] .pg-gamba path[fill]:not([fill="none"]) { stroke: #2b1712; stroke-width: .7px; }
+/* visi da scegliere: a = occhi che ridono, b = puntini, c = senza viso */
+.pg-chiusi { display: none; }
+[data-eta] .pg-barba { opacity: .2; }
+[data-eta] .pg-testa { scale: 1.08; }
+[data-eta="a"] .pg-occhi { display: none; }
+[data-eta="a"] .pg-chiusi { display: inline; }
+[data-eta="a"] .pg-bocca, [data-eta="b"] .pg-bocca { d: path("M31.500 37q3.500 2.800 7 0"); fill: none; stroke: #7a3b30; stroke-width: 1.400px; }
+[data-eta="a"] .pg-naso, [data-eta="b"] .pg-naso { display: none; }
+[data-eta="b"] .pg-occhi ellipse { rx: 1.300px; ry: 1.500px; }
+[data-eta="c"] .pg-viso > *:not(.pg-guancia) { display: none; }

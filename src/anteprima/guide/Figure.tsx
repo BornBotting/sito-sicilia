@@ -59,20 +59,17 @@ function Braccio({ s, manica, corto, cosa }: { s: -1 | 1; manica: string; corto?
 
 function Viso({ donna }: { donna?: boolean }) {
   return (
-    <g>
+    <g className="pg-viso">
       <path d="M24.5 24.5q3-2 6-.4M39.5 24.1q3-1.6 6 .4" fill="none" stroke={SCURO} strokeWidth="1.3" strokeLinecap="round" />
       <g className="pg-occhi">
         <ellipse cx="28" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
         <ellipse cx="42" cy="28.4" rx="1.7" ry="2" fill={SCURO} />
-        <g className="pg-luccichio" fill="#fff">
-          <circle cx="28.9" cy="27.4" r=".9" />
-          <circle cx="42.9" cy="27.4" r=".9" />
-        </g>
       </g>
+      <path className="pg-chiusi" d="M25.500 29q2.500-3 5 0M39.500 29q2.500-3 5 0" fill="none" stroke={SCURO} strokeWidth="1.500" strokeLinecap="round" />
       <path className="pg-naso" d="M35 29.5q-1 4 .8 4.6" fill="none" stroke={OMBRA} strokeWidth="1.1" strokeLinecap="round" />
       <path className="pg-bocca" d={donna ? "M31 37.6q4 3 8 0" : "M30 37q5 4.6 10 0z"} fill={donna ? "none" : "#fff"} stroke={donna ? "#b4544a" : SCURO} strokeWidth={donna ? 1.6 : 0.8} strokeLinecap="round" />
-      <ellipse cx="24.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
-      <ellipse cx="45.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
+      <ellipse className="pg-guancia" cx="24.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
+      <ellipse className="pg-guancia" cx="45.5" cy="33.5" rx="3" ry="1.8" fill="#e8766a" opacity=".3" />
     </g>
   )
 }
