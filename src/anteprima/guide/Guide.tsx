@@ -60,7 +60,7 @@ function scenaOra(): string {
 function appoggio(scena: string): number {
   const bordo = (q: string, lato: "top" | "bottom") => {
     const y = document.querySelector(q)?.getBoundingClientRect()[lato]
-    return y !== undefined && y > 200 && y < innerHeight ? Math.round(innerHeight - y) - 4 : 0
+    return y !== undefined && y > 150 && y < innerHeight ? Math.round(innerHeight - y) - 4 : 0
   }
   if (["alba", "mare", "tramonto", "sera"].includes(scena)) return bordo(".gi-pannello", "top")
   if (scena === "scheda") return bordo(".sh-cap", "top")
