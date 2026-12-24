@@ -68,6 +68,13 @@ function appoggio(scena: string): number {
   return 0
 }
 
+/** Pantalica è il loro posto preferito: se la si sceglie (mappa, carosello, scheda o modulo) fanno festa. */
+function preferito(scena: string): boolean {
+  const q: Record<string, string> = { scheda: ".sh", modulo: ".bk", carosello: ".cf-card[data-center]", mappa: ".si-punto[data-on]" }
+  return !!q[scena] && !!document.querySelector(q[scena] + '[data-id="pantalica"]')
+}
+const POSTO_PREFERITO: T = { it: "Pantalica! È il nostro posto preferito.", en: "Pantalica! It's our favourite place.", de: "Pantalica! Unser Lieblingsort." }
+
 export default function Guide() {
   const [scena, setScena] = useState("apertura")
   const [detto, setDetto] = useState(true)
@@ -77,6 +84,7 @@ export default function Guide() {
   const [largo, setLargo] = useState(innerWidth)
   const [lang, setLang] = useState<Lang>("it")
   const [su, setSu] = useState(0)
+  const [cuore, setCuore] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const x = useRef(12)
 
@@ -85,6 +93,7 @@ export default function Guide() {
       const ora = scenaOra()
       setScena(ora)
       setSu(appoggio(ora))
+      setCuore(preferito(ora))
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
     }, 350)
@@ -115,7 +124,7 @@ export default function Guide() {
     setDetto(true)
     const fine = setTimeout(() => setDetto(false), 3800)
     return () => clearTimeout(fine)
-  }, [scena])
+  }, [scena, cuore])
 
   useEffect(() => {
     if (!salto) return
@@ -130,11 +139,18 @@ export default function Guide() {
   const capolino = largo < 900 && scena === "cestinoAperto"
 
   return (
-    <div className="guide" ref={box} style={{ transform: `translate(${meta}px, ${capolino ? 40 : -su}px)`, zIndex: scena === "scheda" || scena === "inviato" ? 210 : undefined }} data-scena={scena} data-posa={salto ? "festa" : cammina ? "ferma" : sc.posa} data-cammina={cammina ? "" : undefined} data-cosa={sc.andre === "mappa" ? "mappa" : sc.anna === "binocolo" ? "binocolo" : undefined}>
-      {detto && !cammina && !fuori && <p className="guide-dice" role="status" style={meta > largo / 2 ? { left: "auto", right: 0, borderRadius: "16px 16px 4px 16px" } : undefined}>{sc.testo[lang]}</p>}
+    <div className="guide" ref={box} style={{ transform: `translate(${meta}px, ${capolino ? 40 : -su}px)`, zIndex: scena === "scheda" || scena === "inviato" ? 210 : undefined }} data-scena={scena} data-posa={salto || (cuore && !cammina) ? "festa" : cammina ? "ferma" : sc.posa} data-cammina={cammina ? "" : undefined} data-cosa={cuore ? undefined : sc.andre === "mappa" ? "mappa" : sc.anna === "binocolo" ? "binocolo" : undefined}>
+      {detto && !cammina && !fuori && <p className="guide-dice" role="status" style={meta > largo / 2 ? { left: "auto", right: 0, borderRadius: "16px 16px 4px 16px" } : undefined}>{(cuore ? POSTO_PREFERITO : sc.testo)[lang]}</p>}
+      {cuore && !fuori && (
+        <span className="guide-cuori" aria-hidden="true">
+          <i>♥</i>
+          <i>♥</i>
+          <i>♥</i>
+        </span>
+      )}
       <button type="button" className="guide-due" aria-label="Anna e Andre" onClick={() => { setSalto(true); setDetto(true) }}>
-        <Andre cosa={sc.andre} />
-        <Anna cosa={sc.anna} />
+        <Andre cosa={cuore ? null : sc.andre} />
+        <Anna cosa={cuore ? null : sc.anna} />
       </button>
       <button type="button" className="guide-via" aria-label="×" onClick={() => setVia(true)}>×</button>
     </div>
