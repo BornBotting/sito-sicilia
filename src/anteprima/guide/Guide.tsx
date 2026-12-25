@@ -16,8 +16,6 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 
 // dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp).
 const SCENE: Record<string, Scena> = {
-  apertura: s("saluta", 0, "Ciao! Siamo Anna e Andre.", "Hi! We're Anna and Andre.", "Hallo! Wir sind Anna und Andre."),
-  inizio: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   titolo: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   mappa: s("indica", 0, "Toccate l'Etna!", "Tap Etna!", "Tippt auf den Ätna!", null, "mappa"),
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
@@ -34,8 +32,8 @@ const SCENE: Record<string, Scena> = {
   stelle: s("festa", 1, "Cinque stelle!", "Five stars!", "Fünf Sterne!"),
   uscite: s("saluta", 1, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
   come: s("saluta", 0.5, "Basta un messaggio.", "Just one message.", "Eine Nachricht genügt."),
-  // Qui Anna e Andre ci sono già in grande: i piccoli si fanno da parte (vedi fuori)
-  chiSiamo: s("ferma", 0.5, "", "", ""),
+  // Sopra i tour privati Anna e Andre ci sono già in grande: i piccoli non si vedono (vedi fuori)
+  prima: s("ferma", 0.5, "", "", ""),
   contatti: s("saluta", 0.3, "A presto!", "See you soon!", "Bis bald!"),
   modulo: s("guarda", 0, "Due dati e ci siamo.", "A few details and done.", "Ein paar Angaben, fertig."),
   inviato: s("festa", 0.5, "Evviva! Vi rispondiamo presto.", "Yay! We'll reply soon.", "Juhu! Wir melden uns bald."),
@@ -71,9 +69,9 @@ function scenaOra(): string {
   if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
-  if (qui("#chi-siamo")) return qui(".about") ? "stelle" : "chiSiamo"
+  if (qui(".about")) return "stelle"
   if (qui(".foot")) return "contatti"
-  return "apertura"
+  return "prima"
 }
 
 /** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
@@ -181,7 +179,7 @@ function preferito(scena: string): boolean {
 const POSTO_PREFERITO: T = { it: "Pantalica! È il nostro posto preferito.", en: "Pantalica! It's our favourite place.", de: "Pantalica! Unser Lieblingsort." }
 
 export default function Guide() {
-  const [scena, setScena] = useState("apertura")
+  const [scena, setScena] = useState("prima")
   const [detto, setDetto] = useState(true)
   const [moto, setMoto] = useState("")
   const [salto, setSalto] = useState(false)
@@ -192,7 +190,7 @@ export default function Guide() {
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
-  const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "", gag: null as Gag | null, parla: false })
+  const vai = useRef({ scena: "prima", x: 12, fuori: false, laser: "", gag: null as Gag | null, parla: false })
   const tornato = useRef(() => {})
   const avvia = useRef(() => {})
   /** Il loro posto sul telefono. */
@@ -543,7 +541,7 @@ export default function Guide() {
   // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
   const dove = scena === "scheda" && largo < 900 ? 1 : scena === "mare" && largo < 900 ? 0 : sc.dove
   // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
-  const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "chiSiamo"
+  const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "prima"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))

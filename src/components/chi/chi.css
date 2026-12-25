@@ -2,10 +2,9 @@
 .cs { background: var(--vino); color: var(--panna); }
 .hero .hero-oro { color: var(--oro); }
 /* Sul telefono "Siamo Anna e Andre." sta su una riga e i pulsanti restano vicini alla prima schermata. */
-@media (max-width: 899px) { .hero h1 { font-size: clamp(28px, 8.5vw, 60px); } }
+@media (max-width: 899px) { .hero h1 { font-size: clamp(26px, 7.6vw, 60px); } }
 .hero-frase { margin: -8px 0 0; font: 600 21px/1.35 var(--serif); }
-.cs .about { color: var(--ink); padding-block: 36px; }
-.cs .trust { margin-top: 0; }
+.about .trust { margin-top: 0; }
 .cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
 .cs .guida header { display: flex; align-items: center; gap: 14px; }
 .cs .guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }

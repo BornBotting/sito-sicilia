@@ -1,6 +1,6 @@
 // Sito di Anna e Andre, guide naturalistiche in Sicilia.
 // Una sola pagina: apertura, chi siamo (Anna e Andre con le loro scene), tour privati (mappa della Sicilia, giornata sull'Etna, carosello), tour di coppia ed extra
-// sulla tovaglia, uscite di gruppo, come si prenota e contatti. Testi in src/i18n.ts, tour in src/data.ts.
+// sulla tovaglia, uscite di gruppo, come si prenota, recensioni e contatti. Testi in src/i18n.ts, tour in src/data.ts.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice } from "./components/Booking"
 import { ChiSiamo } from "./components/chi/ChiSiamo"
@@ -183,58 +183,6 @@ export default function App() {
 
         <section className="cs" id="chi-siamo" aria-label={t("navAbout")}>
           <ChiSiamo lang={l} />
-          <div className="band about">
-            <div className="wrap">
-              <ul className="trust" data-rv="">
-                <li>
-                  <img className="fes" src={LOGO + "federescursionismo-sicilia.png"} alt="Federescursionismo Sicilia" width={44} height={44} loading="lazy" />
-                  <span>{t("trustFes")}</span>
-                </li>
-                <li>
-                  <Icon name="cloud" />
-                  <span>{t("trustWeather")}</span>
-                </li>
-                <li>
-                  <Icon name="pin" />
-                  <span>{t("trustLocal")}</span>
-                </li>
-              </ul>
-              <a className="rating" href={GOOGLE_REVIEWS} target="_blank" rel="noopener" data-rv="">
-                <span className="rating-num">{GOOGLE_RATING.rating.toLocaleString(LOCALE[l], { minimumFractionDigits: 1 })}</span>
-                <span className="rating-body">
-                  <span className="stars" aria-hidden="true">★★★★★</span>
-                  <span>
-                    <b>{GOOGLE_RATING.fiveStar}%</b> {t("fiveStarShare")}
-                    {GOOGLE_RATING.count !== null && " · " + GOOGLE_RATING.count + " " + t("reviewsCount")}
-                  </span>
-                </span>
-                <span className="rating-g" aria-hidden="true">G</span>
-              </a>
-              {REVIEWS.length > 0 && (
-                <div className="reviews" aria-labelledby="reviews-title">
-                  <h3 id="reviews-title">{tr(ui.reviewsTitle, l)}</h3>
-                  <ul data-rv="">
-                    {REVIEWS.map((r, k) => (
-                      <li key={k}>
-                        <span className="stars" aria-label={r.stars + "/5"}>
-                          {"★★★★★".slice(0, r.stars)}
-                        </span>
-                        <blockquote>{r.text}</blockquote>
-                        <p>
-                          <b>{r.name}</b>
-                          {r.when && " · " + r.when} · Google
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                  <a className="btn btn-outline btn-sm" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
-                    <Icon name="star" />
-                    {tr(ui.reviewsAll, l)}
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
         </section>
 
         <Privati
@@ -295,6 +243,59 @@ export default function App() {
                 <li>{t("policyLate")}</li>
               </ul>
             </div>
+          </div>
+        </section>
+
+        <section className="band about" id="recensioni" aria-label={t("reviewsTitle")}>
+          <div className="wrap">
+            <ul className="trust" data-rv="">
+              <li>
+                <img className="fes" src={LOGO + "federescursionismo-sicilia.png"} alt="Federescursionismo Sicilia" width={44} height={44} loading="lazy" />
+                <span>{t("trustFes")}</span>
+              </li>
+              <li>
+                <Icon name="cloud" />
+                <span>{t("trustWeather")}</span>
+              </li>
+              <li>
+                <Icon name="pin" />
+                <span>{t("trustLocal")}</span>
+              </li>
+            </ul>
+            <a className="rating" href={GOOGLE_REVIEWS} target="_blank" rel="noopener" data-rv="">
+              <span className="rating-num">{GOOGLE_RATING.rating.toLocaleString(LOCALE[l], { minimumFractionDigits: 1 })}</span>
+              <span className="rating-body">
+                <span className="stars" aria-hidden="true">★★★★★</span>
+                <span>
+                  <b>{GOOGLE_RATING.fiveStar}%</b> {t("fiveStarShare")}
+                  {GOOGLE_RATING.count !== null && " · " + GOOGLE_RATING.count + " " + t("reviewsCount")}
+                </span>
+              </span>
+              <span className="rating-g" aria-hidden="true">G</span>
+            </a>
+            {REVIEWS.length > 0 && (
+              <div className="reviews" aria-labelledby="reviews-title">
+                <h3 id="reviews-title">{tr(ui.reviewsTitle, l)}</h3>
+                <ul data-rv="">
+                  {REVIEWS.map((r, k) => (
+                    <li key={k}>
+                      <span className="stars" aria-label={r.stars + "/5"}>
+                        {"★★★★★".slice(0, r.stars)}
+                      </span>
+                      <blockquote>{r.text}</blockquote>
+                      <p>
+                        <b>{r.name}</b>
+                        {r.when && " · " + r.when} · Google
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <a className="btn btn-outline btn-sm" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
+                  <Icon name="star" />
+                  {tr(ui.reviewsAll, l)}
+                </a>
+              </div>
+            )}
           </div>
         </section>
       </main>

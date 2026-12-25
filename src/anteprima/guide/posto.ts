@@ -18,9 +18,9 @@ type Rett = { l: number; t: number; r: number; b: number }
 const tocca = (a: Rett, l: number, t: number, r: number, b: number) => a.l < r && a.r > l && a.t < b && a.b > t
 
 /** Tutto quello che non va coperto, riga di testo per riga di testo. */
-function ostacoli(apertura = false): { r: Rett; el: Element; testo: boolean }[] {
+function ostacoli(tutti = false): { r: Rett; el: Element; testo: boolean }[] {
   const fuori: { r: Rett; el: Element; testo: boolean }[] = []
-  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .pv-sfondo, .tv-foglie, [inert]") && (apertura || !el.closest(".hero"))
+  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .pv-sfondo, .tv-foglie, [inert]") && (tutti || !el.closest(".hero"))
   const metti = (b: DOMRect, el: Element, testo: boolean) => {
     if (b.width > 2 && b.height > 2 && b.bottom > 0 && b.top < innerHeight) fuori.push({ r: { l: b.left, t: b.top, r: b.right, b: b.bottom }, el, testo })
   }
@@ -55,6 +55,12 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
     if (!b.width) continue
     if (!el.matches(".pv-riquadro, .tv")) righe.push({ el, lato: "top", y: b.top, giu: 0, l: b.left, r: b.right })
     righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
+  }
+  // La mappa è alta quasi quanto lo schermo e il suo bordo si vede tardi: possono stare anche sul mare a sinistra della Sicilia
+  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]')
+  if (mappa) {
+    const b = mappa.getBoundingClientRect(), giu = b.height * 0.62
+    righe.push({ el: mappa, lato: "top", y: b.top + giu, giu, l: b.left, r: b.left + b.width * 0.14 })
   }
   const libero = (px: number, y: number) => !pieni.some((o) => tocca(o.r, px - 3, y - h - 2, px + w + 3, y - 3))
   const muto = (l: number, y: number) => l < 4 || l + FUMETTO > innerWidth - 4 || pieni.some((o) => tocca(o.r, l, y - h - 44, l + FUMETTO, y - h - 2))

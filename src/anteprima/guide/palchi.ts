@@ -4,11 +4,7 @@ import type { Riga } from "./posto"
 
 /** Nome (è anche la scena), elemento, bordo su cui poggiano, quanto più in basso, se stanno a destra, da che distanza arrivano camminando. */
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
-  // Nell'apertura stanno di fianco ai pulsanti, dove non c'è niente
-  ["inizio", ".hero .row-links", "bottom", 0, true, 0],
-  // Tra Anna e Andre in grande (Chi siamo) non ci stanno: tornano in fondo, accanto alle stelle
-  ["stelle", ".about", "bottom", -8, true, -170],
-  // Solo un passaggio: senza, sparirebbero sotto la barra finché non si vede il bordo della mappa
+  // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo). Poi passano alla mappa, appena se ne vede il bordo
   ["titolo", ".pv-testa h2", "bottom", 0, true, 0],
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
@@ -18,6 +14,7 @@ const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   ["gruppi", "#gruppi", "bottom", -8, true, -170],
   ["regole", ".policy", "top", 2, true, -170],
   ["come", ".how", "bottom", -8, true, -170],
+  ["stelle", ".about", "bottom", -8, true, -170],
   ["contatti", ".foot .legal", "top", 54, true, -170],
 ]
 
@@ -48,17 +45,8 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
       const pannello = el.querySelector(".gi-pannello"), su = pannello?.getBoundingClientRect().top ?? Infinity
       if (pannello && su < y) [el, l, g, y] = [pannello, "top", 0, su]
     }
-    if (nome === "inizio") {
-      // Se il secondo pulsante resta sotto la prima schermata, si mettono un po' più su: così si vedono da subito
-      const primo = (el.firstElementChild ?? el).getBoundingClientRect().bottom
-      const su = Math.max(primo, Math.min(y, document.documentElement.clientHeight - 14 - scrollY))
-      g += su - y
-      y = su
-    }
     if (nome === "titolo" && mappa < entra && !(fermi && prima === nome)) continue
     const x = destra ? innerWidth - w - 14 : 12
-    // Se in una lingua i pulsanti sono più larghi, lì non ci stanno
-    if (nome === "inizio" && [...el.children].some((b) => b.getBoundingClientRect().right > x - 4)) continue
     const p: Posto = { nome, riga: { el, lato: l, giu: g, x, da: x + da, bolla: null }, y, visto: y > alto && y - h < H }
     if (nome === prima) {
       ora = p
