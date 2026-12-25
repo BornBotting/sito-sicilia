@@ -21,6 +21,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Pagina di prova per utenti scelti, in /prova/: arriva dal suo ramo e il sito vero non cambia.
+      # Se qualcosa va storto qui, il sito vero si pubblica lo stesso.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: claude/project-thread-5j8g6h
+          path: prova
+      - name: Pagina di prova
+        continue-on-error: true
+        working-directory: prova
+        env:
+          VITE_ANTEPRIMA: online
+        run: npm ci && npm run build && mv dist ../dist/prova
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
