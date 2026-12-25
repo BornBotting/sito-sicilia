@@ -1,4 +1,5 @@
 // Tour, prezzi ed extra. Per cambiare un prezzo o un testo basta modificarlo qui.
+// Le cifre sono finte e non si vedono finché PREZZI_DECISI è false (src/config.ts).
 import type { Lang, T } from "./i18n"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"

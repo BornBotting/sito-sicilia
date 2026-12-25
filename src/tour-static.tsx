@@ -1,7 +1,7 @@
 // Usato solo durante il build da scripts/pagine.ts: il contenuto di ogni pagina tour, già scritto nell'HTML.
 import { StrictMode } from "react"
 import { renderToString } from "react-dom/server"
-import { SITE } from "./config"
+import { PREZZI_DECISI, SITE } from "./config"
 import { COUPLE_TOURS } from "./data"
 import { LANGS, tp, tr } from "./i18n"
 import Tour from "./Tour"
@@ -23,7 +23,7 @@ export const pages = COUPLE_TOURS.flatMap((t) =>
       name: tr(t.name, l),
       description: tr(t.text, l),
       provider: { "@type": "LocalBusiness", name: "Anna e Andre", url: SITE },
-      ...(t.price ? { offers: { "@type": "Offer", price: t.price, priceCurrency: "EUR" } } : {}),
+      ...(PREZZI_DECISI && t.price ? { offers: { "@type": "Offer", price: t.price, priceCurrency: "EUR" } } : {}),
     },
     html: renderToString(
       <StrictMode>

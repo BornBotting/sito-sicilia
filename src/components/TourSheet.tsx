@@ -2,7 +2,7 @@
 // (e torna a rimpicciolirsi sulla card quando si chiude).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { WHATSAPP } from "../config"
-import { EXTRAS, tourHref, type CoupleTour } from "../data"
+import { EXTRAS, type CoupleTour } from "../data"
 import { gi, si, tp, tr, ui, type Lang } from "../i18n"
 import { euro } from "./Booking"
 import { useBackClose } from "../history"
@@ -13,7 +13,6 @@ export type Rect = { left: number; top: number; width: number; height: number }
 
 export function TourSheet({
   tour: t,
-  prova,
   conGuida,
   from,
   lang: l,
@@ -21,11 +20,10 @@ export function TourSheet({
   getRect,
   onClosed,
   onBook,
+  onPagina,
   booking,
 }: {
   tour: CoupleTour
-  /** Il prezzo è di prova (solo nell'anteprima). */
-  prova?: boolean
   /** Il posto si può visitare anche con una guida sola: prezzo (null = su preventivo) e prenotazione. */
   conGuida?: { price: number | null; onBook: () => void }
   from: Rect
@@ -34,6 +32,9 @@ export function TourSheet({
   getRect: () => Rect | null
   onClosed: () => void
   onBook: () => void
+  /** Il tour passo per passo: per ora apre l'avviso "in via di sviluppo" (la pagina c'è già, vedi tourHref in src/data.ts). */
+  onPagina: () => void
+  /** C'è un'altra finestra aperta sopra la scheda. */
   booking: boolean
 }) {
   const [st, setSt] = useState("from")
@@ -112,7 +113,7 @@ export function TourSheet({
             <div>
               <span>{t.price ? tr(ui.from, l) : tr(ui.price, l)}</span>
               <b>{t.price ? euro(t.price, l) : tr(ui.onRequest, l)}</b>
-              {t.price && <small>{tr(ui.perCouple, l) + (prova ? ", " + tr(si.trial, l) : "")}</small>}
+              {t.price && <small>{tr(ui.perCouple, l)}</small>}
             </div>
             <div>
               <span>{tr(conGuida ? si.where : ui.duration, l)}</span>
@@ -152,14 +153,14 @@ export function TourSheet({
             </div>
           )}
           {t.slug[l] && (
-            <a className="sh-full" href={tourHref(t, l)}>
+            <button type="button" className="sh-full sh-passi" onClick={onPagina}>
               {tr(tp.full, l)}
               <Icon name="arrow" />
-            </a>
+            </button>
           )}
           {conGuida && (
             <button type="button" className="sh-full" onClick={conGuida.onBook}>
-              {tr(si.private, l) + ", " + tr(si.privateSub, l).toLowerCase() + ": " + (conGuida.price === null ? tr(ui.onRequest, l) : euro(conGuida.price, l) + (prova ? " (" + tr(si.trial, l) + ")" : ""))}
+              {tr(si.private, l) + ", " + tr(si.privateSub, l).toLowerCase() + ": " + (conGuida.price === null ? tr(ui.onRequest, l) : euro(conGuida.price, l))}
               <Icon name="arrow" />
             </button>
           )}

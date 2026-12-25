@@ -517,7 +517,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bk-sun small { grid-column: 1 / -1; font-size: 13px; color: #f6e9dc; }
 
 /* Invito alla pagina della proposta, sotto i tour di coppia. */
-.pp-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
+.pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
 .pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
 .pp-link b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.25; color: var(--oro); }
@@ -568,7 +568,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 900px) { .tp-others { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tp-others a { display: grid; gap: 10px; text-decoration: none; font-weight: 600; }
 .tp-others img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
-.sh-full { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
+.sh-full { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
 .sh-full svg { width: 18px; height: 18px; }
 
 /* Pagina "Buono regalo" */

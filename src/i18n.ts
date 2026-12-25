@@ -1,11 +1,15 @@
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
+import { PREZZI_DECISI, SEGNAPOSTO } from "./config"
 
 export type Lang = "it" | "en" | "de"
 export const LANGS: Lang[] = ["it", "en", "de"]
 export type T = Record<Lang, string>
 
 export const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB", de: "de-DE" }
+
+/** Prezzo minimo delle uscite di gruppo, a persona. */
+const GRUPPO = PREZZI_DECISI ? "20" : SEGNAPOSTO
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -107,9 +111,9 @@ export const ui = {
 
   groupsTitle: { it: "Prossime uscite di gruppo", en: "Upcoming group hikes", de: "Nächste Gruppenwanderungen" },
   groupsText: {
-    it: "Ogni mese organizziamo escursioni di gruppo, da 20 € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.",
-    en: "Every month we run group hikes, from €20 per person. We send you the meeting point on WhatsApp when you book.",
-    de: "Jeden Monat organisieren wir Gruppenwanderungen ab 20 € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.",
+    it: `Ogni mese organizziamo escursioni di gruppo, da ${GRUPPO} € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.`,
+    en: `Every month we run group hikes, from ${GRUPPO} € per person. We send you the meeting point on WhatsApp when you book.`,
+    de: `Jeden Monat organisieren wir Gruppenwanderungen ab ${GRUPPO} € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.`,
   },
   groupsItalian: { it: "", en: "Group hikes are guided in Italian.", de: "Gruppenwanderungen finden auf Italienisch statt." },
   groupsLoading: { it: "Carico il calendario…", en: "Loading the calendar…", de: "Kalender wird geladen…" },
@@ -180,8 +184,10 @@ export const PHRASES: Record<Lang, string[]> = {
 
 /** Chi siamo (src/components/chi): i testi delle scene stanno accanto ai disegni. */
 export const cs = {
-  prima: { it: "Scena precedente", en: "Previous scene", de: "Vorherige Szene" },
-  dopo: { it: "Scena successiva", en: "Next scene", de: "Nächste Szene" },
+  prima: { it: "Torna indietro", en: "Go back", de: "Zurück" },
+  dopo: { it: "Avanti", en: "Next", de: "Weiter" },
+  daCapo: { it: "Da capo", en: "Start again", de: "Von vorn" },
+  di: { it: "di", en: "of", de: "von" },
   anna: {
     ruolo: { it: "Agronomo e guida naturalistica", en: "Agronomist and nature guide", de: "Agronomin und Naturführerin" },
     testo: { it: "Fiori, animali e sole: sono le tre cose che mi fanno uscire di casa.", en: "Flowers, animals and sun: the three things that get me out of the house.", de: "Blumen, Tiere und Sonne: Diese drei Dinge locken mich aus dem Haus." },
@@ -190,6 +196,13 @@ export const cs = {
     ruolo: { it: "Guida, snowboarder, programmatore", en: "Guide, snowboarder, programmer", de: "Guide, Snowboarder, Programmierer" },
     testo: { it: "Vivo la natura in movimento: a piedi, in acqua o sulla neve.", en: "I live nature on the move: on foot, on the water or on snow.", de: "Ich erlebe die Natur in Bewegung: zu Fuß, auf dem Wasser oder im Schnee." },
   },
+}
+
+/** Avviso al posto delle pagine non ancora pronte (InSviluppo.tsx). */
+export const wip = {
+  title: { it: "Funzione in via di sviluppo", en: "This feature is in development", de: "Diese Funktion ist in Entwicklung" },
+  text: { it: "Ci stiamo ancora lavorando. Intanto, se vi incuriosisce, scriveteci: vi raccontiamo tutto noi.", en: "We're still working on it. If you're curious, write to us and we'll tell you all about it.", de: "Wir arbeiten noch daran. Seid ihr neugierig? Schreibt uns, wir erzählen euch alles." },
+  ok: { it: "Ho capito", en: "Got it", de: "Verstanden" },
 }
 
 /** La tovaglia (src/components/tovaglia). names = nomi corti sotto gli oggetti. */
@@ -241,7 +254,6 @@ export const si = {
   whole: { it: "Tutta la Sicilia", en: "All of Sicily", de: "Ganz Sizilien" },
   private: { it: "Con una guida", en: "With one guide", de: "Mit einem Guide" },
   privateSub: { it: "Solo la camminata", en: "Just the hike", de: "Nur die Wanderung" },
-  trial: { it: "prezzo di prova", en: "trial price", de: "Testpreis" },
   groupCouple: { it: "Resto della Sicilia, in coppia", en: "Rest of Sicily, for couples", de: "Übriges Sizilien, für Paare" },
   groupPrivate: { it: "Resto della Sicilia, con una guida", en: "Rest of Sicily, with one guide", de: "Übriges Sizilien, mit einem Guide" },
 } satisfies Record<string, T>
@@ -334,6 +346,7 @@ export const gf = {
 
 /** Testi del modulo di prenotazione. */
 export const bk = {
+  priceLater: { it: "da confermare", en: "to be confirmed", de: "wird noch bestätigt" },
   title: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
   close: { it: "Chiudi", en: "Close", de: "Schließen" },
   sub: { it: "Nessun pagamento ora: vi confermiamo noi su WhatsApp.", en: "No payment now: we confirm on WhatsApp.", de: "Jetzt keine Zahlung: Wir bestätigen per WhatsApp." },

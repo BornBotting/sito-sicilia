@@ -475,22 +475,33 @@ const ANDRE: Scena[] = [
   },
 ]
 
+const Segno = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
 /** Le scene scorrono col dito; da sole avanzano solo finché si vedono e nessuno le ha toccate. */
 function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: Lang }) {
   const [ora, setOra] = useState(0)
   const pista = useRef<HTMLDivElement>(null)
   const toccato = useRef(false)
+  /** Finché nessuno la usa, la freccia avanti si muove piano per farsi notare. */
+  const [invito, setInvito] = useState(true)
+  const fine = ora === scene.length - 1
+  const avanti = useRef<HTMLButtonElement>(null)
   const da = useRef(0)
   /** Vero se lo scorrimento viene da una freccia o da un tocco, non dal dito. */
   const guidata = useRef(false)
   const sosta = useRef(0)
   const vai = (k: number) => {
     guidata.current = true
-    pista.current!.scrollTo({ left: ((k + scene.length) % scene.length) * pista.current!.clientWidth, behavior: "smooth" })
+    pista.current!.scrollTo({ left: Math.max(0, Math.min(scene.length - 1, k)) * pista.current!.clientWidth, behavior: "smooth" })
   }
   /** Da qui in poi decide chi guarda: niente più avanzamento da solo. */
   const tocca = () => {
     toccato.current = true
+    setInvito(false)
   }
   useEffect(() => {
     const el = pista.current!
@@ -505,7 +516,8 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
       if (k !== qui) [qui, da] = [k, 0]
       if (!visto || toccato.current || fermo || document.hidden) return
       da += 200
-      if (da >= (scene[k]?.dura ?? 4600)) vai((k + 1) % scene.length)
+      // Arrivate in fondo le scene si fermano: si ricomincia solo con "Da capo".
+      if (k < scene.length - 1 && da >= (scene[k].dura ?? 4600)) vai(k + 1)
     }, 200)
     return () => {
       clearInterval(id)
@@ -535,7 +547,11 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
           onClick={(e) => {
             // Tocco sulla figura: avanti. Col mouse vale anche il trascinamento, nei due versi.
             const mosso = e.clientX - da.current
-            if ((e.target as Element).closest(".palco")) vai(ora + (mosso > 40 ? -1 : 1))
+            if (!(e.target as Element).closest(".palco")) return
+            if (mosso > 40) vai(ora - 1)
+            else if (!fine) vai(ora + 1)
+            // Sull'ultima non si salta alla prima a sorpresa: un cenno indica "Da capo".
+            else avanti.current!.animate({ transform: ["scale(1)", "scale(1.1)", "scale(1)"] }, { duration: 420, easing: "ease-out" })
           }}
         >
           {scene.map((x, k) => (
@@ -550,13 +566,16 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
         </div>
         {/* le frecce hanno una riga loro, sotto il testo: non coprono mai il disegno */}
         <div className="comandi">
-          {([[-1, cs.prima, "M14 5l-7 7 7 7"], [1, cs.dopo, "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
-            <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={tr(nomeFreccia, l)} onClick={() => (tocca(), vai(ora + v))}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          ))}
+          <button type="button" className="freccia prima" aria-label={tr(cs.prima, l)} disabled={ora === 0} onClick={() => (tocca(), vai(ora - 1))}>
+            <Segno d="M14 5l-7 7 7 7" />
+          </button>
+          <span className="conta">
+            <b>{ora + 1}</b> {tr(cs.di, l)} {scene.length}
+          </span>
+          <button type="button" ref={avanti} className="freccia dopo" data-invito={(invito && !fine) || undefined} data-fine={fine || undefined} onClick={() => (tocca(), vai(fine ? 0 : ora + 1))}>
+            {tr(fine ? cs.daCapo : cs.dopo, l)}
+            <Segno d={fine ? "M5 5v5h5M5.500 10a7.500 7.500 0 1 1-.8 5" : "M10 5l7 7-7 7"} />
+          </button>
         </div>
       </div>
     </div>

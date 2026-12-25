@@ -8,6 +8,14 @@ export const WHATSAPP_SHOWN = "+39 392 430 2118"
 /** Email per le richieste. TODO: sostituire con l'email professionale quando sarà pronta. */
 export const EMAIL = "rheinekenzz@gmail.com"
 
+/**
+ * PREZZI NON ANCORA DECISI. Finché PREZZI_DECISI è false, in tutto il sito al posto di ogni cifra compare SEGNAPOSTO
+ * ("da XX €"), anche nelle uscite di gruppo, e i messaggi già scritti dicono "da confermare".
+ * Quando i prezzi sono veri: controllarli in src/data.ts e src/luoghi.ts, poi mettere PREZZI_DECISI = true.
+ */
+export const PREZZI_DECISI: boolean = false
+export const SEGNAPOSTO = "XX"
+
 /** Indirizzo del sito, con la barra finale: serve per anteprime dei link e Google. Da cambiare con il dominio nuovo. */
 export const SITE = "https://bornbotting.github.io/sito-sicilia/"
 

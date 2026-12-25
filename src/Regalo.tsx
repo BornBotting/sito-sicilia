@@ -4,7 +4,7 @@ import { useState, type MouseEvent } from "react"
 import { euro } from "./components/Booking"
 import { Icon } from "./components/Icon"
 import { homeHref, PageEnd, PageTop } from "./components/Page"
-import { EMAIL, WHATSAPP } from "./config"
+import { EMAIL, PREZZI_DECISI, WHATSAPP } from "./config"
 import { COUPLE_TOURS, EXTRAS } from "./data"
 import { bk, gf, tr, ui } from "./i18n"
 import { useLang } from "./lang"
@@ -31,8 +31,8 @@ export default function Regalo() {
     t("msg"),
     "",
     "Tour: " + tr(tour.name, l),
-    chosen.length ? tr(bk.extras, l) + ": " + chosen.map((x) => tr(x.name, l) + " (+" + euro(x.price, l) + ")").join(", ") : "",
-    tr(bk.total, l) + ": " + euro(total, l),
+    chosen.length ? tr(bk.extras, l) + ": " + chosen.map((x) => tr(x.name, l) + (PREZZI_DECISI ? " (+" + euro(x.price, l) + ")" : "")).join(", ") : "",
+    tr(bk.total, l) + ": " + (PREZZI_DECISI ? euro(total, l) : tr(bk.priceLater, l)),
     t("to") + ": " + to.trim(),
     t("from") + ": " + from.trim(),
     note.trim() ? t("note") + ": " + note.trim() : "",

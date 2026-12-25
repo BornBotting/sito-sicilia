@@ -20,13 +20,23 @@
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
 .cs .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
 .cs .quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
-.cs .comandi { display: flex; justify-content: space-between; padding: 0 10px 10px; }
+.cs .comandi { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; padding: 0 12px 12px; }
 .cs .palco { cursor: pointer; }
 .cs .pista figure { -webkit-user-select: none; user-select: none; }
 /* Le frecce hanno una riga loro sotto il testo: non coprono mai il disegno. */
 .cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #2a152026; border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs .freccia:active { background: var(--oro); }
 .cs .freccia svg { width: 22px; height: 22px; }
+.cs .freccia:disabled { visibility: hidden; }
+.cs .freccia.dopo { justify-self: end; width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 20px; border: 0; border-radius: 22px; background: var(--vino); color: #fff; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.cs .freccia.dopo svg { width: 18px; height: 18px; flex: none; }
+.cs .freccia.dopo[data-fine] { background: none; color: var(--vino); box-shadow: inset 0 0 0 1.5px var(--vino); }
+.cs .freccia.dopo:active { background: var(--oro); color: var(--vino); }
+.cs .conta { text-align: center; white-space: nowrap; font-size: 15px; color: var(--mute); }
+.cs .conta b { color: var(--vino); }
+.cs .freccia[data-invito] svg { animation: cs-avanti 1.4s ease-in-out infinite; }
+@keyframes cs-avanti { 0%, 55%, 100% { transform: none; } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .cs .freccia[data-invito] svg { animation: none; } }
 
 /* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
 .cs .chi { position: absolute; bottom: 7%; height: 74%; aspect-ratio: 70 / 128; }

@@ -2,9 +2,9 @@
 // Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
 // e la scheda al centro accende il suo posto.
 import { useCallback, useEffect, useRef, useState } from "react"
-import { gi, si, tr, ui, type Lang } from "../i18n"
+import { gi, tr, ui, type Lang } from "../i18n"
 import type { CoupleTour } from "../data"
-import { LUOGHI, PREZZI_DI_PROVA, puntoDi, SCHEDE, schedaDi } from "../luoghi"
+import { puntoDi, SCHEDE, schedaDi } from "../luoghi"
 import { euro } from "./Booking"
 import { Coverflow } from "./Coverflow"
 import { DEBOLE } from "../leggero"
@@ -61,11 +61,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       dove.current.allinea()
     }
   }, [])
-  const prezzo = (t: CoupleTour) => {
-    if (!t.price) return tr(ui.onRequest, l)
-    const luogo = LUOGHI.some((p) => p.id === t.id)
-    return luogo && PREZZI_DI_PROVA ? euro(t.price, l) + " (" + tr(si.trial, l) + ")" : tr(ui.from, l) + " " + euro(t.price, l)
-  }
+  const prezzo = (t: CoupleTour) => (t.price ? tr(ui.from, l) + " " + euro(t.price, l) : tr(ui.onRequest, l))
 
   return (
     <section className="pv" id="privati" aria-labelledby="pv-title">

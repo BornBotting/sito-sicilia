@@ -248,3 +248,18 @@
 [data-debole] .tv-foglie { animation: none; }
 [data-debole] .tv-formiche span:nth-child(even) { display: none; }
 [data-debole] .hero-slide[data-on] .hero-img { animation: none; }
+
+/* Avviso "in via di sviluppo" (InSviluppo.tsx): sta sopra anche alla scheda del tour. */
+.wip { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: rgba(42, 21, 32, .66); animation: wip-velo .25s both; }
+.wip-carta { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 30px 24px 24px; border-radius: 26px; background: var(--panna); color: var(--ink); text-align: center; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .6); animation: wip-su .4s cubic-bezier(.2, .8, .2, 1) both; }
+.wip-carta .bk-x { position: absolute; top: 12px; right: 12px; }
+.wip-visi { display: flex; justify-content: center; }
+.wip-visi img { border-radius: 50%; border: 3px solid var(--panna); background: var(--oro); }
+.wip-visi img + img { margin-left: -14px; }
+.wip-cosa { margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--mute); }
+.wip h2 { margin: 4px 0 8px; font-size: 27px; line-height: 1.15; }
+.wip-azioni { display: grid; gap: 10px; margin-top: 20px; }
+.wip-azioni .btn { justify-content: center; }
+@keyframes wip-velo { from { opacity: 0; } }
+@keyframes wip-su { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .wip, .wip-carta { animation: none; } }

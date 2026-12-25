@@ -3,20 +3,9 @@
 // La figura della scheda è public/foto/<id>.jpg (foto di riferimento da Wikimedia Commons: quando ce n'è una
 // nostra basta sostituire il file e togliere `foto`, cioè autore e licenza, che vanno mostrati finché la foto non è nostra).
 // lon e lat indicano la zona, non il punto d'incontro (che non va mai scritto sul sito).
+import { PREZZI_DECISI } from "./config"
 import { COUPLE_TOURS, type CoupleTour } from "./data"
 import type { T } from "./i18n"
-
-/**
- * PREZZI NON ANCORA DECISI (22/12/2026).
- * Finché PREZZI_DECISI è false il sito pubblicato scrive "su preventivo". Solo l'anteprima
- * (VITE_ANTEPRIMA=1 npm run build) mostra le cifre di prova qui sotto, segnalate come tali.
- * Quando i prezzi sono veri: scriverli in LUOGHI e mettere PREZZI_DECISI = true.
- */
-const PREZZI_DECISI = false
-const DI_PROVA = { coppia: 222, privato: 111 }
-
-export const ANTEPRIMA = import.meta.env.VITE_ANTEPRIMA === "1"
-export const PREZZI_DI_PROVA = ANTEPRIMA && !PREZZI_DECISI
 
 const LICENZE = {
   "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
@@ -37,10 +26,12 @@ export type Luogo = {
   privato: number | null
 }
 
+/** Finché i prezzi non sono decisi (src/config.ts) conta solo che un prezzo ci sia: sul sito si legge il segnaposto. */
+const DA_DECIDERE = 1
 const luogo = (x: Omit<Luogo, "coppia" | "privato">, coppia: number | null, privato: number | null): Luogo => ({
   ...x,
-  coppia: PREZZI_DECISI ? coppia : ANTEPRIMA ? DI_PROVA.coppia : null,
-  privato: PREZZI_DECISI ? privato : ANTEPRIMA ? DI_PROVA.privato : null,
+  coppia: PREZZI_DECISI ? coppia : DA_DECIDERE,
+  privato: PREZZI_DECISI ? privato : DA_DECIDERE,
 })
 
 export const LUOGHI: Luogo[] = [

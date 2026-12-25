@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice } from "./components/Booking"
 import { ChiSiamo } from "./components/chi/ChiSiamo"
 import { Groups } from "./components/Groups"
+import { InSviluppo } from "./components/InSviluppo"
 import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
 import { Privati } from "./components/Privati"
@@ -14,8 +15,8 @@ import { Icon } from "./components/Icon"
 import { HeroSlides } from "./components/HeroSlides"
 import { EMAIL, GOOGLE_RATING, GOOGLE_REVIEWS, INSTAGRAM, PIVA, WHATSAPP, WHATSAPP_CHANNEL, WHATSAPP_SHOWN } from "./config"
 import { COUPLE_TOURS, REVIEWS } from "./data"
-import { LUOGHI, PREZZI_DI_PROVA, SCHEDE } from "./luoghi"
-import { gf, LOCALE, PHRASES, pp, tr, ui } from "./i18n"
+import { LUOGHI, SCHEDE } from "./luoghi"
+import { gf, LOCALE, PHRASES, pp, tp, tr, ui, type T } from "./i18n"
 import { useLang } from "./lang"
 import { fermaFuori } from "./leggero"
 import { useReducedMotion } from "./motion"
@@ -42,6 +43,9 @@ export default function App() {
   const [booking, setBooking] = useState<Choice | null>(null)
   const t = (k: keyof typeof ui) => tr(ui[k], l)
   const close = useCallback(() => setBooking(null), [])
+  /** Titolo della parte non ancora pronta che si è provato ad aprire. */
+  const [lavori, setLavori] = useState<T | null>(null)
+  const chiudiLavori = useCallback(() => setLavori(null), [])
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [active, setActive] = useState("")
@@ -205,20 +209,20 @@ export default function App() {
           <Tovaglia lang={l} onOpen={(id, el, extras) => openTour(id, el, { extras })} onBook={(id, extras) => setBooking({ ...coupleChoice(id), extras })} />
           <div className="wrap">
             <div className="pp-links">
-            <a className="pp-link" href={import.meta.env.BASE_URL + "proposta.html"}>
+            <button type="button" className="pp-link" data-id="proposta" onClick={() => setLavori(pp.linkTitle)}>
               <span>
                 <b>{tr(pp.linkTitle, l)}</b>
                 {tr(pp.linkText, l)}
               </span>
               <Icon name="arrow" />
-            </a>
-            <a className="pp-link" href={import.meta.env.BASE_URL + "regalo.html"}>
+            </button>
+            <button type="button" className="pp-link" data-id="buono regalo" onClick={() => setLavori(gf.linkTitle)}>
               <span>
                 <b>{tr(gf.linkTitle, l)}</b>
                 {tr(gf.linkText, l)}
               </span>
               <Icon name="arrow" />
-            </a>
+            </button>
             </div>
           </div>
         </section>
@@ -346,7 +350,6 @@ export default function App() {
       {sheet && (
         <TourSheet
           tour={[...SCHEDE, ...COUPLE_TOURS].find((t) => t.id === sheet.id)!}
-          prova={PREZZI_DI_PROVA && !!luogo}
           conGuida={luogo && { price: luogo.privato, onBook: () => setBooking({ kind: "private", id: luogo.id }) }}
           from={sheet.from}
           lang={l}
@@ -354,11 +357,13 @@ export default function App() {
           getRect={() => rectOf(cardEl.current)}
           onClosed={() => setSheet(null)}
           onBook={() => setBooking({ ...coupleChoice(sheet.id), extras: sheet.extras, persone: sheet.persone })}
-          booking={!!booking}
+          onPagina={() => setLavori(tp.full)}
+          booking={!!booking || !!lavori}
         />
       )}
 
       {booking && <Booking lang={l} initial={booking} askPeople={booking.persone} startExtras={booking.extras} onClose={close} />}
+      {lavori && <InSviluppo cosa={tr(lavori, l)} lang={l} onClose={chiudiLavori} />}
     </>
   )
 }
