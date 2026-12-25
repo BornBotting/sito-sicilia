@@ -32,8 +32,13 @@ export const sottoBarra = () => document.querySelector(".nv")?.getBoundingClient
 export function palcoOra(prima: string, fermi: boolean, w: number, h: number): Posto | null {
   const alto = sottoBarra(), H = innerHeight
   // In fondo alla pagina l'ultimo posto può restare più in basso del solito
-  const basso = scrollY + H > document.documentElement.scrollHeight - 30 ? H : H - 10
+  const fondo = scrollY + H > document.documentElement.scrollHeight - 30, basso = fondo ? H : H - 10
   const mappa = (document.querySelector(".pv-riquadro")?.getBoundingClientRect().bottom ?? Infinity) - 8
+  // Finché al posto di prima si vedono ancora, quello nuovo deve essere entrato bene nello schermo, e una volta lì ci restano finché
+  // non sono usciti del tutto: chi si ferma proprio sul confine e muove appena il dito non li fa saltare avanti e indietro.
+  const qui = PALCHI.find(([nome]) => nome === prima), b = qui && document.querySelector(qui[1])?.getBoundingClientRect()
+  const yPrima = b ? b[qui[2]] + qui[3] : -1
+  const entra = !fondo && yPrima > alto + h * 0.5 && yPrima - h < H ? H - 60 : basso
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
@@ -51,15 +56,15 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
       g += su - y
       y = su
     }
-    if (nome === "titolo" && mappa < basso && !(fermi && prima === nome)) continue
+    if (nome === "titolo" && mappa < entra && !(fermi && prima === nome)) continue
     const x = destra ? innerWidth - w - 14 : 12
     // Se in una lingua i pulsanti sono più larghi, lì non ci stanno
     if (nome === "inizio" && [...el.children].some((b) => b.getBoundingClientRect().right > x - 4)) continue
     const p: Posto = { nome, riga: { el, lato: l, giu: g, x, da: x + da, bolla: null }, y, visto: y > alto && y - h < H }
     if (nome === prima) {
       ora = p
-      if (fermi || (y > (nome === "mappa" ? alto + h * 0.6 : H * 0.3) && y < H + 20)) return p
-    } else if (y > alto + h + 10 && y < basso && Math.abs(y - H * 0.6) < costo) [meglio, costo] = [p, Math.abs(y - H * 0.6)]
+      if (fermi || (y > (nome === "mappa" ? alto + h * 0.6 : H * 0.3) && y < H + h)) return p
+    } else if (y > alto + h + 10 && y < (nome === "gruppi" ? basso : entra) && Math.abs(y - H * 0.6) < costo) [meglio, costo] = [p, Math.abs(y - H * 0.6)]
   }
   return meglio ?? ora
 }

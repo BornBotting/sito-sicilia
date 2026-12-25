@@ -12,6 +12,7 @@ import { CALENDAR } from "./config"
 export type Tipo = "visita" | "clic" | "vuoto" | "insiste" | "trascina" | "contatto" | "modulo" | "tempo"
 export type Segno = { tipo: Tipo; nome: string; valore?: number; dopo: number }
 
+/** Solo l'anteprima chiusa mostra i segni e non li salva. La pagina di prova online li salva senza mostrarli. */
 const ANTEPRIMA = import.meta.env.VITE_ANTEPRIMA === "1"
 /** Oltre questo numero di segni per pagina si smette: basta a capire, e un guasto non riempie la tabella. */
 const MASSIMO = 300
@@ -33,7 +34,7 @@ export function segna(tipo: Tipo, nome: string, valore?: number) {
 }
 
 const SEZIONI: [string, string][] = [
-  [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
+  [".guide, .guide-torna", "Anna e Andre animati"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
   [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
   [".how", "Come si prenota"], ["#chi-siamo", "Chi siamo"], [".foot", "Contatti"],
@@ -42,6 +43,7 @@ const sezione = (el: Element) => SEZIONI.find(([s]) => el.closest(s))?.[1] ?? "R
 
 /** Nome dei comandi, dal più preciso. Senza una voce qui vale il collegamento, l'id o la classe. */
 const COMANDI: [string, string | ((el: Element) => string)][] = [
+  [".guide-due", "tocca i personaggi"], [".guide-via", "nascondi"], [".guide-torna", "richiama"],
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
   [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
   [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"],
@@ -166,7 +168,8 @@ async function spedisci() {
   }
 }
 
-const pagina = () => location.pathname.split("/").pop() || "index.html"
+/** Le pagine di prova hanno davanti "prova/", per non confonderle con il sito vero. */
+const pagina = () => (import.meta.env.VITE_ANTEPRIMA === "online" ? "prova/" : "") + (location.pathname.split("/").pop() || "index.html")
 const schermo = () => (innerWidth < 760 ? "telefono" : innerWidth < 1100 ? "tablet" : "computer")
 /** Da dove arriva: ?utm_source=..., oppure il nome del sito di provenienza (mai l'indirizzo intero). */
 function da() {
