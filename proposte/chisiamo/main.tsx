@@ -166,8 +166,8 @@ function useFotogrammi(box: { current: Element | null }, disegna: (t: number, el
 
 /** Quello che viene incontro lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
 const INCONTRO = [
-  [-1, 92, "pino"], [1, 34, "sasso"], [1, 112, "pino"], [-1, 22, "erba"], [-1, 96, "cespuglio"], [1, 70, "erba"],
-  [1, 128, "cespuglio"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 118, "pino"], [1, 88, "pino"], [-1, 64, "erba"],
+  [-1, 128, "pino"], [1, 34, "sasso"], [1, 150, "pino"], [-1, 22, "erba"], [-1, 96, "cespuglio"], [1, 70, "erba"],
+  [1, 128, "cespuglio"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 162, "pino"], [1, 122, "pino"], [-1, 64, "erba"],
 ] as const
 const ORIZZONTE = 170
 
@@ -191,13 +191,19 @@ function Camminata() {
 
     // Il paesaggio: ogni cosa parte dall'orizzonte e si avvicina a passo costante, quindi ingrandisce sempre più in fretta.
     const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".incontro")
-    cose.forEach((g, k) => {
+    const messe: [number, SVGGElement][] = []
+    cose.forEach((g) => {
+      const k = Number(g.dataset.k)
       const [lato, lontano] = INCONTRO[k]
       const q = (t / 7000 + k / INCONTRO.length) % 1
       const vicino = 1 / (9 - 8.35 * q)
       g.setAttribute("transform", `translate(${(160 + lato * (26 + lontano) * vicino * 1.15).toFixed(1)} ${(ORIZZONTE + 62 * vicino).toFixed(1)}) scale(${(vicino * 1.3).toFixed(3)})`)
       g.style.opacity = String(Math.min(1, q * 8))
+      messe.push([q, g])
     })
+    // Chi è più vicino sta davanti: si riordina solo quando l'ordine cambia.
+    messe.sort((x, y) => x[0] - y[0])
+    if (messe.some(([, g], i) => cose[i] !== g)) messe.forEach(([, g]) => g.parentNode!.appendChild(g))
   })
   return (
     <div className="chi cammina-andre" ref={box}>
@@ -208,7 +214,7 @@ function Camminata() {
 
 const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
   tipo === "pino" ? (
-    <path transform="scale(1.9)" d="M-4 0v-8h-14l12-16h-8l11-16h-6L0-60 9-40H3l11 16H6l12 16H4v8z" fill="#3f5a34" />
+    <path transform="scale(3.4)" d="M-4 0v-8h-14l12-16h-8l11-16h-6L0-60 9-40H3l11 16H6l12 16H4v8z" fill="#3f5a34" />
   ) : tipo === "cespuglio" ? (
     <g fill="#5f6a38"><circle cx="-9" cy="-6" r="10" /><circle cx="3" cy="-11" r="13" /><circle cx="14" cy="-5" r="9" /></g>
   ) : tipo === "sasso" ? (
@@ -390,7 +396,7 @@ const ANDRE: Scena[] = [
           <path d={`M0 ${ORIZZONTE + 4}q80-10 160-4t160 0v80H0z`} fill="#98a662" />
           <path d={`M153 ${ORIZZONTE}h14L268 240H52z`} fill="#c9a574" />
           {INCONTRO.map(([, , tipo], k) => (
-            <g key={k} className="incontro"><Cosetta tipo={tipo} /></g>
+            <g key={k} data-k={k} className="incontro"><Cosetta tipo={tipo} /></g>
           ))}
         </Sfondo>
         <Camminata />
