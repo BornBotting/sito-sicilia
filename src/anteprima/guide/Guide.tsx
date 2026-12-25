@@ -33,9 +33,9 @@ const SCENE: Record<string, Scena> = {
   regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),
   stelle: s("festa", 1, "Cinque stelle!", "Five stars!", "Fünf Sterne!"),
   uscite: s("saluta", 1, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
-  fiducia: s("ferma", 0, "Con noi siete in buone mani.", "You're in good hands.", "Bei uns seid ihr gut aufgehoben."),
   come: s("saluta", 0.5, "Basta un messaggio.", "Just one message.", "Eine Nachricht genügt."),
-  chiSiamo: s("saluta", 0.5, "Questi siamo noi dal vivo.", "That's the real us.", "Das sind wir in echt."),
+  // Qui Anna e Andre ci sono già in grande: i piccoli si fanno da parte (vedi fuori)
+  chiSiamo: s("ferma", 0.5, "", "", ""),
   contatti: s("saluta", 0.3, "A presto!", "See you soon!", "Bis bald!"),
   modulo: s("guarda", 0, "Due dati e ci siamo.", "A few details and done.", "Ein paar Angaben, fertig."),
   inviato: s("festa", 0.5, "Evviva! Vi rispondiamo presto.", "Yay! We'll reply soon.", "Juhu! Wir melden uns bald."),
@@ -71,7 +71,7 @@ function scenaOra(): string {
   if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
-  if (qui("#chi-siamo")) return "chiSiamo"
+  if (qui("#chi-siamo")) return qui(".about") ? "stelle" : "chiSiamo"
   if (qui(".foot")) return "contatti"
   return "apertura"
 }
@@ -543,7 +543,7 @@ export default function Guide() {
   // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
   const dove = scena === "scheda" && largo < 900 ? 1 : scena === "mare" && largo < 900 ? 0 : sc.dove
   // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
-  const fuori = largo < 900 && scena === "scheda" && !cuore
+  const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "chiSiamo"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))

@@ -1,15 +1,13 @@
-// Demo della nuova sezione "Chi siamo" in cima alla pagina. Solo da guardare: il sito non cambia.
+// Chi siamo: Anna e Andre, ognuno con tre scene animate da sfogliare. Le figure sono quelle dei personaggini (Figure.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { createRoot } from "react-dom/client"
-import { Andre, Anna } from "../../src/anteprima/guide/Figure"
-import "../../src/index.css"
-import "../../src/anteprima/guide/guide.css"
-import "./stile.css"
-import noi from "./foto/noi.webp"
-import fotoAnna from "./foto/anna.webp"
-import fotoAndre from "./foto/andre.webp"
+import { Andre, Anna } from "../../anteprima/guide/Figure"
+import "../../anteprima/guide/guide.css"
+import { cs, tr, type Lang, type T } from "../../i18n"
+import { segna } from "../../segna"
+import "./chi.css"
 
-type Scena = { id: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
+/** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
+type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
 
 const Cielo = ({ a, b }: { a: string; b: string }) => <rect width="320" height="240" style={{ fill: `url(#c-${a.slice(1)}-${b.slice(1)})` }} />
 const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode }) => (
@@ -131,6 +129,15 @@ const Ciclamino = () => (
     <circle cx="10" cy="5" r="2.600" fill="#a62f6c" />
   </>
 )
+
+/** Nome e curiosità di ogni fiore, nell'ordine in cui compaiono. */
+const FIORI: [T, T][] = [
+  [{ it: "Borragine", en: "Borage", de: "Borretsch" }, { it: "buona nelle minestre", en: "good in soups", de: "gut in Suppen" }],
+  [{ it: "Finocchietto", en: "Wild fennel", de: "Wilder Fenchel" }, { it: "profuma la pasta con le sarde", en: "the scent of pasta with sardines", de: "würzt Pasta mit Sardinen" }],
+  [{ it: "Ginestra dell'Etna", en: "Etna broom", de: "Ätna-Ginster" }, { it: "cresce anche sulla lava", en: "grows even on lava", de: "wächst sogar auf Lava" }],
+  [{ it: "Asfodelo", en: "Asphodel", de: "Affodill" }, { it: "per i Greci fioriva nell'aldilà", en: "for the Greeks it bloomed in the afterlife", de: "blühte für die Griechen im Jenseits" }],
+  [{ it: "Ciclamino", en: "Cyclamen", de: "Alpenveilchen" }, { it: "bello, ma il tubero è velenoso", en: "pretty, but the tuber is poisonous", de: "schön, aber die Knolle ist giftig" }],
+]
 
 /** Il cartellino di un fiore: nome e uso, a turno. */
 const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) => (
@@ -272,20 +279,39 @@ function Discesa() {
 }
 
 /** Quello che scrive: un foglio alla volta, lettera per lettera. */
-const FOGLI = [
-  ["<ChiSiamo>", "  <Anna sole />", "  <Andre neve />", "</ChiSiamo>"],
-  ["if (nevica) {", "  return tavola", "}", "// scusa, Anna"],
-  ["const zaino = [", "  \"acqua\",", "  \"cannoli\",", "] // essenziali"],
-  ["// bug aperto:", "// una volpe ha", "// preso la merenda"],
-  ["while (anna.fiori)", "  andre.aspetta()", "// da 3 ore"],
-  ["git commit -m", "  \"più Sicilia\"", "git push  // Etna"],
-]
+const FOGLI: Record<Lang, string[][]> = {
+  it: [
+    ["<ChiSiamo>", "  <Anna sole />", "  <Andre neve />", "</ChiSiamo>"],
+    ["if (nevica) {", "  return tavola", "}", "// scusa, Anna"],
+    ["const zaino = [", "  \"acqua\",", "  \"cannoli\",", "] // essenziali"],
+    ["// bug aperto:", "// una volpe ha", "// preso la merenda"],
+    ["while (anna.fiori)", "  andre.aspetta()", "// da 3 ore"],
+    ["git commit -m", "  \"più Sicilia\"", "git push  // Etna"],
+  ],
+  en: [
+    ["<AboutUs>", "  <Anna sun />", "  <Andre snow />", "</AboutUs>"],
+    ["if (snowing) {", "  return board", "}", "// sorry, Anna"],
+    ["const backpack = [", "  \"water\",", "  \"cannoli\",", "] // essentials"],
+    ["// open bug:", "// a fox stole", "// our snack"],
+    ["while (anna.flowers)", "  andre.wait()", "// 3 hours now"],
+    ["git commit -m", "  \"more Sicily\"", "git push  // Etna"],
+  ],
+  de: [
+    ["<UeberUns>", "  <Anna sonne />", "  <Andre schnee />", "</UeberUns>"],
+    ["if (schnee) {", "  return board", "}", "// sorry, Anna"],
+    ["const rucksack = [", "  \"wasser\",", "  \"cannoli\",", "] // das Nötigste"],
+    ["// offener Bug:", "// Fuchs hat den", "// Snack geklaut"],
+    ["while (anna.blumen)", "  andre.warte()", "// seit 3 Stunden"],
+    ["git commit -m", "  \"mehr Sizilien\"", "git push  // Etna"],
+  ],
+}
 const COLORI = ["#e9c46a", "#8ecbff", "#ffb48f", "#cdf06a"]
 
-function Editor() {
+function Editor({ lang }: { lang: Lang }) {
   const box = useRef<HTMLSpanElement>(null)
   useFotogrammi(box, (t, el) => {
-    const foglio = FOGLI[Math.floor(t / 3200) % FOGLI.length]
+    const fogli = FOGLI[lang]
+    const foglio = fogli[Math.floor(t / 3200) % fogli.length]
     let lettere = Math.floor((t % 3200) / 38)
     ;[...el.children].forEach((riga, k) => {
       const testo = foglio[k] ?? ""
@@ -305,9 +331,9 @@ function Editor() {
 const ANNA: Scena[] = [
   {
     id: "animali",
-    titolo: "Amica degli animali",
-    testo: "Se c'è un animale sul sentiero, mi fermo. Sempre.",
-    disegno: (
+    titolo: { it: "Amica degli animali", en: "Friend of all animals", de: "Freundin aller Tiere" },
+    testo: { it: "Se c'è un animale sul sentiero, mi fermo. Sempre.", en: "If there's an animal on the trail, I stop. Always.", de: "Ist ein Tier auf dem Weg, bleibe ich stehen. Immer." },
+    disegno: (l) => (
       <>
         <Sfondo a="#f7c59f" b="#fbe7cf">
           <Etna />
@@ -322,10 +348,10 @@ const ANNA: Scena[] = [
   },
   {
     id: "sole",
-    titolo: "Faccio la fotosintesi",
-    testo: "Il sole mi riempie di energie.",
+    titolo: { it: "Faccio la fotosintesi", en: "I run on photosynthesis", de: "Ich betreibe Photosynthese" },
+    testo: { it: "Il sole mi riempie di energie.", en: "The sun fills me with energy.", de: "Die Sonne gibt mir Energie." },
     dura: 5600,
-    disegno: (
+    disegno: (l) => (
       <>
         <Sfondo a="#f7a65a" b="#ffe3a3">
           <circle className="alone" cx="248" cy="56" r="44" fill="#fff6cf" />
@@ -347,7 +373,7 @@ const ANNA: Scena[] = [
           <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
         ))}
         <span className="carica" aria-hidden="true">
-          <b>Energia</b>
+          <b>{tr({ it: "Energia", en: "Energy", de: "Energie" }, l)}</b>
           <i><u /></i>
         </span>
       </>
@@ -355,10 +381,10 @@ const ANNA: Scena[] = [
   },
   {
     id: "fiori",
-    titolo: "Agronomo dei fiori spontanei",
+    titolo: { it: "Agronomo dei fiori spontanei", en: "Agronomist of wild flowers", de: "Agronomin der Wildblumen" },
     dura: 12500,
-    testo: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.",
-    disegno: (
+    testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },
+    disegno: (l) => (
       <>
         <Sfondo a="#bfe0e3" b="#eef4e2">
           <Etna colore="#7b7190" />
@@ -373,11 +399,9 @@ const ANNA: Scena[] = [
         </Sfondo>
         <div className="chi giu studia-fiori"><Anna cosa="lente" /></div>
         <span className="cartellini">
-          <Cartellino k={0} nome="Borragine" uso="buona nelle minestre" />
-          <Cartellino k={1} nome="Finocchietto" uso="profuma la pasta con le sarde" />
-          <Cartellino k={2} nome="Ginestra dell'Etna" uso="cresce anche sulla lava" />
-          <Cartellino k={3} nome="Asfodelo" uso="per i Greci fioriva nell'aldilà" />
-          <Cartellino k={4} nome="Ciclamino" uso="bello, ma il tubero è velenoso" />
+          {FIORI.map(([nome, uso], k) => (
+            <Cartellino key={k} k={k} nome={tr(nome, l)} uso={tr(uso, l)} />
+          ))}
         </span>
       </>
     ),
@@ -387,9 +411,9 @@ const ANNA: Scena[] = [
 const ANDRE: Scena[] = [
   {
     id: "outdoor",
-    titolo: "Sempre fuori",
-    testo: "Se ho un'ora libera, la passo all'aperto.",
-    disegno: (
+    titolo: { it: "Sempre fuori", en: "Always outdoors", de: "Immer draußen" },
+    testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
+    disegno: (l) => (
       <>
         <Sfondo a="#9fd0d8" b="#f6e3c5">
           <g transform="translate(0 -20)"><Etna fumo={false} /></g>
@@ -405,10 +429,10 @@ const ANDRE: Scena[] = [
   },
   {
     id: "snowboard",
-    titolo: "Snowboard",
-    testo: "D'inverno mi trovate sulla neve, con la tavola.",
+    titolo: { it: "Snowboard", en: "Snowboard", de: "Snowboard" },
+    testo: { it: "D'inverno mi trovate sulla neve, con la tavola.", en: "In winter you will find me on the snow, on my board.", de: "Im Winter findet ihr mich im Schnee, auf dem Board." },
     dura: 6000,
-    disegno: (
+    disegno: (l) => (
       <Sfondo a="#6fa8d8" b="#dbeefa">
         <Etna colore="#8c86a6" />
         <path d={PISTA + "V260H-60z"} fill="#fff" />
@@ -429,10 +453,10 @@ const ANDRE: Scena[] = [
   },
   {
     id: "codice",
-    titolo: "Programmatore",
-    testo: "E quando piove programmo: questo sito l'ho fatto io.",
+    titolo: { it: "Programmatore", en: "Programmer", de: "Programmierer" },
+    testo: { it: "E quando piove programmo: questo sito l'ho fatto io.", en: "And when it rains I code: I built this website.", de: "Und wenn es regnet, programmiere ich: Diese Website ist von mir." },
     dura: 13000,
-    disegno: (
+    disegno: (l) => (
       <>
         <Sfondo a="#2a1520" b="#4d2a3c">
           <rect x="24" y="22" width="78" height="66" rx="8" fill="#16202e" stroke="#e9c46a" strokeWidth="3" />
@@ -445,19 +469,25 @@ const ANDRE: Scena[] = [
         <span className="scrivania" aria-hidden="true" />
         <span className="portatile" aria-hidden="true"><b>{"</>"}</b></span>
         <span className="tazza" aria-hidden="true"><i /><i /><i /></span>
-        <Editor />
+        <Editor key={l} lang={l} />
       </>
     ),
   },
 ]
 
 /** Le scene scorrono col dito; da sole avanzano solo finché si vedono e nessuno le ha toccate. */
-function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
+function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: Lang }) {
   const [ora, setOra] = useState(0)
   const pista = useRef<HTMLDivElement>(null)
   const toccato = useRef(false)
   const da = useRef(0)
-  const vai = (k: number) => pista.current!.scrollTo({ left: ((k + scene.length) % scene.length) * pista.current!.clientWidth, behavior: "smooth" })
+  /** Vero se lo scorrimento viene da una freccia o da un tocco, non dal dito. */
+  const guidata = useRef(false)
+  const sosta = useRef(0)
+  const vai = (k: number) => {
+    guidata.current = true
+    pista.current!.scrollTo({ left: ((k + scene.length) % scene.length) * pista.current!.clientWidth, behavior: "smooth" })
+  }
   /** Da qui in poi decide chi guarda: niente più avanzamento da solo. */
   const tocca = () => {
     toccato.current = true
@@ -482,9 +512,16 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
       occhio.disconnect()
     }
   }, [scene])
-  const s = () => setOra(Math.round(pista.current!.scrollLeft / pista.current!.clientWidth))
+  const s = () => {
+    const k = Math.round(pista.current!.scrollLeft / pista.current!.clientWidth)
+    if (k === ora) return
+    setOra(k)
+    // Chi sfoglia col dito non fa clic: si segna la scena su cui si ferma. Frecce e tocchi li conta già segna.ts.
+    clearTimeout(sosta.current)
+    if (toccato.current && !guidata.current) sosta.current = window.setTimeout(() => segna("trascina", `Chi siamo ${nome} · scena ${scene[k].id}`), 400)
+  }
   return (
-    <div className="scene" aria-roledescription="carosello" aria-label={"Cosa fa " + nome}>
+    <div className="scene" role="group" aria-label={nome}>
       <div className="quadro">
         <div
           className="pista"
@@ -492,6 +529,7 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
           onScroll={s}
           onPointerDown={(e) => {
             da.current = e.clientX
+            guidata.current = false
             tocca()
           }}
           onClick={(e) => {
@@ -502,18 +540,18 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
         >
           {scene.map((x, k) => (
             <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
-              <div className="palco">{x.disegno}</div>
+              <div className="palco">{x.disegno(l)}</div>
               <figcaption>
-                <b>{x.titolo}</b>
-                {x.testo}
+                <b>{tr(x.titolo, l)}</b>
+                {tr(x.testo, l)}
               </figcaption>
             </figure>
           ))}
         </div>
         {/* le frecce hanno una riga loro, sotto il testo: non coprono mai il disegno */}
         <div className="comandi">
-          {([[-1, "Scena prima", "M14 5l-7 7 7 7"], [1, "Scena dopo", "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
-            <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={nomeFreccia} onClick={() => (tocca(), vai(ora + v))}>
+          {([[-1, cs.prima, "M14 5l-7 7 7 7"], [1, cs.dopo, "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
+            <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={tr(nomeFreccia, l)} onClick={() => (tocca(), vai(ora + v))}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -525,56 +563,27 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
   )
 }
 
-function Guida({ nome, ruolo, testo, foto, scene }: { nome: string; ruolo: string; testo: string; foto: string; scene: Scena[] }) {
+function Guida({ chi, nome, scene, lang }: { chi: "anna" | "andre"; nome: string; scene: Scena[]; lang: Lang }) {
   return (
-    <article className="guida">
+    <article className={"guida cs-" + chi}>
       <header>
-        <img src={foto} alt={nome} width={68} height={68} />
+        <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={68} height={68} loading="lazy" />
         <div>
-          <h3>{nome}</h3>
-          <p>{ruolo}</p>
+          <h2>{nome}</h2>
+          <p>{tr(cs[chi].ruolo, lang)}</p>
         </div>
       </header>
-      <p className="bio">{testo}</p>
-      <Scene scene={scene} nome={nome} />
+      <p className="bio">{tr(cs[chi].testo, lang)}</p>
+      <Scene scene={scene} nome={nome} lang={lang} />
     </article>
   )
 }
 
-function Demo() {
+export function ChiSiamo({ lang }: { lang: Lang }) {
   return (
-    <>
-      <p className="avviso">Demo della nuova sezione. Il resto del sito verrà sotto.</p>
-      <nav className="barra">
-        <b>Anna e Andre</b>
-        <ul>
-          <li data-qui>Chi siamo</li>
-          <li>Privati</li>
-          <li>Coppie</li>
-          <li>Gruppi</li>
-        </ul>
-      </nav>
-      <main id="chi-siamo">
-        <section className="noi">
-          <img src={noi} alt="Anna e Andre sull'Etna al tramonto" />
-          <div>
-            <h1>
-              Siamo{" "}{"Anna\u00a0e\u00a0Andre."}
-              <em>Siciliani, fino in fondo.</em>
-            </h1>
-            <p>Amiamo la nostra terra e ogni momento libero lo passiamo in natura. Con noi la vedete come la viviamo noi.</p>
-          </div>
-        </section>
-        <section className="due">
-          <Guida nome="Anna" ruolo="Agronomo e guida naturalistica" foto={fotoAnna} testo="Fiori, animali e sole: sono le tre cose che mi fanno uscire di casa." scene={ANNA} />
-          <Guida nome="Andre" ruolo="Guida, snowboarder, programmatore" foto={fotoAndre} testo="Vivo la natura in movimento: a piedi, in acqua o sulla neve." scene={ANDRE} />
-        </section>
-        <p className="sotto">
-          Poi, come adesso: tour privati, coppie, gruppi <span aria-hidden="true">↓</span>
-        </p>
-      </main>
-    </>
+    <div className="cs-due">
+      <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
+      <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
+    </div>
   )
 }
-
-createRoot(document.getElementById("root")!).render(<Demo />)

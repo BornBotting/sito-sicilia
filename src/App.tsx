@@ -1,9 +1,9 @@
 // Sito di Anna e Andre, guide naturalistiche in Sicilia.
-// Una sola pagina: tour privati (mappa della Sicilia, giornata sull'Etna, carosello), tour di coppia ed extra
-// sulla tovaglia, uscite di gruppo, come si prenota, chi siamo e contatti. Testi in src/i18n.ts, tour in src/data.ts.
+// Una sola pagina: apertura, chi siamo (Anna e Andre con le loro scene), tour privati (mappa della Sicilia, giornata sull'Etna, carosello), tour di coppia ed extra
+// sulla tovaglia, uscite di gruppo, come si prenota e contatti. Testi in src/i18n.ts, tour in src/data.ts.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Booking, coupleChoice } from "./components/Booking"
-import { Foto } from "./components/Foto"
+import { ChiSiamo } from "./components/chi/ChiSiamo"
 import { Groups } from "./components/Groups"
 import { MorphPhrase } from "./components/MorphPhrase"
 import { Nav, SECTIONS } from "./components/Nav"
@@ -28,9 +28,9 @@ const LOGO = import.meta.env.BASE_URL + "logo/"
  * Usare solo foto grandi (meglio se almeno 2000 px di larghezza): su computer vengono mostrate a tutta larghezza.
  */
 const HERO_SLIDES = [
-  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%" },
+  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%", destra: true },
   { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%", tall: true },
-  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%" },
+  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%", destra: true },
   { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
 ]
 
@@ -49,7 +49,6 @@ export default function App() {
   const cardEl = useRef<HTMLElement | null>(null)
   const heroImg = useRef<HTMLDivElement>(null)
   const heroEnd = useRef<HTMLDivElement>(null)
-  const about = useRef<HTMLParagraphElement>(null)
 
   // Comparsa delle sezioni quando entrano nello schermo.
   useEffect(() => {
@@ -69,7 +68,7 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
-  useEffect(() => fermaFuori(document.querySelectorAll(".hero, .si, .gi, .tv")), [])
+  useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   // Menu compatto dopo l'apertura, e sezione corrente.
   useEffect(() => {
@@ -108,27 +107,17 @@ export default function App() {
     }
   }, [])
 
-  // Parallasse della foto di apertura e testo di Chi siamo che si colora scorrendo.
+  // Parallasse della foto di apertura.
   useEffect(() => {
-    let raf = 0, primaY = -1, primaLuce = -1
-    const words = Array.from(about.current?.querySelectorAll<HTMLElement>(".word") ?? [])
+    let raf = 0, primaY = -1
     const frame = () => {
       raf = 0
-      const vh = window.innerHeight
       const img = heroImg.current
       if (img && !reduced) {
         const r = (img.closest(".hero") as HTMLElement).getBoundingClientRect()
         const y = Math.min(Math.max(-r.top, 0), r.height)
         if (y !== primaY) img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
         primaY = y
-      }
-      const p = about.current
-      if (p) {
-        const r = p.getBoundingClientRect()
-        const k = reduced ? 1 : Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.55)))
-        const lit = k * words.length
-        if (lit !== primaLuce) words.forEach((w, j) => (w.style.opacity = String(0.2 + 0.8 * Math.min(1, Math.max(0, lit - j)))))
-        primaLuce = lit
       }
     }
     const on = () => {
@@ -142,7 +131,7 @@ export default function App() {
       window.removeEventListener("scroll", on)
       window.removeEventListener("resize", on)
     }
-  }, [reduced, l])
+  }, [reduced])
 
   const rectOf = (el: HTMLElement | null): Rect | null => {
     if (!el) return null
@@ -171,11 +160,12 @@ export default function App() {
             <p className="kicker rise" style={{ animationDelay: "150ms" }}>{t("tagline")}</p>
             <h1 aria-label={t("heroTitle")}>
               <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
-              <span className="rise" style={{ animationDelay: "400ms" }} aria-hidden="true">
-                <MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
-              </span>
+              <span className="rise hero-oro" style={{ animationDelay: "400ms" }} aria-hidden="true">{t("heroLine2")}</span>
             </h1>
             <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
+            <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
+              {t("heroCon")} <MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
+            </p>
             <div className="row-links rise" style={{ animationDelay: "750ms" }}>
               <a className="btn btn-lava" href="#privati">
                 {t("heroCta")}
@@ -189,6 +179,62 @@ export default function App() {
             <p className="facts rise" style={{ animationDelay: "900ms" }}>{t("heroFacts")}</p>
           </div>
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />
+        </section>
+
+        <section className="cs" id="chi-siamo" aria-label={t("navAbout")}>
+          <ChiSiamo lang={l} />
+          <div className="band about">
+            <div className="wrap">
+              <ul className="trust" data-rv="">
+                <li>
+                  <img className="fes" src={LOGO + "federescursionismo-sicilia.png"} alt="Federescursionismo Sicilia" width={44} height={44} loading="lazy" />
+                  <span>{t("trustFes")}</span>
+                </li>
+                <li>
+                  <Icon name="cloud" />
+                  <span>{t("trustWeather")}</span>
+                </li>
+                <li>
+                  <Icon name="pin" />
+                  <span>{t("trustLocal")}</span>
+                </li>
+              </ul>
+              <a className="rating" href={GOOGLE_REVIEWS} target="_blank" rel="noopener" data-rv="">
+                <span className="rating-num">{GOOGLE_RATING.rating.toLocaleString(LOCALE[l], { minimumFractionDigits: 1 })}</span>
+                <span className="rating-body">
+                  <span className="stars" aria-hidden="true">★★★★★</span>
+                  <span>
+                    <b>{GOOGLE_RATING.fiveStar}%</b> {t("fiveStarShare")}
+                    {GOOGLE_RATING.count !== null && " · " + GOOGLE_RATING.count + " " + t("reviewsCount")}
+                  </span>
+                </span>
+                <span className="rating-g" aria-hidden="true">G</span>
+              </a>
+              {REVIEWS.length > 0 && (
+                <div className="reviews" aria-labelledby="reviews-title">
+                  <h3 id="reviews-title">{tr(ui.reviewsTitle, l)}</h3>
+                  <ul data-rv="">
+                    {REVIEWS.map((r, k) => (
+                      <li key={k}>
+                        <span className="stars" aria-label={r.stars + "/5"}>
+                          {"★★★★★".slice(0, r.stars)}
+                        </span>
+                        <blockquote>{r.text}</blockquote>
+                        <p>
+                          <b>{r.name}</b>
+                          {r.when && " · " + r.when} · Google
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                  <a className="btn btn-outline btn-sm" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
+                    <Icon name="star" />
+                    {tr(ui.reviewsAll, l)}
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
         </section>
 
         <Privati
@@ -249,89 +295,6 @@ export default function App() {
                 <li>{t("policyLate")}</li>
               </ul>
             </div>
-          </div>
-        </section>
-
-        <section className="band about" id="chi-siamo" aria-labelledby="about-title">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2 id="about-title">{t("aboutTitle")}</h2>
-              <p className="ink" ref={about} aria-label={t("aboutText")}>
-                {t("aboutText")
-                  .split(" ")
-                  .map((w, k) => (
-                    <span key={l + k} aria-hidden="true">
-                      <span className="word">{w}</span>{" "}
-                    </span>
-                  ))}
-              </p>
-            </div>
-            <div className="people" data-rv="">
-              <figure className="person">
-                <Foto src={FOTO + "anna.jpg"} sizes="(max-width: 700px) 36vw, 240px" alt="Anna" loading="lazy" />
-                <figcaption>
-                  <h3>Anna</h3>
-                  <p className="role">{t("annaRole")}</p>
-                  <p>{t("annaText")}</p>
-                </figcaption>
-              </figure>
-              <figure className="person">
-                <Foto src={FOTO + "andre.jpg"} sizes="(max-width: 700px) 36vw, 240px" alt="Andre" loading="lazy" />
-                <figcaption>
-                  <h3>Andre</h3>
-                  <p className="role">{t("andreRole")}</p>
-                  <p>{t("andreText")}</p>
-                </figcaption>
-              </figure>
-            </div>
-            <ul className="trust" data-rv="">
-              <li>
-                <img className="fes" src={LOGO + "federescursionismo-sicilia.png"} alt="Federescursionismo Sicilia" width={44} height={44} loading="lazy" />
-                <span>{t("trustFes")}</span>
-              </li>
-              <li>
-                <Icon name="cloud" />
-                <span>{t("trustWeather")}</span>
-              </li>
-              <li>
-                <Icon name="pin" />
-                <span>{t("trustLocal")}</span>
-              </li>
-            </ul>
-            <a className="rating" href={GOOGLE_REVIEWS} target="_blank" rel="noopener" data-rv="">
-              <span className="rating-num">{GOOGLE_RATING.rating.toLocaleString(LOCALE[l], { minimumFractionDigits: 1 })}</span>
-              <span className="rating-body">
-                <span className="stars" aria-hidden="true">★★★★★</span>
-                <span>
-                  <b>{GOOGLE_RATING.fiveStar}%</b> {t("fiveStarShare")}
-                  {GOOGLE_RATING.count !== null && " · " + GOOGLE_RATING.count + " " + t("reviewsCount")}
-                </span>
-              </span>
-              <span className="rating-g" aria-hidden="true">G</span>
-            </a>
-            {REVIEWS.length > 0 && (
-              <div className="reviews" aria-labelledby="reviews-title">
-                <h3 id="reviews-title">{tr(ui.reviewsTitle, l)}</h3>
-                <ul data-rv="">
-                  {REVIEWS.map((r, k) => (
-                    <li key={k}>
-                      <span className="stars" aria-label={r.stars + "/5"}>
-                        {"★★★★★".slice(0, r.stars)}
-                      </span>
-                      <blockquote>{r.text}</blockquote>
-                      <p>
-                        <b>{r.name}</b>
-                        {r.when && " · " + r.when} · Google
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-                <a className="btn btn-outline btn-sm" href={GOOGLE_REVIEWS} target="_blank" rel="noopener">
-                  <Icon name="star" />
-                  {tr(ui.reviewsAll, l)}
-                </a>
-              </div>
-            )}
           </div>
         </section>
       </main>

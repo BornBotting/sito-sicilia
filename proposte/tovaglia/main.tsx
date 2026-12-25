@@ -15,6 +15,7 @@ import foglie from "../foto/ombra-foglie.webp"
 import logo from "../../public/logo/anna-e-andre-bianco.svg"
 import { CestoDavanti, CestoDietro, Formica, Oggetto } from "./oggetti"
 import "./stile.css"
+import { testi } from "../testi"
 
 const T = {
   h1: { it: "Apparecchiamo la Sicilia per voi due", en: "We lay the table, Sicily does the rest", de: "Sizilien deckt euch zweien den Tisch" },
@@ -251,11 +252,11 @@ function Pagina() {
           <h2>{tr(T.tavola, l)}</h2>
           <div className="posto posto-anna">
             <div className="piatto"><img src={anna} alt="Anna" loading="lazy" /></div>
-            <h3>Anna</h3><p>{tr(ui.annaText, l)}</p>
+            <h3>Anna</h3><p>{tr(testi.annaText, l)}</p>
           </div>
           <div className="posto posto-andre">
             <div className="piatto"><img src={andre} alt="Andre" loading="lazy" /></div>
-            <h3>Andre</h3><p>{tr(ui.andreText, l)}</p>
+            <h3>Andre</h3><p>{tr(testi.andreText, l)}</p>
           </div>
           <Stelle l={l} />
         </section>

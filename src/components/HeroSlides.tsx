@@ -3,8 +3,8 @@ import { forwardRef, useEffect, useState } from "react"
 import { RISPARMIO } from "../leggero"
 import { Foto } from "./Foto"
 
-/** tall = foto verticale: su computer si mostra intera, con la stessa foto sfocata ai lati. */
-export type Slide = { src: string; alt: string; focus?: string; tall?: boolean }
+/** Su computer: tall = foto verticale, si mostra intera con la stessa foto sfocata ai lati; destra = foto larga accostata a destra, così il titolo non copre i visi. */
+export type Slide = { src: string; alt: string; focus?: string; tall?: boolean; destra?: boolean }
 
 const EVERY = 5200
 
@@ -34,8 +34,8 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
     <div className="hero-media">
       <div className="hero-pan" ref={ref}>
         {slides.map((s, k) => (
-          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} aria-hidden={k === i ? undefined : true}>
-            {k <= Math.max(ready, i) && s.tall && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
+          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} data-destra={s.destra ? "" : undefined} aria-hidden={k === i ? undefined : true}>
+            {k <= Math.max(ready, i) && (s.tall || s.destra) && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
             {k <= Math.max(ready, i) && <Foto
               className="hero-img"
               src={s.src}

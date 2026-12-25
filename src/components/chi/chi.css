@@ -1,0 +1,155 @@
+/* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
+.cs { background: var(--vino); color: var(--panna); }
+.hero .hero-oro { color: var(--oro); }
+/* Sul telefono "Siamo Anna e Andre." sta su una riga e i pulsanti restano vicini alla prima schermata. */
+@media (max-width: 899px) { .hero h1 { font-size: clamp(28px, 8.5vw, 60px); } }
+.hero-frase { margin: -8px 0 0; font: 600 21px/1.35 var(--serif); }
+.cs .about { color: var(--ink); padding-block: 36px; }
+.cs .trust { margin-top: 0; }
+.cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
+.cs .guida header { display: flex; align-items: center; gap: 14px; }
+.cs .guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
+.cs .guida h2 { margin: 0; font: 600 30px/1.1 var(--serif); }
+.cs .guida header p { margin: 2px 0 0; font-size: 14px; color: var(--oro); }
+.cs .bio { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #ecdccf; }
+.cs .scene { min-width: 0; }
+.cs .pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cs .pista::-webkit-scrollbar { display: none; }
+.cs .pista figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; color: var(--ink); }
+.cs .palco { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.cs .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
+.cs .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
+.cs .quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
+.cs .comandi { display: flex; justify-content: space-between; padding: 0 10px 10px; }
+.cs .palco { cursor: pointer; }
+.cs .pista figure { -webkit-user-select: none; user-select: none; }
+/* Le frecce hanno una riga loro sotto il testo: non coprono mai il disegno. */
+.cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #2a152026; border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs .freccia:active { background: var(--oro); }
+.cs .freccia svg { width: 22px; height: 22px; }
+
+/* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
+.cs .chi { position: absolute; bottom: 7%; height: 74%; aspect-ratio: 70 / 128; }
+.cs .chi .pg { width: 100%; height: 100%; margin: 0; filter: none; animation: cs-respiro 3.400s ease-in-out infinite; }
+.cs .chi .pg-br, .cs .chi .pg-gamba, .cs .chi .pg-stinco, .cs .chi .pg-piede, .cs .chi .pg-su, .cs .chi .pg-volto, .cs .chi .pg-testa { transform-box: view-box; }
+.cs figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !important; }
+@keyframes cs-respiro { 50% { scale: 1.012 .985; } }
+
+/* Accovacciati: il bacino scende, le ginocchia si aprono e i piedi restano piatti a terra. */
+.cs .giu .pg-su { transform: translateY(5.600px); }
+.cs .giu .pg-gamba.pg-sx { transform: translateY(5.600px) rotate(32deg); }
+.cs .giu .pg-gamba.pg-dx { transform: translateY(5.600px) rotate(-32deg); }
+.cs .giu .pg-gamba.pg-sx .pg-stinco { transform: rotate(-64deg); }
+.cs .giu .pg-gamba.pg-dx .pg-stinco { transform: rotate(64deg); }
+.cs .giu .pg-gamba.pg-sx .pg-piede { transform: rotate(32deg); }
+.cs .giu .pg-gamba.pg-dx .pg-piede { transform: rotate(-32deg); }
+
+/* Animali: la mano arriva sulla testa della volpe, lei chiude gli occhi e scodinzola. */
+.cs .saluta-volpe { left: 22%; }
+.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(8deg) translate(1px, 5.600px); }
+.cs .saluta-volpe .pg-br.pg-dx { animation: cs-carezza 1.200s ease-in-out infinite alternate; }
+.cs .saluta-volpe .pg-volto { transform: translate(3px, 2px); }
+@keyframes cs-carezza { from { transform: rotate(-20deg); } to { transform: rotate(-34deg); } }
+.cs .volpe { position: absolute; left: 43%; bottom: 8%; width: 27%; overflow: visible; }
+.cs .volpe .coda { transform-origin: 54px 56px; animation: cs-coda .6s ease-in-out infinite alternate; }
+.cs .volpe .muso { transform-origin: 27px 40px; animation: cs-muso 1.200s ease-in-out infinite alternate; }
+@keyframes cs-coda { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
+@keyframes cs-muso { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(2px) rotate(4deg); } }
+.cs .cuori { position: absolute; left: 57%; top: 46%; }
+.cs .cuori i { position: absolute; font-style: normal; color: #e0567a; font-size: 20px; opacity: 0; animation: cs-sale 2.400s ease-out infinite; }
+.cs .cuori i:nth-child(2) { left: 20px; animation-delay: .8s; }
+.cs .cuori i:nth-child(3) { left: -12px; animation-delay: 1.600s; }
+@keyframes cs-sale { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+/* Fotosintesi: braccia aperte, viso al sole, i raggi le arrivano addosso, l'energia sale e lei restituisce ossigeno. */
+.cs .prende-sole { left: 32%; }
+.cs .prende-sole .pg-br.pg-sx { animation: cs-apre-sx 2.800s ease-in-out infinite alternate; }
+.cs .prende-sole .pg-br.pg-dx { animation: cs-apre-dx 2.800s ease-in-out infinite alternate; }
+.cs .prende-sole .pg-testa { transform-origin: 35px 42px; transform: rotate(10deg) translateY(-1px); }
+@keyframes cs-apre-sx { from { transform: rotate(46deg); } to { transform: rotate(108deg); } }
+@keyframes cs-apre-dx { from { transform: rotate(-46deg); } to { transform: rotate(-108deg); } }
+.cs .alone { opacity: .4; transform-origin: 248px 56px; animation: cs-pulsa 2.800s ease-in-out infinite alternate; }
+@keyframes cs-pulsa { to { transform: scale(1.350); opacity: .15; } }
+.cs .raggi { transform-origin: 248px 56px; animation: cs-gira 16s linear infinite; }
+@keyframes cs-gira { to { transform: rotate(360deg); } }
+.cs .raggio-lungo { stroke-dasharray: 14 16; opacity: .85; animation: cs-scende 1.200s linear infinite; }
+@keyframes cs-scende { to { stroke-dashoffset: -30; } }
+.cs .onde { animation: cs-onde 3s ease-in-out infinite alternate; }
+@keyframes cs-onde { to { transform: translateX(8px); } }
+.cs .bolla { position: absolute; bottom: 36%; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e8fbffcc; border: 1.500px solid #fff; color: #2c6e7a; font: 700 11px var(--sans); opacity: 0; animation: cs-ossigeno 4s ease-out infinite; }
+.cs .bolla.b0 { left: 22%; }
+.cs .bolla.b1 { left: 62%; animation-delay: 1s; }
+.cs .bolla.b2 { left: 14%; animation-delay: 2s; }
+.cs .bolla.b3 { left: 70%; animation-delay: 3s; }
+@keyframes cs-ossigeno { 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -90px) scale(1.150); } }
+.cs .carica { position: absolute; left: 5%; top: 7%; width: 34%; padding: 8px 12px 10px; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px #2a152099; }
+.cs .carica b { display: block; margin-bottom: 4px; font: 600 14px var(--serif); }
+.cs .carica i { display: block; height: 10px; border-radius: 99px; background: #e8ddd0; overflow: hidden; }
+.cs .carica u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e9c46a, #8fc24a); transform-origin: 0 50%; animation: cs-riempie 5.600s ease-in-out infinite; }
+@keyframes cs-riempie { 0% { transform: scaleX(.08); } 80%, 100% { transform: scaleX(1); } }
+
+/* Fiori: accovacciata sul prato, passa la lente da un fiore all'altro. */
+.cs .studia-fiori { left: 40%; }
+.cs .studia-fiori .pg-testa { transform-origin: 35px 42px; animation: cs-annuisce 3s ease-in-out infinite; }
+.cs .studia-fiori .pg-br.pg-sx { animation: cs-scruta 3s ease-in-out infinite; }
+.cs .studia-fiori .pg-br.pg-dx { transform: rotate(-20deg); }
+.cs .studia-fiori .pg-volto { transform: translate(-3px, 3px); }
+@keyframes cs-scruta { 0%, 100% { transform: rotate(26deg); } 35%, 60% { transform: rotate(52deg); } }
+@keyframes cs-annuisce { 0%, 100% { transform: translateY(5.600px) rotate(-3deg); } 35%, 60% { transform: translate(-1px, 7px) rotate(-10deg); } }
+.cs .dondola { transform-origin: 0 30px; animation: cs-dondola 2.600s ease-in-out infinite alternate; }
+@keyframes cs-dondola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.cs .cartellino { position: absolute; left: 5%; top: 7%; max-width: 52%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.3; box-shadow: 0 8px 20px -10px #2a152099; opacity: 0; animation: cs-turno 12.500s ease-in-out infinite backwards; }
+.cs .cartellino b { display: block; font: 600 14px var(--serif); color: var(--ulivo-2); }
+@keyframes cs-turno { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* Outdoor: Andre cammina verso chi guarda (Camminata). Snowboard: la figura segue la pista (Discesa). */
+/* Piccolo quanto basta perché gli alberi alla sua altezza lo sovrastino. */
+.cs .chi.cammina-andre { left: 39.800%; bottom: 8%; height: 50%; }
+.cs .cammina-andre .pg { animation: none; }
+.cs .cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
+.cs .surfista .pg { width: 100%; height: 100%; margin: 0; filter: none; overflow: visible; }
+.cs .surfista :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-testa, .pg-volto) { transform-box: view-box; transition: none; }
+.cs .fiocco { animation: cs-neve 5s linear infinite; }
+@keyframes cs-neve { from { transform: translate(8px, -30px); } to { transform: translate(-14px, 90px); } }
+.cs .fumo { animation: cs-fumo-etna 4s ease-in-out infinite alternate; }
+@keyframes cs-fumo-etna { to { transform: translate(6px, -3px); } }
+
+/* Programmatore: seduto al portatile, le braccia battono sui tasti e il codice si scrive accanto. */
+.cs .scrive { left: 8%; bottom: 13%; height: 68%; }
+.cs .scrive .pg-br.pg-sx { animation: cs-batte-sx .2s ease-in-out infinite alternate; }
+.cs .scrive .pg-br.pg-dx { animation: cs-batte-dx .2s ease-in-out -.2s infinite alternate; }
+.cs .scrive .pg-testa { transform-origin: 35px 42px; animation: cs-controlla 5s ease-in-out infinite; }
+.cs .scrive .pg-volto { animation: cs-occhiata 5s ease-in-out infinite; }
+@keyframes cs-batte-sx { from { transform: rotate(-14deg); } to { transform: rotate(-28deg); } }
+@keyframes cs-batte-dx { from { transform: rotate(14deg); } to { transform: rotate(28deg); } }
+@keyframes cs-controlla { 0%, 55%, 100% { transform: translateY(1px); } 65%, 88% { transform: translate(1px, 0) rotate(7deg); } }
+@keyframes cs-occhiata { 0%, 55%, 100% { transform: translate(0, 2px); } 65%, 88% { transform: translate(4px, 0); } }
+.cs .sedia { position: absolute; left: 8%; bottom: 12%; width: 30%; height: 50%; border-radius: 26px 26px 6px 6px; background: #1d0f18; border: 3px solid #6b4256; }
+.cs .scrivania { position: absolute; left: 4%; right: 4%; bottom: 0; height: 27%; background: #8a5a34; border-top: 7px solid #b27a47; border-radius: 8px 8px 0 0; }
+.cs .portatile { position: absolute; left: 12%; bottom: 27%; width: 22%; aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 8px 8px 2px 2px; background: #cfd4da; color: #3b1e2e; box-shadow: 0 0 26px #8ecbff66; }
+.cs .portatile b { font: 700 16px ui-monospace, monospace; }
+.cs .tazza { position: absolute; left: 39%; bottom: 27%; width: 7%; height: 9%; border-radius: 3px 3px 9px 9px; background: #f2673a; }
+.cs .tazza i { position: absolute; left: 20%; bottom: 100%; width: 4px; height: 14px; border-radius: 4px; background: #ffffff66; opacity: 0; animation: cs-fumo 2.400s ease-out infinite; }
+.cs .tazza i:nth-child(2) { left: 45%; animation-delay: .8s; }
+.cs .tazza i:nth-child(3) { left: 68%; animation-delay: 1.600s; }
+@keyframes cs-fumo { 30% { opacity: 1; } 100% { opacity: 0; translate: 4px -20px; } }
+.cs .editor { position: absolute; right: 3%; top: 8%; width: 56%; min-height: 34%; padding: 24px 10px 10px; border-radius: 12px; background: #16202e; border: 1px solid #ffffff22; font: 600 11.500px/1.7 ui-monospace, monospace; }
+.cs .editor::before { content: ""; position: absolute; left: 10px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #f2673a; box-shadow: 12px 0 #e9c46a, 24px 0 #8fc24a; }
+.cs .editor i { display: block; min-height: 1.7em; white-space: pre; overflow: hidden; font-style: normal; }
+.cs .editor i[data-penna]::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: #fff; }
+.cs .pioggia { animation: cs-piove .5s linear infinite; }
+@keyframes cs-piove { from { transform: translate(2px, -5px); } to { transform: translate(-2px, 8px); } }
+
+@media (min-width: 900px) {
+  .cs .cs-due { gap: 72px; max-width: 1040px; margin: 0 auto; padding: 64px 32px 32px; }
+  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; align-content: center; }
+  .cs .guida header { align-self: end; }
+  .cs .guida .scene { grid-column: 2; grid-row: 1 / 3; }
+  .cs .guida:nth-child(even) { grid-template-columns: 1.350fr 1fr; }
+  .cs .guida:nth-child(even) .scene { grid-column: 1; }
+  .cs .guida:nth-child(even) :is(header, .bio) { grid-column: 2; }
+  .cs .guida:nth-child(even) header { grid-row: 1; }
+  .cs .guida:nth-child(even) .bio { grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .cs .palco, .cs .palco * { animation: none !important; } }

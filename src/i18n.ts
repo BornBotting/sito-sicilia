@@ -26,11 +26,7 @@ export const ui = {
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
-  heroTitle: {
-    it: "La Sicilia con noi, solo per voi due",
-    en: "Sicily with us, just for the two of you",
-    de: "Sizilien mit uns, nur für euch zwei",
-  },
+  heroTitle: { it: "Siamo Anna e Andre. Siciliani, fino in fondo.", en: "We're Anna and Andre. Sicilian to the core.", de: "Wir sind Anna und Andre. Sizilianer durch und durch." },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
@@ -48,11 +44,14 @@ export const ui = {
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   dragHint: { it: "Trascinate le card o usate le frecce", en: "Drag the cards or use the arrows", de: "Karten ziehen oder Pfeile nutzen" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  heroLine1: { it: "La Sicilia con noi,", en: "Sicily with us,", de: "Sizilien mit uns," },
+  heroLine1: { it: "Siamo Anna\u00a0e\u00a0Andre.", en: "We're Anna\u00a0and\u00a0Andre.", de: "Wir sind Anna\u00a0und\u00a0Andre." },
+  heroLine2: { it: "Siciliani, fino in fondo.", en: "Sicilian to the core.", de: "Sizilianer durch und durch." },
+  /** Continua con le frasi che cambiano (PHRASES). */
+  heroCon: { it: "Con noi la vivete", en: "With us you live it", de: "Mit uns erlebt ihr sie" },
   heroText: {
-    it: "Siamo Anna e Andre: guide professioniste, sempre col sorriso. Vi portiamo sull'Etna, nei boschi o in acqua, e il cibo lo prepariamo noi.",
-    en: "We're Anna and Andre: professional guides who never stop smiling. We take you up Etna, into the woods or onto the water, and we cook for you.",
-    de: "Wir sind Anna und Andre: professionelle Guides mit einem Lächeln. Wir bringen euch auf den Ätna, in den Wald oder aufs Wasser und kochen für euch.",
+    it: "Amiamo la nostra terra e ogni momento libero lo passiamo in natura.",
+    en: "We love our island and spend every free moment out in nature.",
+    de: "Wir lieben unsere Insel und verbringen jede freie Minute in der Natur.",
   },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
@@ -100,24 +99,6 @@ export const ui = {
   },
   included: { it: "incluso", en: "included", de: "inklusive" },
 
-  aboutTitle: { it: "Chi siamo", en: "About us", de: "Über uns" },
-  aboutText: {
-    it: "Ci siamo incontrati grazie alla passione per la natura e abbiamo scoperto di condividere lo stesso desiderio: viverla e trasmettere agli altri la bellezza di farlo. Così, quello che per noi era un modo di vivere è diventato il nostro lavoro. Oggi progettiamo escursioni ed esperienze naturalistiche in Sicilia, raccontando ciò che rende speciale ogni territorio. Siamo guide preparate, ma non vi faremo una lezione: con noi si chiacchiera, si ride e si torna a casa sentendosi amici. E ogni volta che si parte per una passeggiata in natura, siamo entusiasti come la prima volta.",
-    en: "We met through our love of nature and found we shared the same wish: to live it and to pass on the beauty of doing so. What was a way of life for us became our job. Today we design hikes and nature experiences in Sicily, telling the story of what makes each place special. We know our stuff, but we won't lecture you: with us you chat, you laugh, and you go home feeling like friends. And every time we head out for a walk in nature, we're as excited as the very first time.",
-    de: "Kennengelernt haben wir uns über unsere Liebe zur Natur und dabei gemerkt, dass wir denselben Wunsch teilen: sie zu erleben und anderen die Schönheit davon weiterzugeben. So wurde aus unserer Lebensweise unser Beruf. Heute planen wir Wanderungen und Naturerlebnisse auf Sizilien und erzählen, was jeden Ort besonders macht. Wir wissen, wovon wir reden, aber wir halten keine Vorträge: Bei uns wird geplaudert und gelacht, und ihr geht als Freunde nach Hause. Und jedes Mal, wenn es raus in die Natur geht, sind wir so begeistert wie beim ersten Mal.",
-  },
-  annaText: {
-    it: "Diventare guida naturalistica è stato un sogno coltivato a lungo. La passione per la natura e la botanica mi accompagna da sempre, insieme alla curiosità di osservare e scoprire tutto ciò che ci circonda.",
-    en: "Becoming a nature guide was a long-held dream. I have always loved nature and botany, and I'm endlessly curious to observe and discover everything around us.",
-    de: "Naturführerin zu werden war ein lang gehegter Traum. Natur und Botanik begleiten mich schon immer, genauso wie die Neugier, alles um uns herum zu beobachten und zu entdecken.",
-  },
-  andreText: {
-    it: "Vivo l'amore per la natura attraverso il movimento e l'avventura. Amo gli sport all'aria aperta, in particolare quelli da tavola, e tutto ciò che mi fa stare a contatto con l'ambiente e scoprire nuovi luoghi.",
-    en: "I live my love of nature through movement and adventure. I love outdoor sports, especially board sports, and anything that keeps me close to the environment and lets me discover new places.",
-    de: "Meine Liebe zur Natur lebe ich durch Bewegung und Abenteuer. Ich liebe Outdoorsport, besonders Boardsport, und alles, was mich mit der Umwelt verbindet und neue Orte entdecken lässt.",
-  },
-  annaRole: { it: "Botanica e natura", en: "Botany and nature", de: "Botanik und Natur" },
-  andreRole: { it: "Avventura e sport all'aria aperta", en: "Adventure and outdoor sports", de: "Abenteuer und Outdoorsport" },
 
   trustFes: { it: "Guide naturalistiche di Federescursionismo Sicilia", en: "Nature guides with Federescursionismo Sicilia", de: "Naturführer bei Federescursionismo Sicilia" },
   trustWeather: { it: "Maltempo? Spostiamo o annulliamo senza costi", en: "Bad weather? We reschedule or cancel at no cost", de: "Schlechtes Wetter? Wir verschieben oder stornieren kostenlos" },
@@ -192,9 +173,23 @@ export const ui = {
 
 /** Frasi che si alternano nel titolo, corte perché stiano su una riga anche sul telefono. */
 export const PHRASES: Record<Lang, string[]> = {
-  it: ["per voi due.", "sull'Etna.", "nei boschi.", "in acqua."],
-  en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
-  de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
+  it: ["come la viviamo noi.", "sull'Etna.", "nei boschi.", "in acqua.", "in due."],
+  en: ["the way we do.", "on Etna.", "in the woods.", "on the water.", "as a couple."],
+  de: ["so wie wir.", "am Ätna.", "im Wald.", "am Wasser.", "zu zweit."],
+}
+
+/** Chi siamo (src/components/chi): i testi delle scene stanno accanto ai disegni. */
+export const cs = {
+  prima: { it: "Scena precedente", en: "Previous scene", de: "Vorherige Szene" },
+  dopo: { it: "Scena successiva", en: "Next scene", de: "Nächste Szene" },
+  anna: {
+    ruolo: { it: "Agronomo e guida naturalistica", en: "Agronomist and nature guide", de: "Agronomin und Naturführerin" },
+    testo: { it: "Fiori, animali e sole: sono le tre cose che mi fanno uscire di casa.", en: "Flowers, animals and sun: the three things that get me out of the house.", de: "Blumen, Tiere und Sonne: Diese drei Dinge locken mich aus dem Haus." },
+  },
+  andre: {
+    ruolo: { it: "Guida, snowboarder, programmatore", en: "Guide, snowboarder, programmer", de: "Guide, Snowboarder, Programmierer" },
+    testo: { it: "Vivo la natura in movimento: a piedi, in acqua o sulla neve.", en: "I live nature on the move: on foot, on the water or on snow.", de: "Ich erlebe die Natur in Bewegung: zu Fuß, auf dem Wasser oder im Schnee." },
+  },
 }
 
 /** La tovaglia (src/components/tovaglia). names = nomi corti sotto gli oggetti. */

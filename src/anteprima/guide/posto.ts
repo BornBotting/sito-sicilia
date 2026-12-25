@@ -9,7 +9,7 @@ export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "alto-sx" | "alto-dx"
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
 const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
-const RIPIANI = ".policy, .outing, .person, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
+const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
 
 /** Quanto è largo il fumetto, più o meno. */
 const FUMETTO = 176

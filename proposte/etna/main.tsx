@@ -10,6 +10,7 @@ import anna from "../foto/boschi-coppia.webp"
 import logo from "../../public/logo/anna-e-andre-bianco.svg"
 import { Scena } from "./scena"
 import "./stile.css"
+import { testi } from "../testi"
 
 const T = {
   h1: { it: "Un giorno sul vulcano, solo per voi due", en: "One day on the volcano, just for you two", de: "Ein Tag am Vulkan, nur für euch zwei" },
@@ -212,8 +213,8 @@ function Pagina() {
             <img src={anna} alt="Anna e Andre" />
             <div>
               <h2>{tr(T.chi, l)}</h2>
-              <h3>Anna</h3><p>{tr(ui.annaText, l)}</p>
-              <h3>Andre</h3><p>{tr(ui.andreText, l)}</p>
+              <h3>Anna</h3><p>{tr(testi.annaText, l)}</p>
+              <h3>Andre</h3><p>{tr(testi.andreText, l)}</p>
               <Stelle l={l} />
             </div>
           </section>

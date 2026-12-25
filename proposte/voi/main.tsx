@@ -11,6 +11,7 @@ import insieme from "../foto/cratere-coppia.webp"
 import gruppo from "../foto/gruppo.webp"
 import logo from "../../public/logo/anna-e-andre-bianco.svg"
 import "./stile.css"
+import { testi } from "../testi"
 
 const T = {
   h1: { it: "Più Anna o più Andre?", en: "More Anna or more Andre?", de: "Mehr Anna oder mehr Andre?" },
@@ -238,11 +239,11 @@ function Pagina() {
         <section className="voci" id="chi-siamo">
           <div className="voce v-anna">
             <img src={annaImg} alt="Anna" loading="lazy" />
-            <div><h2>Anna</h2><h3>{tr(ui.annaRole, l)}</h3><p>{tr(ui.annaText, l)}</p></div>
+            <div><h2>Anna</h2><h3>{tr(testi.annaRole, l)}</h3><p>{tr(testi.annaText, l)}</p></div>
           </div>
           <div className="voce v-andre">
             <img src={andreImg} alt="Andre" loading="lazy" />
-            <div><h2>Andre</h2><h3>{tr(ui.andreRole, l)}</h3><p>{tr(ui.andreText, l)}</p></div>
+            <div><h2>Andre</h2><h3>{tr(testi.andreRole, l)}</h3><p>{tr(testi.andreText, l)}</p></div>
           </div>
         </section>
 

@@ -37,7 +37,7 @@ const SEZIONI: [string, string][] = [
   [".guide, .guide-torna", "Anna e Andre animati"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
   [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
-  [".how", "Come si prenota"], ["#chi-siamo", "Chi siamo"], [".foot", "Contatti"],
+  [".how", "Come si prenota"], [".cs-anna", "Chi siamo Anna"], [".cs-andre", "Chi siamo Andre"], ["#chi-siamo", "Chi siamo"], [".foot", "Contatti"],
 ]
 const sezione = (el: Element) => SEZIONI.find(([s]) => el.closest(s))?.[1] ?? "Resto della pagina"
 
@@ -46,6 +46,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".guide-due", "tocca i personaggi"], [".guide-via", "nascondi"], [".guide-torna", "richiama"],
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
   [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
+  [".cs .freccia", (el) => (el.closest(".prima") ? "freccia indietro" : "freccia avanti")], [".cs .palco", (el) => "tocca la scena " + el.closest("[data-scena]")?.getAttribute("data-scena")],
   [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"],
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
@@ -123,7 +124,7 @@ function ascolta() {
     else if (!getSelection()?.toString()) segna("vuoto", nome)
 
     // Chi insiste nello stesso punto si aspettava qualcosa. Frecce, numeri e oggetti si toccano più volte apposta.
-    if (!e.detail || el.closest(".cf-arrow, .stepper, .hero-dots, .tv-ogg, input, select, textarea")) return void (tocchi = [])
+    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .hero-dots, .tv-ogg, input, select, textarea")) return void (tocchi = [])
     tocchi = [...tocchi.filter((t) => ora - t.ora < 1500 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 30), { x: e.clientX, y: e.clientY, ora }]
     if (tocchi.length === 3) {
       segna("insiste", nome)

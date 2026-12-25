@@ -7,10 +7,10 @@ import { Icon } from "./Icon"
 import { springStep } from "../motion"
 
 export const SECTIONS = [
+  { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
   { id: "privati", label: ui.navPrivate, short: ui.navPrivateShort },
   { id: "coppie", label: ui.navCouples, short: ui.navCouplesShort },
   { id: "gruppi", label: ui.navGroups, short: ui.navGroupsShort },
-  { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
 ]
 
 export function Nav({ lang: l, setLang, active, compact, reduced, wa }: { /** Collegamento a WhatsApp: sul telefono sta qui, al posto del tondo. */ wa: string; lang: Lang; setLang: (x: Lang) => void; active: string; compact: boolean; reduced: boolean }) {

@@ -6,6 +6,8 @@ import type { Riga } from "./posto"
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Nell'apertura stanno di fianco ai pulsanti, dove non c'è niente
   ["inizio", ".hero .row-links", "bottom", 0, true, 0],
+  // Tra Anna e Andre in grande (Chi siamo) non ci stanno: tornano in fondo, accanto alle stelle
+  ["stelle", ".about", "bottom", -8, true, -170],
   // Solo un passaggio: senza, sparirebbero sotto la barra finché non si vede il bordo della mappa
   ["titolo", ".pv-testa h2", "bottom", 0, true, 0],
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
@@ -16,9 +18,6 @@ const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   ["gruppi", "#gruppi", "bottom", -8, true, -170],
   ["regole", ".policy", "top", 2, true, -170],
   ["come", ".how", "bottom", -8, true, -170],
-  ["chiSiamo", ".person", "top", 2, true, -170],
-  ["fiducia", ".trust li", "top", 2, false, 150],
-  ["stelle", ".about", "bottom", -8, true, -170],
   ["contatti", ".foot .legal", "top", 54, true, -170],
 ]
 
