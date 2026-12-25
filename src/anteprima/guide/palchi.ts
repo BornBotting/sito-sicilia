@@ -6,7 +6,7 @@ import type { Riga } from "./posto"
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Nell'apertura stanno di fianco ai pulsanti, dove non c'è niente
   ["inizio", ".hero .row-links", "bottom", 0, true, 0],
-  ["mappa", ".pv-riquadro", "bottom", -8, false, 90],
+  ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
   ["cestino", ".couples .pp-link", "top", 2, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
@@ -41,13 +41,20 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
       const pannello = el.querySelector(".gi-pannello"), su = pannello?.getBoundingClientRect().top ?? Infinity
       if (pannello && su < y) [el, l, g, y] = [pannello, "top", 0, su]
     }
+    if (nome === "inizio") {
+      // Se il secondo pulsante resta sotto la prima schermata, si mettono un po' più su: così si vedono da subito
+      const primo = (el.firstElementChild ?? el).getBoundingClientRect().bottom
+      const su = Math.max(primo, Math.min(y, document.documentElement.clientHeight - 14 - scrollY))
+      g += su - y
+      y = su
+    }
     const x = destra ? innerWidth - w - 14 : 12
     // Se in una lingua i pulsanti sono più larghi, lì non ci stanno
     if (nome === "inizio" && [...el.children].some((b) => b.getBoundingClientRect().right > x - 4)) continue
     const p: Posto = { nome, riga: { el, lato: l, giu: g, x, da: x + da, bolla: null }, y, visto: y > alto && y - h < H }
     if (nome === prima) {
       ora = p
-      if (fermi || (y > H * 0.3 && y < H + 20)) return p
+      if (fermi || (y > (nome === "mappa" ? alto + h * 0.6 : H * 0.3) && y < H + 20)) return p
     } else if (y > alto + h + 10 && y < basso && Math.abs(y - H * 0.6) < costo) [meglio, costo] = [p, Math.abs(y - H * 0.6)]
   }
   return meglio ?? ora
