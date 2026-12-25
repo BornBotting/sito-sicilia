@@ -52,8 +52,8 @@ figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !impo
 .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(8deg) translate(1px, 5.600px); }
 .saluta-volpe .pg-br.pg-dx { animation: carezza 1.200s ease-in-out infinite alternate; }
 .saluta-volpe .pg-volto { transform: translate(3px, 2px); }
-@keyframes carezza { from { transform: rotate(-40deg); } to { transform: rotate(-52deg); } }
-.volpe { position: absolute; left: 44%; bottom: 6%; width: 27%; overflow: visible; }
+@keyframes carezza { from { transform: rotate(-20deg); } to { transform: rotate(-34deg); } }
+.volpe { position: absolute; left: 43%; bottom: 8%; width: 27%; overflow: visible; }
 .volpe .coda { transform-origin: 54px 56px; animation: coda .6s ease-in-out infinite alternate; }
 .volpe .muso { transform-origin: 27px 40px; animation: muso 1.200s ease-in-out infinite alternate; }
 @keyframes coda { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
