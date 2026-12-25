@@ -6,6 +6,8 @@ import type { Riga } from "./posto"
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Nell'apertura stanno di fianco ai pulsanti, dove non c'è niente
   ["inizio", ".hero .row-links", "bottom", 0, true, 0],
+  // Solo un passaggio: senza, sparirebbero sotto la barra finché non si vede il bordo della mappa
+  ["titolo", ".pv-testa h2", "bottom", 0, true, 0],
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
   ["cestino", ".couples .pp-link", "top", 2, true, -170],
@@ -31,6 +33,7 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   const alto = sottoBarra(), H = innerHeight
   // In fondo alla pagina l'ultimo posto può restare più in basso del solito
   const basso = scrollY + H > document.documentElement.scrollHeight - 30 ? H : H - 10
+  const mappa = (document.querySelector(".pv-riquadro")?.getBoundingClientRect().bottom ?? Infinity) - 8
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
@@ -48,6 +51,7 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
       g += su - y
       y = su
     }
+    if (nome === "titolo" && mappa < basso && !(fermi && prima === nome)) continue
     const x = destra ? innerWidth - w - 14 : 12
     // Se in una lingua i pulsanti sono più larghi, lì non ci stanno
     if (nome === "inizio" && [...el.children].some((b) => b.getBoundingClientRect().right > x - 4)) continue

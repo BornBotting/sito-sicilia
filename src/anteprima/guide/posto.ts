@@ -3,8 +3,8 @@
 /** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, il punto
  * da cui ci arrivano camminando (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
 export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: Bolla | null }
-/** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, oppure di fianco. */
-export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx"
+/** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, oppure un po' più in alto per scavalcare un nome. */
+export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "alto-sx" | "alto-dx"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
 const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
@@ -89,7 +89,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
 /** Dove il fumetto, largo l e alto a, non copre niente; null se non c'è posto. Con y = piedi della coppia. */
 export function trovaBolla(w: number, h: number, x: number, y: number, l: number, a: number): Bolla | null {
   const pieni = ostacoli(true)
-  const prove: [Bolla, number, number][] = [["sx", x + 8, y - h - 4 - a], ["dx", x + w - l, y - h - 4 - a], ["lato-sx", x - l - 8, y - h * 0.5 - a / 2], ["lato-dx", x + w + 8, y - h * 0.5 - a / 2]]
+  const prove: [Bolla, number, number][] = [["sx", x + 8, y - h - 4 - a], ["dx", x + w - l, y - h - 4 - a], ["lato-sx", x - l - 8, y - h * 0.5 - a / 2], ["lato-dx", x + w + 8, y - h * 0.5 - a / 2], ["alto-sx", x + 8, y - h - 38 - a], ["alto-dx", x + w - l, y - h - 38 - a]]
   return prove.find(([, sx, su]) => sx > 5 && sx + l < innerWidth - 5 && su > 84 && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2)))?.[0] ?? null
 }
 

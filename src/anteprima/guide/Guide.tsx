@@ -18,9 +18,10 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 const SCENE: Record<string, Scena> = {
   apertura: s("saluta", 0, "Ciao! Siamo Anna e Andre.", "Hi! We're Anna and Andre.", "Hallo! Wir sind Anna und Andre."),
   inizio: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
+  titolo: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   mappa: s("indica", 0, "Toccate l'Etna!", "Tap Etna!", "Tippt auf den Ätna!", null, "mappa"),
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
-  mare: s("guarda", 0.6, "Si va sul SUP!", "SUP time!", "Ab aufs SUP!", "pagaia", "pagaia"),
+  mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
   carosello: s("guarda", 1, "Scegliete un posto.", "Pick a place.", "Sucht euch einen Ort aus."),
@@ -122,6 +123,9 @@ function obbligata(scena: string): Riga | null {
 
 const uguali = (a: Riga | null, b: Riga | null) => a?.el === b?.el && a?.lato === b?.lato && Math.abs((a?.giu ?? 0) - (b?.giu ?? 0)) < 4
 const SALTO = 720
+/** Sul telefono si scorre in fretta: salto (ms) e pochi passi, poi sono al loro posto. */
+const SALTO_TELEFONO = 620
+const arriva = (r: Riga) => r.x + (r.da - r.x) * 0.25
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
 const INDICA = 5000
 
@@ -195,6 +199,7 @@ export default function Guide() {
   const palco = useRef({ nome: "", visto: false })
   /** Quando si sono fermati al posto di adesso. */
   const arrivo = useRef(0)
+  const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
   const [bolla, setBolla] = useState<Bolla | null>("sx")
   const [gag, setGag] = useState<Gag | null>(null)
@@ -202,9 +207,7 @@ export default function Guide() {
   const prontiOra = useRef((): boolean => false)
 
   useEffect(() => {
-    const id = setInterval(() => {
-      if (document.hidden) return
-      sveglia.current()
+    guarda.current = () => {
       let ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
       // Chi scende un poco verso il carosello vede ancora l'Etna: Anna finisce di indicarla.
       if (!telefono() && ora === "carosello" && vai.current.laser === LASER_ETNA && bersaglio(LASER_ETNA) && performance.now() - arrivo.current < INDICA) ora = "mappa"
@@ -214,6 +217,11 @@ export default function Guide() {
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
+    }
+    const id = setInterval(() => {
+      if (document.hidden) return
+      sveglia.current()
+      guarda.current()
     }, 350)
     return () => clearInterval(id)
   }, [])
@@ -264,7 +272,7 @@ export default function Guide() {
       let piedi: number | null = null
       if (tel) {
         const finestra = obbligata(v.scena === "scheda" || v.scena === "inviato" ? v.scena : "")
-        const p = finestra ? null : palcoOra(palco.current.nome, !!v.gag || !!salto, el.offsetWidth, el.offsetHeight)
+        const p = finestra ? null : palcoOra(palco.current.nome, !!v.gag || (!!salto && palco.current.nome !== "titolo"), el.offsetWidth, el.offsetHeight)
         if (finestra) {
           riga = finestra
           salto = null
@@ -280,13 +288,15 @@ export default function Guide() {
             else if (!palco.current.nome) x = innerWidth - 24
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
-              const h = el.offsetHeight, alto = sottoBarra(), ultimo = palco.current.nome ? y - scorsi : -1
-              const visti = ultimo > alto && ultimo - h < innerHeight
-              const da = Math.max(alto, Math.min(innerHeight + h, ultimo))
-              if (!visti) x = p.riga.da
-              salto = { t0: t, y: da, giu: p.y > da, x: p.riga.da, su: da - p.y }
+              const h = el.offsetHeight, alto = sottoBarra(), ultimo = y - scorsi
+              const visti = ultimo > alto + h * 0.4 && ultimo - h < innerHeight
+              // Se il posto di prima non si vede più basta un saltello lì vicino: dal bordo la caduta sarebbe lunga
+              const da = visti ? ultimo : p.y - Math.sign(p.y - ultimo) * 120
+              if (!visti) x = arriva(p.riga)
+              salto = { t0: t, y: da, giu: p.y > da, x: arriva(p.riga), su: da - p.y }
             }
             setBolla(null)
+            parlato = 0
           }
           // Ogni tanto fanno una passeggiata lungo la loro riga; davanti alla mappa invece usano il laser.
           if (!p.visto || salto || stato || v.gag || v.parla || calmi) fermiDa = t
@@ -296,7 +306,10 @@ export default function Guide() {
           }
           if (lontani && !v.gag) riga = { ...p.riga, x: p.riga.da }
           if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
+          const cambiato = p.nome !== palco.current.nome
           palco.current = { nome: p.nome, visto: p.visto }
+          // La scena nuova parte con il salto, senza aspettare il controllo a intervalli
+          if (cambiato) guarda.current()
           if (p.nome === "gruppi" && !v.gag && !salto) avvia.current()
         }
         nascosti = piedi === null
@@ -323,13 +336,13 @@ export default function Guide() {
         const ny = altezza(nuova) ?? innerHeight - 4
         if (nuova && !uguali(nuova, riga) && !calmi) {
           // Davanti alla mappa atterrano già al loro posto: prima arrivano, prima Anna indica l'Etna.
-          const arriva = nuova.x < 0 ? v.x : v.scena === "mappa" ? nuova.x : nuova.da
+          const qui = nuova.x < 0 ? v.x : v.scena === "mappa" ? nuova.x : nuova.da
           // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
           if (via) {
-            x = arriva
+            x = qui
             y = ny - 90
           }
-          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: arriva }
+          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: qui }
         }
         riga = nuova
       }
@@ -343,7 +356,7 @@ export default function Guide() {
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
       y = meta
       if (salto) {
-        const k = (t - salto.t0) / (tel && palco.current.nome !== "mappa" ? SALTO * 1.4 : SALTO), alza = salto.su ?? salto.y - meta
+        const k = (t - salto.t0) / (tel ? SALTO_TELEFONO : SALTO), alza = salto.su ?? salto.y - meta
         // Uno parte dopo l'altro: il volo con le braccia in aria, l'atterraggio schiacciato e il barcollo.
         due.forEach((pg, i) => {
           if (stato === "cammina") fermo(pg)
@@ -409,10 +422,12 @@ export default function Guide() {
           const u = due[0].clientWidth / 70 || 1, verso = Math.sign(dx)
           // Se la strada è lunga allungano il passo; partono e si fermano dolcemente.
           if (!corsa) {
-            corsa = Math.max(82, Math.min(190, (resta / u) / 3.4))
-            vel = 20
+            // Nella giornata sull'Etna ogni tappa dura pochi secondi: ci arrivano di corsa.
+            const svelti = v.parla && (tel || !!FISSE[v.scena])
+            corsa = svelti ? Math.max(150, Math.min(240, resta / u / 1.1)) : Math.max(82, Math.min(190, resta / u / 3.4))
+            vel = svelti ? 90 : 20
           }
-          vel = Math.min(corsa, vel + dt * 0.28, 16 + (resta / u) * 3.2)
+          vel = Math.min(corsa, vel + dt * 0.28, (v.parla && tel ? 60 : 16) + (resta / u) * (v.parla && tel ? 5 : 3.2))
           const strada = Math.min(resta, (vel * u * dt) / 1000), a = apertura(vel)
           x += verso * strada
           fase = (fase + strada / u / falcata(a)) % 1
@@ -432,11 +447,11 @@ export default function Guide() {
         mosso = el
       }
       if (!tel) setBolla(riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx"))
-      else if (!nuovo && v.parla && t - parlato > 300) {
+      else if (nuovo !== "salta" && v.parla && t - parlato > 300) {
         // Il fumetto si misura e si mette dove non copre niente; se non c'è posto, stanno zitti.
         parlato = t
         const f = el.querySelector<HTMLElement>(".guide-dice")
-        if (f) setBolla(trovaBolla(el.offsetWidth, el.offsetHeight, x, y, f.offsetWidth, f.offsetHeight))
+        if (f) setBolla(trovaBolla(el.offsetWidth, el.offsetHeight, metaX, y, f.offsetWidth, f.offsetHeight))
       }
       el.toggleAttribute("data-via", via)
       if (via && v.gag) interrompi.current()
@@ -526,7 +541,7 @@ export default function Guide() {
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
-  const dove = scena === "scheda" && largo < 900 ? 1 : sc.dove
+  const dove = scena === "scheda" && largo < 900 ? 1 : scena === "mare" && largo < 900 ? 0 : sc.dove
   // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
   const fuori = largo < 900 && scena === "scheda" && !cuore
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
@@ -549,7 +564,7 @@ export default function Guide() {
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
   useEffect(() => {
     setDetto(true)
-    const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" ? 6500 : 3800)
+    const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
   }, [scena, cuore])
 
@@ -566,7 +581,8 @@ export default function Guide() {
   const mani = (c: Cosa | undefined) => (cuore || cammina ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
   const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : detto ? sc.testo : null
-  const parla = !!testo && !cammina && !fuori
+  // Parlano già mentre camminano; durante il salto e la fuga no
+  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
   return (
@@ -579,7 +595,7 @@ export default function Guide() {
       <circle className="guide-punto" r="3.500" />
     </svg>
     <div className="guide-campo">
-    <div className="guide" ref={box} data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
+    <div className="guide" ref={box} data-via="" data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
       {parla && <p key={gag ?? scena} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
