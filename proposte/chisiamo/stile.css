@@ -18,22 +18,21 @@ body { margin: 0; background: var(--vino); color: var(--panna); overflow-x: clip
 .guida header p { margin: 2px 0 0; font-size: 14px; color: var(--oro); }
 .bio { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #ecdccf; }
 .scene { min-width: 0; }
-.pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; background: var(--panna); }
+.pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .pista::-webkit-scrollbar { display: none; }
 .pista figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; color: var(--ink); }
 .palco { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pista figcaption { padding: 12px 16px 16px; font-size: 15px; line-height: 1.4; min-height: 66px; }
+.pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
 .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
-.quadro { position: relative; }
+.quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
+.comandi { display: flex; justify-content: space-between; padding: 0 10px 10px; }
 .palco { cursor: pointer; }
 .pista figure { -webkit-user-select: none; user-select: none; }
 /* Frecce negli angoli bassi della figura: a portata di pollice, senza coprire i personaggi. */
-.freccia { position: absolute; top: calc((100vw - 32px) * .75 - 50px); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fbf3eae6; color: var(--vino); box-shadow: 0 6px 16px -6px #2a1520aa; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #2a152026; border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .freccia:active { background: var(--oro); }
 .freccia svg { width: 22px; height: 22px; }
-.freccia.prima { left: 6px; }
-.freccia.dopo { right: 6px; }
 .sotto { margin: 0; padding: 20px 16px 56px; text-align: center; font-size: 14px; color: #c9b3a8; }
 
 /* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
@@ -159,8 +158,6 @@ figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !impo
   .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; align-content: center; }
   .guida header { align-self: end; }
   .guida .scene { grid-column: 2; grid-row: 1 / 3; }
-  /* Qui la figura non è larga quanto lo schermo: le frecce si centrano sul riquadro. */
-  .freccia { top: calc(100% - 134px); }
   .guida:nth-child(even) { grid-template-columns: 1.350fr 1fr; }
   .guida:nth-child(even) .scene { grid-column: 1; }
   .guida:nth-child(even) :is(header, .bio) { grid-column: 2; }

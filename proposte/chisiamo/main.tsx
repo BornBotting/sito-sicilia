@@ -510,13 +510,16 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
             </figure>
           ))}
         </div>
-        {([[-1, "Scena prima", "M14 5l-7 7 7 7"], [1, "Scena dopo", "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
-          <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={nomeFreccia} onClick={() => (tocca(), vai(ora + v))}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        ))}
+        {/* le frecce hanno una riga loro, sotto il testo: non coprono mai il disegno */}
+        <div className="comandi">
+          {([[-1, "Scena prima", "M14 5l-7 7 7 7"], [1, "Scena dopo", "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
+            <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={nomeFreccia} onClick={() => (tocca(), vai(ora + v))}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )
