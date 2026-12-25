@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Andre, Anna } from "../../src/anteprima/guide/Figure"
-import { apertura, cammina, falcata } from "../../src/anteprima/guide/camminata"
+import { AndreProfilo, andatura, CICLO } from "./Profilo"
 import "../../src/index.css"
 import "../../src/anteprima/guide/guide.css"
 import "./stile.css"
@@ -10,7 +10,7 @@ import noi from "./foto/noi.webp"
 import fotoAnna from "./foto/anna.webp"
 import fotoAndre from "./foto/andre.webp"
 
-type Scena = { id: string; titolo: string; testo: string; disegno: ReactNode }
+type Scena = { id: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
 
 const Cielo = ({ a, b }: { a: string; b: string }) => <rect width="320" height="240" style={{ fill: `url(#c-${a.slice(1)}-${b.slice(1)})` }} />
 const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode }) => (
@@ -25,11 +25,16 @@ const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode 
     {children}
   </svg>
 )
-/** L'Etna in fondo, sempre lo stesso: è casa. */
+/** L'Etna in fondo, sempre lo stesso: larga, con i crateri in cima e il pennacchio. */
 const Etna = ({ colore = "#6b4a5e", neve = true }) => (
   <g>
-    <path d="M20 205L118 112q10-8 16 0l8-4 9 5q9-6 16 1L268 205z" fill={colore} />
-    {neve && <path d="M95 134l23-22q10-8 16 0l8-4 9 5q9-6 16 1l22 21-14-5-9 8-12-8-13 9-10-9-12 7z" fill="#f6ece4" />}
+    <g className="fumo" fill="#fff" opacity=".32">
+      <circle cx="166" cy="99" r="5" />
+      <circle cx="174" cy="92" r="7" />
+      <circle cx="185" cy="86" r="9" />
+    </g>
+    <path d="M-30 206C30 196 66 172 96 148q14-12 22-24l12-14 9 6 8-3 6-8 10 7 8-2 14 20q16 20 34 30l13-3 11 9 13-1q38 30 96 41z" fill={colore} />
+    {neve && <path d="M112 132l18-22 9 6 8-3 6-8 10 7 8-2 13 19-11-4-6 9-9-11-7 14-8-13-10 9-5-9z" fill="#f6ece4" />}
   </g>
 )
 
@@ -54,48 +59,99 @@ const Volpe = () => (
   </svg>
 )
 
-const Fiore = ({ x, y, petali, k }: { x: number; y: number; petali: string; k: number }) => (
+const Stelo = ({ x, y, k, children }: { x: number; y: number; k: number; children: ReactNode }) => (
   <g transform={`translate(${x} ${y})`}>
-    <path d="M0 0q-3 12 0 24" fill="none" stroke="#5f6a38" strokeWidth="2" />
-    <g className="corolla" style={{ animationDelay: `${k * 0.25}s` }}>
-      {[0, 72, 144, 216, 288].map((r) => (
-        <ellipse key={r} cx="0" cy="-6" rx="3.6" ry="6" fill={petali} transform={`rotate(${r})`} />
-      ))}
-      <circle r="3" fill="#e9a92e" />
-    </g>
+    <g className="dondola" style={{ animationDelay: `${-k * 0.45}s` }}>{children}</g>
   </g>
+)
+const gambo = (d: string, w = 2) => <path d={d} fill="none" stroke="#4f6a30" strokeWidth={w} strokeLinecap="round" />
+const giro = (n: number) => Array.from({ length: n }, (_, k) => (k * 360) / n)
+
+/** Borragine: stelle blu che pendono, gambo peloso e foglie larghe. */
+const Borragine = () => (
+  <>
+    {gambo("M0 30Q-2 12 0 2M-1 16q8-6 12-2", 2.400)}
+    <path d="M0 26q-14-2-16-12q12-2 16 12zM0 24q12-2 15-11q-12-1-15 11z" fill="#6c8a45" />
+    {[[0, 0], [12, 14]].map(([x, y]) => (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        {giro(5).map((r) => <path key={r} d="M0-9L3.200-2 0 0-3.200-2z" fill="#4f6fe0" transform={`rotate(${r})`} />)}
+        <path d="M-1.500 0L0 6l1.500-6z" fill="#2a1520" />
+      </g>
+    ))}
+  </>
+)
+/** Finocchietto: ombrelle gialle su steli sottili, foglie a fili. */
+const Finocchietto = () => (
+  <>
+    {gambo("M0 30Q3 6 0-8")}
+    {gambo("M0-8l-11-9M0-8l-4-13M0-8l4-13M0-8l11-9", 1)}
+    {gambo("M1 10q-8-2-12 3M1 14q8-2 11 2M1 18q-7 0-10 5", .8)}
+    {[[-11, -17], [-4, -21], [4, -21], [11, -17]].map(([x, y]) => (
+      <g key={x} fill="#f0cf2e">
+        <circle cx={x} cy={y} r="2.400" /><circle cx={x - 3} cy={y + 1} r="1.600" /><circle cx={x + 3} cy={y + 1} r="1.600" /><circle cx={x} cy={y - 3} r="1.600" />
+      </g>
+    ))}
+  </>
+)
+/** Ginestra dell'Etna: rami sottili che ricadono, pieni di fiorellini gialli. */
+const Ginestra = () => (
+  <>
+    {gambo("M0 30Q-4 0-26-4M0 30Q-2-6-12-22M0 30Q4-8 8-24M0 30Q6 2 26-2", 1.600)}
+    {[[-26, -4], [-19, -5], [-12, -2], [-12, -22], [-9, -15], [-6, -8], [8, -24], [7, -16], [6, -8], [26, -2], [19, -3], [13, 1]].map(([x, y]) => (
+      <ellipse key={x + "," + y} cx={x} cy={y} rx="2.600" ry="3.400" fill="#ffd21f" />
+    ))}
+  </>
+)
+/** Papavero: quattro grandi petali rossi e il centro nero. */
+const Papavero = () => (
+  <>
+    {gambo("M0 30Q-5 16 0 0", 1.600)}
+    {giro(4).map((r) => <path key={r} d="M0 0C-10-4-9-14 0-12C9-14 10-4 0 0z" fill={r % 180 ? "#d63a2a" : "#e8503a"} transform={`rotate(${r + 20})`} />)}
+    <circle r="3.400" fill="#2a1520" />
+  </>
+)
+/** Asfodelo: una spiga alta di stelle bianche, foglie lunghe alla base. */
+const Asfodelo = () => (
+  <>
+    {gambo("M0 34V-20", 2.200)}
+    <path d="M0 34q-4-18-16-24q4 16 16 24zM0 34q4-16 14-22q-3 16-14 22z" fill="#7a9a52" />
+    {[[0, -23], [-6, -15], [6, -12], [-5, -5], [5, -1]].map(([x, y]) => (
+      <g key={y} transform={`translate(${x} ${y})`}>
+        {giro(6).map((r) => <ellipse key={r} cy="-3.200" rx="1.500" ry="3.200" fill="#fbf7f0" transform={`rotate(${r})`} />)}
+        <circle r="1.300" fill="#d98a4a" />
+      </g>
+    ))}
+  </>
+)
+/** Ciclamino: petali rosa piegati all'insù sopra foglie a cuore. */
+const Ciclamino = () => (
+  <>
+    <path d="M0 22c-14 4-18-10-8-10q6 0 8 6q2-6 8-6c10 0 6 14-8 10z" fill="#5f7a3c" />
+    {gambo("M0 20Q-1 4 4 0q4-1 5 3", 1.400)}
+    <path d="M9 4q-8-6-7-18q6 6 8 14q1-10 9-13q0 11-6 17z" fill="#e0569a" />
+    <circle cx="10" cy="5" r="2.600" fill="#a62f6c" />
+  </>
 )
 
 /** Il cartellino di un fiore: nome e uso, a turno. */
 const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) => (
-  <span className="cartellino" style={{ animationDelay: `${k * 3}s` }}>
+  <span className="cartellino" style={{ animationDelay: `${k * 2.5}s` }}>
     <b>{nome}</b>
     {uso}
   </span>
 )
 
-/** Cammina davvero: stesso passo dei personaggini del sito, con il prato che scorre sotto. */
-function Camminata() {
-  const box = useRef<HTMLDivElement>(null)
+/** Disegna a ogni fotogramma finché la scena è in vista; t = millisecondi passati a guardarla. */
+function useFotogrammi(box: { current: Element | null }, disegna: (t: number, el: Element) => void) {
   useEffect(() => {
-    const el = box.current!, figura = el.closest("figure")!, pg = el.querySelector(".pg-andre")!
-    const palco = figura.querySelector(".palco")!
-    const scorre = [...palco.querySelectorAll<SVGGElement>(".scorre")]
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    let visto = false, raf = 0, prima = 0, fase = 0, strada = 0
-    const passo = (t: number) => {
-      const dt = Math.min(50, t - (prima || t))
-      prima = t
-      if (figura.hasAttribute("data-on") && !document.hidden) {
-        const v = 62, a = apertura(v)
-        fase = (fase + (v * dt) / 1000 / falcata(a)) % 1
-        cammina(pg, fase, 1, a)
-        // Il terreno va indietro quanto il piede che appoggia: così non pattina.
-        const k = pg.getBoundingClientRect().height / 128 / Math.max(palco.clientWidth / 320, palco.clientHeight / 240)
-        strada += (v * k * dt) / 1000
-        scorre.forEach((g) => (g.style.transform = `translateX(${-((strada * Number(g.dataset.v)) % 320)}px)`))
-      }
-      if (visto) raf = requestAnimationFrame(passo)
+    const el = box.current!, figura = el.closest("figure")!
+    const fermo = matchMedia("(prefers-reduced-motion: reduce)").matches
+    let visto = false, raf = 0, prima = 0, passati = 0
+    const passo = (ora: number) => {
+      if (figura.hasAttribute("data-on") && !document.hidden) passati += Math.min(50, ora - (prima || ora))
+      prima = ora
+      disegna(fermo ? 2000 : passati, el)
+      if (visto && !fermo) raf = requestAnimationFrame(passo)
     }
     const occhio = new IntersectionObserver(([e]) => {
       visto = e.isIntersecting
@@ -103,17 +159,56 @@ function Camminata() {
       prima = 0
       if (visto) raf = requestAnimationFrame(passo)
     })
-    occhio.observe(palco)
+    disegna(fermo ? 2000 : 0, el)
+    occhio.observe(figura.querySelector(".palco")!)
     return () => (occhio.disconnect(), cancelAnimationFrame(raf))
   }, [])
+}
+
+/** Cammina di lato, con il prato che scorre sotto alla stessa velocità del piede a terra. */
+function Camminata() {
+  const box = useRef<HTMLDivElement>(null)
+  useFotogrammi(box, (t, el) => {
+    const figura = el.querySelector(".profilo")!, palco = el.closest("figure")!.querySelector(".palco")!
+    const cicli = t / 1150
+    andatura(figura, cicli % 1)
+    const k = figura.getBoundingClientRect().height / 128 / Math.max(palco.clientWidth / 320, palco.clientHeight / 240)
+    palco.querySelectorAll<SVGGElement>(".scorre").forEach((g) => g.setAttribute("transform", `translate(${-((cicli * CICLO * k * Number(g.dataset.v)) % 320)} 0)`))
+  })
   return (
-    <div className="chi cammina-andre" ref={box} data-moto="cammina" data-verso="dx">
-      <svg className="zaino" viewBox="0 0 40 50" aria-hidden="true">
-        <rect x="4" y="6" width="28" height="40" rx="12" fill="#c8453a" />
-        <rect x="8" y="24" width="20" height="16" rx="6" fill="#9c2f27" />
-      </svg>
-      <Andre />
+    <div className="chi cammina-andre" ref={box}>
+      <AndreProfilo />
     </div>
+  )
+}
+
+/** La pista: la tavola ci sta sopra punto per punto. */
+const PISTA = "M-60 86C20 90 52 120 92 146S158 176 196 172S262 180 290 200S350 222 400 224"
+
+function Discesa() {
+  const box = useRef<SVGGElement>(null)
+  useFotogrammi(box, (t, el) => {
+    const svg = el.closest("svg")!, pista = svg.querySelector<SVGPathElement>(".pista-neve")!
+    const lunga = pista.getTotalLength()
+    // Parte da fuori a sinistra, prende velocità, esce a destra e ricomincia.
+    const q = (t % 4200) / 4200, strada = lunga * (0.75 * q + 0.25 * q * q)
+    const p = pista.getPointAtLength(strada), a = pista.getPointAtLength(Math.max(0, strada - 12)), b = pista.getPointAtLength(Math.min(lunga, strada + 12))
+    const pendio = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
+    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${pendio.toFixed(1)})`)
+    const scia = svg.querySelector<SVGPathElement>(".scia")!
+    scia.style.strokeDasharray = `${strada} ${lunga}`
+  })
+  return (
+    <g ref={box}>
+      {/* il riquadro dà la misura alla figura, che altrimenti si allargherebbe a tutta la scena */}
+      <g className="surfista" transform="translate(-28 -102) scale(.8)">
+        <svg width="70" height="128" viewBox="0 0 70 128" overflow="visible">
+          <Andre />
+        </svg>
+      </g>
+      <rect x="-31" y="-5" width="62" height="7" rx="3.500" fill="url(#tavola)" />
+      <rect x="-29" y="1" width="58" height="2.500" rx="1.200" fill="#3b1e2e" />
+    </g>
   )
 }
 
@@ -124,6 +219,37 @@ const Nastro = ({ v, children }: { v: number; children: ReactNode }) => (
     <g transform="translate(320 0)">{children}</g>
   </g>
 )
+
+/** Quello che scrive: un foglio alla volta, lettera per lettera. */
+const FOGLI = [
+  ["<ChiSiamo>", "  <Anna sole />", "  <Andre neve />", "</ChiSiamo>"],
+  ["if (nevica) {", "  return tavola", "}", "// scusa, Anna"],
+  ["const zaino = [", "  \"acqua\",", "  \"cannoli\",", "] // essenziali"],
+  ["// bug aperto:", "// una volpe ha", "// preso la merenda"],
+  ["while (anna.fiori)", "  andre.aspetta()", "// da 3 ore"],
+  ["git commit -m", "  \"più Sicilia\"", "git push  // Etna"],
+]
+const COLORI = ["#e9c46a", "#8ecbff", "#ffb48f", "#cdf06a"]
+
+function Editor() {
+  const box = useRef<HTMLSpanElement>(null)
+  useFotogrammi(box, (t, el) => {
+    const foglio = FOGLI[Math.floor(t / 3200) % FOGLI.length]
+    let lettere = Math.floor((t % 3200) / 38)
+    ;[...el.children].forEach((riga, k) => {
+      const testo = foglio[k] ?? ""
+      const visto = testo.slice(0, Math.max(0, lettere))
+      if (riga.textContent !== visto) riga.textContent = visto
+      riga.toggleAttribute("data-penna", lettere >= 0 && lettere <= testo.length && testo !== "")
+      lettere -= testo.length + 1
+    })
+  })
+  return (
+    <span className="editor" ref={box} aria-hidden="true">
+      {COLORI.map((c) => <i key={c} style={{ color: c }} />)}
+    </span>
+  )
+}
 
 const ANNA: Scena[] = [
   {
@@ -147,38 +273,39 @@ const ANNA: Scena[] = [
     id: "sole",
     titolo: "Faccio la fotosintesi",
     testo: "Il sole mi riempie di energie.",
+    dura: 5600,
     disegno: (
       <>
-        <Sfondo a="#f2673a" b="#f9d58a">
-          <g className="sole">
-            <circle className="alone" cx="236" cy="62" r="44" fill="#fff3c4" />
-            <g className="raggi" stroke="#fff3c4" strokeWidth="4" strokeLinecap="round">
-              {Array.from({ length: 12 }, (_, k) => <path key={k} d="M236 10v14" transform={`rotate(${k * 30} 236 62)`} />)}
-            </g>
-            <circle cx="236" cy="62" r="30" fill="#ffe27a" />
+        <Sfondo a="#f7a65a" b="#ffe3a3">
+          <circle className="alone" cx="248" cy="56" r="44" fill="#fff6cf" />
+          <g className="raggi" stroke="#fff6cf" strokeWidth="4" strokeLinecap="round">
+            {Array.from({ length: 12 }, (_, k) => <path key={k} d="M248 4v14" transform={`rotate(${k * 30} 248 56)`} />)}
           </g>
-          <Etna colore="#8a3f4f" neve={false} />
-          <path d="M0 198q90-18 170-2t150-8v52H0z" fill="#5f6a38" />
-          <path d="M0 218q90-12 170 0t150-4v26H0z" fill="#434c26" />
-          {Array.from({ length: 9 }, (_, k) => (
-            <circle key={k} className="energia" r={k % 2 ? 3 : 4.5} fill={k % 3 ? "#ffe27a" : "#cdf06a"} style={{ animationDelay: `${-k * 0.29}s`, offsetPath: `path("M236 62Q${196 - (k % 3) * 20} ${40 + k * 9} ${152 + (k % 3) * 6} ${108 + (k % 4) * 14}")` }} />
+          <circle cx="248" cy="56" r="30" fill="#ffd84d" />
+          <path d="M0 176q52-8 104 0t108 0 108 0v64H0z" fill="#3b8fa0" />
+          <path className="onde" d="M14 188q10 4 20 0M250 192q10 4 20 0M282 182q10 4 20 0M40 202q10 4 20 0" fill="none" stroke="#bfe6ea" strokeWidth="2" strokeLinecap="round" />
+          <path d="M0 208q80-22 172-12t148-4v48H0z" fill="#98a662" />
+          <path d="M0 224q90-14 170-2t150-6v24H0z" fill="#7d8a4e" />
+          {/* tre raggi che scendono su di lei */}
+          {[0, 1, 2].map((k) => (
+            <path key={k} className="raggio-lungo" d={`M${228 - k * 6} ${74 + k * 12}L${168 - k * 4} ${108 + k * 22}`} stroke="#fff3a8" strokeWidth="5" strokeLinecap="round" style={{ animationDelay: `${k * 0.3}s` }} />
           ))}
         </Sfondo>
-        <div className="chi prende-sole">
-          <Anna />
-          {[0, 1, 2].map((k) => (
-            <svg key={k} className={"foglia f" + k} viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M2 18Q0 4 18 2Q18 18 2 18z" fill="#8fc24a" />
-              <path d="M2 18L13 7" stroke="#4f7a26" strokeWidth="1.500" fill="none" />
-            </svg>
-          ))}
-        </div>
+        <div className="chi prende-sole"><Anna /></div>
+        {[0, 1, 2, 3].map((k) => (
+          <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
+        ))}
+        <span className="carica" aria-hidden="true">
+          <b>Energia</b>
+          <i><u /></i>
+        </span>
       </>
     ),
   },
   {
     id: "fiori",
     titolo: "Agronomo dei fiori spontanei",
+    dura: 12500,
     testo: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.",
     disegno: (
       <>
@@ -186,18 +313,20 @@ const ANNA: Scena[] = [
           <Etna colore="#7b7190" />
           <path d="M0 184q70-20 150-6t170-10v72H0z" fill="#98a662" />
           <path d="M0 208q90-14 170 0t150-4v36H0z" fill="#7d8a4e" />
-          <Fiore x={52} y={204} petali="#6f8fe8" k={0} />
-          <Fiore x={86} y={214} petali="#f2d23a" k={1} />
-          <Fiore x={118} y={200} petali="#fbf3ea" k={2} />
-          <Fiore x={24} y={216} petali="#b586e0" k={3} />
-          <Fiore x={262} y={213} petali="#fbf3ea" k={4} />
-          <Fiore x={290} y={196} petali="#f2673a" k={5} />
+          <Stelo x={28} y={186} k={0}><Asfodelo /></Stelo>
+          <Stelo x={66} y={196} k={1}><Finocchietto /></Stelo>
+          <Stelo x={108} y={204} k={2}><Borragine /></Stelo>
+          <Stelo x={40} y={214} k={3}><Ciclamino /></Stelo>
+          <Stelo x={246} y={204} k={4}><Papavero /></Stelo>
+          <Stelo x={288} y={200} k={5}><Ginestra /></Stelo>
         </Sfondo>
         <div className="chi giu studia-fiori"><Anna cosa="lente" /></div>
         <span className="cartellini">
           <Cartellino k={0} nome="Borragine" uso="buona nelle minestre" />
           <Cartellino k={1} nome="Finocchietto" uso="profuma la pasta con le sarde" />
           <Cartellino k={2} nome="Ginestra dell'Etna" uso="cresce anche sulla lava" />
+          <Cartellino k={3} nome="Asfodelo" uso="per i Greci fioriva nell'aldilà" />
+          <Cartellino k={4} nome="Ciclamino" uso="bello, ma il tubero è velenoso" />
         </span>
       </>
     ),
@@ -232,29 +361,31 @@ const ANDRE: Scena[] = [
     id: "snowboard",
     titolo: "Snowboard",
     testo: "D'inverno mi trovate sulla neve, con la tavola.",
+    dura: 6000,
     disegno: (
-      <>
-        <Sfondo a="#6fa8d8" b="#dbeefa">
-          <Etna colore="#8c86a6" />
-          <path d="M0 150L320 222v18H0z" fill="#fff" />
-          <path d="M0 196l320 36v8H0z" fill="#dce9f5" />
-          <path className="scia" d="M20 160q60 40 90 24t60 30 90 8" fill="none" stroke="#b9d4ee" strokeWidth="3" strokeLinecap="round" />
-          {Array.from({ length: 18 }, (_, k) => <circle key={k} className="fiocco" cx={14 + ((k * 67) % 300)} cy={10 + ((k * 41) % 150)} r={k % 3 ? 2 : 3} fill="#fff" style={{ animationDelay: `${-k * 0.4}s` }} />)}
-        </Sfondo>
-        <div className="chi surfa">
-          <div className="salto">
-            <span className="spruzzo" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
-            <Andre />
-            <span className="tavola" aria-hidden="true" />
-          </div>
-        </div>
-      </>
+      <Sfondo a="#6fa8d8" b="#dbeefa">
+        <Etna colore="#8c86a6" />
+        <path d={PISTA + "V260H-60z"} fill="#fff" />
+        <path d="M-60 170C60 182 120 214 210 216S320 232 400 238V260H-60z" fill="#e6f0f9" />
+        <path d="M262 176l12-30 12 30zM290 190l10-24 10 24z" fill="#35584a" />
+        <path className="pista-neve" d={PISTA} fill="none" stroke="#c3d9ee" strokeWidth="2" />
+        <path className="scia" d={PISTA} fill="none" stroke="#7fa9d6" strokeWidth="3" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="tavola" x1="0" x2="1">
+            <stop offset="0" stopColor="#f2673a" />
+            <stop offset="1" stopColor="#8a3fd1" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: 18 }, (_, k) => <circle key={k} className="fiocco" cx={14 + ((k * 67) % 300)} cy={10 + ((k * 41) % 150)} r={k % 3 ? 2 : 3} fill="#fff" style={{ animationDelay: `${-k * 0.4}s` }} />)}
+        <Discesa />
+      </Sfondo>
     ),
   },
   {
     id: "codice",
     titolo: "Programmatore",
     testo: "E quando piove programmo: questo sito l'ho fatto io.",
+    dura: 13000,
     disegno: (
       <>
         <Sfondo a="#2a1520" b="#4d2a3c">
@@ -268,12 +399,7 @@ const ANDRE: Scena[] = [
         <span className="scrivania" aria-hidden="true" />
         <span className="portatile" aria-hidden="true"><b>{"</>"}</b></span>
         <span className="tazza" aria-hidden="true"><i /><i /><i /></span>
-        <span className="editor" aria-hidden="true">
-          <i>{"<ChiSiamo>"}</i>
-          <i>{"  <Anna />"}</i>
-          <i>{"  <Andre />"}</i>
-          <i>{"</ChiSiamo>"}</i>
-        </span>
+        <Editor />
       </>
     ),
   },
@@ -291,9 +417,15 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
     const occhio = new IntersectionObserver(([e]) => (visto = e.isIntersecting), { threshold: 0.6 })
     occhio.observe(el)
     const fermo = matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Ogni scena resta quanto serve per vederla tutta.
+    let da = 0, qui = -1
     const id = setInterval(() => {
-      if (visto && !toccato.current && !fermo && !document.hidden) vai((Math.round(el.scrollLeft / el.clientWidth) + 1) % scene.length)
-    }, 4200)
+      const k = Math.round(el.scrollLeft / el.clientWidth)
+      if (k !== qui) [qui, da] = [k, 0]
+      if (!visto || toccato.current || fermo || document.hidden) return
+      da += 200
+      if (da >= (scene[k]?.dura ?? 4600)) vai((k + 1) % scene.length)
+    }, 200)
     return () => {
       clearInterval(id)
       occhio.disconnect()
