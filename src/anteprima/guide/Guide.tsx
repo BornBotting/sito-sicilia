@@ -17,7 +17,7 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 // dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp).
 const SCENE: Record<string, Scena> = {
   titolo: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
-  mappa: s("indica", 0, "Toccate l'Etna!", "Tap Etna!", "Tippt auf den Ätna!", null, "mappa"),
+  mappa: s("indica", 0, "Toccate l'Etna: parte l'animazione!", "Tap Etna to play the animation!", "Tippt auf den Ätna: Die Animation startet!", null, "mappa"),
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
@@ -126,6 +126,8 @@ const SALTO_TELEFONO = 620
 const arriva = (r: Riga) => r.x + (r.da - r.x) * 0.25
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
 const INDICA = 5000
+/** La prima volta Anna aspetta un poco: prima si guarda la Sicilia intera, poi lei indica l'Etna (ms). */
+const GUARDA_PRIMA = 1300
 
 /** Alza il braccio verso il bersaglio e tira il raggio dalla mano fino al suo bordo. Vero se il bersaglio si vede. */
 function mira(due: NodeListOf<SVGSVGElement>, raggio: SVGSVGElement, q: string, avanti: number, gag: boolean): boolean {
@@ -187,6 +189,9 @@ export default function Guide() {
   const [largo, setLargo] = useState(innerWidth)
   const [lang, setLang] = useState<Lang>("it")
   const [cuore, setCuore] = useState(false)
+  /** Anna ha già indicato l'Etna almeno una volta. */
+  const [indicata, setIndicata] = useState(false)
+  const indicataOra = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
@@ -211,7 +216,8 @@ export default function Guide() {
       if (!telefono() && ora === "carosello" && vai.current.laser === LASER_ETNA && bersaglio(LASER_ETNA) && performance.now() - arrivo.current < INDICA) ora = "mappa"
       if (ora) {
         setScena(ora)
-        setCuore(preferito(ora))
+        // Prima di festeggiare Pantalica, davanti alla mappa Anna indica l'Etna
+        setCuore(preferito(ora) && (ora !== "mappa" || indicataOra.current))
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
@@ -236,7 +242,7 @@ export default function Guide() {
     let fermiDa = 0, arrivati = 0, lontani = false
     let prima = 0, finoA = 0
     let stato = ""
-    let puntoDa = 0
+    let puntoDa = 0, giaIndicata = false
     let posto = "", mosso: HTMLElement | null = null
     let cercato = 0, nascosti = false, via = true
     let fase = 0, corsa = 0, vel = 0, braccia = false
@@ -458,12 +464,19 @@ export default function Guide() {
       if (laser && due.length > 1) {
         // Sul telefono il laser torna a intervalli finché si guarda la mappa, non solo appena arrivati.
         // Sul computer una volta sola, contata da quando arrivano e non da quando si vede la mappa.
-        const mostra = v.laser !== LASER_ETNA || (tel ? palco.current.nome === "mappa" && (t - arrivati) % 9000 < 6500 : t - arrivati < INDICA)
+        const mostra = v.laser !== LASER_ETNA || (tel ? palco.current.nome === "mappa" && (t - arrivati) % 9000 < 6500 : t - arrivati < INDICA + (giaIndicata ? 0 : GUARDA_PRIMA))
         const punta = mostra ? v.laser : ""
         const q = nuovo || via ? "" : punta
-        if (q && !puntoDa) puntoDa = t + (tel ? 60 : 250)
+        if (q && !puntoDa) puntoDa = t + (q === LASER_ETNA && !giaIndicata ? GUARDA_PRIMA : tel ? 60 : 250)
         acceso = !!q && t >= puntoDa && mira(due, laser, q, calmi ? 1 : (t - puntoDa) / 350, q === LASER_PRENOTA)
         if (!q) puntoDa = 0
+        if (acceso && q === LASER_ETNA && !giaIndicata) {
+          // Da qui il cartello dell'Etna diventa l'invito (Mappa.tsx)
+          giaIndicata = true
+          indicataOra.current = true
+          setIndicata(true)
+          window.dispatchEvent(new Event("indica-etna"))
+        }
         // Sul telefono anche il raggio è appoggiato alla pagina: resta attaccato mentre si scorre
         if (acceso) laser.style.transform = tel ? `translateY(${scrollY}px)` : ""
         laser.style.display = acceso ? "" : "none"
@@ -564,7 +577,7 @@ export default function Guide() {
     setDetto(true)
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
-  }, [scena, cuore])
+  }, [scena, cuore, indicata])
 
   useEffect(() => {
     if (!salto) return
@@ -580,7 +593,7 @@ export default function Guide() {
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
   const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : detto ? sc.testo : null
   // Parlano già mentre camminano; durante il salto e la fuga no
-  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
+  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori && (scena !== "mappa" || indicata || cuore)
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
   return (

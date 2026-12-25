@@ -32,10 +32,14 @@ function Piccoli() {
 if (PICCOLI) document.documentElement.setAttribute("data-guide", "")
 
 avviaLeggero()
-createRoot(document.getElementById("root")!).render(
+// La pagina compare con i suoi caratteri già pronti: se arrivano dopo, le scritte cambiano forma davanti agli occhi.
+// Con una rete lenta non si aspetta più di tanto.
+const caratteri = document.fonts ? Promise.all(['600 30px "Fraunces Variable"', '400 17px "Outfit Variable"'].map((c) => document.fonts.load(c))) : Promise.resolve()
+const mostra = () => createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
     {PICCOLI && <Piccoli />}
   </StrictMode>,
 )
+void Promise.race([caratteri.catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]).then(mostra)
 avviaSegni()

@@ -235,7 +235,9 @@ export const gi = {
 export const si = {
   map: { it: "Mappa della Sicilia", en: "Map of Sicily", de: "Karte von Sizilien" },
   where: { it: "Dove", en: "Where", de: "Wo" },
-  enter: { it: "Entrate nell'Etna", en: "Step into Etna", de: "Rein in den Ätna" },
+  /** L'invito sull'Etna, quando Anna la indica: deve capirsi che toccando parte un'animazione. */
+  enter: { it: "Un giorno sull'Etna", en: "A day on Etna", de: "Ein Tag am Ätna" },
+  play: { it: "Fate partire l'animazione", en: "Play the animation", de: "Animation starten" },
   whole: { it: "Tutta la Sicilia", en: "All of Sicily", de: "Ganz Sizilien" },
   private: { it: "Con una guida", en: "With one guide", de: "Mit einem Guide" },
   privateSub: { it: "Solo la camminata", en: "Just the hike", de: "Nur die Wanderung" },

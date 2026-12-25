@@ -21,6 +21,15 @@ type Props = {
   onPronta: () => void
 }
 
+/** Il cartello dell'Etna quando invita: il triangolo di "play" e che cosa succede. */
+const Invito = ({ lang: l }: { lang: Lang }) => (
+  <span className="si-invito">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11l9-5.500z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+    <b>{tr(si.enter, l)}</b>
+    <small>{tr(si.play, l)}</small>
+  </span>
+)
+
 export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPronta }: Props) {
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
@@ -33,6 +42,24 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   ora.current = { scelto, dentro }
   const avvisa = useRef(onPronta)
   avvisa.current = onPronta
+  /** L'Etna all'inizio è un posto come gli altri; diventa l'invito quando Anna la indica, o dopo un po' se Anna non c'è. */
+  const [invito, setInvito] = useState(false)
+  useEffect(() => {
+    if (invito) return
+    let attesa = 0
+    const accendi = () => setInvito(true)
+    const occhio = new IntersectionObserver(([e]) => {
+      clearTimeout(attesa)
+      if (e.isIntersecting) attesa = window.setTimeout(accendi, document.documentElement.hasAttribute("data-guide") ? 6000 : 2500)
+    }, { threshold: 0.6 })
+    occhio.observe(palco.current!)
+    window.addEventListener("indica-etna", accendi)
+    return () => {
+      clearTimeout(attesa)
+      occhio.disconnect()
+      window.removeEventListener("indica-etna", accendi)
+    }
+  }, [invito])
   const inquadra = useRef<(subito?: boolean) => void>(() => {})
 
   useEffect(() => {
@@ -107,7 +134,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           el.style.visibility = fuori || ora.current.dentro ? "hidden" : ""
           const nome = el.lastElementChild as HTMLElement, filo = el.children[1] as HTMLElement
           // Misurare un nome costa: lo si fa solo quando cambia
-          const scritto = nome.textContent + (el.hasAttribute("data-on") ? "*" : "")
+          const scritto = nome.textContent + (el.hasAttribute("data-on") ? "*" : "") + (el.hasAttribute("data-invito") ? "!" : "")
           if (misure[p.id]?.scritto !== scritto) misure[p.id] = { scritto, largo: nome.offsetWidth, m: nome.offsetHeight / 2 }
           const { largo, m } = misure[p.id]
           const accanto = Math.max(8, Math.min(w - 8 - largo, x - largo / 2)) - x
@@ -192,14 +219,16 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       <canvas ref={tela} aria-hidden="true" />
       {pronta ? (
         PUNTI.map((x) => (
-          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
+          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
             <i />
             <em />
-            <span>{x.id === "etna" ? tr(si.enter, l) : tr(x.name, l)}</span>
+            {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{tr(x.name, l)}</span>}
           </button>
         ))
       ) : (
-        <button type="button" className="si-entra" onClick={() => onScegli("etna")}>{tr(si.enter, l)}</button>
+        <button type="button" className="si-entra" data-invito={invito ? "" : undefined} onClick={() => onScegli("etna")}>
+          {invito ? <Invito lang={l} /> : <span>{tr(PUNTI.find((x) => x.id === "etna")!.name, l)}</span>}
+        </button>
       )}
     </div>
   )

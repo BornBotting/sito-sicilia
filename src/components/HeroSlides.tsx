@@ -14,6 +14,8 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
 ) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  /** La prima foto è arrivata: da qui sfuma dal viola invece di comparire di colpo. */
+  const [arrivata, setArrivata] = useState(false)
   // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
   const [ready, setReady] = useState(0)
   useEffect(() => {
@@ -32,7 +34,7 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
 
   return (
     <div className="hero-media">
-      <div className="hero-pan" ref={ref}>
+      <div className="hero-pan" ref={ref} data-arrivata={arrivata ? "" : undefined}>
         {slides.map((s, k) => (
           <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} data-destra={s.destra ? "" : undefined} aria-hidden={k === i ? undefined : true}>
             {k <= Math.max(ready, i) && (s.tall || s.destra) && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
@@ -42,6 +44,8 @@ export const HeroSlides = forwardRef<HTMLDivElement, { slides: Slide[]; reduced:
               sizes={s.tall ? "(max-width: 899px) 110vw, 60vw" : "(max-width: 899px) 190vw, 100vw"}
               alt={k === i ? s.alt : ""}
               style={{ objectPosition: s.focus }}
+              onLoad={k === 0 ? () => setArrivata(true) : undefined}
+              onError={k === 0 ? () => setArrivata(true) : undefined}
               fetchPriority={k === 0 ? "high" : undefined}
               decoding="async"
             />}

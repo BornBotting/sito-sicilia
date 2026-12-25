@@ -131,7 +131,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Apertura */
 .hero { position: relative; min-height: min(88svh, 760px); display: flex; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; overflow: clip; }
 .hero-media { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
-.hero-pan { position: absolute; inset: 0; will-change: transform; }
+.hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
+.hero-pan:not([data-arrivata]) { opacity: 0; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .hero-slide[data-on] { opacity: 1; }
 .hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
