@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Andre, Anna } from "../../src/anteprima/guide/Figure"
-import { AndreProfilo, andatura, CICLO } from "./Profilo"
 import "../../src/index.css"
 import "../../src/anteprima/guide/guide.css"
 import "./stile.css"
@@ -165,70 +164,77 @@ function useFotogrammi(box: { current: Element | null }, disegna: (t: number, el
   }, [])
 }
 
-/** Cammina di lato, con il prato che scorre sotto alla stessa velocità del piede a terra. */
+/** Quello che viene incontro lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
+const INCONTRO = [
+  [-1, 92, "pino"], [1, 34, "sasso"], [1, 112, "pino"], [-1, 22, "erba"], [-1, 96, "cespuglio"], [1, 70, "erba"],
+  [1, 128, "cespuglio"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 118, "pino"], [1, 88, "pino"], [-1, 64, "erba"],
+] as const
+const ORIZZONTE = 170
+
+/** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero gli viene incontro. */
 function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
-    const figura = el.querySelector(".profilo")!, palco = el.closest("figure")!.querySelector(".palco")!
-    const cicli = t / 1100
-    andatura(figura, cicli % 1)
-    const k = figura.getBoundingClientRect().height / 128 / Math.max(palco.clientWidth / 320, palco.clientHeight / 240)
-    palco.querySelectorAll<SVGGElement>(".scorre").forEach((g) => g.setAttribute("transform", `translate(${-((cicli * CICLO * k * Number(g.dataset.v)) % 320)} 0)`))
+    const uno = (q: string) => el.querySelector<SVGGElement>(q)!
+    const giro = (t / 1100) % 1, onda = Math.sin(giro * 2 * Math.PI)
+    ;([["sx", 1], ["dx", -1]] as const).forEach(([lato, v]) => {
+      // La gamba che avanza si stacca da terra e il piede, più vicino, si vede più grande.
+      const su = Math.max(0, v * onda)
+      uno(".pg-gamba.pg-" + lato).style.transform = `translateY(${(-7 * su).toFixed(2)}px) rotate(${(v * 2 * su).toFixed(2)}deg)`
+      uno(`.pg-gamba.pg-${lato} .pg-piede`).style.transform = `scale(${(1 + 0.14 * su).toFixed(3)})`
+      // Il braccio va al contrario: avanti si vede un po' più lungo, indietro più corto.
+      uno(".pg-br.pg-" + lato).style.transform = `rotate(${(v * (3 + 2 * Math.abs(onda))).toFixed(2)}deg) scaleY(${(1 - 0.09 * v * onda).toFixed(3)})`
+    })
+    const molla = Math.abs(Math.cos(giro * 2 * Math.PI))
+    uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
+    uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
+
+    // Il paesaggio: ogni cosa parte dall'orizzonte e si avvicina a passo costante, quindi ingrandisce sempre più in fretta.
+    const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".incontro")
+    cose.forEach((g, k) => {
+      const [lato, lontano] = INCONTRO[k]
+      const q = (t / 7000 + k / INCONTRO.length) % 1
+      const vicino = 1 / (9 - 8.35 * q)
+      g.setAttribute("transform", `translate(${(160 + lato * (26 + lontano) * vicino * 1.15).toFixed(1)} ${(ORIZZONTE + 62 * vicino).toFixed(1)}) scale(${(vicino * 1.3).toFixed(3)})`)
+      g.style.opacity = String(Math.min(1, q * 8))
+    })
   })
   return (
     <div className="chi cammina-andre" ref={box}>
-      <AndreProfilo />
+      <Andre />
     </div>
   )
 }
 
-/** La pista, con un dosso che fa da trampolino. */
+const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
+  tipo === "pino" ? (
+    <path transform="scale(1.9)" d="M-4 0v-8h-14l12-16h-8l11-16h-6L0-60 9-40H3l11 16H6l12 16H4v8z" fill="#3f5a34" />
+  ) : tipo === "cespuglio" ? (
+    <g fill="#5f6a38"><circle cx="-9" cy="-6" r="10" /><circle cx="3" cy="-11" r="13" /><circle cx="14" cy="-5" r="9" /></g>
+  ) : tipo === "sasso" ? (
+    <path d="M-12 0q-2-10 8-11q12-3 15 6q4 5-2 5z" fill="#8c7b66" />
+  ) : (
+    <path d="M-10 0l3-14 3 9 4-17 4 17 3-9 3 14z" fill="#b4c070" />
+  )
+
+/** La pista: la tavola ci sta sopra punto per punto. */
 const PISTA = "M-60 92C10 98 45 122 82 143S140 172 182 178S250 188 290 205S350 222 400 226"
-/** Dove comincia la salita del trampolino, dove stacca e dove atterra (x), quanto è alto il labbro e quanto si sale in volo. */
-const RAMPA = 128, STACCO = 172, ATTERRA = 262, LABBRO = 15, VOLO = 40
 /** Misure delle gambe della figura di fronte e apertura delle gambe sulla tavola (gradi). */
 const RAD = Math.PI / 180, STANZA = 16
 
 function Discesa() {
   const box = useRef<SVGGElement>(null)
-  const suolo = useRef<number[]>([])
   useFotogrammi(box, (t, el) => {
     const svg = el.closest("svg")!, pista = svg.querySelector<SVGPathElement>(".pista-neve")!
-    // L'altezza della neve per ogni x, letta una volta sola.
-    if (!suolo.current.length) {
-      const lunga = pista.getTotalLength()
-      for (let d = 0; d <= lunga; d += 1) {
-        const p = pista.getPointAtLength(d)
-        suolo.current[Math.round(p.x) + 60] = p.y
-      }
-      for (let i = 1; i < 461; i++) suolo.current[i] ??= suolo.current[i - 1]
-    }
-    const neve = (x: number) => suolo.current[Math.max(0, Math.min(460, Math.round(x) + 60))]
-    const rampa = (x: number) => neve(x) - LABBRO * Math.max(0, (x - RAMPA) / (STACCO - RAMPA)) ** 2
-    // Parte da fuori a sinistra e accelera.
-    const q = (t % 3900) / 3900, x = -40 + 420 * (0.7 * q + 0.3 * q * q)
-    const pendio = (f: (x: number) => number, x: number) => Math.atan2(f(x + 7) - f(x - 7), 14) / RAD
-    const u = (x - STACCO) / (ATTERRA - STACCO)
-    let y: number, ang: number, piega = 0.3 + 0.18 * Math.sin(t / 190), presa = 0
-    if (x < STACCO) {
-      const f = x < RAMPA ? neve : rampa
-      ;[y, ang] = [f(x), pendio(f, Math.min(x, STACCO - 8))]
-      if (x > RAMPA - 30) piega = Math.min(0.85, 0.3 + (x - RAMPA + 30) / 55)
-    } else if (u < 1) {
-      // In aria: si raccoglie, afferra la tavola e la raddrizza per atterrare.
-      y = rampa(STACCO) + (neve(ATTERRA) - rampa(STACCO)) * u - VOLO * 4 * u * (1 - u)
-      const su = pendio(rampa, STACCO - 8), giu = pendio(neve, ATTERRA)
-      ang = su + (giu - su) * u - 16 * Math.sin(Math.PI * u)
-      presa = Math.sin(Math.PI * Math.min(1, u * 1.15))
-      piega = 0.2 + 0.8 * presa
-    } else {
-      ;[y, ang] = [neve(x), pendio(neve, x)]
-      // Atterrando le ginocchia assorbono il colpo.
-      piega = Math.max(piega, 1 - (x - ATTERRA) / 50)
-    }
-    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`)
+    const lunga = pista.getTotalLength()
+    // Parte da fuori a sinistra, prende velocità ed esce a destra.
+    const q = (t % 4600) / 4600, strada = lunga * (0.7 * q + 0.3 * q * q)
+    const p = pista.getPointAtLength(strada), a = pista.getPointAtLength(Math.max(0, strada - 10)), b = pista.getPointAtLength(Math.min(lunga, strada + 10))
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) / RAD
+    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`)
 
-    const uno = (q: string) => el.querySelector<SVGGElement>(q)!
+    const uno = (s: string) => el.querySelector<SVGGElement>(s)!
+    const onda = Math.sin(t / 420), piega = 0.4 + 0.25 * Math.sin(t / 420 + 1.2)
     const coscia = STANZA + 34 * piega
     const stinco = Math.asin(Math.max(-1, (37 * Math.sin(STANZA * RAD) - 19 * Math.sin(coscia * RAD)) / 18)) / RAD
     const giu = 37 * Math.cos(STANZA * RAD) - 19 * Math.cos(coscia * RAD) - 18 * Math.cos(stinco * RAD)
@@ -239,13 +245,12 @@ function Discesa() {
       gamba.querySelector<SVGGElement>(".pg-piede")!.style.transform = `rotate(${(-v * stinco).toFixed(1)}deg)`
     })
     // Il busto resta quasi dritto mentre la tavola segue il pendio; le braccia tengono l'equilibrio.
-    const onda = Math.sin(t / 260)
-    uno(".pg-su").style.transform = `translateY(${giu.toFixed(2)}px) rotate(${(-ang * 0.45 + 6 * onda + 14 * presa).toFixed(1)}deg)`
-    uno(".pg-br.pg-sx").style.transform = `rotate(${(74 + 24 * onda + (150 - 74 - 24 * onda) * presa).toFixed(1)}deg)`
-    uno(".pg-br.pg-dx").style.transform = `rotate(${(-86 + 22 * Math.sin(t / 310) + 92 * presa).toFixed(1)}deg)`
-    uno(".pg-testa").style.transform = `rotate(${(4 - 5 * onda - 8 * presa).toFixed(1)}deg)`
+    uno(".pg-su").style.transform = `translateY(${giu.toFixed(2)}px) rotate(${(-ang * 0.45 + 6 * onda).toFixed(1)}deg)`
+    uno(".pg-br.pg-sx").style.transform = `rotate(${(74 + 20 * onda).toFixed(1)}deg)`
+    uno(".pg-br.pg-dx").style.transform = `rotate(${(-86 + 20 * onda).toFixed(1)}deg)`
+    uno(".pg-testa").style.transform = `rotate(${(4 - 5 * onda).toFixed(1)}deg)`
     uno(".pg-volto").style.transform = "translate(2.500px, 0)"
-    svg.querySelector<SVGPathElement>(".scia")!.style.clipPath = `inset(0 ${Math.max(0, 100 - ((Math.min(x, STACCO) + 60) / 460) * 100)}% 0 0)`
+    svg.querySelector<SVGPathElement>(".scia")!.style.strokeDasharray = `${strada} ${lunga}`
   })
   return (
     <g ref={box}>
@@ -259,14 +264,6 @@ function Discesa() {
     </g>
   )
 }
-
-/** Un pezzo di paesaggio ripetuto due volte, che scorre senza fine. */
-const Nastro = ({ v, children }: { v: number; children: ReactNode }) => (
-  <g className="scorre" data-v={v}>
-    {children}
-    <g transform="translate(320 0)">{children}</g>
-  </g>
-)
 
 /** Quello che scrive: un foglio alla volta, lettera per lettera. */
 const FOGLI = [
@@ -389,17 +386,12 @@ const ANDRE: Scena[] = [
     disegno: (
       <>
         <Sfondo a="#9fd0d8" b="#f6e3c5">
-          <Etna fumo={false} />
-          <Nastro v={0.25}>
-            <path d="M0 196q80-22 160-8t160 8v44H0z" fill="#98a662" />
-            <path d="M40 190l11-28 11 28zM60 192l9-22 9 22zM236 190l12-30 12 30z" fill="#5f6a38" />
-          </Nastro>
-          <Nastro v={1}>
-            <path d="M0 214q80-14 160 0t160 0v26H0z" fill="#5f6a38" />
-            <path d="M22 228l3-8 3 8zM96 222l3-9 3 9zM178 232l3-8 3 8zM268 224l3-9 3 9z" fill="#98a662" />
-            <ellipse cx="140" cy="230" rx="7" ry="3" fill="#8c7b66" />
-            <ellipse cx="300" cy="234" rx="5" ry="2.500" fill="#8c7b66" />
-          </Nastro>
+          <g transform="translate(0 -20)"><Etna fumo={false} /></g>
+          <path d={`M0 ${ORIZZONTE + 4}q80-10 160-4t160 0v80H0z`} fill="#98a662" />
+          <path d={`M153 ${ORIZZONTE}h14L268 240H52z`} fill="#c9a574" />
+          {INCONTRO.map(([, , tipo], k) => (
+            <g key={k} className="incontro"><Cosetta tipo={tipo} /></g>
+          ))}
         </Sfondo>
         <Camminata />
       </>
@@ -417,7 +409,6 @@ const ANDRE: Scena[] = [
         <path d="M-60 170C60 182 120 214 210 216S320 232 400 238V260H-60z" fill="#e6f0f9" />
         <path d="M262 176l12-30 12 30zM290 190l10-24 10 24z" fill="#35584a" />
         <path className="pista-neve" d={PISTA} fill="none" stroke="#c3d9ee" strokeWidth="2" />
-        <path d="M128 168Q158 168 174 159L178 181Q152 180 128 172z" fill="#f4f9fe" stroke="#b9d4ee" strokeWidth="1.500" />
         <path className="scia" d={PISTA} fill="none" stroke="#7fa9d6" strokeWidth="3" strokeLinecap="round" />
         <defs>
           <linearGradient id="tavola" x1="0" x2="1">

@@ -111,8 +111,9 @@ figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !impo
 @keyframes turno { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-6px); } }
 
 /* Outdoor: di profilo (Profilo.tsx). Snowboard: la figura segue la pista (Discesa in main.tsx). */
-.cammina-andre { left: 36%; }
-.cammina-andre .profilo { width: 100%; height: 100%; overflow: visible; }
+.cammina-andre { left: 37%; }
+.cammina-andre .pg { animation: none; }
+.cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
 .surfista .pg { width: 100%; height: 100%; margin: 0; filter: none; overflow: visible; }
 .surfista :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-testa, .pg-volto) { transform-box: view-box; transition: none; }
 .fiocco { animation: neve 5s linear infinite; }
