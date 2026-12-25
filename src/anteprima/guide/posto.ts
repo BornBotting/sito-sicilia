@@ -18,9 +18,9 @@ type Rett = { l: number; t: number; r: number; b: number }
 const tocca = (a: Rett, l: number, t: number, r: number, b: number) => a.l < r && a.r > l && a.t < b && a.b > t
 
 /** Tutto quello che non va coperto, riga di testo per riga di testo. */
-function ostacoli(): { r: Rett; el: Element; testo: boolean }[] {
+function ostacoli(apertura = false): { r: Rett; el: Element; testo: boolean }[] {
   const fuori: { r: Rett; el: Element; testo: boolean }[] = []
-  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .hero, .pv-sfondo, .tv-foglie, [inert]")
+  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .pv-sfondo, .tv-foglie, [inert]") && (apertura || !el.closest(".hero"))
   const metti = (b: DOMRect, el: Element, testo: boolean) => {
     if (b.width > 2 && b.height > 2 && b.bottom > 0 && b.top < innerHeight) fuori.push({ r: { l: b.left, t: b.top, r: b.right, b: b.bottom }, el, testo })
   }
@@ -88,7 +88,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
 
 /** Dove il fumetto, largo l e alto a, non copre niente; null se non c'è posto. Con y = piedi della coppia. */
 export function trovaBolla(w: number, h: number, x: number, y: number, l: number, a: number): Bolla | null {
-  const pieni = ostacoli()
+  const pieni = ostacoli(true)
   const prove: [Bolla, number, number][] = [["sx", x + 8, y - h - 4 - a], ["dx", x + w - l, y - h - 4 - a], ["lato-sx", x - l - 8, y - h * 0.5 - a / 2], ["lato-dx", x + w + 8, y - h * 0.5 - a / 2]]
   return prove.find(([, sx, su]) => sx > 5 && sx + l < innerWidth - 5 && su > 84 && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2)))?.[0] ?? null
 }

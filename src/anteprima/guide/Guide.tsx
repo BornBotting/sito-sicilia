@@ -17,6 +17,7 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 // dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp).
 const SCENE: Record<string, Scena> = {
   apertura: s("saluta", 0, "Ciao! Siamo Anna e Andre.", "Hi! We're Anna and Andre.", "Hallo! Wir sind Anna und Andre."),
+  inizio: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   mappa: s("indica", 0, "Toccate l'Etna!", "Tap Etna!", "Tippt auf den Ätna!", null, "mappa"),
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
   mare: s("guarda", 0.6, "Si va sul SUP!", "SUP time!", "Ab aufs SUP!", "pagaia", "pagaia"),
@@ -93,6 +94,8 @@ const GAG: Record<Gag, { dura: number; chi: "andre" | "anna"; testo: T | null }>
 const POI: Record<Gag, Gag | null> = { punta: "sgrida", sgrida: "scappa", scappa: null }
 /** Prima di rifarla passa almeno questo tempo. */
 const RIPOSO = 40000
+/** Sul telefono si scorre in fretta: la gag ha un ritmo più svelto. */
+const durata = (g: Gag) => GAG[g].dura * (telefono() ? 0.65 : 1)
 /** La fuga di Andre: quanto è veloce, quanto resta nascosto e a che passo torna (px e ms). */
 const FUGA = { corsa: 330, nascosto: 1300, ritorno: 105 }
 const telefono = () => innerWidth < 900
@@ -185,6 +188,7 @@ export default function Guide() {
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
   const vai = useRef({ scena: "apertura", x: 12, fuori: false, laser: "", gag: null as Gag | null, parla: false })
   const tornato = useRef(() => {})
+  const avvia = useRef(() => {})
   /** Il loro posto sul telefono. */
   const palco = useRef({ nome: "", visto: false })
   const sveglia = useRef(() => {})
@@ -266,7 +270,9 @@ export default function Guide() {
           if (p.nome !== palco.current.nome) {
             corsa = 0
             lontani = false
-            if (calmi) x = p.riga.x
+            // Al palco della gag sono già pronti: si passa in fretta e un arrivo a passi la farebbe perdere.
+            if (calmi || p.nome === "gruppi") x = p.riga.x
+            else if (!palco.current.nome) x = innerWidth + 12
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
               const h = el.offsetHeight, alto = sottoBarra(), ultimo = palco.current.nome ? y - scorsi : -1
@@ -286,6 +292,7 @@ export default function Guide() {
           if (lontani && !v.gag) riga = { ...p.riga, x: p.riga.da }
           if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
           palco.current = { nome: p.nome, visto: p.visto }
+          if (p.nome === "gruppi" && !v.gag && !salto) avvia.current()
         }
         nascosti = piedi === null
       } else if (!salto) {
@@ -367,7 +374,7 @@ export default function Guide() {
             } else {
               fuga.via ||= t
               nuovo = "scappa"
-              if (t - fuga.via > FUGA.nascosto) {
+              if (t - fuga.via > FUGA.nascosto * (tel ? 0.5 : 1)) {
                 fuga.passo ||= Math.max(FUGA.ritorno * u, Math.abs(fuga.dx) / 2.4)
                 const strada = Math.min(Math.abs(fuga.dx), (fuga.passo * dt) / 1000), a = apertura(fuga.passo / u)
                 fuga.dx += -Math.sign(fuga.dx) * strada
@@ -471,7 +478,17 @@ export default function Guide() {
 
   // Se la pagina scorre via a metà, la gag si interrompe.
   const interrompi = useRef(() => {})
-  interrompi.current = () => setGag(null)
+  interrompi.current = () => {
+    // Non l'hanno vista tutta: la prossima volta riparte subito
+    if (gag) ultimaGag.current = -RIPOSO
+    setGag(null)
+  }
+  avvia.current = () => {
+    if (gag || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
+    ultimaGag.current = performance.now()
+    setScena("gruppi")
+    setGag("punta")
+  }
 
   // La gag parte quando sono fermi accanto alle uscite di gruppo e il pulsante "Prenota" si vede.
   useEffect(() => {
@@ -485,7 +502,7 @@ export default function Guide() {
   }, [scena])
   useEffect(() => {
     if (!gag || !GAG[gag].dura) return
-    const fine = setTimeout(() => setGag(POI[gag]), GAG[gag].dura)
+    const fine = setTimeout(() => setGag(POI[gag]), durata(gag))
     return () => clearTimeout(fine)
   }, [gag])
 

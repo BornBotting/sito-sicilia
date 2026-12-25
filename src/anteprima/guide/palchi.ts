@@ -4,6 +4,8 @@ import type { Riga } from "./posto"
 
 /** Nome (è anche la scena), elemento, bordo su cui poggiano, quanto più in basso, se stanno a destra, da che distanza arrivano camminando. */
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
+  // Nell'apertura stanno di fianco ai pulsanti, dove non c'è niente
+  ["inizio", ".hero .row-links", "bottom", 0, true, 0],
   ["mappa", ".pv-riquadro", "bottom", -8, false, 90],
   ["carosello", ".pv", "bottom", -8, true, -170],
   ["cestino", ".couples .pp-link", "top", 2, true, -170],
@@ -40,6 +42,8 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
       if (pannello && su < y) [el, l, g, y] = [pannello, "top", 0, su]
     }
     const x = destra ? innerWidth - w - 14 : 12
+    // Se in una lingua i pulsanti sono più larghi, lì non ci stanno
+    if (nome === "inizio" && [...el.children].some((b) => b.getBoundingClientRect().right > x - 4)) continue
     const p: Posto = { nome, riga: { el, lato: l, giu: g, x, da: x + da, bolla: null }, y, visto: y > alto && y - h < H }
     if (nome === prima) {
       ora = p
