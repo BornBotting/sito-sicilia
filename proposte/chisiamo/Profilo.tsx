@@ -44,23 +44,27 @@ export function AndreProfilo() {
         <path d="M30 48q3 9 11 13" fill="none" stroke="#2c2f1f" strokeWidth="2.200" />
         <Braccio lato="vicino" manica="#6f744c" />
         <g>
-          <path d="M31 36h8v9q-4 3-8 0z" fill={OMBRA} />
+          <path d="M30.500 36h8.500v9q-4 3.500-8.500 0z" fill={OMBRA} />
           {/* testa di profilo, col naso verso destra */}
-          <path d="M22 26q0-15 14-15 12 0 13 12l.500 3.500 3.500 5q.500 2-3 2.500v5q-1 6.500-10 6.500-8 0-13-5t-5-14.500z" fill={PELLE} />
-          <path d="M34 34q4 5 10 3.500 2.500 1 6-.500-.500 8.500-10 8-6-.500-8-5z" fill="#3f2415" opacity=".28" />
-          <path d="M42.500 39.500q3 1.500 6 0" fill="none" stroke="#7a3b30" strokeWidth="1.300" strokeLinecap="round" />
-          {/* capelli sulla nuca e il ciuffo che esce dall'apertura del berretto */}
-          <path d="M22 24q-1 11 6 15l3-5q-4-4-3-10z" fill="#38200f" />
-          <path d="M40 17q6-5 10 3-5-2-8 1z" fill="#38200f" />
-          {/* berretto al contrario: la visiera sta dietro */}
-          <path d="M22 23q-1-17 14-17 13 0 13.500 14-6-5-9-4 0-4-5-3.500t-5 5.500q-4 3-8.500 5z" fill="#c9a97c" />
-          <path d="M23 21q-8 0-12 4.500 6 1.500 13-.500z" fill="#a8875c" />
-          <path d="M36 14.500q3-2 6 1.500" fill="none" stroke="#a8875c" strokeWidth="1.600" strokeLinecap="round" />
-          {/* maschera da snowboard vista di lato, con la fascia che gira dietro */}
-          <path d="M22 27l18-1" stroke="#f2673a" strokeWidth="4" />
-          <path d="M39 21.500q10-1 12.500 3 1 6-3 8t-9.500 0q-2-5 0-11z" fill="#2a1d24" />
-          <path d="M40.500 23.300q7.500-.800 9.400 2 .5 4-2.200 5.300t-7 0q-1.500-3.300-.2-7.300z" fill="url(#profilo-specchio)" />
-          <ellipse cx="31" cy="30" rx="2.600" ry="3.600" fill={PELLE} stroke={OMBRA} strokeWidth=".8" />
+          <path id="profilo-testa" d="M21.500 26C21.500 16 27.500 10.500 36 10.500S49 16.500 49 24q0 2 .8 3.500l1.700 3q.8 2-1.700 2.500l-1 .3q.5 2-.2 3.700C47 41.500 43 43.500 38 43.500C28 43.500 21.500 36 21.500 26z" fill={PELLE} />
+          {/* barba corta lungo la mascella e baffi */}
+          <path d="M32 31q2.500 6 8 5.500q3-2 8.500-1q.3 1.300-.4 2.800C46 42 43 43.500 38 43.500q-7.500 0-12-6q3.500-1.500 6-6.500z" fill="#5a3522" opacity=".32" />
+          <path d="M43 38.200q2.200 1.300 4.600-.2" fill="none" stroke="#7a3b30" strokeWidth="1.300" strokeLinecap="round" />
+          {/* capelli: nuca e basetta */}
+          <path d="M21.600 24q-.6 9 4.400 13.500q1-3.500 3.500-5q-2-3 0-8z" fill="#3a2012" />
+          <path d="M31.500 22h3.500q.5 3-.6 4.500q-2-.3-3.400-2z" fill="#3a2012" />
+          <ellipse cx="29.500" cy="28.500" rx="3" ry="3.900" fill={PELLE} />
+          <path d="M29 26.500q2.200 1.800 0 4" fill="none" stroke={OMBRA} strokeWidth="1" strokeLinecap="round" />
+          {/* berretto al contrario: aderisce alla testa, visiera dietro, ciuffo che esce dall'apertura davanti */}
+          <path d="M20.600 25C19.800 13.500 26.500 7.500 36 7.500c8.500 0 14 5.500 13.600 14q-6-2.300-13.600-1.800q-8 .8-15.400 5.300z" fill="#c9a97c" />
+          <path d="M22 21.500q-7.500.3-12 4.800q7 2 12.500-.3z" fill="#a8875c" />
+          <path d="M39.500 19.700q.3-5.700 5.200-6q3.600.6 4.600 7.600q-4.800-1.800-9.800-1.600z" fill="#3a2012" />
+          <path d="M39 19.800q.5-6.300 6-6.300" fill="none" stroke="#a8875c" strokeWidth="1.600" strokeLinecap="round" />
+          {/* maschera da snowboard: fascia attorno al berretto e lente avvolgente sul viso */}
+          <path d="M21 22.500Q30 23.500 41 24.500" fill="none" stroke="#f2673a" strokeWidth="3.600" />
+          <path d="M39 21.500q7-1.800 11 .8q2 2.500 1 6q-1.500 3.500-5.500 3.200q-2 0-3-1.500q-4 0-4-4.500q0-3 .5-4z" fill="#2a1d24" />
+          <path d="M40.800 23.100q5.500-1.300 8.400.5q1.300 1.800.5 4.200q-1.200 2.400-4 2.200q-1.600 0-2.600-1.500q-3 0-3-3.400q0-1.500.7-2z" fill="url(#profilo-specchio)" />
+          <path d="M42 24.500l2.200-.5-2.500 3.500-.7-.8z" fill="#fff" opacity=".7" />
         </g>
       </g>
       <defs>

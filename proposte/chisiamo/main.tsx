@@ -1,5 +1,5 @@
 // Demo della nuova sezione "Chi siamo" in cima alla pagina. Solo da guardare: il sito non cambia.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Andre, Anna } from "../../src/anteprima/guide/Figure"
 import { AndreProfilo, andatura, CICLO } from "./Profilo"
@@ -10,7 +10,7 @@ import noi from "./foto/noi.webp"
 import fotoAnna from "./foto/anna.webp"
 import fotoAndre from "./foto/andre.webp"
 
-type Scena = { id: string; breve: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
+type Scena = { id: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
 
 const Cielo = ({ a, b }: { a: string; b: string }) => <rect width="320" height="240" style={{ fill: `url(#c-${a.slice(1)}-${b.slice(1)})` }} />
 const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode }) => (
@@ -302,7 +302,6 @@ function Editor() {
 const ANNA: Scena[] = [
   {
     id: "animali",
-    breve: "Animali",
     titolo: "Amica degli animali",
     testo: "Se c'è un animale sul sentiero, mi fermo. Sempre.",
     disegno: (
@@ -320,7 +319,6 @@ const ANNA: Scena[] = [
   },
   {
     id: "sole",
-    breve: "Fotosintesi",
     titolo: "Faccio la fotosintesi",
     testo: "Il sole mi riempie di energie.",
     dura: 5600,
@@ -354,7 +352,6 @@ const ANNA: Scena[] = [
   },
   {
     id: "fiori",
-    breve: "Fiori",
     titolo: "Agronomo dei fiori spontanei",
     dura: 12500,
     testo: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.",
@@ -387,7 +384,6 @@ const ANNA: Scena[] = [
 const ANDRE: Scena[] = [
   {
     id: "outdoor",
-    breve: "In cammino",
     titolo: "Sempre fuori",
     testo: "Se ho un'ora libera, la passo all'aperto.",
     disegno: (
@@ -411,7 +407,6 @@ const ANDRE: Scena[] = [
   },
   {
     id: "snowboard",
-    breve: "Snowboard",
     titolo: "Snowboard",
     testo: "D'inverno mi trovate sulla neve, con la tavola.",
     dura: 6000,
@@ -437,7 +432,6 @@ const ANDRE: Scena[] = [
   },
   {
     id: "codice",
-    breve: "Codice",
     titolo: "Programmatore",
     testo: "E quando piove programmo: questo sito l'ho fatto io.",
     dura: 13000,
@@ -465,13 +459,11 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
   const [ora, setOra] = useState(0)
   const pista = useRef<HTMLDivElement>(null)
   const toccato = useRef(false)
-  const [fermata, setFermata] = useState(false)
   const da = useRef(0)
   const vai = (k: number) => pista.current!.scrollTo({ left: ((k + scene.length) % scene.length) * pista.current!.clientWidth, behavior: "smooth" })
   /** Da qui in poi decide chi guarda: niente più avanzamento da solo. */
   const tocca = () => {
     toccato.current = true
-    setFermata(true)
   }
   useEffect(() => {
     const el = pista.current!
@@ -526,13 +518,6 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </button>
-        ))}
-      </div>
-      <div className="nomi" data-fermata={fermata || undefined}>
-        {scene.map((x, k) => (
-          <button key={x.id} type="button" aria-current={k === ora} onClick={() => (tocca(), vai(k))} style={{ "--dura": `${x.dura ?? 4600}ms` } as CSSProperties}>
-            {x.breve}
           </button>
         ))}
       </div>

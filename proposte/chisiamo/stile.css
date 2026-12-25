@@ -34,12 +34,6 @@ body { margin: 0; background: var(--vino); color: var(--panna); overflow-x: clip
 .freccia svg { width: 22px; height: 22px; }
 .freccia.prima { left: 6px; }
 .freccia.dopo { right: 6px; }
-.nomi { display: flex; gap: 6px; margin-top: 10px; }
-.nomi button { position: relative; flex: 1; min-height: 44px; padding: 6px 4px; overflow: hidden; border: 1px solid #ffffff33; border-radius: 14px; background: none; color: #ecdccf; font: 500 14px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.nomi button[aria-current="true"] { background: var(--oro); border-color: var(--oro); color: var(--ink); font-weight: 600; }
-/* Finché avanza da sola, una riga mostra quanto manca. */
-.nomi:not([data-fermata]) button[aria-current="true"]::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--lava); transform-origin: 0 50%; animation: manca var(--dura) linear both; }
-@keyframes manca { from { transform: scaleX(0); } }
 .sotto { margin: 0; padding: 20px 16px 56px; text-align: center; font-size: 14px; color: #c9b3a8; }
 
 /* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
