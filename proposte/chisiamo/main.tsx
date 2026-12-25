@@ -1,5 +1,5 @@
 // Demo della nuova sezione "Chi siamo" in cima alla pagina. Solo da guardare: il sito non cambia.
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Andre, Anna } from "../../src/anteprima/guide/Figure"
 import { AndreProfilo, andatura, CICLO } from "./Profilo"
@@ -10,7 +10,7 @@ import noi from "./foto/noi.webp"
 import fotoAnna from "./foto/anna.webp"
 import fotoAndre from "./foto/andre.webp"
 
-type Scena = { id: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
+type Scena = { id: string; breve: string; titolo: string; testo: string; disegno: ReactNode; dura?: number }
 
 const Cielo = ({ a, b }: { a: string; b: string }) => <rect width="320" height="240" style={{ fill: `url(#c-${a.slice(1)}-${b.slice(1)})` }} />
 const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode }) => (
@@ -26,9 +26,9 @@ const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode 
   </svg>
 )
 /** L'Etna in fondo, sempre lo stesso: larga, con i crateri in cima e il pennacchio. */
-const Etna = ({ colore = "#6b4a5e", neve = true }) => (
+const Etna = ({ colore = "#6b4a5e", neve = true, fumo = true }) => (
   <g>
-    <g className="fumo" fill="#fff" opacity=".32">
+    <g className="fumo" fill="#fff" opacity={fumo ? 0.32 : 0}>
       <circle cx="166" cy="99" r="5" />
       <circle cx="174" cy="92" r="7" />
       <circle cx="185" cy="86" r="9" />
@@ -170,7 +170,7 @@ function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
     const figura = el.querySelector(".profilo")!, palco = el.closest("figure")!.querySelector(".palco")!
-    const cicli = t / 1150
+    const cicli = t / 1100
     andatura(figura, cicli % 1)
     const k = figura.getBoundingClientRect().height / 128 / Math.max(palco.clientWidth / 320, palco.clientHeight / 240)
     palco.querySelectorAll<SVGGElement>(".scorre").forEach((g) => g.setAttribute("transform", `translate(${-((cicli * CICLO * k * Number(g.dataset.v)) % 320)} 0)`))
@@ -182,32 +182,80 @@ function Camminata() {
   )
 }
 
-/** La pista: la tavola ci sta sopra punto per punto. */
-const PISTA = "M-60 86C20 90 52 120 92 146S158 176 196 172S262 180 290 200S350 222 400 224"
+/** La pista, con un dosso che fa da trampolino. */
+const PISTA = "M-60 92C10 98 45 122 82 143S140 172 182 178S250 188 290 205S350 222 400 226"
+/** Dove comincia la salita del trampolino, dove stacca e dove atterra (x), quanto è alto il labbro e quanto si sale in volo. */
+const RAMPA = 128, STACCO = 172, ATTERRA = 262, LABBRO = 15, VOLO = 40
+/** Misure delle gambe della figura di fronte e apertura delle gambe sulla tavola (gradi). */
+const RAD = Math.PI / 180, STANZA = 16
 
 function Discesa() {
   const box = useRef<SVGGElement>(null)
+  const suolo = useRef<number[]>([])
   useFotogrammi(box, (t, el) => {
     const svg = el.closest("svg")!, pista = svg.querySelector<SVGPathElement>(".pista-neve")!
-    const lunga = pista.getTotalLength()
-    // Parte da fuori a sinistra, prende velocità, esce a destra e ricomincia.
-    const q = (t % 4200) / 4200, strada = lunga * (0.75 * q + 0.25 * q * q)
-    const p = pista.getPointAtLength(strada), a = pista.getPointAtLength(Math.max(0, strada - 12)), b = pista.getPointAtLength(Math.min(lunga, strada + 12))
-    const pendio = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
-    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${pendio.toFixed(1)})`)
-    const scia = svg.querySelector<SVGPathElement>(".scia")!
-    scia.style.strokeDasharray = `${strada} ${lunga}`
+    // L'altezza della neve per ogni x, letta una volta sola.
+    if (!suolo.current.length) {
+      const lunga = pista.getTotalLength()
+      for (let d = 0; d <= lunga; d += 1) {
+        const p = pista.getPointAtLength(d)
+        suolo.current[Math.round(p.x) + 60] = p.y
+      }
+      for (let i = 1; i < 461; i++) suolo.current[i] ??= suolo.current[i - 1]
+    }
+    const neve = (x: number) => suolo.current[Math.max(0, Math.min(460, Math.round(x) + 60))]
+    const rampa = (x: number) => neve(x) - LABBRO * Math.max(0, (x - RAMPA) / (STACCO - RAMPA)) ** 2
+    // Parte da fuori a sinistra e accelera.
+    const q = (t % 3900) / 3900, x = -40 + 420 * (0.7 * q + 0.3 * q * q)
+    const pendio = (f: (x: number) => number, x: number) => Math.atan2(f(x + 7) - f(x - 7), 14) / RAD
+    const u = (x - STACCO) / (ATTERRA - STACCO)
+    let y: number, ang: number, piega = 0.3 + 0.18 * Math.sin(t / 190), presa = 0
+    if (x < STACCO) {
+      const f = x < RAMPA ? neve : rampa
+      ;[y, ang] = [f(x), pendio(f, Math.min(x, STACCO - 8))]
+      if (x > RAMPA - 30) piega = Math.min(0.85, 0.3 + (x - RAMPA + 30) / 55)
+    } else if (u < 1) {
+      // In aria: si raccoglie, afferra la tavola e la raddrizza per atterrare.
+      y = rampa(STACCO) + (neve(ATTERRA) - rampa(STACCO)) * u - VOLO * 4 * u * (1 - u)
+      const su = pendio(rampa, STACCO - 8), giu = pendio(neve, ATTERRA)
+      ang = su + (giu - su) * u - 16 * Math.sin(Math.PI * u)
+      presa = Math.sin(Math.PI * Math.min(1, u * 1.15))
+      piega = 0.2 + 0.8 * presa
+    } else {
+      ;[y, ang] = [neve(x), pendio(neve, x)]
+      // Atterrando le ginocchia assorbono il colpo.
+      piega = Math.max(piega, 1 - (x - ATTERRA) / 50)
+    }
+    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`)
+
+    const uno = (q: string) => el.querySelector<SVGGElement>(q)!
+    const coscia = STANZA + 34 * piega
+    const stinco = Math.asin(Math.max(-1, (37 * Math.sin(STANZA * RAD) - 19 * Math.sin(coscia * RAD)) / 18)) / RAD
+    const giu = 37 * Math.cos(STANZA * RAD) - 19 * Math.cos(coscia * RAD) - 18 * Math.cos(stinco * RAD)
+    ;([["sx", 1], ["dx", -1]] as const).forEach(([lato, v]) => {
+      const gamba = uno(".pg-gamba.pg-" + lato)
+      gamba.style.transform = `translateY(${giu.toFixed(2)}px) rotate(${(v * coscia).toFixed(1)}deg)`
+      gamba.querySelector<SVGGElement>(".pg-stinco")!.style.transform = `rotate(${(v * (stinco - coscia)).toFixed(1)}deg)`
+      gamba.querySelector<SVGGElement>(".pg-piede")!.style.transform = `rotate(${(-v * stinco).toFixed(1)}deg)`
+    })
+    // Il busto resta quasi dritto mentre la tavola segue il pendio; le braccia tengono l'equilibrio.
+    const onda = Math.sin(t / 260)
+    uno(".pg-su").style.transform = `translateY(${giu.toFixed(2)}px) rotate(${(-ang * 0.45 + 6 * onda + 14 * presa).toFixed(1)}deg)`
+    uno(".pg-br.pg-sx").style.transform = `rotate(${(74 + 24 * onda + (150 - 74 - 24 * onda) * presa).toFixed(1)}deg)`
+    uno(".pg-br.pg-dx").style.transform = `rotate(${(-86 + 22 * Math.sin(t / 310) + 92 * presa).toFixed(1)}deg)`
+    uno(".pg-testa").style.transform = `rotate(${(4 - 5 * onda - 8 * presa).toFixed(1)}deg)`
+    uno(".pg-volto").style.transform = "translate(2.500px, 0)"
+    svg.querySelector<SVGPathElement>(".scia")!.style.clipPath = `inset(0 ${Math.max(0, 100 - ((Math.min(x, STACCO) + 60) / 460) * 100)}% 0 0)`
   })
   return (
     <g ref={box}>
       {/* il riquadro dà la misura alla figura, che altrimenti si allargherebbe a tutta la scena */}
-      <g className="surfista" transform="translate(-28 -102) scale(.8)">
+      <g className="surfista" transform="translate(-28 -101) scale(.8)">
         <svg width="70" height="128" viewBox="0 0 70 128" overflow="visible">
           <Andre />
         </svg>
       </g>
-      <rect x="-31" y="-5" width="62" height="7" rx="3.500" fill="url(#tavola)" />
-      <rect x="-29" y="1" width="58" height="2.500" rx="1.200" fill="#3b1e2e" />
+      <path d="M-33-6q3 3 8 3h50q5 0 8-3 2 5-5 8h-56q-7-3-5-8z" fill="url(#tavola)" />
     </g>
   )
 }
@@ -254,6 +302,7 @@ function Editor() {
 const ANNA: Scena[] = [
   {
     id: "animali",
+    breve: "Animali",
     titolo: "Amica degli animali",
     testo: "Se c'è un animale sul sentiero, mi fermo. Sempre.",
     disegno: (
@@ -271,6 +320,7 @@ const ANNA: Scena[] = [
   },
   {
     id: "sole",
+    breve: "Fotosintesi",
     titolo: "Faccio la fotosintesi",
     testo: "Il sole mi riempie di energie.",
     dura: 5600,
@@ -304,6 +354,7 @@ const ANNA: Scena[] = [
   },
   {
     id: "fiori",
+    breve: "Fiori",
     titolo: "Agronomo dei fiori spontanei",
     dura: 12500,
     testo: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.",
@@ -336,12 +387,13 @@ const ANNA: Scena[] = [
 const ANDRE: Scena[] = [
   {
     id: "outdoor",
+    breve: "In cammino",
     titolo: "Sempre fuori",
     testo: "Se ho un'ora libera, la passo all'aperto.",
     disegno: (
       <>
         <Sfondo a="#9fd0d8" b="#f6e3c5">
-          <Etna />
+          <Etna fumo={false} />
           <Nastro v={0.25}>
             <path d="M0 196q80-22 160-8t160 8v44H0z" fill="#98a662" />
             <path d="M40 190l11-28 11 28zM60 192l9-22 9 22zM236 190l12-30 12 30z" fill="#5f6a38" />
@@ -359,6 +411,7 @@ const ANDRE: Scena[] = [
   },
   {
     id: "snowboard",
+    breve: "Snowboard",
     titolo: "Snowboard",
     testo: "D'inverno mi trovate sulla neve, con la tavola.",
     dura: 6000,
@@ -369,6 +422,7 @@ const ANDRE: Scena[] = [
         <path d="M-60 170C60 182 120 214 210 216S320 232 400 238V260H-60z" fill="#e6f0f9" />
         <path d="M262 176l12-30 12 30zM290 190l10-24 10 24z" fill="#35584a" />
         <path className="pista-neve" d={PISTA} fill="none" stroke="#c3d9ee" strokeWidth="2" />
+        <path d="M128 168Q158 168 174 159L178 181Q152 180 128 172z" fill="#f4f9fe" stroke="#b9d4ee" strokeWidth="1.500" />
         <path className="scia" d={PISTA} fill="none" stroke="#7fa9d6" strokeWidth="3" strokeLinecap="round" />
         <defs>
           <linearGradient id="tavola" x1="0" x2="1">
@@ -383,6 +437,7 @@ const ANDRE: Scena[] = [
   },
   {
     id: "codice",
+    breve: "Codice",
     titolo: "Programmatore",
     testo: "E quando piove programmo: questo sito l'ho fatto io.",
     dura: 13000,
@@ -410,7 +465,14 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
   const [ora, setOra] = useState(0)
   const pista = useRef<HTMLDivElement>(null)
   const toccato = useRef(false)
-  const vai = (k: number) => pista.current!.scrollTo({ left: k * pista.current!.clientWidth, behavior: "smooth" })
+  const [fermata, setFermata] = useState(false)
+  const da = useRef(0)
+  const vai = (k: number) => pista.current!.scrollTo({ left: ((k + scene.length) % scene.length) * pista.current!.clientWidth, behavior: "smooth" })
+  /** Da qui in poi decide chi guarda: niente più avanzamento da solo. */
+  const tocca = () => {
+    toccato.current = true
+    setFermata(true)
+  }
   useEffect(() => {
     const el = pista.current!
     let visto = false
@@ -434,20 +496,44 @@ function Scene({ scene, nome }: { scene: Scena[]; nome: string }) {
   const s = () => setOra(Math.round(pista.current!.scrollLeft / pista.current!.clientWidth))
   return (
     <div className="scene" aria-roledescription="carosello" aria-label={"Cosa fa " + nome}>
-      <div className="pista" ref={pista} onScroll={s} onPointerDown={() => (toccato.current = true)}>
-        {scene.map((x, k) => (
-          <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
-            <div className="palco">{x.disegno}</div>
-            <figcaption>
-              <b>{x.titolo}</b>
-              {x.testo}
-            </figcaption>
-          </figure>
+      <div className="quadro">
+        <div
+          className="pista"
+          ref={pista}
+          onScroll={s}
+          onPointerDown={(e) => {
+            da.current = e.clientX
+            tocca()
+          }}
+          onClick={(e) => {
+            // Tocco sulla figura: avanti. Col mouse vale anche il trascinamento, nei due versi.
+            const mosso = e.clientX - da.current
+            if ((e.target as Element).closest(".palco")) vai(ora + (mosso > 40 ? -1 : 1))
+          }}
+        >
+          {scene.map((x, k) => (
+            <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
+              <div className="palco">{x.disegno}</div>
+              <figcaption>
+                <b>{x.titolo}</b>
+                {x.testo}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {([[-1, "Scena prima", "M14 5l-7 7 7 7"], [1, "Scena dopo", "M10 5l7 7-7 7"]] as const).map(([v, nomeFreccia, d]) => (
+          <button key={v} type="button" className={"freccia " + (v < 0 ? "prima" : "dopo")} aria-label={nomeFreccia} onClick={() => (tocca(), vai(ora + v))}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         ))}
       </div>
-      <div className="punti">
+      <div className="nomi" data-fermata={fermata || undefined}>
         {scene.map((x, k) => (
-          <button key={x.id} type="button" aria-label={x.titolo} aria-current={k === ora} onClick={() => ((toccato.current = true), vai(k))} />
+          <button key={x.id} type="button" aria-current={k === ora} onClick={() => (tocca(), vai(k))} style={{ "--dura": `${x.dura ?? 4600}ms` } as CSSProperties}>
+            {x.breve}
+          </button>
         ))}
       </div>
     </div>

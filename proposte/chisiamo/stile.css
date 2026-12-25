@@ -25,10 +25,21 @@ body { margin: 0; background: var(--vino); color: var(--panna); overflow-x: clip
 .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pista figcaption { padding: 12px 16px 16px; font-size: 15px; line-height: 1.4; min-height: 66px; }
 .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
-.punti { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
-.punti button { width: 32px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
-.punti button::after { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 99px; background: #ffffff55; transition: width .25s; }
-.punti button[aria-current="true"]::after { width: 22px; background: var(--oro); }
+.quadro { position: relative; }
+.palco { cursor: pointer; }
+.pista figure { -webkit-user-select: none; user-select: none; }
+/* Frecce negli angoli bassi della figura: a portata di pollice, senza coprire i personaggi. */
+.freccia { position: absolute; top: calc((100vw - 32px) * .75 - 50px); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fbf3eae6; color: var(--vino); box-shadow: 0 6px 16px -6px #2a1520aa; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.freccia:active { background: var(--oro); }
+.freccia svg { width: 22px; height: 22px; }
+.freccia.prima { left: 6px; }
+.freccia.dopo { right: 6px; }
+.nomi { display: flex; gap: 6px; margin-top: 10px; }
+.nomi button { position: relative; flex: 1; min-height: 44px; padding: 6px 4px; overflow: hidden; border: 1px solid #ffffff33; border-radius: 14px; background: none; color: #ecdccf; font: 500 14px var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nomi button[aria-current="true"] { background: var(--oro); border-color: var(--oro); color: var(--ink); font-weight: 600; }
+/* Finché avanza da sola, una riga mostra quanto manca. */
+.nomi:not([data-fermata]) button[aria-current="true"]::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--lava); transform-origin: 0 50%; animation: manca var(--dura) linear both; }
+@keyframes manca { from { transform: scaleX(0); } }
 .sotto { margin: 0; padding: 20px 16px 56px; text-align: center; font-size: 14px; color: #c9b3a8; }
 
 /* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
@@ -109,12 +120,7 @@ figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !impo
 .cammina-andre { left: 36%; }
 .cammina-andre .profilo { width: 100%; height: 100%; overflow: visible; }
 .surfista .pg { width: 100%; height: 100%; margin: 0; filter: none; overflow: visible; }
-.surfista .pg-gamba.pg-sx { transform: rotate(16deg); }
-.surfista .pg-gamba.pg-dx { transform: rotate(-16deg); }
-.surfista .pg-br.pg-sx { transform: rotate(72deg); }
-.surfista .pg-br.pg-dx { transform: rotate(-88deg); }
-.surfista .pg-su { transform: rotate(5deg); }
-.surfista :is(.pg-br, .pg-gamba, .pg-su) { transform-box: view-box; }
+.surfista :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-testa, .pg-volto) { transform-box: view-box; transition: none; }
 .fiocco { animation: neve 5s linear infinite; }
 @keyframes neve { from { transform: translate(8px, -30px); } to { transform: translate(-14px, 90px); } }
 .fumo { animation: fumo-etna 4s ease-in-out infinite alternate; }
@@ -157,6 +163,8 @@ figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !impo
   .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; align-content: center; }
   .guida header { align-self: end; }
   .guida .scene { grid-column: 2; grid-row: 1 / 3; }
+  /* Qui la figura non è larga quanto lo schermo: le frecce si centrano sul riquadro. */
+  .freccia { top: calc(100% - 134px); }
   .guida:nth-child(even) { grid-template-columns: 1.350fr 1fr; }
   .guida:nth-child(even) .scene { grid-column: 1; }
   .guida:nth-child(even) :is(header, .bio) { grid-column: 2; }
