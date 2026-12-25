@@ -1,0 +1,135 @@
+body { margin: 0; background: var(--vino); color: var(--panna); overflow-x: clip; }
+.avviso { margin: 0; padding: 6px 16px; text-align: center; font-size: 12px; background: var(--oro); color: var(--ink); }
+.barra { position: sticky; top: 0; z-index: 20; display: grid; gap: 6px; padding: 10px 14px 8px; background: #3b1e2e; box-shadow: 0 8px 20px -14px #000; border-radius: 0 0 22px 22px; }
+.barra b { font: 600 18px var(--serif); }
+.barra ul { display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.barra li { padding: 5px 9px; border-radius: 99px; }
+.barra li[data-qui] { background: var(--lava); color: #fff; }
+.noi { display: grid; }
+.noi > img { width: 100%; height: min(58svh, 470px); object-fit: cover; object-position: 50% 62%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.noi > div { padding: 0 20px 8px; margin-top: -34px; position: relative; }
+.noi h1 { margin: 0 0 12px; font: 600 clamp(34px, 9.4vw, 60px)/1.04 var(--serif); }
+.noi h1 em { display: block; color: var(--oro); }
+.noi p { margin: 0; font-size: 17px; line-height: 1.5; color: #ecdccf; max-width: 42ch; }
+.due { display: grid; gap: 44px; padding: 40px 16px 24px; }
+.guida header { display: flex; align-items: center; gap: 14px; }
+.guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
+.guida h3 { margin: 0; font: 600 30px/1.1 var(--serif); }
+.guida header p { margin: 2px 0 0; font-size: 14px; color: var(--oro); }
+.bio { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #ecdccf; }
+.scene { min-width: 0; }
+.pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; background: var(--panna); }
+.pista::-webkit-scrollbar { display: none; }
+.pista figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; color: var(--ink); }
+.palco { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pista figcaption { padding: 12px 16px 16px; font-size: 15px; line-height: 1.4; min-height: 66px; }
+.pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
+.punti { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+.punti button { width: 32px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.punti button::after { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 99px; background: #ffffff55; transition: width .25s; }
+.punti button[aria-current="true"]::after { width: 22px; background: var(--oro); }
+.sotto { margin: 0; padding: 20px 16px 56px; text-align: center; font-size: 14px; color: #c9b3a8; }
+
+/* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
+.chi { position: absolute; bottom: 7%; height: 74%; aspect-ratio: 70 / 128; }
+.chi .pg { width: 100%; height: 100%; margin: 0; }
+.chi .pg-br, .chi .pg-gamba, .chi .pg-su, .chi .pg-volto, .chi .pg-testa { transform-box: view-box; }
+figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !important; }
+
+/* Animali: si piega verso la volpe e la accarezza. */
+.saluta-volpe { left: 24%; }
+.saluta-volpe .pg-su { transform: rotate(7deg); }
+.saluta-volpe .pg-br.pg-dx { animation: carezza 1.1s ease-in-out infinite alternate; }
+.saluta-volpe .pg-volto { transform: translate(3px, 2px); }
+@keyframes carezza { from { transform: rotate(-42deg); } to { transform: rotate(-62deg); } }
+.volpe { position: absolute; left: 52%; bottom: 6%; width: 27%; overflow: visible; transform: scaleX(1); }
+.volpe .coda { transform-origin: 54px 56px; animation: coda .7s ease-in-out infinite alternate; }
+.volpe .muso { transform-origin: 27px 36px; animation: muso 2.2s ease-in-out infinite alternate; }
+@keyframes coda { to { transform: rotate(-16deg); } }
+@keyframes muso { 0%, 40% { transform: rotate(0); } 70%, 100% { transform: rotate(-11deg); } }
+.cuori { position: absolute; left: 50%; top: 30%; }
+.cuori i { position: absolute; font-style: normal; color: #e0567a; font-size: 20px; opacity: 0; animation: sale 2.4s ease-out infinite; }
+.cuori i:nth-child(2) { left: 18px; animation-delay: .8s; }
+.cuori i:nth-child(3) { left: -14px; animation-delay: 1.6s; }
+@keyframes sale { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+/* Sole: braccia spalancate, testa in su, il sole che sale. */
+.prende-sole { left: 32%; }
+.prende-sole .pg-br.pg-sx { animation: apre-sx 2.6s ease-in-out infinite alternate; }
+.prende-sole .pg-br.pg-dx { animation: apre-dx 2.6s ease-in-out infinite alternate; }
+.prende-sole .pg-testa { transform-origin: 35px 42px; transform: rotate(9deg) translateY(-1px); }
+@keyframes apre-sx { from { transform: rotate(78deg); } to { transform: rotate(122deg); } }
+@keyframes apre-dx { from { transform: rotate(-78deg); } to { transform: rotate(-122deg); } }
+.sole { animation: alzata 2.6s ease-in-out infinite alternate; }
+.raggi { transform-origin: 215px 78px; animation: gira 14s linear infinite; }
+@keyframes alzata { from { transform: translateY(12px); } to { transform: none; } }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* Fiori: china sul prato con la lente. */
+.studia-fiori { left: 33%; }
+.studia-fiori .pg { transform-origin: 50% 96%; animation: china 3s ease-in-out infinite; }
+.studia-fiori .pg-br.pg-dx { transform: rotate(-64deg); }
+.studia-fiori .pg-volto { transform: translate(3px, 3px); }
+.lente { position: absolute; left: 62%; top: 47%; width: 46%; animation: scruta 3s ease-in-out infinite; }
+@keyframes china { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(14deg) translateY(3%); } }
+@keyframes scruta { 0%, 100% { transform: none; } 50% { transform: translate(14%, 34%); } }
+.corolla { animation: sboccia 3s ease-in-out infinite alternate; }
+@keyframes sboccia { from { transform: scale(.7) rotate(-14deg); } to { transform: scale(1.18) rotate(10deg); } }
+
+/* Outdoor: cammina sul posto con lo zaino, il passo si sente nel corpo. */
+.cammina-andre { left: 36%; animation: passo .5s ease-in-out infinite alternate; }
+.cammina-andre .pg { position: relative; }
+.cammina-andre .pg-gamba.pg-sx { animation: gamba-a 1s ease-in-out infinite alternate; }
+.cammina-andre .pg-gamba.pg-dx { animation: gamba-a 1s ease-in-out -1s infinite alternate; }
+.cammina-andre .pg-br.pg-sx { animation: braccio-a 1s ease-in-out -1s infinite alternate; }
+.cammina-andre .pg-br.pg-dx { animation: braccio-a 1s ease-in-out infinite alternate; }
+.zaino { position: absolute; left: 8%; top: 34%; width: 44%; }
+@keyframes passo { to { translate: 0 -2.5%; } }
+@keyframes gamba-a { from { transform: rotate(20deg); } to { transform: rotate(-20deg); } }
+@keyframes braccio-a { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+
+/* Snowboard: gambe larghe sulla tavola, curve a destra e a sinistra. */
+.surfa { left: 36%; bottom: 14%; height: 66%; transform-origin: 50% 100%; animation: curva 2.4s ease-in-out infinite; }
+.surfa .pg { position: relative; z-index: 1; }
+.surfa .pg-gamba.pg-sx { transform: rotate(17deg); }
+.surfa .pg-gamba.pg-dx { transform: rotate(-17deg); }
+.surfa .pg-br.pg-sx { transform: rotate(68deg); }
+.surfa .pg-br.pg-dx { transform: rotate(-96deg); }
+.tavola { position: absolute; left: -22%; right: -22%; bottom: -1%; height: 7%; border-radius: 99px; background: linear-gradient(90deg, #f2673a, #8a3fd1); box-shadow: 0 3px 0 #3b1e2e; z-index: 2; }
+@keyframes curva { 0%, 100% { transform: translateX(-34%) rotate(-7deg); } 50% { transform: translateX(34%) rotate(17deg); } }
+.spruzzo i { position: absolute; left: -14%; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: spruzza .7s linear infinite; }
+.spruzzo i:nth-child(2) { animation-delay: .18s; }
+.spruzzo i:nth-child(3) { animation-delay: .36s; }
+.spruzzo i:nth-child(4) { animation-delay: .54s; }
+@keyframes spruzza { to { translate: -46px -26px; opacity: 0; scale: 2; } }
+.fiocco { animation: neve 5s linear infinite; }
+@keyframes neve { from { transform: translateY(-30px); } to { transform: translateY(90px); } }
+
+/* Programmatore: seduto alla scrivania, le mani battono sui tasti mentre fuori piove. */
+.scrive { left: 20%; bottom: 10%; }
+.scrive .pg-br.pg-sx { animation: batte-sx .22s ease-in-out infinite alternate; }
+.scrive .pg-br.pg-dx { animation: batte-dx .22s ease-in-out -.22s infinite alternate; }
+.scrive .pg-volto { transform: translate(0, 2px); }
+@keyframes batte-sx { from { transform: rotate(-12deg); } to { transform: rotate(-24deg); } }
+@keyframes batte-dx { from { transform: rotate(12deg); } to { transform: rotate(24deg); } }
+.scrivania { position: absolute; left: 6%; right: 30%; bottom: 0; height: 30%; background: #8a5a34; border-top: 7px solid #b27a47; border-radius: 8px 8px 0 0; }
+.portatile { position: absolute; left: 36%; bottom: 100%; width: 34%; aspect-ratio: 3 / 2; margin-bottom: 5px; display: grid; place-items: center; border-radius: 8px 8px 2px 2px; background: #cfd4da; color: #3b1e2e; box-shadow: 0 0 26px #8ecbff55; }
+.portatile b { font: 700 18px ui-monospace, monospace; }
+.codice { position: absolute; left: 54%; top: 54%; font: 600 13px ui-monospace, monospace; color: var(--oro); }
+.codice i { position: absolute; font-style: normal; white-space: nowrap; opacity: 0; animation: sale 2.4s linear infinite; }
+.codice i:nth-child(2) { left: 56px; animation-delay: .8s; }
+.codice i:nth-child(3) { left: 22px; animation-delay: 1.6s; }
+.pioggia { animation: piove .5s linear infinite; }
+@keyframes piove { from { transform: translate(2px, -5px); } to { transform: translate(-2px, 8px); } }
+
+@media (min-width: 900px) {
+  .barra { max-width: 760px; margin: 12px auto; border-radius: 99px; grid-template-columns: auto 1fr; align-items: center; gap: 28px; padding: 10px 22px; top: 12px; }
+  .barra ul { justify-content: flex-end; gap: 8px; }
+  .noi { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 44px; max-width: 1160px; margin: 0 auto; padding: 16px 32px 0; }
+  .noi > img { height: min(68vh, 580px); border-radius: 32px; -webkit-mask-image: none; mask-image: none; }
+  .noi > div { margin: 0; padding: 0; }
+  .noi p { font-size: 20px; }
+  .due { grid-template-columns: 1fr 1fr; gap: 48px; max-width: 1100px; margin: 0 auto; padding: 64px 32px 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .palco, .palco * { animation: none !important; } }
