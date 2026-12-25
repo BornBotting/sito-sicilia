@@ -2,7 +2,7 @@
 // viewBox 0 0 70 128, piedi a y = 124.
 import type { CSSProperties, ReactNode } from "react"
 
-export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
+export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | "lente" | null
 
 const PELLE = "#eab48d", OMBRA = "#d4946d", SCURO = "#2b1712"
 
@@ -34,7 +34,16 @@ function Cartina() {
     </g>
   )
 }
-const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
+function Lente() {
+  return (
+    <g className="pg-cosa">
+      <path d="M-1 1l-5 7" stroke="#3b1e2e" strokeWidth="3.200" strokeLinecap="round" />
+      <circle cx="-11" cy="15" r="9" fill="#dff4ff" fillOpacity=".55" stroke="#3b1e2e" strokeWidth="2.400" />
+      <path d="M-16 12q2-4 6-4" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" />
+    </g>
+  )
+}
+const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina />, lente: <Lente /> }
 
 /** Una gamba in due pezzi, con il ginocchio e la caviglia: la camminata è in camminata.ts. s = -1 sinistra, 1 destra. */
 function Gamba({ s, tinta, ombra, tasca, scarpa, suola }: { s: -1 | 1; tinta: string; ombra: string; tasca: string; scarpa: string; suola: string }) {
