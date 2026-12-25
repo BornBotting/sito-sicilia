@@ -1,15 +1,11 @@
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
-import { PREZZI_DECISI, SEGNAPOSTO } from "./config"
 
 export type Lang = "it" | "en" | "de"
 export const LANGS: Lang[] = ["it", "en", "de"]
 export type T = Record<Lang, string>
 
 export const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB", de: "de-DE" }
-
-/** Prezzo minimo delle uscite di gruppo, a persona. */
-const GRUPPO = PREZZI_DECISI ? "20" : SEGNAPOSTO
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -111,9 +107,9 @@ export const ui = {
 
   groupsTitle: { it: "Prossime uscite di gruppo", en: "Upcoming group hikes", de: "Nächste Gruppenwanderungen" },
   groupsText: {
-    it: `Ogni mese organizziamo escursioni di gruppo, da ${GRUPPO} € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.`,
-    en: `Every month we run group hikes, from ${GRUPPO} € per person. We send you the meeting point on WhatsApp when you book.`,
-    de: `Jeden Monat organisieren wir Gruppenwanderungen ab ${GRUPPO} € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.`,
+    it: `Ogni mese organizziamo escursioni di gruppo, da 20 € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.`,
+    en: `Every month we run group hikes, from 20 € per person. We send you the meeting point on WhatsApp when you book.`,
+    de: `Jeden Monat organisieren wir Gruppenwanderungen ab 20 € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.`,
   },
   groupsItalian: { it: "", en: "Group hikes are guided in Italian.", de: "Gruppenwanderungen finden auf Italienisch statt." },
   groupsLoading: { it: "Carico il calendario…", en: "Loading the calendar…", de: "Kalender wird geladen…" },

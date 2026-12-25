@@ -10,7 +10,8 @@ export const EMAIL = "rheinekenzz@gmail.com"
 
 /**
  * PREZZI NON ANCORA DECISI. Finché PREZZI_DECISI è false, in tutto il sito al posto di ogni cifra compare SEGNAPOSTO
- * ("da XX €"), anche nelle uscite di gruppo, e i messaggi già scritti dicono "da confermare".
+ * ("da XX €") e i messaggi già scritti dicono "da confermare".
+ * Le uscite di gruppo fanno eccezione: mostrano il prezzo vero del calendario.
  * Quando i prezzi sono veri: controllarli in src/data.ts e src/luoghi.ts, poi mettere PREZZI_DECISI = true.
  */
 export const PREZZI_DECISI: boolean = false

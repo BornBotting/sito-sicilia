@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react"
 import { INSTAGRAM, WHATSAPP, WHATSAPP_CHANNEL } from "../config"
 import { bk, LOCALE, tr, ui, type Lang } from "../i18n"
 import { loadOutings, type Outing } from "../sheet"
-import { euro } from "./Booking"
 import { Foto } from "./Foto"
 import { Icon } from "./Icon"
 
@@ -78,7 +77,7 @@ export function Groups({ lang: l }: { lang: Lang }) {
                     <div className="o-side">
                       {o.price !== null && (
                         <p className="o-price">
-                          <b>{euro(o.price, l)}</b> <span>{tr(ui.perPerson, l)}</span>
+                          <b>{o.price.toLocaleString(LOCALE[l]) + " €"}</b> <span>{tr(ui.perPerson, l)}</span>
                         </p>
                       )}
                       {o.spots !== null && !full && <p className="o-spots">{o.spots + " " + tr(ui.spotsLeft, l)}</p>}
