@@ -115,10 +115,10 @@ export function angoloBolla(b: Bolla, w: number, h: number, x: number, y: number
 /** Il percorso del laser sullo schermo: da x1,y1 a x2,y2. */
 export type Linea = [number, number, number, number]
 /** Vero se il fumetto starebbe sopra il laser (con qualche pixel di margine). */
-export function copreLaser(linee: Linea[], sx: number, su: number, l: number, a: number): boolean {
+export function copreLaser(linee: Linea[], sx: number, su: number, l: number, a: number, margine = 5): boolean {
   return linee.some(([x1, y1, x2, y2]) => {
     let da = 0, fino = 1
-    for (const [p, d, min, max] of [[x1, x2 - x1, sx - 5, sx + l + 5], [y1, y2 - y1, su - 5, su + a + 5]]) {
+    for (const [p, d, min, max] of [[x1, x2 - x1, sx - margine, sx + l + margine], [y1, y2 - y1, su - margine, su + a + margine]]) {
       if (Math.abs(d) < 0.01) {
         if (p < min || p > max) return false
         continue

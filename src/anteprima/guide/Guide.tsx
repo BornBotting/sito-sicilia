@@ -262,7 +262,7 @@ export default function Guide() {
     let fuga: { dx: number; verso: number; via: number; fase: number; passo: number } | null = null
     let parlato = 0
     /** Sul computer: dove si è spostato il fumetto per non coprire il laser. Finché il laser è acceso resta lì, non saltella. */
-    let spostata: Bolla | null = null
+    let spostata: Bolla | "zitti" | null = null
     /** Sul pannello dell'Etna, sul telefono: la x che non copre i nomi delle tappe. */
     let largoX: { scena: string; x: number; t: number } | null = null
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -471,7 +471,8 @@ export default function Guide() {
         const f = v.laser && el.querySelector<HTMLElement>(".guide-dice"), linee = f ? percorsoLaser(due, v.laser) : []
         const w = el.offsetWidth, h = el.offsetHeight
         // Se il posto solito sta sul laser se ne cerca un altro; se non c'è, stanno zitti: l'invito è già scritto sulla mappa.
-        if (f && copreLaser(linee, ...angoloBolla(spostata ?? solita ?? "sx", w, h, metaX, y, f.offsetWidth, f.offsetHeight), f.offsetWidth, f.offsetHeight))
+        const ora = spostata ?? solita ?? "sx"
+        if (f && ora !== "zitti" && copreLaser(linee, ...angoloBolla(ora, w, h, metaX, y, f.offsetWidth, f.offsetHeight), f.offsetWidth, f.offsetHeight, spostata ? -6 : 5))
           setBolla(spostata = trovaBolla(w, h, metaX, y, f.offsetWidth, f.offsetHeight, linee) ?? "zitti")
         else if (!spostata) setBolla(solita)
       }
