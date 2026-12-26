@@ -55,11 +55,6 @@ export const ui = {
   },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
-  heroFacts: {
-    it: "3-4 ore · con entrambe le guide · cibo preparato da noi",
-    en: "3-4 hours · with both guides · food made by us",
-    de: "3-4 Stunden · mit beiden Guides · Essen von uns zubereitet",
-  },
 
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
   picnicTitle: { it: "Lo sapevate? Con un tour privato potete chiedere anche un picnic!", en: "Did you know? You can add a picnic to your private tour!", de: "Wusstet ihr schon? Zur privaten Tour gibt es auf Wunsch ein Picknick!" },

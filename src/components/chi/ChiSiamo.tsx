@@ -4,7 +4,7 @@ import { Andre, Anna } from "../../anteprima/guide/Figure"
 import "../../anteprima/guide/guide.css"
 import { cs, tr, type Lang, type T } from "../../i18n"
 import { segna } from "../../segna"
-import { Cratere, Faraglioni, Prato, Tenda } from "./Fondali"
+import { Cratere, Faraglioni, Prato, Sentiero, Tenda } from "./Fondali"
 import "./chi.css"
 
 
@@ -24,19 +24,6 @@ const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode 
     {children}
   </svg>
 )
-/** L'Etna in fondo, sempre lo stesso: larga, con i crateri in cima e il pennacchio. */
-const Etna = ({ colore = "#6b4a5e", neve = true, fumo = true }) => (
-  <g>
-    <g className="fumo" fill="#fff" opacity={fumo ? 0.32 : 0}>
-      <circle cx="166" cy="99" r="5" />
-      <circle cx="174" cy="92" r="7" />
-      <circle cx="185" cy="86" r="9" />
-    </g>
-    <path d="M-30 206C30 196 66 172 96 148q14-12 22-24l12-14 9 6 8-3 6-8 10 7 8-2 14 20q16 20 34 30l13-3 11 9 13-1q38 30 96 41z" fill={colore} />
-    {neve && <path d="M112 132l18-22 9 6 8-3 6-8 10 7 8-2 13 19-11-4-6 9-9-11-7 14-8-13-10 9-5-9z" fill="#f6ece4" />}
-  </g>
-)
-
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
 const Volpe = () => (
   <svg className="volpe" viewBox="0 0 80 70" aria-hidden="true">
@@ -178,8 +165,8 @@ function useFotogrammi(box: { current: Element | null }, disegna: (t: number, el
 
 /** Quello che viene incontro lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
 const INCONTRO = [
-  [-1, 128, "pino"], [1, 34, "sasso"], [1, 150, "pino"], [-1, 22, "erba"], [-1, 96, "cespuglio"], [1, 70, "erba"],
-  [1, 128, "cespuglio"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 162, "pino"], [1, 122, "pino"], [-1, 64, "erba"],
+  [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 62, "segnavia"],
+  [1, 128, "rosa canina"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 150, "faggio"], [1, 122, "pino"], [-1, 64, "erba"],
 ] as const
 const ORIZZONTE = 170
 
@@ -226,17 +213,38 @@ function Camminata() {
 
 const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
   tipo === "pino" ? (
-    <path transform="scale(3.4)" d="M-4 0v-8h-14l12-16h-8l11-16h-6L0-60 9-40H3l11 16H6l12 16H4v8z" fill="#3f5a34" />
-  ) : tipo === "cespuglio" ? (
-    <g fill="#5f6a38"><circle cx="-9" cy="-6" r="10" /><circle cx="3" cy="-11" r="13" /><circle cx="14" cy="-5" r="9" /></g>
+    <g transform="scale(3.4)">
+      <path d="M-3 0l1-30h4l1 30z" fill="#7a4a38" />
+      <path d="M-18-8L-7-26h-6L-3-42h-5L0-60 8-42H3l10 16H7L18-8Q0-3-18-8z" fill="#2b6650" /><path d="M0-60L8-42H3l10 16H7L18-8Q9-5 2-5 6-30 0-60z" fill="#1d4d40" />
+    </g>
+  ) : tipo === "faggio" ? (
+    <g transform="scale(3.2)">
+      <path d="M-3 0q2-18 0-34h6q-2 16 1 34z" fill="#8d8078" /><path d="M0-26l-11-10M1-29l10-9" stroke="#8d8078" strokeWidth="2.200" />
+      <g fill="#b5452f"><circle cx="-14" cy="-38" r="11" /><circle cx="14" cy="-38" r="11" /><circle cy="-36" r="12" /></g>
+      <g fill="#df6e2f"><circle cx="-8" cy="-48" r="11" /><circle cx="9" cy="-49" r="11" /></g>
+      <g fill="#f3ae42"><circle cx="-8" cy="-54" r="6" /><circle cx="5" cy="-57" r="6" /><circle cx="-18" cy="-42" r="4" /><circle cx="17" cy="-44" r="3.500" /></g>
+    </g>
+  ) : tipo === "rosa canina" ? (
+    // d'autunno ha le bacche rosse
+    <g>
+      <g fill="#4f6f35"><circle cx="-14" cy="-10" r="12" /><circle cx="14" cy="-9" r="11" /><circle cy="-17" r="15" /></g>
+      <g fill="#6f9145"><circle cx="-7" cy="-22" r="7" /><circle cx="8" cy="-19" r="6" /></g>
+      {[[-19, -12], [-10, -7], [-12, -20], [-2, -28], [1, -12], [6, -24], [12, -9], [19, -13]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="2.600" ry="3.400" fill="#e0342c" />)}
+    </g>
+  ) : tipo === "segnavia" ? (
+    // il segnavia bianco e rosso dei sentieri
+    <g>
+      <path d="M-3 0v-58h6V0z" fill="#7a4a30" /><path d="M-26-56h44l9 8-9 8h-44z" fill="#e9c493" /><path d="M-26-40h44l3-3h-47z" fill="#b98a58" />
+      <path d="M-20-53h22v5h-22z" fill="#fff" /><path d="M-20-48h22v5h-22z" fill="#d6322c" />
+    </g>
   ) : tipo === "sasso" ? (
-    <path d="M-12 0q-2-10 8-11q12-3 15 6q4 5-2 5z" fill="#8c7b66" />
+    <g><path d="M-13 0q-2-11 8-12q13-3 16 6q4 6-2 6z" fill="#6b5566" /><path d="M-9-7q3-4 9-3" fill="none" stroke="#a58fa0" strokeWidth="2" strokeLinecap="round" /></g>
   ) : (
-    <path d="M-10 0l3-14 3 9 4-17 4 17 3-9 3 14z" fill="#b4c070" />
+    <path d="M-10 0l-4-13 6 7 1-14 5 12 4-17 3 16 6-10-1 11 6-5-4 13z" fill="#c3cf62" />
   )
 
-/** La pista: dal cratere giù a serpentina, sempre più larga perché si avvicina, fin dietro ai pini. */
-const PISTA = "M184 60C176 72 158 74 156 84S214 96 212 112S124 126 122 144S234 160 230 182S150 206 176 246"
+/** La pista: dal cratere giù per il fianco destro, sullo sfondo, fin dietro ai pini. */
+const PISTA = "M205 66C204 78 218 84 230 90S226 106 238 116S268 122 268 134S246 150 256 162S288 176 286 218"
 /** Misure delle gambe della figura di fronte e apertura delle gambe sulla tavola (gradi). */
 const RAD = Math.PI / 180, STANZA = 16
 
@@ -250,7 +258,7 @@ function Discesa() {
     const p = pista.getPointAtLength(strada), a = pista.getPointAtLength(Math.max(0, strada - 10)), b = pista.getPointAtLength(Math.min(lunga, strada + 10))
     // Sempre di fronte: la tavola si inclina dalla parte dove va e si raddrizza a ogni curva. Più scende, più è vicino.
     const verso = (b.x - a.x) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), ang = 24 * verso
-    const vicino = 0.3 + 0.36 * Math.max(0, Math.min(1, (p.y - 60) / 150))
+    const vicino = 0.2 + 0.14 * Math.max(0, Math.min(1, (p.y - 66) / 100))
     el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${vicino.toFixed(3)}) rotate(${ang.toFixed(1)})`)
 
     const uno = (s: string) => el.querySelector<SVGGElement>(s)!
@@ -396,14 +404,11 @@ const ANDRE: Scena[] = [
     testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
     disegno: (l) => (
       <>
-        <Sfondo a="#9fd0d8" b="#f6e3c5">
-          <g transform="translate(0 -20)"><Etna fumo={false} /></g>
-          <path d={`M0 ${ORIZZONTE + 4}q80-10 160-4t160 0v80H0z`} fill="#98a662" />
-          <path d={`M153 ${ORIZZONTE}h14L268 240H52z`} fill="#c9a574" />
+        <Sentiero orizzonte={ORIZZONTE}>
           {INCONTRO.map(([, , tipo], k) => (
             <g key={k} data-k={k} className="incontro"><Cosetta tipo={tipo} /></g>
           ))}
-        </Sfondo>
+        </Sentiero>
         <Camminata />
       </>
     ),

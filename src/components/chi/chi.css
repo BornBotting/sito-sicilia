@@ -3,6 +3,8 @@
 .hero .hero-oro { color: var(--oro); }
 /* Sul telefono "Siamo Anna e Andre." sta su una riga e i pulsanti restano vicini alla prima schermata. */
 @media (max-width: 899px) { .hero h1 { font-size: clamp(26px, 7.6vw, 60px); } }
+/* Sul telefono la frase che cambia sta sempre su una riga sua: accanto alle altre parole, a volte usciva dal bordo. */
+@media (max-width: 899px) { .hero-frase .mp { display: block; } }
 .hero-frase { margin: -8px 0 0; font: 600 21px/1.35 var(--serif); }
 .about .trust { margin-top: 0; }
 .cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
@@ -130,6 +132,8 @@
 /* I fondali: foglie e petali che cadono, stelle, lucciole, farfalle, la barca. */
 .cs .foglia { animation: cs-foglia 8s linear infinite; }
 @keyframes cs-foglia { from { transform: translate(0, -60px); } 50% { transform: translate(-16px, 80px); } to { transform: translate(4px, 210px); } }
+.cs .falchi { animation: cs-falchi 9s ease-in-out infinite alternate; }
+@keyframes cs-falchi { to { transform: translate(-46px, -14px); } }
 .cs .stella { animation: cs-stella 2.4s ease-in-out infinite alternate; }
 @keyframes cs-stella { from { opacity: .25; } }
 .cs .lucciola { animation: cs-lucciola 4.2s ease-in-out infinite; }
@@ -140,6 +144,8 @@
 @keyframes cs-ali { to { transform: scaleX(.35); } }
 .cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
 @keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }
+.cs .cabina { animation: cs-cabina 12s linear infinite; }
+@keyframes cs-cabina { 0% { transform: translate(52px, 190px) scale(1.1); } 100% { transform: translate(160px, 88px) scale(.5); } }
 .cs .spruzzo { animation: cs-spruzzo .32s ease-out infinite; transform-origin: 0 0; }
 @keyframes cs-spruzzo { from { transform: scale(.7); opacity: .95; } to { transform: scale(1.25, 1.5); opacity: .3; } }
 

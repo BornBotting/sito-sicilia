@@ -170,7 +170,6 @@ export default function App() {
             <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
               {t("heroCon")} <MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
             </p>
-            <p className="facts rise" style={{ animationDelay: "750ms" }}>{t("heroFacts")}</p>
           </div>
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />
         </section>

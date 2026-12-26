@@ -150,6 +150,30 @@ export const Prato = ({ children }: { children: ReactNode }) => (
   </Fondale>
 )
 
+/** Sempre fuori: il sentiero tra i faggi d'autunno, con l'Etna in luce. children = quello che gli viene incontro. */
+export const Sentiero = ({ orizzonte: y, children }: { orizzonte: number; children: ReactNode }) => (
+  <Fondale id="sentiero" tinte={["#1f8fa8", "#7fcac4", "#ffeab8"]}>
+    <circle cx="66" cy="74" r="46" fill="#fff6d0" opacity=".3" /><circle cx="66" cy="74" r="22" fill="#fff3bf" />
+    <g fill="#fff" opacity=".8"><ellipse cx="262" cy="50" rx="26" ry="8" /><ellipse cx="250" cy="44" rx="14" ry="9" /><ellipse cx="120" cy="34" rx="20" ry="6" /><ellipse cx="129" cy="29" rx="11" ry="7" /></g>
+    <g transform="translate(0 -24)"><Vulcano luce="#8d6aa6" ombra="#654a86" neve="#fff4e4" buio="#d8c4e4" /></g>
+    {/* due falchi che girano */}
+    <g className="falchi" fill="none" stroke="#3b1e2e" strokeWidth="2" strokeLinecap="round"><path d="M212 74q6-6 10 0q4-6 10 0" /><path d="M238 90q4-4 7 0q3-4 7 0" strokeWidth="1.600" /></g>
+    <path d={`M-10 ${y + 10}V${y - 18}q40-16 84-4t80 14 80-10 96 2v30z`} fill="#b58a5a" />
+    <path d={`M-10 ${y + 10}V${y - 8}q60-12 120 0t110 0 110-2v22z`} fill="#8a9a4a" />
+    {/* la faggeta ai due lati */}
+    {Array.from({ length: 52 }, (_, k) => {
+      const dietro = k < 26, n = k % 13, f = (k % 26) < 13, d = n * 10 + (dietro ? 5 : 0), r = (dietro ? 12 : 9.5) - n * 0.42 + ((k * 7) % 4)
+      return <circle key={k} cx={f ? d - 3 : 323 - d} cy={y + 3 - r * (dietro ? 1.5 : 0.7) - ((k * 5) % 6)} r={r} fill={(dietro ? ["#a8432c", "#8f3a34", "#b9652f"] : ["#df6e2f", "#eb9a38", "#c9542f", "#f3b645", "#9aa046"])[(k * 7) % (dietro ? 3 : 5)]} />
+    })}
+    <path d={`M0 ${y + 4}q80-10 160-4t160 0v80H0z`} fill="#8fa045" />
+    <path d={`M0 ${y + 24}q50-14 116-14L40 240H0zM320 ${y + 22}q-50-12-114-12l72 60h42z`} fill="#6f8a3c" />
+    {/* il sentiero, con i bordi in ombra e i sassi di lava */}
+    <path d={`M151 ${y}h18L276 240H44z`} fill="#8a5c3c" /><path d={`M153 ${y}h14L262 240H58z`} fill="#d9aa70" /><path d={`M158 ${y}h5L196 240h-60z`} fill="#e8c088" />
+    {children}
+    {[20, 74, 118, 206, 254, 304].map((x, k) => <path key={x} className="foglia" d={`M${x} 40q5-6 10 0q-5 5-10 0z`} fill={["#f0b03f", "#e06a30", "#b5452f"][k % 3]} style={{ animationDelay: `${-k * 1.4}s` }} />)}
+  </Fondale>
+)
+
 const Pino = ({ x, y, k }: { x: number; y: number; k: number }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     <path d="M-3 0v-8h6v8z" fill="#3a2430" />
@@ -158,7 +182,18 @@ const Pino = ({ x, y, k }: { x: number; y: number; k: number }) => (
     <path d="M-11-18L0-34l11 16-5-2-6 4-5-4zM-9-34L0-48l9 14-5-1-4 3-4-3zM-6-49L0-60l6 11-6-2z" fill="#fff" />
   </g>
 )
-/** Snowboard: l'Etna d'inverno riempie la scena; la discesa parte dal cratere (Discesa in ChiSiamo.tsx) e passa dietro ai pini. */
+/** La funivia dell'Etna: tre piloni e le cabine che vanno su e giù. */
+const Funivia = () => (
+  <g>
+    <path d="M52 190L160 88" stroke="#6b5a78" strokeWidth="1.200" />
+    {[[78, 165.5, 1], [108, 137, 0.8], [136, 110.7, 0.62]].map(([x, y, k]) => <path key={x} transform={`translate(${x} ${y}) scale(${k})`} d="M-7 0H7M0 0l-3 22M0 0l3 22M-2 9h4M-2.500 15h5" fill="none" stroke="#6b5a78" strokeWidth="1.800" strokeLinecap="round" />)}
+    {[0, 1, 2].map((k) => (
+      <g key={k} className="cabina" style={{ animationDelay: `${-k * 4}s` }}><path d="M0 0v5" stroke="#6b5a78" strokeWidth="1.400" /><rect x="-6" y="5" width="12" height="10" rx="3" fill="#f2673a" /><rect x="-4" y="7" width="8" height="4" rx="1" fill="#fff3c4" /></g>
+    ))}
+    <path d="M153 86l8-6 9 6v11h-17z" fill="#7a4030" /><path d="M150 87l11-9 12 9" fill="none" stroke="#c9d8f2" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
+  </g>
+)
+/** Snowboard: l'Etna d'inverno riempie la scena; Andre è piccolo, sul fianco destro (Discesa in ChiSiamo.tsx), e sparisce dietro ai pini. */
 export const Cratere = ({ pista, children }: { pista: string; children: ReactNode }) => (
   <Fondale id="cratere" tinte={["#2f62b8", "#6fb0e6", "#ffd9c0", "#ffc09a"]}>
     <circle cx="46" cy="96" r="40" fill="#fff3d0" opacity=".3" /><circle cx="46" cy="96" r="20" fill="#fff0c0" />
@@ -171,9 +206,10 @@ export const Cratere = ({ pista, children }: { pista: string; children: ReactNod
     <path d="M198 54l9 14 8 4 9-8 9 3 8 13Q262 116 288 134q26 18 52 26v86H252q-2-40-22-72-22-34-18-66-10-28-14-50z" fill="#b9cdf0" />
     <path d="M157 57l3-5 10-6 9 6 10-3 9 5 5 8-12 4-13 1-14-3z" fill="#5a4058" /><path d="M213 72l11-8 9 3 5 8-10 3-10-1z" fill="#6d5470" /><path d="M168 57q12 5 26 1l-6-4-9 1-8-2z" fill="#f2673a" />
     <path d="M141 80l8-7-1 13-10 11zM116 113l12-9-5 13-14 9zM238 96l12 10 5 15-12-9zM268 126l16 9 10 13-17-7zM84 146l14-9-8 13-15 7z" fill="#8b7391" />
-    <path d="M152 78q-14 32-44 58M224 96q6 28 30 54M88 162q-20 18-54 28" fill="none" stroke="#d5e1f6" strokeWidth="4" strokeLinecap="round" />
+    <path d="M152 78q-14 32-44 58M88 162q-20 18-54 28M176 84q-4 34-22 62M190 112q2 34-10 62M130 158q-12 18-32 30" fill="none" stroke="#d5e1f6" strokeWidth="4" strokeLinecap="round" />
     <path className="pista-neve" d={pista} fill="none" stroke="none" />
-    <path className="scia" d={pista} fill="none" stroke="#8fb2e6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <Funivia />
+    <path className="scia" d={pista} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     <defs>
       <linearGradient id="tavola" x1="0" x2="1"><stop offset="0" stopColor="#f2673a" /><stop offset="1" stopColor="#8a3fd1" /></linearGradient>
     </defs>

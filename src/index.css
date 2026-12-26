@@ -150,7 +150,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-end { position: absolute; left: 0; right: 0; bottom: 80px; height: 1px; }
 .kicker { color: var(--oro); font-weight: 600; }
 .lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #f6e9dc; }
-.facts { font-size: 15px; color: var(--oro); text-wrap: balance; }
 /* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
    La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
 .hero { display: block; min-height: 0; }
