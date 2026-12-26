@@ -5,7 +5,7 @@ import type { Riga } from "./posto"
 /** Sotto questa larghezza i personaggi stanno sui palchi; sopra, sulle righe libere (posto.ts). */
 export const telefono = () => innerWidth < 900
 
-/** Nome (è anche la scena), elemento, bordo su cui poggiano, quanto più in basso, se stanno a destra, da che distanza arrivano camminando. */
+/** Nome (è anche la scena), elemento, bordo su cui poggiano, quanto più in basso, se stanno a destra, fin dove passeggiano. */
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],

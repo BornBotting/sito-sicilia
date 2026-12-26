@@ -1,20 +1,22 @@
-// Il movimento di Anna e Andre: un solo ciclo che li tiene sulla loro riga mentre la pagina scorre, li fa saltare, camminare, scappare
-// e accende il laser. Non ridisegna il componente: legge cosa fare da `vai` e muove le figure direttamente.
+// Il movimento di Anna e Andre: un solo ciclo che li tiene sulla loro riga mentre la pagina scorre, li fa saltare, scappare
+// e accende il laser. Mentre si scorre cambiano posto solo con un salto; camminano soltanto quando chi guarda sta fermo un po'. Non ridisegna il componente: legge cosa fare da `vai` e muove le figure direttamente.
 import { useEffect, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react"
 import { DEBOLE } from "@/servizi/leggero"
 import { apertura, cammina as faiPasso, corri, falcata, fermo } from "./camminata"
 import type { Gag } from "./frasi"
 import { LASER_ETNA, LASER_PRENOTA, mira, percorsoLaser } from "./laser"
 import { palcoOra, sottoBarra, telefono } from "./palchi"
-import { ancoraLibero, angoloBolla, copreLaser, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
+import { ancoraLibero, angoloBolla, copreLaser, FUMETTO, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
 import { altezza, FISSE, obbligata, uguali } from "./righe"
 
 /** La fuga di Andre: quanto è veloce, quanto resta nascosto e a che passo torna (px e ms). */
 const FUGA = { corsa: 330, nascosto: 1300, ritorno: 105 }
 const SALTO = 720
-/** Sul telefono si scorre in fretta: salto (ms) e pochi passi, poi sono al loro posto. */
+/** Sul telefono si scorre in fretta. */
 const SALTO_TELEFONO = 620
-const arriva = (r: Riga) => r.x + (r.da - r.x) * 0.25
+/** La passeggiata: dopo quanto che la pagina è ferma si svegliano, e ogni quanto ripartono se resta ferma (ms). */
+const RISVEGLIO = 4000
+const RIPASSO = 6500
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
 export const INDICA = 5000
 /** La prima volta, arrivati alla mappa, salutano; dopo poco Anna indica l'Etna (ms). */
@@ -47,16 +49,18 @@ type Legami = {
 
 /** Riferimenti e funzioni di stato non cambiano mai: il ciclo si monta una volta sola. */
 export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, guarda, sveglia, avvia, interrompi, tornato, setBolla, setIndicata, setMoto }: Legami) {
-  // Il movimento: incollati alla riga mentre la pagina scorre, un saltello goffo quando cambiano riga, passi veri di lato.
+  // Il movimento: incollati alla riga mentre la pagina scorre, un salto goffo quando cambiano posto, passi veri solo da fermi.
   // Il ciclo gira solo quando serve: se non si muove niente si spegne, e lo riaccendono lo scorrimento o il controllo qui sopra.
   useEffect(() => {
     let raf = 0
     let riga: Riga | null = null
     let x = -130, y = innerHeight - 4
-    /** su = quanto sopra (o sotto) il posto nuovo comincia il salto: lo usa il telefono, dove la pagina intanto scorre. */
-    let salto: { t0: number; y: number; giu: boolean; x: number; su?: number } | null = null
-    /** Sul telefono: quando si sono fermati, e se la passeggiata li ha portati dall'altra parte. */
-    let fermiDa = 0, arrivati = 0, lontani = false
+    /** Da x0 a x. su = quanto sopra (o sotto) il posto nuovo comincia il salto: lo usa il telefono, dove la pagina intanto scorre. */
+    let salto: { t0: number; y: number; giu: boolean; x0: number; x: number; su?: number } | null = null
+    /** Quando si sono fermati loro, e quando ha smesso di scorrere la pagina. */
+    let arrivati = 0, paginaFerma = 0
+    /** La passeggiata: dove li ha portati lungo la riga (null = al loro posto), se è in corso, e quante da quando la pagina è ferma. */
+    let sta: number | null = null, passeggiano = false, giri = 0
     let prima = 0, finoA = 0
     let stato = ""
     let puntoDa = 0, giaIndicata = false
@@ -91,6 +95,14 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       const tel = telefono()
       const scorsi = scrollY - scrollPrima
       scrollPrima = scrollY
+      if (scorsi) {
+        // Chi riprende a scorrere li ferma dove sono
+        paginaFerma = t
+        giri = 0
+        if (passeggiano) sta = x
+        passeggiano = false
+      }
+      const rigaPrima = riga
       // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
       let piedi: number | null = null
       if (tel) {
@@ -105,30 +117,24 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           piedi = p.y
           if (p.nome !== palco.current.nome) {
             corsa = 0
-            lontani = false
-            // Al palco della gag sono già pronti: si passa in fretta e un arrivo a passi la farebbe perdere.
+            sta = null
+            passeggiano = false
+            // Al palco della gag sono già pronti: si passa in fretta e l'arrivo la farebbe perdere.
             if (calmi || p.nome === "gruppi") x = p.riga.x
             // Sulla mappa la prima volta sono già al loro posto
-            else if (!palco.current.nome) x = p.nome === "mappa" ? p.riga.x : innerWidth - 24
+            else if (!palco.current.nome && p.nome === "mappa") x = p.riga.x
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
               const h = el.offsetHeight, alto = sottoBarra(), ultimo = y - scorsi
-              const visti = ultimo > alto + h * 0.4 && ultimo - h < innerHeight
+              const visti = !!palco.current.nome && ultimo > alto + h * 0.4 && ultimo - h < innerHeight
               // Se il posto di prima non si vede più basta un saltello lì vicino: dal bordo la caduta sarebbe lunga
-              const da = visti ? ultimo : p.y - Math.sign(p.y - ultimo) * 120
-              if (!visti) x = arriva(p.riga)
-              salto = { t0: t, y: da, giu: p.y > da, x: arriva(p.riga), su: da - p.y }
+              const da = visti ? ultimo : p.y - (palco.current.nome ? Math.sign(p.y - ultimo) : 1) * 120
+              if (!visti) x = p.riga.x
+              salto = { t0: t, y: da, giu: p.y > da, x0: x, x: p.riga.x, su: da - p.y }
             }
             setBolla(null)
             parlato = 0
           }
-          // Ogni tanto fanno una passeggiata lungo la loro riga; davanti alla mappa invece usano il laser.
-          if (!p.visto || salto || stato || v.gag || v.parla || calmi) fermiDa = t
-          else if (p.nome !== "mappa" && t - fermiDa > 5000) {
-            lontani = !lontani
-            fermiDa = t
-          }
-          if (lontani && !v.gag) riga = { ...p.riga, x: p.riga.da }
           if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
           const cambiato = p.nome !== palco.current.nome
           palco.current = { nome: p.nome, visto: p.visto }
@@ -150,7 +156,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           nascosti = false
         } else if (t - cercato > 340 || !riga || qui === null || riga.x < 0) {
           // Restano sulla loro riga finché si vede bene ed è libera; poi scendono (o salgono) su un'altra.
-          const comoda = riga && riga.x >= 0 && qui !== null && qui > innerHeight * 0.36 && ancoraLibero(w, h, riga.x, qui)
+          const comoda = riga && riga.x >= 0 && qui !== null && qui > innerHeight * 0.36 && ancoraLibero(w, h, sta ?? riga.x, qui)
           if (!comoda && t - cercato > 120) nuova = trovaPosto(w, h, x, v.x, v.scena === "mappa" && !giaIndicata ? ".pv-riquadro" : "")
           if (t - cercato > 120) {
             cercato = t
@@ -159,40 +165,65 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
         }
         const ny = altezza(nuova) ?? innerHeight - 4
         if (nuova && !uguali(nuova, riga) && !calmi) {
-          // Davanti alla mappa atterrano già al loro posto: prima arrivano, prima Anna indica l'Etna.
-          const qui = nuova.x < 0 ? v.x : v.scena === "mappa" ? nuova.x : nuova.da
+          const qui = nuova.x < 0 ? v.x : nuova.x
           // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
           if (via) {
             x = qui
             // Sulla mappa la prima volta compaiono già in piedi
             y = v.scena === "mappa" && !giaIndicata ? ny : ny - 90
           }
-          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x: qui }
+          if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x0: x, x: qui }
         }
         riga = nuova
+        if (riga !== rigaPrima) {
+          sta = null
+          passeggiano = false
+        }
       }
       // Senza un posto libero spariscono, e tornano appena ce n'è uno.
       via = v.fuori || nascosti
       const meta = via ? y : piedi ?? altezza(riga) ?? innerHeight - 4
       const etna = tel && !!riga?.el.matches(".gi-pannello")
-      const metaX = via ? x : riga && riga.x >= 0 && !etna ? riga.x : libera(v.x, meta, t)
       const due = el.querySelectorAll<SVGSVGElement>(".pg")
+      if (v.gag) {
+        // La gag comincia da fermi, e sul telefono al loro posto
+        sta = tel ? null : passeggiano ? x : sta
+        passeggiano = false
+      }
+      // Pagina ferma da un po', e loro senza niente da dire o da indicare: si svegliano e passeggiano fino in fondo alla riga, poi tornano.
+      // Sul telefono, davanti alla mappa, al posto della passeggiata c'è il laser.
+      if (riga && riga.x >= 0 && !etna && !via && !salto && !stato && !v.gag && !v.parla && !puntoDa && !calmi
+        && !(tel && (!palco.current.visto || palco.current.nome === "mappa"))
+        && t - Math.max(paginaFerma, arrivati) > (giri ? RIPASSO : RISVEGLIO)) {
+        const { x: a, da: b } = riga, lontano = Math.abs(a - x) > Math.abs(b - x) ? a : b
+        if (Math.abs(lontano - x) > 40) {
+          sta = lontano
+          passeggiano = true
+          giri++
+        }
+      }
+      const metaX = via ? x : riga && riga.x >= 0 && !etna ? sta ?? riga.x : libera(v.x, meta, t)
+      // Il posto cambia ma la riga no (le tappe sull'Etna, il ritorno per la gag): un salto anche qui, mai una camminata.
+      if (!salto && !passeggiano && !via && !calmi && v.gag !== "scappa" && !fuga && Math.abs(metaX - x) > 14) salto = { t0: t, y: meta, giu: false, x0: x, x: metaX, su: 0 }
       let nuovo = ""
       if (Math.abs(meta - y) > 0.5) finoA = t + 300
       y = meta
       if (salto) {
         const k = (t - salto.t0) / (tel ? SALTO_TELEFONO : SALTO), alza = salto.su ?? salto.y - meta
         // Uno parte dopo l'altro: il volo con le braccia in aria, l'atterraggio schiacciato e il barcollo.
+        const quanto = (i: number) => Math.max(0, Math.min(1, (k - i * 0.22) / 0.8)), strada = salto.x - salto.x0
+        const primo = Math.min(1, quanto(0) / 0.75)
         due.forEach((pg, i) => {
           if (stato === "cammina") fermo(pg)
-          const q = Math.max(0, Math.min(1, (k - i * 0.22) / 0.8))
+          const q = quanto(i)
           const volo = Math.min(1, q / 0.75)
           const dy = (1 - volo * volo) * alza - Math.sin(volo * Math.PI) * (salto!.giu ? 38 : 70)
           const storto = Math.sin(volo * Math.PI) * (i ? -22 : 26)
           const botta = q > 0.75 ? Math.sin(((q - 0.75) / 0.25) * Math.PI) : 0
-          pg.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${(storto + botta * (i ? 7 : -9)).toFixed(1)}deg) scale(${1 + botta * 0.22}, ${1 - botta * 0.24})`
+          // Di lato si spostano solo in volo, ognuno nel suo: chi è ancora a terra non scivola
+          pg.style.transform = `translate(${((volo - primo) * strada).toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(storto + botta * (i ? 7 : -9)).toFixed(1)}deg) scale(${1 + botta * 0.22}, ${1 - botta * 0.24})`
         })
-        x += (salto.x - x) * Math.min(1, dt / 200)
+        x = salto.x0 + strada * primo
         nuovo = "salta"
         corsa = 0
         if (k >= 1.02) {
@@ -243,16 +274,14 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           due[0].style.transform = ""
           fermo(due[0])
         } else
-        if (resta > 1 && !calmi && due.length > 1) {
+        if (passeggiano && resta > 1 && due.length > 1) {
           const u = due[0].clientWidth / 70 || 1, verso = Math.sign(dx)
           // Se la strada è lunga allungano il passo; partono e si fermano dolcemente.
           if (!corsa) {
-            // Nella giornata sull'Etna ogni tappa dura pochi secondi: ci arrivano di corsa.
-            const svelti = v.parla && (tel || !!FISSE[v.scena])
-            corsa = svelti ? Math.max(150, Math.min(240, resta / u / 1.1)) : Math.max(82, Math.min(190, resta / u / 3.4))
-            vel = svelti ? 90 : 20
+            corsa = Math.max(82, Math.min(190, resta / u / 3.4))
+            vel = 20
           }
-          vel = Math.min(corsa, vel + dt * 0.28, (v.parla && tel ? 60 : 16) + (resta / u) * (v.parla && tel ? 5 : 3.2))
+          vel = Math.min(corsa, vel + dt * 0.28, 16 + (resta / u) * 3.2)
           const strada = Math.min(resta, (vel * u * dt) / 1000), a = apertura(vel)
           x += verso * strada
           fase = (fase + strada / u / falcata(a)) % 1
@@ -262,7 +291,12 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
         } else {
           x = metaX
           corsa = 0
-          if (stato === "cammina") due.forEach(fermo)
+          if (stato === "cammina") {
+            due.forEach(fermo)
+            // Sul computer il fumetto è legato al posto: dopo la passeggiata se ne cerca uno nuovo
+            if (!tel && riga) riga = { ...riga, bolla: trovaBolla(el.offsetWidth, el.offsetHeight, x, y, FUMETTO, 44) }
+          }
+          passeggiano = false
         }
       }
       // Sul telefono sono appoggiati alla pagina e scorrono con lei, senza rincorrerla.

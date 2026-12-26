@@ -276,7 +276,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 | `palchi.ts` | Il posto fisso di ogni sezione, sul telefono |
 | `posto.ts` | Dove c'è spazio libero, sul computer |
 | `righe.ts` | Le righe su cui poggiano i piedi |
-| `movimento.ts` | Salti, camminate, fuga: un solo ciclo che si spegne da fermi |
+| `movimento.ts` | Salti e fuga; la camminata solo quando la pagina è ferma da 4 secondi. Un solo ciclo, che si spegne se non si muove niente |
 | `camminata.ts` | La geometria dei passi |
 | `laser.ts` | Il raggio, solo verso l'Etna e nella gag |
 

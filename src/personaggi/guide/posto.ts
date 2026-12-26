@@ -1,7 +1,7 @@
 // Dove possono stare in piedi Anna e Andre: su una riga della pagina con spazio libero sopra, mai davanti a testi, pulsanti e foto.
 
-/** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, il punto
- * da cui ci arrivano camminando (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
+/** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, fin dove
+ * possono passeggiare (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
 export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: Bolla | null }
 /** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, oppure un po' più in alto per scavalcare un nome. */
 export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx"
@@ -12,7 +12,7 @@ const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .t
 const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
 
 /** Quanto è largo il fumetto, più o meno. */
-const FUMETTO = 176
+export const FUMETTO = 176
 
 type Rett = { l: number; t: number; r: number; b: number }
 const tocca = (a: Rett, l: number, t: number, r: number, b: number) => a.l < r && a.r > l && a.t < b && a.b > t
@@ -82,7 +82,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
     }
   }
   if (!meglio) return null
-  // Se sulla riga c'è posto, atterrano un po' più in là e fanno due passi.
+  // Se sulla riga c'è posto, da fermi ci passeggiano.
   const m = meglio, y = m.el.getBoundingClientRect()[m.lato] + m.giu
   const b = m.el.getBoundingClientRect(), da = Math.max(8, b.left - 6), a = Math.min(innerWidth - w - 8, b.right - w * 0.55)
   for (const verso of x < m.x ? [-1, 1] : [1, -1]) {

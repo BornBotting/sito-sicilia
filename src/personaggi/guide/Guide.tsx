@@ -1,4 +1,4 @@
-// Anna e Andre in piccolo: camminano sulle righe della pagina e reagiscono a quello che si guarda e si tocca.
+// Anna e Andre in piccolo: stanno sulle righe della pagina e reagiscono a quello che si guarda e si tocca.
 // Leggono la pagina da fuori (classi e attributi): i componenti del sito non cambiano. Qui c'è solo cosa mostrare e quando;
 // frasi.ts = cosa dicono, sguardo.ts = quale scena, palchi.ts e posto.ts = dove stanno, movimento.ts = come ci arrivano, laser.ts = il raggio.
 import { useEffect, useRef, useState } from "react"
@@ -145,7 +145,7 @@ export default function Guide() {
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
   const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : !detto ? null : saluto ? CIAO : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
-  // Parlano già mentre camminano; durante il salto e la fuga no
+  // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
