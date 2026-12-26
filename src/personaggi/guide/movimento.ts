@@ -121,6 +121,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           riga = p.riga
           piedi = p.y
           if (p.nome !== palco.current.nome) {
+            arrivo.current = arrivati = t
             corsa = 0
             sta = null
             passeggiano = false

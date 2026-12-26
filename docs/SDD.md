@@ -7778,6 +7778,9 @@ import { preferito, scenaOra, scenaTelefono } from "./sguardo"
 import "./guide.css"
 import "./pose.css"
 
+/** La gag comincia solo quando sono arrivati, hanno salutato e "Prenota" si vede da un po' (ms). Sul telefono si scorre più in fretta: con più attesa non si vedrebbe. */
+const attesaGag = () => (telefono() ? 1000 : 1800)
+
 export default function Guide() {
   const [scena, setScena] = useState("prima")
   const [detto, setDetto] = useState(true)
@@ -7806,6 +7809,14 @@ export default function Guide() {
   const [gag, setGag] = useState<Gag | null>(null)
   const ultimaGag = useRef(-RIPOSO)
   const prontiOra = useRef((): boolean => false)
+  /** Da quando si vede il pulsante della gag; 0 = non si vede. */
+  const prontiDa = useRef(0)
+  const momento = useRef((): boolean => false)
+  momento.current = () => {
+    const ora = performance.now()
+    prontiDa.current = prontiOra.current() ? prontiDa.current || ora : 0
+    return !!prontiDa.current && ora - Math.max(arrivo.current, prontiDa.current) >= attesaGag() && ora - ultimaGag.current >= RIPOSO
+  }
 
   useEffect(() => {
     guarda.current = () => {
@@ -7837,7 +7848,7 @@ export default function Guide() {
     setGag(null)
   }
   avvia.current = () => {
-    if (gag || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
+    if (gag || !momento.current()) return
     ultimaGag.current = performance.now()
     setScena("gruppi")
     setGag("punta")
@@ -7846,11 +7857,12 @@ export default function Guide() {
   // La gag parte quando sono fermi accanto alle uscite di gruppo e il pulsante "Prenota" si vede.
   useEffect(() => {
     if (scena !== "gruppi") return setGag(null)
+    prontiDa.current = 0
     const id = setInterval(() => {
-      if (document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via") || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
+      if (!momento.current() || document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via")) return
       ultimaGag.current = performance.now()
       setGag("punta")
-    }, 500)
+    }, 300)
     return () => clearInterval(id)
   }, [scena])
   useEffect(() => {
@@ -8417,6 +8429,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           riga = p.riga
           piedi = p.y
           if (p.nome !== palco.current.nome) {
+            arrivo.current = arrivati = t
             corsa = 0
             sta = null
             passeggiano = false
