@@ -4,7 +4,7 @@
  * da cui ci arrivano camminando (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
 export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: Bolla | null }
 /** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, oppure un po' più in alto per scavalcare un nome. */
-export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "alto-sx" | "alto-dx"
+export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
 const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
@@ -93,10 +93,41 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
 }
 
 /** Dove il fumetto, largo l e alto a, non copre niente; null se non c'è posto. Con y = piedi della coppia. */
-export function trovaBolla(w: number, h: number, x: number, y: number, l: number, a: number): Bolla | null {
+export function trovaBolla(w: number, h: number, x: number, y: number, l: number, a: number, laser: Linea[] = []): Bolla | null {
   const pieni = ostacoli(true)
-  const prove: [Bolla, number, number][] = [["sx", x + 8, y - h - 4 - a], ["dx", x + w - l, y - h - 4 - a], ["lato-sx", x - l - 8, y - h * 0.5 - a / 2], ["lato-dx", x + w + 8, y - h * 0.5 - a / 2], ["alto-sx", x + 8, y - h - 38 - a], ["alto-dx", x + w - l, y - h - 38 - a]]
-  return prove.find(([, sx, su]) => sx > 5 && sx + l < innerWidth - 5 && su > 84 && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2)))?.[0] ?? null
+  return POSTI_BOLLA.find((b) => {
+    const [sx, su] = angoloBolla(b, w, h, x, y, l, a)
+    return sx > 5 && sx + l < innerWidth - 5 && su > 84 && !copreLaser(laser, sx, su, l, a) && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2))
+  }) ?? null
+}
+
+const POSTI_BOLLA: Bolla[] = ["sx", "dx", "lato-sx", "lato-dx", "su-sx", "basso-dx", "alto-sx", "alto-dx"]
+/** Angolo in alto a sinistra del fumetto in ogni posto (le stesse misure sono in guide.css). l, a = larghezza e altezza del fumetto. */
+export function angoloBolla(b: Bolla, w: number, h: number, x: number, y: number, l: number, a: number): [number, number] {
+  if (b === "lato-sx") return [x - l - 8, y - h * 0.5 - a / 2]
+  if (b === "lato-dx") return [x + w + 8, y - h * 0.5 - a / 2]
+  if (b === "su-sx") return [x, y - h - 20 - a]
+  if (b === "basso-dx") return [x + w + 8, y + 14 - a]
+  return [b.endsWith("sx") ? x + 8 : x + w - l, y - h - (b.startsWith("alto") ? 38 : 4) - a]
+}
+
+/** Il percorso del laser sullo schermo: da x1,y1 a x2,y2. */
+export type Linea = [number, number, number, number]
+/** Vero se il fumetto starebbe sopra il laser (con qualche pixel di margine). */
+export function copreLaser(linee: Linea[], sx: number, su: number, l: number, a: number): boolean {
+  return linee.some(([x1, y1, x2, y2]) => {
+    let da = 0, fino = 1
+    for (const [p, d, min, max] of [[x1, x2 - x1, sx - 5, sx + l + 5], [y1, y2 - y1, su - 5, su + a + 5]]) {
+      if (Math.abs(d) < 0.01) {
+        if (p < min || p > max) return false
+        continue
+      }
+      const u = (min - p) / d, v = (max - p) / d
+      da = Math.max(da, Math.min(u, v))
+      fino = Math.min(fino, Math.max(u, v))
+    }
+    return da <= fino
+  })
 }
 
 /** Lungo una riga obbligata, la x libera più vicina a quella voluta; se non ce n'è, quella voluta. */

@@ -5,7 +5,7 @@ import type { Lang, T } from "../../i18n"
 import { DEBOLE } from "../../leggero"
 import { Andre, Anna, type Cosa } from "./Figure"
 import { apertura, cammina as faiPasso, corri, falcata, fermo } from "./camminata"
-import { ancoraLibero, trovaBolla, trovaPosto, trovaX, type Bolla, type Riga } from "./posto"
+import { ancoraLibero, angoloBolla, copreLaser, trovaBolla, trovaPosto, trovaX, type Bolla, type Linea, type Riga } from "./posto"
 import { palcoOra, sottoBarra } from "./palchi"
 import "./guide.css"
 
@@ -15,6 +15,8 @@ type Scena = { posa: Posa; andre?: Cosa; anna?: Cosa; dove: number; testo: T }
 const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: Cosa = null, anna: Cosa = null): Scena => ({ posa, dove, andre, anna, testo: { it, en, de } })
 
 // dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp).
+/** Sul telefono: una riga sola, così sta tra le teste e il laser. Il resto lo dice già il cartello dell'Etna. */
+const ETNA_CORTO = { it: "Toccate l'Etna!", en: "Tap Etna!", de: "Ätna antippen!" }
 const SCENE: Record<string, Scena> = {
   titolo: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   mappa: s("indica", 0, "Toccate l'Etna: parte l'animazione!", "Tap Etna to play the animation!", "Tippt auf den Ätna: Die Animation startet!", null, "mappa"),
@@ -129,6 +131,15 @@ const INDICA = 5000
 /** La prima volta Anna aspetta un poco: prima si guarda la Sicilia intera, poi lei indica l'Etna (ms). */
 const GUARDA_PRIMA = 1300
 
+/** Dove passa (o ripasserà fra poco) il laser, così il fumetto non ci si mette sopra. Nella gag balla: contano i due estremi. */
+function percorsoLaser(due: NodeListOf<SVGSVGElement>, q: string): Linea[] {
+  const b = q && due.length > 1 ? bersaglio(q) : null
+  if (!b) return []
+  const gag = q === LASER_PRENOTA, destra = b.left + b.width / 2 >= due[0].getBoundingClientRect().right
+  const a = due[destra && !gag ? 1 : 0].getBoundingClientRect(), s = a.width / 70
+  return (gag ? [0.2, 0.8] : [0.25, 0.75]).map((k) => [a.left + (destra ? 48 : 22) * s, a.top + 50 * s, b.left + b.width * k, b.top + b.height / 2])
+}
+
 /** Alza il braccio verso il bersaglio e tira il raggio dalla mano fino al suo bordo. Vero se il bersaglio si vede. */
 function mira(due: NodeListOf<SVGSVGElement>, raggio: SVGSVGElement, q: string, avanti: number, gag: boolean): boolean {
   const b = bersaglio(q)
@@ -203,7 +214,7 @@ export default function Guide() {
   const arrivo = useRef(0)
   const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
-  const [bolla, setBolla] = useState<Bolla | null>("sx")
+  const [bolla, setBolla] = useState<Bolla | "zitti" | null>("sx")
   const [gag, setGag] = useState<Gag | null>(null)
   const ultimaGag = useRef(-RIPOSO)
   const prontiOra = useRef((): boolean => false)
@@ -450,12 +461,20 @@ export default function Guide() {
         el.style.transform = posto = qui
         mosso = el
       }
-      if (!tel) setBolla(riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx"))
+      if (!tel) {
+        const solita = riga?.bolla ?? (riga && riga.x >= 0 ? null : metaX > innerWidth / 2 ? "dx" : "sx")
+        const f = v.laser && el.querySelector<HTMLElement>(".guide-dice"), linee = f ? percorsoLaser(due, v.laser) : []
+        const w = el.offsetWidth, h = el.offsetHeight
+        // Se il posto solito sta sul laser se ne cerca un altro; se non c'è, stanno zitti: l'invito è già scritto sulla mappa.
+        if (f && copreLaser(linee, ...angoloBolla(solita ?? "sx", w, h, metaX, y, f.offsetWidth, f.offsetHeight), f.offsetWidth, f.offsetHeight))
+          setBolla(trovaBolla(w, h, metaX, y, f.offsetWidth, f.offsetHeight, linee) ?? "zitti")
+        else setBolla(solita)
+      }
       else if (nuovo !== "salta" && v.parla && t - parlato > 300) {
         // Il fumetto si misura e si mette dove non copre niente; se non c'è posto, stanno zitti.
         parlato = t
         const f = el.querySelector<HTMLElement>(".guide-dice")
-        if (f) setBolla(trovaBolla(el.offsetWidth, el.offsetHeight, metaX, y, f.offsetWidth, f.offsetHeight))
+        if (f) setBolla(trovaBolla(el.offsetWidth, el.offsetHeight, metaX, y, f.offsetWidth, f.offsetHeight, percorsoLaser(due, v.laser)))
       }
       el.toggleAttribute("data-via", via)
       if (via && v.gag) interrompi.current()
@@ -590,7 +609,7 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : detto ? sc.testo : null
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
   // Parlano già mentre camminano; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori && (scena !== "mappa" || indicata || cuore)
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }

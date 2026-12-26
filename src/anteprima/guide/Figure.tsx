@@ -185,29 +185,6 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 /** I capelli di Anna: un rosso solo, appena più scuro dietro. */
 const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
 
-/** Le maglie di una treccia, dal nodo alla punta: si stringono scendendo e si aprono un poco in fuori, così spuntano dietro le braccia. */
-const MAGLIE = Array.from({ length: 7 }, (_, i) => {
-  const q = i / 7, w = 4.8 * (1 - 0.3 * q), x = 6.5 * Math.sin((q * Math.PI) / 2), y = i * 3.6
-  return [-1, 1].map((d) => {
-    const p = (dx: number, dy: number) => `${(x + d * w * dx).toFixed(2)} ${(y + dy).toFixed(2)}`
-    return `M${p(0.12, 6.3)}C${p(-0.35, 3.5)} ${p(0.2, -0.2)} ${p(0.75, 0)}C${p(1.2, 1.9)} ${p(0.95, 4.5)} ${p(0.12, 6.3)}z`
-  }).join("")
-})
-/** Una treccia con l'elastico e il ciuffo. s = -1 sinistra, 1 destra. */
-function Treccia({ s }: { s: -1 | 1 }) {
-  return (
-    <g transform={`translate(${35 + s * 15} 40) scale(${s} 1)`}>
-      <g className="pg-treccia">
-        <g fill={ROSSO} stroke="#822811" strokeWidth=".45" strokeLinejoin="round">
-          {MAGLIE.map((d) => <path key={d} d={d} />)}
-        </g>
-        <path d="M4.600 28q-1.800 4 2.700 8.500q3.500-4.500 1.500-8.500z" fill={ROSSO} />
-        <rect x="4.100" y="26.400" width="4.900" height="2.300" rx="1.100" fill="#e9c46a" />
-      </g>
-    </g>
-  )
-}
-
 export function Anna({ cosa = null }: { cosa?: Cosa }) {
   const giacca = "#155a66", pant = "#c9b595"
   return (
@@ -222,10 +199,8 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
       <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
-        {/* capelli raccolti in due trecce, che scendono dietro le spalle */}
-        <Treccia s={-1} />
-        <Treccia s={1} />
-        <path d="M35 8q-17 0-18.500 17q-3 5-1 10q-2 6 3 10q6 5 16.500 5t16.500-5q5-4 3-10q2-5-1-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
+        {/* capelli dietro, lunghi e ricci */}
+        <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
       <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />

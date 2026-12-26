@@ -34,10 +34,6 @@
 .guide:not([data-moto="cammina"], [data-moto="salta"]) .pg { animation: pg-respiro 3.400s ease-in-out infinite; }
 @keyframes pg-respiro { 50% { scale: 1.012 .985; } }
 .pg-panno { fill: var(--tinta); }
-/* le trecce di Anna: nei salti volano in fuori, poi tornano giù */
-.pg-treccia { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
-[data-moto="salta"] .pg-treccia { transform: rotate(-38deg); transition-duration: .2s; }
-[data-gag="sgrida"] .pg-treccia { transform: rotate(-16deg); }
 /* cammino: i passi li dà camminata.ts */
 [data-moto="cammina"] :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-volto) { transition: none; }
 [data-moto="cammina"] .pg-gamba.pg-sx .pg-panno { fill: var(--ombra); }
@@ -96,6 +92,8 @@
 .guide-dice[data-dove^="lato"] { bottom: 50%; margin: 0; translate: 0 50%; }
 .guide-dice[data-dove="lato-sx"] { left: auto; right: calc(100% + 8px); border-radius: 16px 16px 4px 16px; }
 .guide-dice[data-dove="lato-dx"] { left: calc(100% + 8px); }
+.guide-dice[data-dove="basso-dx"] { left: calc(100% + 8px); bottom: -14px; margin: 0; }
+.guide-dice[data-dove="su-sx"] { left: 0; margin-bottom: 20px; }
 .guide-dice[data-dove^="alto"] { margin-bottom: 38px; }
 .guide-dice[data-dove="alto-dx"] { left: auto; right: 0; border-radius: 16px 16px 4px 16px; }
 .guide-dice[data-dove="zitti"] { visibility: hidden; left: auto; right: 0; }
