@@ -13,8 +13,8 @@ import { preferito, scenaOra, scenaTelefono } from "./sguardo"
 import "./guide.css"
 import "./pose.css"
 
-/** La gag comincia solo quando sono arrivati, hanno salutato e "Prenota" si vede da un po' (ms). Sul telefono si scorre più in fretta: con più attesa non si vedrebbe. */
-const attesaGag = () => (telefono() ? 1000 : 1800)
+/** La gag comincia solo quando sono arrivati, hanno salutato e "Prenota" si vede da un po' (ms). */
+const ATTESA_GAG = 1000
 
 export default function Guide() {
   const [scena, setScena] = useState("prima")
@@ -50,7 +50,7 @@ export default function Guide() {
   momento.current = () => {
     const ora = performance.now()
     prontiDa.current = prontiOra.current() ? prontiDa.current || ora : 0
-    return !!prontiDa.current && ora - Math.max(arrivo.current, prontiDa.current) >= attesaGag() && ora - ultimaGag.current >= RIPOSO
+    return !!prontiDa.current && ora - Math.max(arrivo.current, prontiDa.current) >= ATTESA_GAG && ora - ultimaGag.current >= RIPOSO
   }
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function Guide() {
       if (!momento.current() || document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via")) return
       ultimaGag.current = performance.now()
       setGag("punta")
-    }, 300)
+    }, 150)
     return () => clearInterval(id)
   }, [scena])
   useEffect(() => {
