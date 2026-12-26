@@ -28,35 +28,7 @@ const Vulcano = ({ luce, ombra, neve = "#fbeee6", buio = "#d9c3d6", fumo = "#fff
 )
 const stelle = (n: number, alto: number) => Array.from({ length: n }, (_, k) => [(k * 73 + 11) % 320, (k * 47 + 7) % alto, k % 4 ? 0.8 : 1.4])
 
-/** Betulla dell'Etna: tronco bianco con i segni scuri. */
-const Betulla = ({ x, w, piega = 0 }: { x: number; w: number; piega?: number }) => (
-  <g>
-    <path d={`M${x} 226Q${x + piega} 110 ${x + piega * 1.6} -4h${w * 0.7}Q${x + piega + w} 110 ${x + w} 226z`} fill="#f3e8de" />
-    <path d={`M${x + w * 0.62} 226Q${x + piega + w * 0.62} 110 ${x + piega * 1.6 + w * 0.45} -4h${w * 0.25}Q${x + piega + w} 110 ${x + w} 226z`} fill="#cdb5bd" />
-    {[24, 58, 83, 121, 149, 186].map((y, k) => <path key={y} d={`M${x + piega * (1.5 - y / 150) + (k % 2 ? 1 : w * 0.4)} ${y}q${w * 0.25} 2 ${w * 0.45} 0`} stroke="#4a3040" strokeWidth="2" strokeLinecap="round" fill="none" />)}
-  </g>
-)
-const Chioma = ({ punti, tinte }: { punti: number[][]; tinte: string[] }) => <>{punti.map(([x, y, r], k) => <circle key={k} cx={x} cy={y} r={r} fill={tinte[k % tinte.length]} />)}</>
-
-/** Animali, all'aperto: il bosco di betulle d'autunno, al tramonto. */
-export const Bosco = () => (
-  <Fondale id="bosco" tinte={["#40306b", "#b8517d", "#f79a66", "#ffd08a"]}>
-    <circle cx="236" cy="50" r="34" fill="#ffe9c4" opacity=".18" />
-    <circle cx="236" cy="50" r="21" fill="#ffedcf" />
-    <circle cx="229" cy="45" r="4" fill="#f0d3b4" /><circle cx="243" cy="56" r="3" fill="#f0d3b4" />
-    <Vulcano luce="#8a4f86" ombra="#643a72" neve="#ffd9c7" buio="#d99ab0" fumo="#ffd9c7" />
-    <Chioma tinte={["#d9632f", "#e98f35", "#b5452f", "#f0b03f"]} punti={[[6, 176, 18], [34, 172, 15], [58, 180, 14], [84, 184, 11], [232, 182, 12], [256, 176, 15], [284, 170, 19], [314, 174, 18], [20, 188, 14], [300, 188, 14]]} />
-    <path d="M0 190q80-14 160-2t160-4v56H0z" fill="#4c6b45" />
-    <path d="M0 212q90-14 170 0t150-4v32H0z" fill="#35543f" />
-    <Betulla x={10} w={13} piega={4} /><Betulla x={40} w={8} piega={-5} /><Betulla x={292} w={14} piega={-6} /><Betulla x={272} w={7} piega={5} />
-    {[16, 44, 276, 299].map((x) => <path key={x} d={`M${x - 14} 230l3-9 3 6 3-11 3 9 3-12 3 11 3-8 3 7 3-6 2 13z`} fill="#35543f" />)}
-    <Chioma tinte={["#e98f35", "#d9632f", "#f0b03f", "#c24f2d"]} punti={[[-2, 8, 24], [28, -2, 24], [58, 4, 17], [8, 34, 13], [76, -6, 14], [318, 10, 25], [288, -2, 22], [262, 0, 15], [312, 40, 13]]} />
-    {[[22, 218], [58, 228], [96, 222], [214, 226], [244, 217], [282, 229], [176, 232]].map(([x, y], k) => <path key={x} d={`M${x} ${y}q5-6 10 0q-5 5-10 0z`} fill={k % 2 ? "#f0b03f" : "#e06a30"} transform={`rotate(${k * 37} ${x} ${y})`} />)}
-    {[30, 92, 204, 262, 300].map((x, k) => <path key={x} className="foglia" d={`M${x} 40q5-6 10 0q-5 5-10 0z`} fill={k % 2 ? "#f0b03f" : "#e06a30"} style={{ animationDelay: `${-k * 1.7}s` }} />)}
-  </Fondale>
-)
-
-/** Animali, raccolto: la notte in tenda sotto le stelle. */
+/** Animali: la notte in tenda sotto le stelle. */
 export const Tenda = () => (
   <Fondale id="tenda" tinte={["#101a44", "#2c3f8a", "#7a62b0", "#e58d92"]}>
     <defs><radialGradient id="f-caldo"><stop stopColor="#ffd27a" stopOpacity=".75" /><stop offset="1" stopColor="#ffb35c" stopOpacity="0" /></radialGradient></defs>
@@ -95,15 +67,20 @@ const Raggi = () => (
   </>
 )
 
-/** Fico d'India: pale verdi e frutti colorati. */
-const Fico = ({ x, y, k = 1, v = 1 }: { x: number; y: number; k?: number; v?: number }) => (
+/** Palma nana, l'unica palma spontanea in Sicilia, tra gli scogli di lava. */
+const PalmaNana = ({ x, y, k = 1, v = 1 }: { x: number; y: number; k?: number; v?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${k * v} ${k})`}>
-    {[[0, -14, 11, 16, 0, "#2f7a4d"], [-13, -36, 9, 14, -24, "#3c9159"], [12, -38, 10, 15, 22, "#2f7a4d"], [-20, -58, 7, 11, -12, "#4aa568"], [22, -60, 8, 11, 26, "#3c9159"], [4, -60, 7, 11, 2, "#4aa568"]].map(([cx, cy, rx, ry, r, c]) => <ellipse key={cx + "" + cy} cx={cx} cy={cy} rx={rx} ry={ry} fill={c as string} transform={`rotate(${r} ${cx} ${cy})`} />)}
-    {[[-24, -70, "#e0338a"], [-17, -71, "#f2673a"], [3, -73, "#e0338a"], [9, -70, "#f7b52e"], [27, -71, "#f2673a"], [32, -64, "#e0338a"], [-20, -45, "#f7b52e"]].map(([cx, cy, c]) => <ellipse key={cx + "" + cy} cx={cx} cy={cy} rx="3" ry="4.400" fill={c as string} />)}
+    <path d="M-34 4q4-18 18-20l12 5 14-7q18 4 24 22z" fill="#54324a" /><path d="M10-18q18 4 24 22H8q6-10 2-22z" fill="#3d2338" />
+    {[[-3, -16, -62, 0.8], [2, -16, 58, 0.85], [-2, -18, -30, 1], [3, -18, 26, 1.05], [0, -20, -3, 1.15]].map(([px, py, r, g], j) => (
+      <g key={j} transform={`translate(${px} ${py}) rotate(${r}) scale(${g})`}>
+        <path d="M0 0V-20" stroke="#5f7a3c" strokeWidth="2" />
+        {[-80, -60, -40, -20, 0, 20, 40, 60, 80].map((a, n) => <path key={a} d="M-2.200 0Q-1.800-13 0-22Q1.800-13 2.200 0z" fill={(n + j) % 2 ? "#3c9159" : "#2b7348"} transform={`translate(0 -19) rotate(${a})`} />)}
+      </g>
+    ))}
   </g>
 )
 
-/** Sole, all'aperto: Aci Trezza, i faraglioni e i fichi d'India. */
+/** Sole: Aci Trezza, i faraglioni e la palma nana. */
 export const Faraglioni = () => (
   <Fondale id="mare" tinte={["#f0646e", "#ff9a5e", "#ffd27a", "#fff0b8"]}>
     <Sole />
@@ -118,104 +95,59 @@ export const Faraglioni = () => (
     <g className="barca"><path d="M262 190h44q-4 13-11 14h-24q-7-2-9-14z" fill="#e8f0f4" /><path d="M262 190h44l-1.500 5h-41z" fill="#e0402f" /><path d="M264 196h40l-1.800 4h-36z" fill="#f7c52e" /><path d="M284 190v-24l15 21z" fill="#fff" /></g>
     <path d="M0 214q60-16 130-8t190-4v38H0z" fill="#e8a95a" />
     <path d="M0 226q90-12 170-2t150-6v22H0z" fill="#cf8544" />
-    <Fico x={24} y={234} k={0.95} /><Fico x={298} y={240} k={0.72} v={-1} />
+    <PalmaNana x={26} y={236} k={0.95} /><PalmaNana x={300} y={242} k={0.72} v={-1} />
     <Raggi />
   </Fondale>
 )
 
-/** Sole, raccolto: la limonaia, un arco sul mare e il pavimento di maioliche. */
-export const Limonaia = () => (
-  <Fondale id="limoni" tinte={["#ffb347", "#ffd876", "#fff0b8"]}>
-    <Sole />
-    <path d="M60 160h260v40H60z" fill="#2467ad" /><path className="onde" d="M206 168h70M220 177h50M150 182h30" stroke="#ffe08a" strokeWidth="3" strokeLinecap="round" />
-    {/* il muro con l'arco */}
-    <path d="M0 0h320v206H0zM84 206V92q0-104 112-104t112 104v114z" fill="#f3dcc0" fillRule="evenodd" />
-    <path d="M84 206V92q0-104 112-104t112 104v114" fill="none" stroke="#c9744a" strokeWidth="7" />
-    <path d="M84 194h224v12H84z" fill="#c9744a" />
-    {/* rami di limone */}
-    {[[14, 14, 30], [42, -2, -20], [66, 16, 40], [22, 44, -10], [52, 42, 20], [12, 74, 34], [40, 72, -24], [90, 2, 60], [24, 100, 10], [300, 8, -40], [282, -4, 20], [312, 36, 12], [262, 2, 60], [314, 66, -20]].map(([x, y, r], k) => (
-      <g key={k} transform={`translate(${x} ${y}) rotate(${r})`}>
-        <path d="M-20 0Q0-15 20 0Q0 15-20 0z" fill={k % 2 ? "#1f6b46" : "#2f8a55"} /><path d="M-16 0h30" stroke="#8fd08a" strokeWidth="1" />
-        <path d="M-6 12Q6-2 22 10Q8 22-6 12z" fill={k % 2 ? "#3c9f62" : "#24754c"} />
-      </g>
-    ))}
-    {[[30, 62], [62, 34], [14, 92], [46, 96], [306, 54], [276, 16], [96, 16]].map(([x, y], k) => (
-      <g key={k} className="dondola" style={{ transformOrigin: "50% 0", transformBox: "fill-box", animationDelay: `${-k * 0.5}s` }}><path d={`M${x} ${y}q9 1 9 11t-7 11l-2 3-2-3q-7-1-7-11t9-11z`} fill="#ffd21f" /><path d={`M${x + 3} ${y + 4}q4 3 3 9`} fill="none" stroke="#fff3a0" strokeWidth="1.800" strokeLinecap="round" /></g>
-    ))}
-    {/* maioliche */}
-    <path d="M0 206h320v34H0z" fill="#f7f1e4" />
-    {Array.from({ length: 22 }, (_, k) => {
-      const x = (k % 11) * 32 - 16 + (k > 10 ? 16 : 0), y = k > 10 ? 232 : 214, w = 15
-      return <g key={k}><path d={`M${x} ${y - 8}l${w} 8-${w} 8-${w}-8z`} fill={k % 2 ? "#2467ad" : "#1f8a86"} /><path d={`M${x} ${y - 4}l${w / 2} 4-${w / 2} 4-${w / 2}-4z`} fill="#ffd21f" /></g>
-    })}
-    <path d="M0 206h320" stroke="#c9744a" strokeWidth="3" />
-    <Raggi />
-  </Fondale>
+/** Roverella: chioma larga e tonda. */
+const Roverella = ({ x, y, k }: { x: number; y: number; k: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <path d="M-3.500 0q2-14 0-26h7q-2 12 1 26z" fill="#6b4634" /><path d="M0-20l-9-9M1-22l9-8" stroke="#6b4634" strokeWidth="2.400" strokeLinecap="round" />
+    <g fill="#2f7a45"><circle cx="-14" cy="-32" r="12" /><circle cx="15" cy="-31" r="12" /><circle cx="1" cy="-30" r="13" /></g>
+    <g fill="#4b9c50"><circle cx="-9" cy="-42" r="12" /><circle cx="9" cy="-43" r="12" /></g>
+    <g fill="#74bb5c"><circle cx="-8" cy="-48" r="6" /><circle cx="5" cy="-51" r="6" /><circle cx="-18" cy="-37" r="4" /></g>
+  </g>
 )
-
+/** Pino laricio dell'Etna: tronco alto, chioma a palchi. */
+const Larice = ({ x, y, k }: { x: number; y: number; k: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <path d="M-2.500 0l1-50h3l1 50z" fill="#8a5640" />
+    <path d="M-17-14Q0-36 17-14Q0-9-17-14zM-14-29Q0-50 14-29Q0-24-14-29zM-10-44Q0-68 10-44Q0-40-10-44z" fill="#235f4c" />
+    <path d="M0-26Q9-25 17-14Q8-11 0-11zM0-41Q8-39 14-29Q6-26 0-26zM0-58Q6-54 10-44Q5-42 0-42z" fill="#1a4a40" />
+  </g>
+)
 const Farfalla = ({ x, y, c, k }: { x: number; y: number; c: string; k: number }) => (
   <g className="farfalla" style={{ animationDelay: `${-k * 1.3}s` }}>
     <g transform={`translate(${x} ${y}) rotate(-14)`}><g className="ali"><path d="M0 0Q-9-11-10-2Q-10 5 0 1Q10 5 10-2Q9-11 0 0z" fill={c} /></g><path d="M0-3v7" stroke="#2a1520" strokeWidth="1.600" strokeLinecap="round" /></g>
   </g>
 )
 
-/** Fiori, all'aperto: i terrazzamenti in primavera, il muro a secco e il mandorlo. */
-export const Terrazze = ({ children }: { children: ReactNode }) => (
-  <Fondale id="terrazze" tinte={["#5fb4e6", "#b7ddf0", "#ffd9dc"]}>
+/** Fiori: un prato di primavera sotto l'Etna, tra roverelle, pini larici e biancospino. */
+export const Prato = ({ children }: { children: ReactNode }) => (
+  <Fondale id="prato" tinte={["#5fb4e6", "#b7ddf0", "#ffd9dc"]}>
     <g fill="#fff" opacity=".85"><ellipse cx="258" cy="96" rx="22" ry="7" /><ellipse cx="248" cy="91" rx="12" ry="8" /><ellipse cx="40" cy="112" rx="20" ry="6" /><ellipse cx="50" cy="107" rx="11" ry="7" /></g>
     <Vulcano luce="#8f8fd0" ombra="#6c69b3" neve="#fff" buio="#cfd3f2" />
     <path d="M0 170q70-18 150-6t170-10v50H0z" fill="#8fbf4f" />
     <path d="M196 168q50-14 124-13v14q-70-2-124 7z" fill="#f4c52f" />
     <path d="M0 176q40-10 92-7l-4 9q-50-2-88 8z" fill="#e0508f" opacity=".85" />
-    {/* il muro a secco */}
-    <path d="M0 180q80-9 160-3t160-5v22H0z" fill="#8c6f63" />
-    {Array.from({ length: 34 }, (_, k) => { const f = k % 2, x = Math.floor(k / 2) * 19.500 + f * 9 - 4; return <rect key={k} x={x} y={(f ? 187 : 178) - 5 * Math.sin(x / 80) + (k % 3)} width={16 + (k % 3)} height="8.500" rx="3.500" fill={["#d9b48f", "#c49a7c", "#e6c9a4", "#b38b78"][(k * 5) % 4]} /> })}
+    {/* il bosco: una fila lontana, poi gli alberi più vicini */}
+    {Array.from({ length: 22 }, (_, k) => <circle key={k} cx={k * 15.500 - 2} cy={172 - 6 * Math.sin(k * 0.9) - (k % 3) * 2} r={9 + (k * 5) % 5} fill={["#3f7f4a", "#4f9150", "#37703f"][k % 3]} />)}
+    <path d="M0 178q80-9 160-3t160-5v70H0z" fill="#78b04a" />
+    <Larice x={84} y={186} k={0.92} /><Larice x={300} y={186} k={1.15} /><Larice x={226} y={182} k={0.8} />
+    <Roverella x={54} y={190} k={0.8} /><Roverella x={14} y={196} k={1.15} /><Roverella x={262} y={192} k={1.05} />
     <path d="M0 200q90-12 170 0t150-4v44H0z" fill="#5f9a45" />
     <path d="M0 222q90-10 170 0t150-4v22H0z" fill="#437a3c" />
     {Array.from({ length: 26 }, (_, k) => { const x = (k * 61 + 9) % 320, y = 205 + ((k * 29) % 32); return <g key={k}><circle cx={x} cy={y} r={k % 3 ? 2 : 2.8} fill={["#e8412f", "#fff", "#ffd21f", "#e8412f", "#c86be0"][k % 5]} /></g> })}
-    {/* il ramo di mandorlo in fiore */}
+    {/* un ramo di biancospino in fiore */}
     <path d="M326 34Q286 40 262 22Q246 12 222 16M290 36q-4 16-18 24M262 22q-4-10-16-16" fill="none" stroke="#5a3a3c" strokeWidth="4.500" strokeLinecap="round" />
     {[[222, 16], [236, 10], [246, 6], [250, 18], [262, 26], [276, 34], [272, 58], [280, 48], [296, 40], [308, 32], [314, 44], [270, 14], [290, 26]].map(([x, y], k) => (
-      <g key={k} transform={`translate(${x} ${y}) rotate(${k * 31})`}>{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-4.200" rx="3" ry="4.200" fill={k % 3 ? "#ffd3e0" : "#fff"} transform={`rotate(${r})`} />)}<circle r="1.800" fill="#d6336c" /></g>
+      <g key={k} transform={`translate(${x} ${y}) rotate(${k * 31})`}>{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-4.200" rx="3" ry="4.200" fill={k % 3 ? "#fff" : "#ffe3ea"} transform={`rotate(${r})`} />)}<circle r="1.800" fill="#d6336c" /></g>
     ))}
-    {[212, 252, 286].map((x, k) => <ellipse key={x} className="foglia" cx={x} cy="50" rx="3" ry="2" fill="#ffd3e0" style={{ animationDelay: `${-k * 2.1}s` }} />)}
+    {[212, 252, 286].map((x, k) => <ellipse key={x} className="foglia" cx={x} cy="50" rx="3" ry="2" fill="#fff" style={{ animationDelay: `${-k * 2.1}s` }} />)}
     {children}
     <Farfalla x={206} y={96} c="#f7922e" k={0} /><Farfalla x={92} y={150} c="#fff" k={1} />
   </Fondale>
-)
-
-/** Fiori, raccolto: la serra, con le lampadine e i vasi di terracotta. */
-export const Serra = ({ children }: { children: ReactNode }) => (
-  <Fondale id="serra" tinte={["#f3a77a", "#fbd9a0", "#d6e6b8"]}>
-    <defs><radialGradient id="f-lampo"><stop stopColor="#fff0b0" stopOpacity=".9" /><stop offset="1" stopColor="#ffd27a" stopOpacity="0" /></radialGradient></defs>
-    <Vulcano luce="#c98a95" ombra="#a56a85" />
-    <path d="M0 176q80-14 160-4t160-6v40H0z" fill="#7fa35a" />
-    <path d="M0 0h320v200H0z" fill="#0f4a45" opacity=".26" />
-    {/* l'ossatura di ferro */}
-    <path d="M0 58Q160-52 320 58M0 104h320M0 152h320M40 34v170M100 12v192M160 3v201M220 12v192M280 34v170" fill="none" stroke="#0f3f3d" strokeWidth="4" />
-    <path d="M52 100l34-52M58 102l22-34M232 148l30-40M176 98l24-40" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".35" />
-    <path d="M0 0h320v60Q160-50 0 60z" fill="#0f3f3d" />
-    {/* rampicanti */}
-    {[[196, 6, 34], [226, 12, 52], [250, 20, 30], [276, 30, 62], [304, 42, 40]].map(([x, y, h], j) => (
-      <g key={x} className="dondola" style={{ transformOrigin: "50% 0", transformBox: "fill-box", animationDelay: `${-j * 0.6}s` }}>
-        <path d={`M${x} ${y}q4 ${h / 2} 0 ${h}`} fill="none" stroke="#2f7a4d" strokeWidth="2" />
-        {Array.from({ length: Math.floor(h / 8) }, (_, k) => <ellipse key={k} cx={x + (k % 2 ? 6 : -4)} cy={y + 6 + k * 8} rx="6" ry="3.600" fill={k % 2 ? "#4fae6a" : "#2f8a55"} transform={`rotate(${k % 2 ? 30 : -30} ${x} ${y + 6 + k * 8})`} />)}
-      </g>
-    ))}
-    {/* lampadine */}
-    <path d="M0 66Q80 96 160 70T320 74" fill="none" stroke="#2a1520" strokeWidth="1.600" />
-    {[[196, 65], [246, 63], [292, 68], [150, 73], [24, 74]].map(([x, y], k) => <g key={k}><circle cx={x} cy={y + 7} r="17" fill="url(#f-lampo)" /><circle cx={x} cy={y + 7} r="4.500" fill="#fff3c4" /><path d={`M${x} ${y}v3`} stroke="#2a1520" strokeWidth="3" /></g>)}
-    {/* la mensola con i vasi */}
-    {[[232, "#e0508f"], [258, "#ffd21f"], [284, "#fff"], [308, "#c86be0"]].map(([x, c], k) => <g key={k} transform={`translate(${x} 140)`}><path d="M-8 0h16l-3 12h-10z" fill="#c9623a" /><path d="M-9-2h18v4H-9z" fill="#e07a4a" /><circle cx="-5" cy="-7" r="6" fill="#2f8a55" /><circle cx="5" cy="-8" r="6.500" fill="#4fae6a" /><circle cx="-4" cy="-11" r="3" fill={c as string} /><circle cx="5" cy="-14" r="3" fill={c as string} /><circle cx="1" cy="-6" r="2.400" fill={c as string} /></g>)}
-    <path d="M216 152h104v5H216z" fill="#7a4a2e" />
-    <path d="M0 200h320v40H0z" fill="#a8643c" />
-    <path d="M0 211h320M0 225h320M50 200v11M140 200v11M230 200v11M300 200v11M20 211v14M96 211v14M186 211v14M262 211v14M66 225v15M150 225v15M236 225v15" stroke="#83472c" strokeWidth="2" />
-    {children}
-  </Fondale>
-)
-/** Il vaso di terracotta sotto un fiore della serra. */
-export const Vaso = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}><path d="M-12 0h24l-4 20H-8z" fill="#c9623a" /><path d="M2 0h10l-4 20H3z" fill="#a84a2c" /><path d="M-14-4h28v6h-28z" fill="#e58352" /></g>
 )
 
 const Pino = ({ x, y, k }: { x: number; y: number; k: number }) => (

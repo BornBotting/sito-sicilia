@@ -4,11 +4,9 @@ import { Andre, Anna } from "../../anteprima/guide/Figure"
 import "../../anteprima/guide/guide.css"
 import { cs, tr, type Lang, type T } from "../../i18n"
 import { segna } from "../../segna"
-import { Bosco, Cratere, Faraglioni, Limonaia, Serra, Tenda, Terrazze, Vaso } from "./Fondali"
+import { Cratere, Faraglioni, Prato, Tenda } from "./Fondali"
 import "./chi.css"
 
-/** In attesa della scelta: "?sfondi=a" mostra la serie all'aperto. */
-const PROVA_B = new URLSearchParams(location.search).get("sfondi") !== "a"
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
 type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
@@ -343,10 +341,10 @@ const ANNA: Scena[] = [
   {
     id: "animali",
     titolo: { it: "Amica degli animali", en: "Friend of all animals", de: "Freundin aller Tiere" },
-    testo: { it: "Se c'è un animale sul sentiero, mi fermo. Sempre.", en: "If there's an animal on the trail, I stop. Always.", de: "Ist ein Tier auf dem Weg, bleibe ich stehen. Immer." },
+    testo: { it: "Pianto la tenda e gli animali vengono a salutarmi.", en: "I pitch my tent and the animals come to say hello.", de: "Kaum steht mein Zelt, kommen die Tiere und sagen Hallo." },
     disegno: (l) => (
       <>
-        {PROVA_B ? <Tenda /> : <Bosco />}
+        <Tenda />
         <div className="chi giu saluta-volpe"><Anna /></div>
         <Volpe />
         <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
@@ -360,7 +358,7 @@ const ANNA: Scena[] = [
     dura: 5600,
     disegno: (l) => (
       <>
-        {PROVA_B ? <Limonaia /> : <Faraglioni />}
+        <Faraglioni />
         <div className="chi prende-sole"><Anna /></div>
         {[0, 1, 2, 3].map((k) => (
           <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
@@ -379,13 +377,7 @@ const ANNA: Scena[] = [
     testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },
     disegno: (l) => (
       <>
-        {PROVA_B ? (
-          <Serra>
-            {PIANTE.map(([x, y, F], k) => <g key={k}><Vaso x={x} y={y + 14} /><Stelo x={x} y={y - 16} k={k}><F /></Stelo></g>)}
-          </Serra>
-        ) : (
-          <Terrazze>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Terrazze>
-        )}
+        <Prato>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Prato>
         <div className="chi giu studia-fiori"><Anna cosa="lente" /></div>
         <span className="cartellini">
           {FIORI.map(([nome, uso], k) => (
