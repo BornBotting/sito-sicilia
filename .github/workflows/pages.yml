@@ -21,19 +21,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # Pagina di prova per utenti scelti, in /prova/: arriva dal suo ramo e il sito vero non cambia.
+      # Le versioni di prova: ognuna ha una cartella (quindi un link) e un commit preciso di questo repository.
+      # Un push su main le ricostruisce uguali: per cambiarne una si cambia qui il suo commit.
+      # La cartella è anche il nome con cui i clic arrivano nell'app escursioni (clic.js, VERSIONS).
       # Se qualcosa va storto qui, il sito vero si pubblica lo stesso.
-      - uses: actions/checkout@v4
-        continue-on-error: true
-        with:
-          ref: claude/project-thread-5j8g6h
-          path: prova
-      - name: Pagina di prova
-        continue-on-error: true
-        working-directory: prova
+      - name: Versioni di prova
         env:
           VITE_ANTEPRIMA: online
-        run: npm ci && npm run build && mv dist ../dist/prova
+          PROVE: |
+            prova 677a27b866eb06306ee8c8ed4bc5bfffb79d0501
+            prova-b 5cdafd763225aae9c688e0902b28421dcec08639
+        run: |
+          echo "$PROVE" | while read -r cartella commit; do
+            [ -n "$cartella" ] || continue
+            (
+              set -e
+              git fetch --depth 1 origin "$commit"
+              git worktree add "../$cartella" FETCH_HEAD
+              cd "../$cartella"
+              npm ci
+              npm run build
+              mv dist "$GITHUB_WORKSPACE/dist/$cartella"
+            ) < /dev/null || echo "::warning::La versione $cartella non è stata costruita"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
