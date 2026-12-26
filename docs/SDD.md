@@ -10928,7 +10928,7 @@ jobs:
           VITE_ANTEPRIMA: online
           PROVE: |
             prova 677a27b866eb06306ee8c8ed4bc5bfffb79d0501
-            prova-b a17eb30ef037cfdb747967159d24f145bd98aa02
+            prova-b 1ebe980cb4adbbddb492c118d2096b07ce23c58e
         run: |
           echo "$PROVE" | while read -r cartella commit; do
             [ -n "$cartella" ] || continue
