@@ -74,10 +74,10 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        const tutta = isola.intera(0)
+        const tutta = isola.orientale()
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
-        // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
+        // Un posto scelto sposta appena la vista: gli altri posti restano sempre in vista.
         return p ? { x: tutta.x + (p.x - tutta.x) * 0.05, z: tutta.z + (p.z - tutta.z) * 0.05, r: tutta.r, alto: tutta.alto } : tutta
       }
       const misura = () => {

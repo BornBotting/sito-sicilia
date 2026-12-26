@@ -146,7 +146,7 @@
 .si-invito b { align-self: end; font: 600 16px/1 var(--serif); }
 .si-invito small { align-self: start; font: 500 12.500px/1.1 var(--sans); }
 @keyframes si-invito { from { scale: .6; opacity: 0; } }
-.si-entra { position: absolute; z-index: 2; left: 50%; bottom: 18%; translate: -50% 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--panna); white-space: nowrap; cursor: pointer; }
+.si-entra { position: absolute; z-index: 2; left: 58%; top: 7%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--panna); white-space: nowrap; cursor: pointer; }
 .si-entra > span:not(.si-invito) { padding: 4px 8px 5px; border-radius: 99px; background: rgba(59, 30, 46, .9); font: 600 13.500px/1 var(--serif); }
 
 /* Un giorno sul vulcano */
@@ -220,7 +220,7 @@
 /* Telefono e tavoletta: la barra è attaccata in alto (80 px), la giornata riempie quello che resta. */
 @media (max-width: 979px) { .pv { --giorno: calc(100svh - 80px); } }
 @media (max-width: 420px) { .gi-scheda .gi-prezzo { font-size: 14.5px; } .gi-prezzo em { margin-left: 3px; padding: 2px 7px; font-size: 11px; } }
-@media (max-width: 899px) { .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; } }
+@media (max-width: 899px) { .si-entra { left: auto; right: 34%; top: 13%; } }
 
 /* Telefono: meno aria fra una sezione e l'altra */
 @media (max-width: 699px) {

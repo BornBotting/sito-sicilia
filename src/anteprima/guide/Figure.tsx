@@ -220,9 +220,9 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
         <path d="M31.800 36h6.400v9q-3.200 2.500-6.400 0z" fill={OMBRA} />
         <path d="M21 26q0-15 14-15t14 15q0 8.500-4 13.500t-10 5.500q-6 0-10-5.500t-4-13.500z" fill="#f0bd99" />
         <g className="pg-volto"><Viso donna /></g>
-        {/* ciocche ricce davanti, con la riga di lato */}
-        <path d="M35 9q-17 1-17.500 17q-3 3-.500 6.500q-3 3.500.500 6.500q-2 4 2.500 6q4-1 2.500-5q3.500-2.500.5-6q3-3 1-6.500q9-6 12.500-18.500z" fill={ROSSO} />
-        <path d="M35 9q17 1 17.500 17q3 3 .500 6.500q3 3.500-.500 6.500q2 4-2.500 6q-4-1-2.500-5q-3.500-2.500-.5-6q-3-3-1-6.500q-9-6-12.500-18.500z" fill={ROSSO} />
+        {/* la frangia si ferma alle tempie: la chioma sta tutta dietro le spalle */}
+        <path d="M35 9q-17 1-17.500 17q-1.500 3-.500 5.500q1.500 2.500 4 1.500q3-2 3-5.500q9-6 12.500-18.500z" fill={ROSSO} />
+        <path d="M35 9q17 1 17.500 17q1.500 3 .500 5.500q-1.500 2.500-4 1.500q-3-2-3-5.500q-9-6-12.500-18.500z" fill={ROSSO} />
         <g className="pg-volto"><Occhiali /></g>
         <path className="pg-rabbia" d="M55 8l5-5M57 13l7-1M50 5l1-7" stroke="#f2673a" strokeWidth="2.400" strokeLinecap="round" />
         <Addosso cosa={cosa} />

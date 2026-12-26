@@ -286,11 +286,11 @@ export class Isola {
     this.u.uPx.value = (h * this.r.getPixelRatio()) / (2 * Math.tan((this.cam.fov * Math.PI) / 360)) / 1
   }
 
-  /** L'inquadratura che fa stare tutta l'isola nello schermo. sposta = quanto lasciare libero a destra (0..1). */
-  intera(sposta: number): Mira {
-    const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
-    const r = Math.max(8.6 / (2 * mezza * this.cam.aspect * (1 - sposta)), 6.4 / (2 * mezza) / 1.05)
-    return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
+  /** L'inquadratura di partenza: la Sicilia orientale, dove lavorano Anna e Andre. Da Messina a Capo Passero, con l'ovest che esce dal bordo. */
+  orientale(): Mira {
+    const mezza = Math.tan((this.cam.fov * Math.PI) / 360), stretto = this.cam.aspect < 1.6
+    const r = Math.max(6.9 / (2 * mezza * this.cam.aspect), 5 / (2 * mezza))
+    return { x: stretto ? 1.3 : 1.9, z: 0.42, r, alto: 0.86 }
   }
 
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */
