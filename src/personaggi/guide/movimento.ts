@@ -23,7 +23,7 @@ const RIPASSO = 6500
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
 export const INDICA = 5000
 /** La prima volta, arrivati alla mappa, salutano; dopo poco Anna indica l'Etna (ms). */
-const SALUTO = 2200
+const SALUTO = 2600
 
 /** Dove devono andare e cosa indicare. laser = il bersaglio, vuoto se non c'è. */
 export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean }

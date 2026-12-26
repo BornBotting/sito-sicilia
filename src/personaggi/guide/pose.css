@@ -39,11 +39,11 @@
 [data-gag="scappa"] .pg-anna .pg-br.pg-dx { transform: rotate(-28deg); }
 [data-moto="scappa"] .pg-anna .pg-rabbia { opacity: 1; }
 
-/* pose: saluta (braccio alzato), indica, braccio (tiene qualcosa davanti) */
-[data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out 9 alternate both; }
+/* pose: saluta (braccio di fuori alzato: quello di dentro sparisce dietro l'altro), indica, braccio (tiene qualcosa davanti) */
+[data-posa="saluta"] .pg-andre .pg-br.pg-sx, [data-posa="saluta"] .pg-anna .pg-br.pg-dx { animation: pg-ciao .5s ease-in-out 9 alternate both; }
 @keyframes pg-ciao { from { rotate: -12deg; } to { rotate: 14deg; } }
-[data-posa="saluta"] .pg-andre .pg-br.pg-dx { transform: rotate(-140deg); }
-[data-posa="saluta"] .pg-anna .pg-br.pg-sx { transform: rotate(140deg); }
+[data-posa="saluta"] .pg-andre .pg-br.pg-sx { transform: rotate(140deg); }
+[data-posa="saluta"] .pg-anna .pg-br.pg-dx { transform: rotate(-140deg); }
 [data-posa="guarda"] .pg-testa { transform: rotate(9deg) translateY(-1px); }
 [data-posa="festa"] .pg-br.pg-dx { transform: rotate(-145deg); }
 [data-posa="festa"] .pg-br.pg-sx { transform: rotate(145deg); }

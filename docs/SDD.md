@@ -7874,7 +7874,8 @@ export default function Guide() {
   const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "prima"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
-  /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. */
+  /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
+   * che la scena è cominciata, e il saluto deve esserci lo stesso. */
   const saluto = scena === "mappa" && !indicata && !cuore
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
   // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
@@ -7909,7 +7910,7 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : !detto ? null : saluto ? CIAO : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
@@ -7924,7 +7925,7 @@ export default function Guide() {
       <circle className="guide-punto" r="3.500" />
     </svg>
     <div className="guide-campo">
-    <div className="guide" ref={box} data-via="" data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : saluto ? "saluta" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
+    <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
       {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
@@ -8318,7 +8319,7 @@ const RIPASSO = 6500
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
 export const INDICA = 5000
 /** La prima volta, arrivati alla mappa, salutano; dopo poco Anna indica l'Etna (ms). */
-const SALUTO = 2200
+const SALUTO = 2600
 
 /** Dove devono andare e cosa indicare. laser = il bersaglio, vuoto se non c'è. */
 export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean }
@@ -8928,11 +8929,11 @@ export function mira(due: NodeListOf<SVGSVGElement>, raggio: SVGSVGElement, q: s
 [data-gag="scappa"] .pg-anna .pg-br.pg-dx { transform: rotate(-28deg); }
 [data-moto="scappa"] .pg-anna .pg-rabbia { opacity: 1; }
 
-/* pose: saluta (braccio alzato), indica, braccio (tiene qualcosa davanti) */
-[data-posa="saluta"] .pg-andre .pg-br.pg-dx, [data-posa="saluta"] .pg-anna .pg-br.pg-sx { animation: pg-ciao .5s ease-in-out 9 alternate both; }
+/* pose: saluta (braccio di fuori alzato: quello di dentro sparisce dietro l'altro), indica, braccio (tiene qualcosa davanti) */
+[data-posa="saluta"] .pg-andre .pg-br.pg-sx, [data-posa="saluta"] .pg-anna .pg-br.pg-dx { animation: pg-ciao .5s ease-in-out 9 alternate both; }
 @keyframes pg-ciao { from { rotate: -12deg; } to { rotate: 14deg; } }
-[data-posa="saluta"] .pg-andre .pg-br.pg-dx { transform: rotate(-140deg); }
-[data-posa="saluta"] .pg-anna .pg-br.pg-sx { transform: rotate(140deg); }
+[data-posa="saluta"] .pg-andre .pg-br.pg-sx { transform: rotate(140deg); }
+[data-posa="saluta"] .pg-anna .pg-br.pg-dx { transform: rotate(-140deg); }
 [data-posa="guarda"] .pg-testa { transform: rotate(9deg) translateY(-1px); }
 [data-posa="festa"] .pg-br.pg-dx { transform: rotate(-145deg); }
 [data-posa="festa"] .pg-br.pg-sx { transform: rotate(145deg); }
