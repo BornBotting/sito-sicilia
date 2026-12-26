@@ -36,7 +36,7 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   const qui = PALCHI.find(([nome]) => nome === prima), b = qui && document.querySelector(qui[1])?.getBoundingClientRect()
   const yPrima = b ? b[qui[2]] + qui[3] : -1
   const entra = !fondo && yPrima > alto + h * 0.5 && yPrima - h < H ? H - 60 : basso
-  // Alla mappa la prima volta sono già lì ad aspettare quando ci si arriva: il posto vale da poco prima che si veda.
+  // Alla mappa la prima volta il posto vale da poco prima che si veda: così ci cadono appena entra nello schermo.
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu

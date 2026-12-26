@@ -14,6 +14,9 @@ const FUGA = { corsa: 330, nascosto: 1300, ritorno: 105 }
 const SALTO = 720
 /** Sul telefono si scorre in fretta. */
 const SALTO_TELEFONO = 620
+/** La prima volta che si vedono cadono da più in alto (px), ma non così tanto da passare sul testo sopra la mappa. Quando ricompaiono, da CADUTA. */
+const PRIMA_CADUTA = 180
+const CADUTA = 90
 /** La passeggiata: dopo quanto che la pagina è ferma si svegliano, e ogni quanto ripartono se resta ferma (ms). */
 const RISVEGLIO = 4000
 const RIPASSO = 6500
@@ -66,6 +69,8 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
     let puntoDa = 0, giaIndicata = false
     let posto = "", mosso: HTMLElement | null = null
     let cercato = 0, nascosti = false, via = true
+    /** Non si sono ancora mai visti. attesa = sul telefono, il loro posto non è ancora entrato nello schermo. */
+    let mai = true, attesa = false
     let fase = 0, corsa = 0, vel = 0, braccia = false
     let scrollPrima = scrollY
     /** La fuga: spostamento di Andre dal suo posto, e a che punto è. */
@@ -120,29 +125,36 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
             sta = null
             passeggiano = false
             // Al palco della gag sono già pronti: si passa in fretta e l'arrivo la farebbe perdere.
-            if (calmi || p.nome === "gruppi") x = p.riga.x
-            // Sulla mappa la prima volta sono già al loro posto
-            else if (!palco.current.nome && p.nome === "mappa") x = p.riga.x
+            if (calmi || (p.nome === "gruppi" && !mai)) x = p.riga.x
+            // La prima volta aspettano che il loro posto si veda bene, poi cadono lì
+            else if (mai) {
+              x = p.riga.x
+              attesa = true
+            }
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
               const h = el.offsetHeight, alto = sottoBarra(), ultimo = y - scorsi
-              const visti = !!palco.current.nome && ultimo > alto + h * 0.4 && ultimo - h < innerHeight
+              const visti = !!palco.current.nome && !mai && ultimo > alto + h * 0.4 && ultimo - h < innerHeight
               // Se il posto di prima non si vede più basta un saltello lì vicino: dal bordo la caduta sarebbe lunga
-              const da = visti ? ultimo : p.y - (palco.current.nome ? Math.sign(p.y - ultimo) : 1) * 120
+              const da = visti ? ultimo : p.y - Math.sign(p.y - ultimo) * 120
               if (!visti) x = p.riga.x
               salto = { t0: t, y: da, giu: p.y > da, x0: x, x: p.riga.x, su: da - p.y }
             }
             setBolla(null)
             parlato = 0
           }
+          if (attesa && !v.fuori && p.visto && p.y < innerHeight - 6) {
+            attesa = false
+            salto = { t0: t, y: p.y - PRIMA_CADUTA, giu: true, x0: x, x, su: -PRIMA_CADUTA }
+          }
           if (v.gag && (!p.visto || p.nome !== "gruppi")) interrompi.current()
           const cambiato = p.nome !== palco.current.nome
           palco.current = { nome: p.nome, visto: p.visto }
           // La scena nuova parte con il salto, senza aspettare il controllo a intervalli
           if (cambiato) guarda.current()
-          if (p.nome === "gruppi" && !v.gag && !salto) avvia.current()
+          if (p.nome === "gruppi" && !v.gag && !salto && !attesa) avvia.current()
         }
-        nascosti = piedi === null
+        nascosti = piedi === null || attesa
       } else if (!salto) {
         let nuova = riga
         const fissa = obbligata(v.scena), qui = altezza(riga)
@@ -169,8 +181,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           // Se erano nascosti piovono dall'alto, dritti al loro posto: così non attraversano i testi.
           if (via) {
             x = qui
-            // Sulla mappa la prima volta compaiono già in piedi
-            y = v.scena === "mappa" && !giaIndicata ? ny : ny - 90
+            y = ny - (mai ? PRIMA_CADUTA : CADUTA)
           }
           if (Math.abs(ny - y) > 14) salto = { t0: t, y, giu: ny > y, x0: x, x: qui }
         }
@@ -182,6 +193,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       }
       // Senza un posto libero spariscono, e tornano appena ce n'è uno.
       via = v.fuori || nascosti
+      if (!via) mai = false
       const meta = via ? y : piedi ?? altezza(riga) ?? innerHeight - 4
       const etna = tel && !!riga?.el.matches(".gi-pannello")
       const due = el.querySelectorAll<SVGSVGElement>(".pg")
