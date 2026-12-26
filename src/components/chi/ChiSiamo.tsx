@@ -4,7 +4,11 @@ import { Andre, Anna } from "../../anteprima/guide/Figure"
 import "../../anteprima/guide/guide.css"
 import { cs, tr, type Lang, type T } from "../../i18n"
 import { segna } from "../../segna"
+import { Bosco, Cratere, Faraglioni, Limonaia, Serra, Tenda, Terrazze, Vaso } from "./Fondali"
 import "./chi.css"
+
+/** In attesa della scelta: "?sfondi=a" mostra la serie all'aperto. */
+const PROVA_B = new URLSearchParams(location.search).get("sfondi") !== "a"
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
 type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
@@ -130,6 +134,9 @@ const Ciclamino = () => (
   </>
 )
 
+/** Dove sta ogni pianta. */
+const PIANTE: [number, number, () => ReactNode][] = [[28, 186, Asfodelo], [66, 196, Finocchietto], [108, 204, Borragine], [40, 214, Ciclamino], [246, 204, Papavero], [288, 200, Ginestra]]
+
 /** Nome e curiosità di ogni fiore, nell'ordine in cui compaiono. */
 const FIORI: [T, T][] = [
   [{ it: "Borragine", en: "Borage", de: "Borretsch" }, { it: "buona nelle minestre", en: "good in soups", de: "gut in Suppen" }],
@@ -230,8 +237,8 @@ const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
     <path d="M-10 0l3-14 3 9 4-17 4 17 3-9 3 14z" fill="#b4c070" />
   )
 
-/** La pista: la tavola ci sta sopra punto per punto. */
-const PISTA = "M-60 92C10 98 45 122 82 143S140 172 182 178S250 188 290 205S350 222 400 226"
+/** La pista: dal cratere giù a serpentina, sempre più larga perché si avvicina, fin dietro ai pini. */
+const PISTA = "M184 60C176 72 158 74 156 84S214 96 212 112S124 126 122 144S234 160 230 182S150 206 176 246"
 /** Misure delle gambe della figura di fronte e apertura delle gambe sulla tavola (gradi). */
 const RAD = Math.PI / 180, STANZA = 16
 
@@ -240,11 +247,13 @@ function Discesa() {
   useFotogrammi(box, (t, el) => {
     const svg = el.closest("svg")!, pista = svg.querySelector<SVGPathElement>(".pista-neve")!
     const lunga = pista.getTotalLength()
-    // Parte da fuori a sinistra, prende velocità ed esce a destra.
-    const q = (t % 4600) / 4600, strada = lunga * (0.7 * q + 0.3 * q * q)
+    // Parte dal cratere, prende velocità e sparisce dietro ai pini.
+    const q = (t % 6000) / 6000, strada = lunga * (0.75 * q + 0.25 * q * q)
     const p = pista.getPointAtLength(strada), a = pista.getPointAtLength(Math.max(0, strada - 10)), b = pista.getPointAtLength(Math.min(lunga, strada + 10))
-    const ang = Math.atan2(b.y - a.y, b.x - a.x) / RAD
-    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`)
+    // Sempre di fronte: la tavola si inclina dalla parte dove va e si raddrizza a ogni curva. Più scende, più è vicino.
+    const verso = (b.x - a.x) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), ang = 24 * verso
+    const vicino = 0.3 + 0.36 * Math.max(0, Math.min(1, (p.y - 60) / 150))
+    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${vicino.toFixed(3)}) rotate(${ang.toFixed(1)})`)
 
     const uno = (s: string) => el.querySelector<SVGGElement>(s)!
     const onda = Math.sin(t / 420), piega = 0.4 + 0.25 * Math.sin(t / 420 + 1.2)
@@ -262,18 +271,20 @@ function Discesa() {
     uno(".pg-br.pg-sx").style.transform = `rotate(${(74 + 20 * onda).toFixed(1)}deg)`
     uno(".pg-br.pg-dx").style.transform = `rotate(${(-86 + 20 * onda).toFixed(1)}deg)`
     uno(".pg-testa").style.transform = `rotate(${(4 - 5 * onda).toFixed(1)}deg)`
-    uno(".pg-volto").style.transform = "translate(2.500px, 0)"
+    uno(".pg-volto").style.transform = `translate(${(2.5 * verso).toFixed(1)}px, 0)`
     svg.querySelector<SVGPathElement>(".scia")!.style.strokeDasharray = `${strada} ${lunga}`
   })
   return (
     <g ref={box}>
       {/* il riquadro dà la misura alla figura, che altrimenti si allargherebbe a tutta la scena */}
-      <g className="surfista" transform="translate(-28 -101) scale(.8)">
+      <g className="surfista" transform="translate(-35 -126)">
         <svg width="70" height="128" viewBox="0 0 70 128" overflow="visible">
           <Andre />
         </svg>
       </g>
-      <path d="M-33-6q3 3 8 3h50q5 0 8-3 2 5-5 8h-56q-7-3-5-8z" fill="url(#tavola)" />
+      {/* la neve che si alza dietro la tavola */}
+      <g className="spruzzo" fill="#dbe8fb"><circle cx="-34" cy="-2" r="7" /><circle cx="-44" cy="-9" r="5" /><circle cx="34" cy="-2" r="7" /><circle cx="44" cy="-9" r="5" /></g>
+      <path transform="scale(1.25)" d="M-33-6q3 3 8 3h50q5 0 8-3 2 5-5 8h-56q-7-3-5-8z" fill="url(#tavola)" />
     </g>
   )
 }
@@ -335,11 +346,7 @@ const ANNA: Scena[] = [
     testo: { it: "Se c'è un animale sul sentiero, mi fermo. Sempre.", en: "If there's an animal on the trail, I stop. Always.", de: "Ist ein Tier auf dem Weg, bleibe ich stehen. Immer." },
     disegno: (l) => (
       <>
-        <Sfondo a="#f7c59f" b="#fbe7cf">
-          <Etna />
-          <path d="M0 196q80-22 160-4t160-6v54H0z" fill="#7d8a4e" />
-          <path d="M0 214q90-16 170 0t150-4v30H0z" fill="#5f6a38" />
-        </Sfondo>
+        {PROVA_B ? <Tenda /> : <Bosco />}
         <div className="chi giu saluta-volpe"><Anna /></div>
         <Volpe />
         <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
@@ -353,21 +360,7 @@ const ANNA: Scena[] = [
     dura: 5600,
     disegno: (l) => (
       <>
-        <Sfondo a="#f7a65a" b="#ffe3a3">
-          <circle className="alone" cx="248" cy="56" r="44" fill="#fff6cf" />
-          <g className="raggi" stroke="#fff6cf" strokeWidth="4" strokeLinecap="round">
-            {Array.from({ length: 12 }, (_, k) => <path key={k} d="M248 4v14" transform={`rotate(${k * 30} 248 56)`} />)}
-          </g>
-          <circle cx="248" cy="56" r="30" fill="#ffd84d" />
-          <path d="M0 176q52-8 104 0t108 0 108 0v64H0z" fill="#3b8fa0" />
-          <path className="onde" d="M14 188q10 4 20 0M250 192q10 4 20 0M282 182q10 4 20 0M40 202q10 4 20 0" fill="none" stroke="#bfe6ea" strokeWidth="2" strokeLinecap="round" />
-          <path d="M0 208q80-22 172-12t148-4v48H0z" fill="#98a662" />
-          <path d="M0 224q90-14 170-2t150-6v24H0z" fill="#7d8a4e" />
-          {/* tre raggi che scendono su di lei */}
-          {[0, 1, 2].map((k) => (
-            <path key={k} className="raggio-lungo" d={`M${228 - k * 6} ${74 + k * 12}L${168 - k * 4} ${108 + k * 22}`} stroke="#fff3a8" strokeWidth="5" strokeLinecap="round" style={{ animationDelay: `${k * 0.3}s` }} />
-          ))}
-        </Sfondo>
+        {PROVA_B ? <Limonaia /> : <Faraglioni />}
         <div className="chi prende-sole"><Anna /></div>
         {[0, 1, 2, 3].map((k) => (
           <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
@@ -386,17 +379,13 @@ const ANNA: Scena[] = [
     testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },
     disegno: (l) => (
       <>
-        <Sfondo a="#bfe0e3" b="#eef4e2">
-          <Etna colore="#7b7190" />
-          <path d="M0 184q70-20 150-6t170-10v72H0z" fill="#98a662" />
-          <path d="M0 208q90-14 170 0t150-4v36H0z" fill="#7d8a4e" />
-          <Stelo x={28} y={186} k={0}><Asfodelo /></Stelo>
-          <Stelo x={66} y={196} k={1}><Finocchietto /></Stelo>
-          <Stelo x={108} y={204} k={2}><Borragine /></Stelo>
-          <Stelo x={40} y={214} k={3}><Ciclamino /></Stelo>
-          <Stelo x={246} y={204} k={4}><Papavero /></Stelo>
-          <Stelo x={288} y={200} k={5}><Ginestra /></Stelo>
-        </Sfondo>
+        {PROVA_B ? (
+          <Serra>
+            {PIANTE.map(([x, y, F], k) => <g key={k}><Vaso x={x} y={y + 14} /><Stelo x={x} y={y - 16} k={k}><F /></Stelo></g>)}
+          </Serra>
+        ) : (
+          <Terrazze>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Terrazze>
+        )}
         <div className="chi giu studia-fiori"><Anna cosa="lente" /></div>
         <span className="cartellini">
           {FIORI.map(([nome, uso], k) => (
@@ -432,23 +421,8 @@ const ANDRE: Scena[] = [
     titolo: { it: "Snowboard", en: "Snowboard", de: "Snowboard" },
     testo: { it: "D'inverno mi trovate sulla neve, con la tavola.", en: "In winter you will find me on the snow, on my board.", de: "Im Winter findet ihr mich im Schnee, auf dem Board." },
     dura: 6000,
-    disegno: (l) => (
-      <Sfondo a="#6fa8d8" b="#dbeefa">
-        <Etna colore="#8c86a6" />
-        <path d={PISTA + "V260H-60z"} fill="#fff" />
-        <path d="M-60 170C60 182 120 214 210 216S320 232 400 238V260H-60z" fill="#e6f0f9" />
-        <path d="M262 176l12-30 12 30zM290 190l10-24 10 24z" fill="#35584a" />
-        <path className="pista-neve" d={PISTA} fill="none" stroke="#c3d9ee" strokeWidth="2" />
-        <path className="scia" d={PISTA} fill="none" stroke="#7fa9d6" strokeWidth="3" strokeLinecap="round" />
-        <defs>
-          <linearGradient id="tavola" x1="0" x2="1">
-            <stop offset="0" stopColor="#f2673a" />
-            <stop offset="1" stopColor="#8a3fd1" />
-          </linearGradient>
-        </defs>
-        {Array.from({ length: 18 }, (_, k) => <circle key={k} className="fiocco" cx={14 + ((k * 67) % 300)} cy={10 + ((k * 41) % 150)} r={k % 3 ? 2 : 3} fill="#fff" style={{ animationDelay: `${-k * 0.4}s` }} />)}
-        <Discesa />
-      </Sfondo>
+    disegno: () => (
+      <Cratere pista={PISTA}><Discesa /></Cratere>
     ),
   },
   {

@@ -124,6 +124,22 @@
 .cs .fumo { animation: cs-fumo-etna 4s ease-in-out infinite alternate; }
 @keyframes cs-fumo-etna { to { transform: translate(6px, -3px); } }
 
+/* I fondali: foglie e petali che cadono, stelle, lucciole, farfalle, la barca. */
+.cs .foglia { animation: cs-foglia 8s linear infinite; }
+@keyframes cs-foglia { from { transform: translate(0, -60px); } 50% { transform: translate(-16px, 80px); } to { transform: translate(4px, 210px); } }
+.cs .stella { animation: cs-stella 2.4s ease-in-out infinite alternate; }
+@keyframes cs-stella { from { opacity: .25; } }
+.cs .lucciola { animation: cs-lucciola 4.2s ease-in-out infinite; }
+@keyframes cs-lucciola { 0%, 100% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: .3; transform: translate(9px, -12px); } }
+.cs .farfalla { animation: cs-farfalla 7s ease-in-out infinite; }
+@keyframes cs-farfalla { 0%, 100% { transform: none; } 25% { transform: translate(14px, -10px); } 50% { transform: translate(26px, 4px); } 75% { transform: translate(10px, 9px); } }
+.cs .ali { animation: cs-ali .22s ease-in-out infinite alternate; }
+@keyframes cs-ali { to { transform: scaleX(.35); } }
+.cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
+@keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }
+.cs .spruzzo { animation: cs-spruzzo .32s ease-out infinite; transform-origin: 0 0; }
+@keyframes cs-spruzzo { from { transform: scale(.7); opacity: .95; } to { transform: scale(1.25, 1.5); opacity: .3; } }
+
 /* Programmatore: seduto al portatile, le braccia battono sui tasti e il codice si scrive accanto. */
 .cs .scrive { left: 8%; bottom: 13%; height: 68%; }
 .cs .scrive .pg-br.pg-sx { animation: cs-batte-sx .2s ease-in-out infinite alternate; }
