@@ -10,6 +10,7 @@
     "prebuild": "node scripts/foto.mjs",
     "build": "vite build",
     "preview": "vite preview",
+    "vignette": "node scripts/vignette.mjs",
     "typecheck": "tsc --noEmit",
     "proposte": "vite build --config proposte/vite.config.ts"
   },

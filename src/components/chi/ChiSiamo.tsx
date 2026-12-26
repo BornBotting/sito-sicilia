@@ -4,26 +4,14 @@ import { Andre, Anna } from "../../anteprima/guide/Figure"
 import "../../anteprima/guide/guide.css"
 import { cs, tr, type Lang, type T } from "../../i18n"
 import { segna } from "../../segna"
-import { Cratere, Faraglioni, Prato, Sentiero, Tenda } from "./Fondali"
+import { Cratere, Faraglioni, Prato, Sentiero, Stanza, Tenda } from "./Fondali"
+import { ORIZZONTE } from "./misure"
 import "./chi.css"
 
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
 type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
 
-const Cielo = ({ a, b }: { a: string; b: string }) => <rect width="320" height="240" style={{ fill: `url(#c-${a.slice(1)}-${b.slice(1)})` }} />
-const Sfondo = ({ a, b, children }: { a: string; b: string; children: ReactNode }) => (
-  <svg className="fondo" viewBox="0 0 320 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id={`c-${a.slice(1)}-${b.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={a} />
-        <stop offset="1" stopColor={b} />
-      </linearGradient>
-    </defs>
-    <Cielo a={a} b={b} />
-    {children}
-  </svg>
-)
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
 const Volpe = () => (
   <svg className="volpe" viewBox="0 0 80 70" aria-hidden="true">
@@ -168,7 +156,6 @@ const INCONTRO = [
   [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 62, "segnavia"],
   [1, 128, "rosa canina"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 150, "faggio"], [1, 122, "pino"], [-1, 64, "erba"],
 ] as const
-const ORIZZONTE = 170
 
 /** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero gli viene incontro. */
 function Camminata() {
@@ -404,7 +391,7 @@ const ANDRE: Scena[] = [
     testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
     disegno: (l) => (
       <>
-        <Sentiero orizzonte={ORIZZONTE}>
+        <Sentiero>
           {INCONTRO.map(([, , tipo], k) => (
             <g key={k} data-k={k} className="incontro"><Cosetta tipo={tipo} /></g>
           ))}
@@ -429,12 +416,7 @@ const ANDRE: Scena[] = [
     dura: 13000,
     disegno: (l) => (
       <>
-        <Sfondo a="#2a1520" b="#4d2a3c">
-          <rect x="24" y="22" width="78" height="66" rx="8" fill="#16202e" stroke="#e9c46a" strokeWidth="3" />
-          <path d="M63 22v66M24 55h78" stroke="#e9c46a" strokeWidth="2" />
-          {Array.from({ length: 12 }, (_, k) => <path key={k} className="pioggia" d={`M${32 + ((k * 23) % 66)} ${28 + ((k * 31) % 46)}l-3 9`} stroke="#9fc4ee" strokeWidth="1.600" style={{ animationDelay: `${-k * 0.13}s` }} />)}
-          <path d="M0 206h320v34H0z" fill="#2a1520" />
-        </Sfondo>
+        <Stanza />
         <span className="sedia" aria-hidden="true" />
         <div className="chi scrive"><Andre /></div>
         <span className="scrivania" aria-hidden="true" />
@@ -465,8 +447,22 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
   /** Vero se lo scorrimento viene da una freccia o da un tocco, non dal dito. */
   const guidata = useRef(false)
   const sosta = useRef(0)
+  const fermata = useRef(0)
+  /** Mentre si scorre si disegnano tutte e tre le scene, da ferme solo quella in vista (chi.css): il telefono tiene in memoria molto meno. */
+  const mostraTutte = () => {
+    pista.current!.setAttribute("data-scorre", "")
+    clearTimeout(fermata.current)
+    fermata.current = window.setTimeout(() => {
+      const el = pista.current
+      if (!el) return
+      // Il dito può essere ancora giù a metà strada tra due scene
+      if (Math.abs(el.scrollLeft / el.clientWidth - Math.round(el.scrollLeft / el.clientWidth)) > 0.02) mostraTutte()
+      else el.removeAttribute("data-scorre")
+    }, 400)
+  }
   const vai = (k: number) => {
     guidata.current = true
+    mostraTutte()
     pista.current!.scrollTo({ left: Math.max(0, Math.min(scene.length - 1, k)) * pista.current!.clientWidth, behavior: "smooth" })
   }
   /** Da qui in poi decide chi guarda: niente più avanzamento da solo. */
@@ -496,6 +492,7 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
     }
   }, [scene])
   const s = () => {
+    mostraTutte()
     const k = Math.round(pista.current!.scrollLeft / pista.current!.clientWidth)
     if (k === ora) return
     setOra(k)
@@ -513,6 +510,7 @@ function Scene({ scene, nome, lang: l }: { scene: Scena[]; nome: string; lang: L
           onPointerDown={(e) => {
             da.current = e.clientX
             guidata.current = false
+            mostraTutte()
             tocca()
           }}
           onClick={(e) => {

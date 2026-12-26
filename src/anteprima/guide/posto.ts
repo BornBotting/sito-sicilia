@@ -38,8 +38,9 @@ function ostacoli(tutti = false): { r: Rett; el: Element; testo: boolean }[] {
   return fuori
 }
 
-/** Il posto libero più comodo; null se in questa schermata non ce n'è. w, h = misure della coppia, x = dove sono, voglio = x preferita. */
-export function trovaPosto(w: number, h: number, x: number, voglio: number): Riga | null {
+/** Il posto libero più comodo; null se in questa schermata non ce n'è. w, h = misure della coppia, x = dove sono, voglio = x preferita,
+ * solo = il pezzo della pagina su cui devono stare, se ce n'è uno. */
+export function trovaPosto(w: number, h: number, x: number, voglio: number, solo = ""): Riga | null {
   const pieni = ostacoli()
   const alto = innerHeight * 0.36, basso = innerHeight - 6
   const righe: { el: Element; lato: "top" | "bottom"; y: number; giu: number; l: number; r: number }[] = []
@@ -66,7 +67,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number): Rig
   const muto = (l: number, y: number) => l < 4 || l + FUMETTO > innerWidth - 4 || pieni.some((o) => tocca(o.r, l, y - h - 44, l + FUMETTO, y - h - 2))
   let meglio: Riga | null = null, costo = Infinity
   for (const q of righe) {
-    if (q.y < alto || q.y > basso) continue
+    if (q.y < alto || q.y > basso || (solo && !q.el.matches(solo))) continue
     const da = Math.max(8, q.l - 6), a = Math.min(innerWidth - w - 8, q.r - w * 0.55)
     for (let px = da; px <= a; px += 14) {
       const c0 = Math.abs(q.y - innerHeight * 0.78) * 0.5 + Math.abs(px - voglio) * 0.3 + Math.abs(px - x) * 0.12

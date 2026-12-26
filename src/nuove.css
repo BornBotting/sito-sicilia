@@ -237,6 +237,7 @@
 
 /* Le animazioni di quello che non si vede stanno ferme (src/leggero.ts). */
 [data-fuori], [data-fuori] *, [data-fuori]::before, [data-fuori]::after { animation-play-state: paused !important; }
+[data-fuori] .tv-foglie { visibility: hidden; }
 /* Le sfocature costano molto a un telefono, a ogni fotogramma di scorrimento. */
 @media (pointer: coarse) {
   .cf-blur { display: none; }

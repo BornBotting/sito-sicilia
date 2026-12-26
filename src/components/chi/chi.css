@@ -22,7 +22,9 @@
 .cs .pista::-webkit-scrollbar { display: none; }
 .cs .pista figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; color: var(--ink); }
 .cs .palco { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.cs .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* Quello che si muove sta su un foglio suo: lo sfondo sotto non si ridipinge mai. */
+.cs .mosso { will-change: transform; }
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
 .cs .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
 .cs .quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
@@ -49,6 +51,11 @@
 .cs .chi .pg { width: 100%; height: 100%; margin: 0; filter: none; animation: cs-respiro 3.400s ease-in-out infinite; }
 .cs .chi .pg-br, .cs .chi .pg-gamba, .cs .chi .pg-stinco, .cs .chi .pg-piede, .cs .chi .pg-su, .cs .chi .pg-volto, .cs .chi .pg-testa { transform-box: view-box; }
 .cs figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !important; }
+/* Ogni pezzo che si muove occupa memoria della scheda grafica anche da fermo: se è troppa, sul telefono sfarfallano la scena e la barra in alto.
+   Quindi si disegna solo la scena in vista (le altre mentre si scorre, vedi mostraTutte), e niente quando la sezione è fuori dallo schermo. */
+.cs .palco { content-visibility: auto; }
+.cs .pista:not([data-scorre]) figure:not([data-on]) .palco { visibility: hidden; }
+.cs :is(.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia, .pg-pugno) { display: none; }
 @keyframes cs-respiro { 50% { scale: 1.012 .985; } }
 
 /* Accovacciati: il bacino scende, le ginocchia si aprono e i piedi restano piatti a terra. */
@@ -145,8 +152,6 @@
 @keyframes cs-ali { to { transform: scaleX(.35); } }
 .cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
 @keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }
-.cs .cabina { animation: cs-cabina 12s linear infinite; }
-@keyframes cs-cabina { 0% { transform: translate(52px, 190px) scale(1.1); } 100% { transform: translate(160px, 88px) scale(.5); } }
 .cs .spruzzo { animation: cs-spruzzo .32s ease-out infinite; transform-origin: 0 0; }
 @keyframes cs-spruzzo { from { transform: scale(.7); opacity: .95; } to { transform: scale(1.25, 1.5); opacity: .3; } }
 
