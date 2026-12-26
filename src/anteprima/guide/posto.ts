@@ -20,7 +20,7 @@ const tocca = (a: Rett, l: number, t: number, r: number, b: number) => a.l < r &
 /** Tutto quello che non va coperto, riga di testo per riga di testo. */
 function ostacoli(tutti = false): { r: Rett; el: Element; testo: boolean }[] {
   const fuori: { r: Rett; el: Element; testo: boolean }[] = []
-  const conta = (el: Element) => !el.closest(".guide, .guide-torna, .segni, .pv-sfondo, .tv-foglie, [inert]") && (tutti || !el.closest(".hero"))
+  const conta = (el: Element) => !el.closest(".guide, .segni, .pv-sfondo, .tv-foglie, [inert]") && (tutti || !el.closest(".hero"))
   const metti = (b: DOMRect, el: Element, testo: boolean) => {
     if (b.width > 2 && b.height > 2 && b.bottom > 0 && b.top < innerHeight) fuori.push({ r: { l: b.left, t: b.top, r: b.right, b: b.bottom }, el, testo })
   }

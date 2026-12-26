@@ -34,7 +34,7 @@ export function segna(tipo: Tipo, nome: string, valore?: number) {
 }
 
 const SEZIONI: [string, string][] = [
-  [".guide, .guide-torna", "Anna e Andre animati"], [".wip", "Avviso in sviluppo"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
+  [".guide", "Anna e Andre animati"], [".wip", "Avviso in sviluppo"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
   [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
   [".how", "Come si prenota"], [".cs-anna", "Chi siamo Anna"], [".cs-andre", "Chi siamo Andre"], ["#chi-siamo", "Chi siamo"], ["#recensioni", "Recensioni"], [".foot", "Contatti"],
@@ -43,7 +43,7 @@ const sezione = (el: Element) => SEZIONI.find(([s]) => el.closest(s))?.[1] ?? "R
 
 /** Nome dei comandi, dal più preciso. Senza una voce qui vale il collegamento, l'id o la classe. */
 const COMANDI: [string, string | ((el: Element) => string)][] = [
-  [".guide-due", "tocca i personaggi"], [".guide-via", "nascondi"], [".guide-torna", "richiama"],
+  [".guide-due", "tocca i personaggi"],
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
   [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
   [".cs .freccia", (el) => (el.closest(".prima") ? "freccia indietro" : el.closest("[data-fine]") ? "da capo" : "freccia avanti")], [".cs .palco", (el) => "tocca la scena " + el.closest("[data-scena]")?.getAttribute("data-scena")],

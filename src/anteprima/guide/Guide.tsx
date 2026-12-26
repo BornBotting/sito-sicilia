@@ -185,7 +185,6 @@ export default function Guide() {
   const [detto, setDetto] = useState(true)
   const [moto, setMoto] = useState("")
   const [salto, setSalto] = useState(false)
-  const [via, setVia] = useState(false)
   const [largo, setLargo] = useState(innerWidth)
   const [lang, setLang] = useState<Lang>("it")
   const [cuore, setCuore] = useState(false)
@@ -289,7 +288,8 @@ export default function Guide() {
             lontani = false
             // Al palco della gag sono già pronti: si passa in fretta e un arrivo a passi la farebbe perdere.
             if (calmi || p.nome === "gruppi") x = p.riga.x
-            else if (!palco.current.nome) x = innerWidth - 24
+            // Se il primo posto è la mappa entrano da sinistra: da destra passerebbero sopra i nomi dei luoghi
+            else if (!palco.current.nome) x = p.nome === "mappa" ? -60 : innerWidth - 24
             else {
               // Scendono (o salgono) con la pagina: dal posto di prima se si vede ancora, se no dal bordo dello schermo.
               const h = el.offsetHeight, alto = sottoBarra(), ultimo = y - scorsi
@@ -544,9 +544,9 @@ export default function Guide() {
 
   // Finché ci sono, la pagina tiene libero il loro palco.
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-guide", !via)
+    document.documentElement.setAttribute("data-guide", "")
     return () => document.documentElement.removeAttribute("data-guide")
-  }, [via])
+  }, [])
 
   const sc = SCENE[scena]
   const due = largo >= 900 ? 120 : 72
@@ -585,7 +585,6 @@ export default function Guide() {
     return () => clearTimeout(fine)
   }, [salto])
 
-  if (via) return <button type="button" className="guide-torna" onClick={() => setVia(false)}>Anna e Andre</button>
   // Nel modulo il fumetto e la figura coprirebbero i campi: restano nascosti finché non si invia.
   if (scena === "modulo" && largo < 900) return null
   // In movimento hanno le mani libere.
@@ -598,7 +597,7 @@ export default function Guide() {
 
   return (
     <>
-    <svg ref={raggio} className="guide-raggio" style={{ zIndex: gag ? 37 : sopra }} aria-hidden="true">
+    <svg ref={raggio} className="guide-raggio" style={{ zIndex: sopra }} aria-hidden="true">
       <path stroke="#1d1f22" strokeLinecap="round" />
       <line className="guide-alone" />
       <line className="guide-filo" />
@@ -619,7 +618,6 @@ export default function Guide() {
         <Andre cosa={mani(sc.andre)} />
         <Anna cosa={mani(sc.anna)} />
       </button>
-      <button type="button" className="guide-via" aria-label="×" onClick={() => setVia(true)}>×</button>
     </div>
     </div>
     </>
