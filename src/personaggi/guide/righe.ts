@@ -1,0 +1,24 @@
+// Le righe della pagina su cui poggiano i piedi: a che altezza sono adesso, e quali sono obbligate.
+import type { Riga } from "./posto"
+
+/** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
+export const FISSE: Record<string, [string, "top" | "bottom"]> = {
+  alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
+  scheda: [".sh-cap", "top"], inviato: [".bk", "top"],
+}
+
+/** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */
+export function altezza(r: Riga | null): number | null {
+  if (!r) return innerHeight - 4
+  if (!r.el.isConnected) return null
+  const b = r.el.getBoundingClientRect()
+  const y = b[r.lato] + r.giu
+  return b.width && y > 150 && y < innerHeight - 3 ? y : null
+}
+/** La riga obbligata di una scena, se ce l'ha. x = null: ci si mette dove dice la scena. */
+export function obbligata(scena: string): Riga | null {
+  const el = FISSE[scena] && document.querySelector(FISSE[scena][0])
+  return el ? { el, lato: FISSE[scena][1], giu: 0, x: -1, da: -1, bolla: null } : null
+}
+
+export const uguali = (a: Riga | null, b: Riga | null) => a?.el === b?.el && a?.lato === b?.lato && Math.abs((a?.giu ?? 0) - (b?.giu ?? 0)) < 4

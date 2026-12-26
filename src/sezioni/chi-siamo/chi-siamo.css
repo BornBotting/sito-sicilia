@@ -1,0 +1,23 @@
+/* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
+.cs { background: var(--vino); color: var(--panna); }
+.cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
+.cs .cs-tour { display: grid; justify-items: center; padding: 8px 16px 40px; }
+
+/* i tour sono subito sotto: la freccia guarda in giù */
+.cs .cs-tour svg { rotate: 90deg; }
+.cs .guida header { display: flex; align-items: center; gap: 14px; }
+.cs .guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
+.cs .guida h2 { margin: 0; font: 600 30px/1.1 var(--serif); }
+.cs .guida header p { margin: 2px 0 0; font-size: 14px; color: var(--oro); }
+.cs .bio { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #ecdccf; }
+@media (min-width: 900px) {
+  .cs .cs-due { gap: 72px; max-width: 1040px; margin: 0 auto; padding: 64px 32px 32px; }
+  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; align-content: center; }
+  .cs .guida header { align-self: end; }
+  .cs .guida .scene { grid-column: 2; grid-row: 1 / 3; }
+  .cs .guida:nth-child(even) { grid-template-columns: 1.350fr 1fr; }
+  .cs .guida:nth-child(even) .scene { grid-column: 1; }
+  .cs .guida:nth-child(even) :is(header, .bio) { grid-column: 2; }
+  .cs .guida:nth-child(even) header { grid-row: 1; }
+  .cs .guida:nth-child(even) .bio { grid-row: 2; }
+}

@@ -1,0 +1,29 @@
+.brand { text-decoration: none; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; line-height: 1.1; flex: none; }
+.brand-logo { grid-row: span 2; height: 46px; width: auto; display: block; }
+.brand b { font-family: var(--serif); font-size: 22px; font-weight: 650; }
+.brand span { font-size: 12px; color: var(--oro); }
+.langs { margin-left: auto; display: flex; gap: 2px; background: rgba(251, 243, 234, .12); border-radius: 999px; padding: 3px; flex: none; }
+.langs button { min-width: 42px; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--panna); font-size: 13px; font-weight: 600; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--panna); color: var(--vino); }
+@media (min-width: 980px) {
+  .langs { margin-left: 6px; }
+}
+.langs-drop { display: none; margin: 6px 8px 4px; justify-self: start; }
+@media (max-width: 979px) {
+  .langs-bar { margin-left: 0; }
+  .brand-logo { height: 34px; }
+  .brand b { font-size: 18px; }
+  .brand { position: relative; }
+  /* fuori dalle misure: compare solo in cima, dove il posto di WhatsApp è vuoto */
+  .brand span { display: block; position: absolute; grid-area: 1 / 2 / 3 / 3; left: 0; bottom: -3px; font-size: 11px; white-space: nowrap; will-change: opacity; transition: opacity .25s; }
+  .langs-bar { display: flex; }
+  .langs button { min-width: 32px; min-height: 28px; font-size: 11.5px; }
+}
+@media (max-width: 420px) {
+  .brand b { font-size: 19px; }
+}
+@media (max-width: 345px) {
+  .brand { column-gap: 6px; }
+  .brand b { font-size: 16px; }
+  .langs button { min-width: 28px; }
+}

@@ -1,0 +1,179 @@
+// Anna e Andre in piccolo: camminano sulle righe della pagina e reagiscono a quello che si guarda e si tocca.
+// Leggono la pagina da fuori (classi e attributi): i componenti del sito non cambiano. Qui c'è solo cosa mostrare e quando;
+// frasi.ts = cosa dicono, sguardo.ts = quale scena, palchi.ts e posto.ts = dove stanno, movimento.ts = come ci arrivano, laser.ts = il raggio.
+import { useEffect, useRef, useState } from "react"
+import type { Lang } from "@/servizi/lingua"
+import { Andre, Anna, type Cosa } from "@/personaggi/Figure"
+import { CIAO, durata, ETNA_CORTO, GAG, POI, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
+import { bersaglio, LASER_ETNA, LASER_PRENOTA } from "./laser"
+import { INDICA, useMovimento, type Vai } from "./movimento"
+import { telefono } from "./palchi"
+import type { Bolla } from "./posto"
+import { preferito, scenaOra, scenaTelefono } from "./sguardo"
+import "./guide.css"
+import "./pose.css"
+
+export default function Guide() {
+  const [scena, setScena] = useState("prima")
+  const [detto, setDetto] = useState(true)
+  const [moto, setMoto] = useState("")
+  const [salto, setSalto] = useState(false)
+  const [largo, setLargo] = useState(innerWidth)
+  const [lang, setLang] = useState<Lang>("it")
+  const [cuore, setCuore] = useState(false)
+  /** Anna ha già indicato l'Etna almeno una volta. */
+  const [indicata, setIndicata] = useState(false)
+  const indicataOra = useRef(false)
+  const box = useRef<HTMLDivElement>(null)
+  const raggio = useRef<SVGSVGElement>(null)
+  // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
+  const vai = useRef<Vai>({ scena: "prima", x: 12, fuori: false, laser: "", gag: null, parla: false })
+  const tornato = useRef(() => {})
+  const avvia = useRef(() => {})
+  const interrompi = useRef(() => {})
+  /** Il loro posto sul telefono. */
+  const palco = useRef({ nome: "", visto: false })
+  /** Quando si sono fermati al posto di adesso. */
+  const arrivo = useRef(0)
+  const guarda = useRef(() => {})
+  const sveglia = useRef(() => {})
+  const [bolla, setBolla] = useState<Bolla | "zitti" | null>("sx")
+  const [gag, setGag] = useState<Gag | null>(null)
+  const ultimaGag = useRef(-RIPOSO)
+  const prontiOra = useRef((): boolean => false)
+
+  useEffect(() => {
+    guarda.current = () => {
+      let ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
+      // Chi scende un poco verso il carosello vede ancora l'Etna: Anna finisce di indicarla.
+      if (!telefono() && ora === "carosello" && vai.current.laser === LASER_ETNA && bersaglio(LASER_ETNA) && performance.now() - arrivo.current < INDICA) ora = "mappa"
+      if (ora) {
+        setScena(ora)
+        // Prima di festeggiare Pantalica, davanti alla mappa Anna indica l'Etna
+        setCuore(preferito(ora) && (ora !== "mappa" || indicataOra.current))
+      }
+      setLang((document.documentElement.lang || "it") as Lang)
+      setLargo(innerWidth)
+    }
+    const id = setInterval(() => {
+      if (document.hidden) return
+      sveglia.current()
+      guarda.current()
+    }, 350)
+    return () => clearInterval(id)
+  }, [])
+
+  useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, guarda, sveglia, avvia, interrompi, tornato, setBolla, setIndicata, setMoto })
+
+  // Se la pagina scorre via a metà, la gag si interrompe.
+  interrompi.current = () => {
+    // Non l'hanno vista tutta: la prossima volta riparte subito
+    if (gag) ultimaGag.current = -RIPOSO
+    setGag(null)
+  }
+  avvia.current = () => {
+    if (gag || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
+    ultimaGag.current = performance.now()
+    setScena("gruppi")
+    setGag("punta")
+  }
+
+  // La gag parte quando sono fermi accanto alle uscite di gruppo e il pulsante "Prenota" si vede.
+  useEffect(() => {
+    if (scena !== "gruppi") return setGag(null)
+    const id = setInterval(() => {
+      if (document.hidden || box.current?.dataset.moto || box.current?.hasAttribute("data-via") || performance.now() - ultimaGag.current < RIPOSO || !prontiOra.current()) return
+      ultimaGag.current = performance.now()
+      setGag("punta")
+    }, 500)
+    return () => clearInterval(id)
+  }, [scena])
+  useEffect(() => {
+    if (!gag || !GAG[gag].dura) return
+    const fine = setTimeout(() => setGag(POI[gag]), durata(gag))
+    return () => clearTimeout(fine)
+  }, [gag])
+
+  // Finché ci sono, la pagina tiene libero il loro palco.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-guide", "")
+    return () => document.documentElement.removeAttribute("data-guide")
+  }, [])
+
+  const sc = SCENE[scena]
+  const due = largo >= 900 ? 120 : 72
+  // A destra resta libero il tondo di WhatsApp.
+  // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
+  const dove = scena === "scheda" && largo < 900 ? 1 : scena === "mare" && largo < 900 ? 0 : sc.dove
+  // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
+  const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "prima"
+  const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
+  const cammina = moto !== ""
+  /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. */
+  const saluto = scena === "mappa" && !indicata && !cuore
+  tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
+  // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
+  const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || (palco.current.nome === "gruppi" && document.querySelector("#gruppi")!.getBoundingClientRect().bottom < innerHeight + 4))
+  prontiOra.current = pronti
+  const tocca = () => {
+    if (gag) return
+    // Toccati accanto alle uscite di gruppo, rifanno la gag.
+    if (scena === "gruppi" && !cammina && pronti()) {
+      ultimaGag.current = performance.now()
+      return setGag("punta")
+    }
+    setSalto(true)
+    setDetto(true)
+  }
+
+  // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
+  useEffect(() => {
+    setDetto(true)
+    const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
+    return () => clearTimeout(fine)
+  }, [scena, cuore, indicata])
+
+  useEffect(() => {
+    if (!salto) return
+    const fine = setTimeout(() => setSalto(false), 1800)
+    return () => clearTimeout(fine)
+  }, [salto])
+
+  // Nel modulo il fumetto e la figura coprirebbero i campi: restano nascosti finché non si invia.
+  if (scena === "modulo" && largo < 900) return null
+  // In movimento hanno le mani libere.
+  const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
+  const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : !detto ? null : saluto ? CIAO : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
+  // Parlano già mentre camminano; durante il salto e la fuga no
+  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
+  vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
+
+  return (
+    <>
+    <svg ref={raggio} className="guide-raggio" style={{ zIndex: sopra }} aria-hidden="true">
+      <path stroke="#1d1f22" strokeLinecap="round" />
+      <line className="guide-alone" />
+      <line className="guide-filo" />
+      <circle className="guide-alone" r="8" />
+      <circle className="guide-punto" r="3.500" />
+    </svg>
+    <div className="guide-campo">
+    <div className="guide" ref={box} data-via="" data-detto={detto || gag ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag || (sc.posa === "indica" && !detto) ? "ferma" : saluto ? "saluta" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
+      {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
+      {cuore && !fuori && (
+        <span className="guide-cuori" aria-hidden="true">
+          <i>♥</i>
+          <i>♥</i>
+          <i>♥</i>
+        </span>
+      )}
+      <button type="button" className="guide-due" aria-label="Anna e Andre" onClick={tocca}>
+        <Andre cosa={mani(sc.andre)} />
+        <Anna cosa={mani(sc.anna)} />
+      </button>
+    </div>
+    </div>
+    </>
+  )
+}

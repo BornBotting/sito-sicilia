@@ -1,0 +1,25 @@
+/* Programmatore: seduto al portatile, le braccia battono sui tasti e il codice si scrive accanto. */
+.cs .scrive { left: 8%; bottom: 13%; height: 68%; }
+.cs .scrive .pg-br.pg-sx { animation: cs-batte-sx .2s ease-in-out infinite alternate; }
+@keyframes cs-batte-sx { from { transform: rotate(-14deg); } to { transform: rotate(-28deg); } }
+.cs .scrive .pg-br.pg-dx { animation: cs-batte-dx .2s ease-in-out -.2s infinite alternate; }
+@keyframes cs-batte-dx { from { transform: rotate(14deg); } to { transform: rotate(28deg); } }
+.cs .scrive .pg-testa { transform-origin: 35px 42px; animation: cs-controlla 5s ease-in-out infinite; }
+@keyframes cs-controlla { 0%, 55%, 100% { transform: translateY(1px); } 65%, 88% { transform: translate(1px, 0) rotate(7deg); } }
+.cs .scrive .pg-volto { animation: cs-occhiata 5s ease-in-out infinite; }
+@keyframes cs-occhiata { 0%, 55%, 100% { transform: translate(0, 2px); } 65%, 88% { transform: translate(4px, 0); } }
+.cs .sedia { position: absolute; left: 8%; bottom: 12%; width: 30%; height: 50%; border-radius: 26px 26px 6px 6px; background: #1d0f18; border: 3px solid #6b4256; }
+.cs .scrivania { position: absolute; left: 4%; right: 4%; bottom: 0; height: 27%; background: #8a5a34; border-top: 7px solid #b27a47; border-radius: 8px 8px 0 0; }
+.cs .portatile { position: absolute; left: 12%; bottom: 27%; width: 22%; aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 8px 8px 2px 2px; background: #cfd4da; color: #3b1e2e; box-shadow: 0 0 26px #8ecbff66; }
+.cs .portatile b { font: 700 16px ui-monospace, monospace; }
+.cs .tazza { position: absolute; left: 39%; bottom: 27%; width: 7%; height: 9%; border-radius: 3px 3px 9px 9px; background: #f2673a; }
+.cs .tazza i { position: absolute; left: 20%; bottom: 100%; width: 4px; height: 14px; border-radius: 4px; background: #ffffff66; opacity: 0; animation: cs-fumo 2.400s ease-out infinite; }
+@keyframes cs-fumo { 30% { opacity: 1; } 100% { opacity: 0; translate: 4px -20px; } }
+.cs .tazza i:nth-child(2) { left: 45%; animation-delay: .8s; }
+.cs .tazza i:nth-child(3) { left: 68%; animation-delay: 1.600s; }
+.cs .editor { position: absolute; right: 3%; top: 8%; width: 56%; min-height: 34%; padding: 24px 10px 10px; border-radius: 12px; background: #16202e; border: 1px solid #ffffff22; font: 600 11.500px/1.7 ui-monospace, monospace; }
+.cs .editor::before { content: ""; position: absolute; left: 10px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #f2673a; box-shadow: 12px 0 #e9c46a, 24px 0 #8fc24a; }
+.cs .editor i { display: block; min-height: 1.7em; white-space: pre; overflow: hidden; font-style: normal; }
+.cs .editor i[data-penna]::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: #fff; }
+.cs .pioggia { animation: cs-piove .5s linear infinite; }
+@keyframes cs-piove { from { transform: translate(2px, -5px); } to { transform: translate(-2px, 8px); } }

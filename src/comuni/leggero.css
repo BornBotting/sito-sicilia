@@ -1,0 +1,2 @@
+/* Le animazioni di quello che non si vede stanno ferme (src/servizi/leggero.ts). */
+[data-fuori], [data-fuori] *, [data-fuori]::before, [data-fuori]::after { animation-play-state: paused !important; }

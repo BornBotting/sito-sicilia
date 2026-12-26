@@ -1,0 +1,32 @@
+/* Modulo di prenotazione */
+.bk-veil { position: fixed; inset: 0; z-index: 100; background: rgba(42, 21, 32, .55); }
+.bk {
+  position: fixed; z-index: 101; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: min(620px, 100%); max-height: 94svh; display: flex; flex-direction: column;
+  background: var(--panna); color: var(--ink); border-radius: 26px 26px 0 0; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .5);
+  animation: bk-up .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes bk-up { from { transform: translate(-50%, 100%); } }
+@media (min-width: 680px) {
+  .bk { top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: 26px; max-height: min(92svh, 860px); animation-name: bk-pop; }
+}
+@keyframes bk-pop { from { opacity: 0; transform: translate(-50%, -47%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bk { animation: none; }
+}
+.bk-head { display: flex; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; border-bottom: 1px solid var(--panna-2); }
+.bk-head h2 { font-size: 26px; }
+.bk-head p { color: var(--mute); font-size: 14px; margin-top: 4px; }
+.bk-body { flex: 1; overflow: auto; padding: 18px 22px; display: grid; gap: 14px; align-content: start; -webkit-overflow-scrolling: touch; }
+.bk-foot { display: grid; gap: 8px; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--panna-2); }
+.bk-foot .btn { width: 100%; }
+.bk-done { padding-block: 28px; }
+.bk-done p { font-size: 17px; }
+.bk-row { display: flex; gap: 10px; margin-top: 18px; }
+.bk-row .btn { flex: 1; }
+
+/* Ora di alba o tramonto nel modulo. */
+.bk-sun { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(100deg, var(--vino), #8a3b32); color: var(--panna); }
+.bk-sun p { display: grid; font-size: 14px; }
+.bk-sun b { font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--oro); }
+.bk-sun small { grid-column: 1 / -1; font-size: 13px; color: #f6e9dc; }

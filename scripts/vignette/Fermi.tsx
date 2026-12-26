@@ -1,7 +1,7 @@
-// Le parti ferme delle vignette di Chi siamo: ognuna diventa un'immagine sola (src/components/chi/sfondi/*.svg).
-// Dopo una modifica: "npm run vignette". Quello che si muove sta in src/components/chi/Fondali.tsx. Tutto 320x240, ancorato in basso.
+// Le parti ferme delle vignette di Chi siamo: ognuna diventa un'immagine sola (src/sezioni/chi-siamo/sfondi/*.svg).
+// Dopo una modifica: "npm run vignette". Quello che si muove sta in src/sezioni/chi-siamo/scene. Tutto 320x240, ancorato in basso.
 import { type ReactNode } from "react"
-import { ORIZZONTE as y, STELLE } from "../../src/components/chi/misure"
+import { ORIZZONTE as y, STELLE } from "../../src/sezioni/chi-siamo/misure"
 
 const Quadro = ({ children }: { children: ReactNode }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">{children}</svg>

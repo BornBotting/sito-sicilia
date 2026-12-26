@@ -1,0 +1,37 @@
+/* Uscite di gruppo */
+.groups { background: var(--ulivo-2); color: var(--panna); }
+.groups .sec-head p, .groups .note { color: #f1eedd; }
+.outings { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 12px; }
+.outing { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px 18px; background: var(--ulivo-3); border-radius: 20px; padding: 18px; align-items: start; }
+.outing > img { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px; }
+.o-date { background: var(--lava); color: var(--vino); border-radius: 14px; text-align: center; padding: 8px 4px; line-height: 1.1; }
+.o-date b { display: block; font-family: var(--serif); font-size: 28px; }
+.o-date span { font-size: 13px; font-weight: 600; text-transform: capitalize; }
+.o-main { display: grid; gap: 6px; }
+.o-main h3 { font-size: 22px; }
+.o-meta { color: var(--oro); font-size: 14px; }
+.o-main p:not(.o-meta) { color: #ecead6; font-size: 15px; }
+.o-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.o-price b { font-family: var(--serif); font-size: 24px; }
+.o-price span, .o-spots { font-size: 14px; color: #ecead6; }
+.o-side .btn, .o-side .tag { margin-left: auto; }
+.groups .btn-ghost { color: var(--panna); }
+
+/* Accanto alla data solo titolo e ora: il racconto prende tutta la larghezza. */
+@media (max-width: 759px) {
+  .outing { grid-template-columns: 60px minmax(0, 1fr); gap: 0 14px; padding: 14px; }
+  .outing > img { margin-bottom: 14px; }
+  .o-date { grid-row: span 2; align-self: center; }
+  .o-main { display: contents; }
+  .o-main h3 { align-self: end; line-height: 1.2; }
+  .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
+  .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
+  .o-side { margin-top: 12px; }
+}
+@media (min-width: 760px) {
+  .outing { grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; }
+  .outing:has(> img) { grid-template-columns: 170px 72px minmax(0, 1fr) auto; }
+  .outing > img { grid-column: auto; aspect-ratio: 4 / 3; }
+  .o-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .o-side .btn, .o-side .tag { margin-left: 0; }
+}

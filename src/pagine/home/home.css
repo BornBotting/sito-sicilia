@@ -1,0 +1,4 @@
+/* Telefono: meno aria fra una sezione e l'altra */
+@media (max-width: 699px) {
+  .band { padding-block: 40px; }
+}

@@ -1,6 +1,6 @@
 // Copia delle uscite del calendario (22/12/2026), usata solo da VITE_ANTEPRIMA=1: dove si guarda l'anteprima
 // le richieste al calendario sono bloccate. Il sito pubblicato legge sempre il calendario vero.
-import type { SiteEvent } from "../sheet"
+import type { SiteEvent } from "@/sezioni/gruppi/uscite"
 import vischio from "./uscita-vischio.webp"
 
 export const USCITE: SiteEvent[] = [

@@ -1,0 +1,73 @@
+/* Look "Tramonto sull'Etna": vino, lava, oro, panna, ulivo. Titoli Fraunces, testi Outfit. */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/outfit/index.css";
+:root {
+  --vino: #3b1e2e;
+  --vino-2: #4d2a3c;
+  --lava: #f2673a;
+  --oro: #e9c46a;
+  --panna: #fbf3ea;
+  --panna-2: #f4e7d8;
+  --ulivo: #7d8a4e;
+  --ulivo-2: #5f6a38; /* sfondo con testo chiaro sopra */
+  --ulivo-3: #434c26; /* schede sull'ulivo */
+  --ink: #2a1520;
+  --mute: #6e5a63;
+  --wa: #1fa855;
+  --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+
+/* Il colore della tela: si intravede quando si scorre così in fretta che la pagina non è ancora disegnata. */
+@media (pointer: coarse) {
+  html { background: #3b1e2e; }
+}
+html { scrollbar-gutter: stable; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+
+/* Con <picture> trasparente alla griglia, <source> occuperebbe una casella. */
+source { display: none; }
+body { margin: 0; background: var(--panna); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 650; line-height: 1.08; margin: 0; font-optical-sizing: auto; }
+h2 { font-size: clamp(32px, 5vw, 48px); }
+h3 { font-size: 24px; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(20px, 4vw); }
+.band { padding-block: clamp(56px, 8vw, 104px); }
+.sec-head { max-width: 720px; display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 48px); }
+.sec-head p { font-size: 18px; color: var(--mute); }
+.note { color: var(--mute); }
+.small { font-size: 14px; margin-top: 14px; }
+.row-links { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #f6e9dc; }
+
+/* Comparse */
+.rise { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
+[data-rv] { opacity: 0; transform: translateY(28px); transition: opacity .8s, transform .9s cubic-bezier(.2, .8, .2, 1); }
+[data-rv][data-in] { opacity: 1; transform: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none !important; }
+  [data-rv] { opacity: 1; transform: none; transition: none; }
+}
+
+/* Foto in stile istantanea (come la Kodak degli extra) accanto ai titoli di sezione. */
+.head-photo { display: grid; gap: 22px; align-items: center; margin-bottom: clamp(28px, 4vw, 48px); }
+.head-photo .sec-head { margin: 0; }
+@media (min-width: 760px) {
+  .head-photo { grid-template-columns: 1fr auto; gap: 48px; }
+}
+
+/* Sul telefono senza sfocatura: costringerebbe a ridisegnare le lettere a ogni fotogramma. */
+@media (max-width: 979px) {
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+}

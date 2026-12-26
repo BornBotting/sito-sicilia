@@ -1,0 +1,22 @@
+/* Pulsanti */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 0 24px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--vino); color: var(--panna); font-weight: 600; font-size: 16px; text-decoration: none;
+  transition: transform .15s ease, background-color .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-lava { background: var(--lava); color: var(--vino); }
+.btn-light { background: var(--panna); color: var(--vino); }
+.btn-ghost { background: transparent; color: var(--vino); box-shadow: inset 0 0 0 1.6px currentColor; }
+.btn-outline { background: transparent; color: var(--vino); box-shadow: inset 0 0 0 1.6px var(--vino); }
+.btn-wa { background: var(--wa); color: #fff; }
+.btn-sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--panna-2); color: var(--vino); font-size: 13px; font-weight: 600; }
+.tag-gold { background: var(--oro); color: var(--vino); }
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:hover { transform: none; }
+}
+.pill { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 999px; background: var(--panna-2); color: var(--vino); font-size: 13px; font-weight: 600; align-self: flex-start; }

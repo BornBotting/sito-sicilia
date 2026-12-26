@@ -10,30 +10,48 @@ npm run build    # sito pronto in dist/
 
 React + Vite. Font Fraunces e Outfit inclusi nel sito (niente Google Fonts esterni).
 
+Il progetto spiegato per intero, con il codice di ogni parte, sta in [docs/SDD.md](docs/SDD.md): si rifà con `npm run sdd`.
+
+## Com'è diviso
+
+| Cartella | Compito |
+|---|---|
+| `src/pagine/` | Le pagine: home, proposta, buono regalo, tour. Mettono in fila le sezioni e dicono quale finestra è aperta |
+| `src/sezioni/` | I pezzi della home, uno per cartella, ognuno col suo stile accanto |
+| `src/finestre/` | Quello che si apre sopra la pagina: scheda del tour, modulo di prenotazione, avviso "in via di sviluppo" |
+| `src/personaggi/` | Anna e Andre disegnati (`Figure.tsx`) e i personaggini che camminano sulla pagina (`guide/`) |
+| `src/comuni/` | Pezzi e stili usati da più parti: pulsanti, foto, icone, marchio, regole |
+| `src/servizi/` | Funzioni senza grafica: lingua, prezzi, date, contatti, sole, clic, prestazioni |
+| `src/dati/` | Testi, tour, luoghi, impostazioni: qui si cambia il contenuto |
+| `src/anteprima/` | Solo per l'anteprima chiusa: non finisce nel sito pubblicato |
+
+Le dipendenze vanno in un verso solo: pagine → sezioni e finestre → comuni → servizi → dati. I nomi delle classi CSS non si cambiano alla leggera: li leggono anche `servizi/segna.ts` e `personaggi/guide/`.
+
 ## Dove si cambia cosa
 
 | Cosa | File |
 |---|---|
-| Numero WhatsApp, email, Instagram, canale WhatsApp, recensioni Google, Partita IVA, calendario delle uscite | `src/config.ts` |
-| Tour di coppia, tour con una guida, prezzi, extra | `src/data.ts` |
-| Tutti gli altri testi, nelle tre lingue | `src/i18n.ts` |
-| Colori e stile (palette "Tramonto sull'Etna") | `src/index.css` |
+| Numero WhatsApp, email, Instagram, canale WhatsApp, recensioni Google, Partita IVA, calendario delle uscite | `src/dati/config.ts` |
+| Mostrare i prezzi veri al posto di "XX €" | `PREZZI_DECISI` in `src/dati/config.ts` |
+| Tour di coppia, prezzi, extra, recensioni scelte | `src/dati/tour.ts` |
+| Luoghi nel resto della Sicilia | `src/dati/luoghi.ts` |
+| Tutti gli altri testi, nelle tre lingue | `src/dati/testi.ts` |
+| Vignette di Chi siamo (disegno e testo) | `src/sezioni/chi-siamo/scene/`; le parti ferme in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` |
+| Frasi dei personaggini | `src/personaggi/guide/frasi.ts` |
+| Colori e caratteri | `src/comuni/base.css` |
 | Foto (basta sostituire il JPG: le versioni leggere si creano da sole) | `public/foto/` |
-| Pagina "Proposta sull'Etna" | `src/Proposta.tsx`, testi in `src/i18n.ts` (`pp`) |
-| Pagine dei singoli tour: tappe, cosa portare, indirizzo (`slug`) | `src/data.ts`; le pagine le crea `scripts/pagine.ts` durante il build |
-| Pagina "Buono regalo" | `src/Regalo.tsx`, testi in `src/i18n.ts` (`gf`) |
-| Indirizzo del sito, da cambiare con il dominio nuovo | `SITE` in `src/config.ts` |
-| Partenza consigliata per alba e tramonto | `SUN_START` in `src/data.ts` |
+| Pagine dei singoli tour: tappe, cosa portare, indirizzo (`slug`) | `src/dati/tour.ts`; le pagine le crea `scripts/pagine.ts` durante il build |
+| Indirizzo del sito, da cambiare con il dominio nuovo | `SITE` in `src/dati/config.ts` |
 
 ## Clic e percorsi
 
-`src/segna.ts` conta in modo anonimo e senza cookie i clic, i tocchi a vuoto, il tempo sulle sezioni e i passi del modulo (mai cosa ci si scrive). I dati vanno nella tabella `site_clicks` di Supabase, creata da `sql/clic-sito.sql` nel repository escursioni, e si leggono in quell'app alla voce "Clic". Per non contare le proprie visite aprire una volta il sito con `?conta=no`. L'anteprima non spedisce niente: mostra i segni in un bottoncino in basso.
+`src/servizi/segna.ts` conta in modo anonimo e senza cookie i clic, i tocchi a vuoto, il tempo sulle sezioni e i passi del modulo (mai cosa ci si scrive). I dati vanno nella tabella `site_clicks` di Supabase, creata da `sql/clic-sito.sql` nel repository escursioni, e si leggono in quell'app alla voce "Clic". Per non contare le proprie visite aprire una volta il sito con `?conta=no`. L'anteprima non spedisce niente: mostra i segni in un bottoncino in basso.
 
 ## Uscite di gruppo dal calendario
 
 Si caricano dall'app [escursioni](https://github.com/BornBotting/escursioni): quando aggiungi un'uscita in calendario spunta "Carica anche sul sito" e completa i dati pubblici. Il sito legge solo la tabella `site_events` di Supabase (creata da `sql/uscite-sito.sql` in quel repository), che non contiene il punto d'incontro. Togliendo l'uscita dal calendario sparisce anche da qui; quelle passate spariscono da sole.
 
-L'indirizzo è in `CALENDAR`, dentro `src/config.ts`.
+L'indirizzo è in `CALENDAR`, dentro `src/dati/config.ts`.
 
 ### In alternativa: Google Sheet
 
@@ -42,19 +60,19 @@ Vale solo se `CALENDAR.url` è vuoto.
 1. Crea un Google Sheet con questa prima riga: `nome, descrizione, data, ora, durata, difficolta, prezzo, posti, foto, visibile`. Puoi importare `docs/uscite-modello.csv` come punto di partenza.
 2. Una riga per uscita. `data` come 29/12/2026; `prezzo` solo il numero; `posti` i posti rimasti (vuoto = non mostrato, 0 = completo); `foto` un link a un'immagine (facoltativo); `visibile` = "no" per nascondere una riga.
 3. Non scrivere il punto d'incontro: lo mandate in privato a chi prenota.
-4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/config.ts`.
+4. File → Condividi → Pubblica sul web → scegli il foglio → "Valori separati da virgola (.csv)" → Pubblica. Copia il link in `GROUP_SHEET_CSV` dentro `src/dati/config.ts`.
 
 Le uscite già passate spariscono da sole. Se anche questo link è vuoto, online compare "il calendario arriva a breve"; le uscite di esempio di `public/uscite-esempio.csv` si vedono solo con `npm run dev`.
 
 ## Da completare
 
-- Foto di Instagram in alta qualità (pasta sul fornellino, SUP, Etna innevato, gruppo nel bosco).
-- Logo Federescursionismo Sicilia e logo Anna e Andre.
-- Link al canale WhatsApp e alla scheda Google delle recensioni.
 - Partita IVA nel piè di pagina.
-- Prezzi degli extra vini e kit proposta da confermare.
+- Prezzi definitivi di tour, luoghi ed extra.
 - Email professionale e dominio.
+- Le pagine Proposta, Buono regalo e dei tour, per ora dietro l'avviso "in via di sviluppo".
 
 ## Pubblicazione
 
 Ogni push su `main` pubblica il sito su GitHub Pages (`.github/workflows/pages.yml`).
+
+Insieme al sito viene pubblicata la pagina di prova, in `/prova/`: è costruita dal ramo indicato nel workflow con `VITE_ANTEPRIMA=online` (personaggini accesi, nascosta a Google). `VITE_ANTEPRIMA=1` costruisce invece l'anteprima chiusa, che non salva i clic e li mostra soltanto.

@@ -1,0 +1,72 @@
+/* Menu: barra sopra l'apertura, pillola galleggiante scorrendo */
+.nv-wrap { position: fixed; top: 0; left: 0; right: 0; z-index: 50; pointer-events: none; }
+.nv {
+  pointer-events: auto; position: relative; margin: 0 auto; max-width: 1240px; display: flex; align-items: center; gap: 18px;
+  min-height: 72px; padding: 0 max(20px, 4vw); color: var(--panna); border-radius: 0;
+  transition: max-width .6s cubic-bezier(.2, .8, .2, 1), margin-top .6s cubic-bezier(.2, .8, .2, 1), min-height .6s, padding .6s, background-color .4s, border-radius .6s, box-shadow .4s;
+}
+.nv[data-compact] {
+  margin-top: 10px; max-width: min(1040px, calc(100% - 20px)); min-height: 60px; padding: 0 10px 0 22px; border-radius: 999px;
+  background: rgba(59, 30, 46, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(251, 243, 234, .14), 0 18px 40px -18px rgba(0, 0, 0, .55);
+}
+.nv[data-compact] .brand-logo { height: 40px; }
+.nv[data-compact] .brand span { display: none; }
+.nv-links { position: relative; display: none; margin-left: auto; }
+.nv-link { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-size: 15px; white-space: nowrap; }
+.nv-ink { position: absolute; inset: 0; display: flex; background: var(--lava); color: var(--vino); border-radius: 999px; pointer-events: none; clip-path: inset(0 50% 0 50% round 999px); }
+.nv-ink .nv-link { font-weight: 600; }
+.nv-menu { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .12); display: grid; place-content: center; gap: 6px; cursor: pointer; }
+.nv-menu i { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--panna); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.nv-menu[aria-expanded="true"] i:first-child { transform: translateY(4px) rotate(45deg); }
+.nv-menu[aria-expanded="true"] i:last-child { transform: translateY(-4px) rotate(-45deg); }
+.nv-drop { position: absolute; top: calc(100% + 8px); left: 10px; right: 10px; display: grid; padding: 8px; border-radius: 24px; background: var(--vino); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+.nv-drop[data-open] { opacity: 1; transform: none; pointer-events: auto; }
+.nv-drop a { padding: 14px 16px; border-radius: 14px; text-decoration: none; font-size: 17px; }
+.nv-drop a[aria-current="true"] { background: rgba(251, 243, 234, .1); color: var(--oro); }
+@media (min-width: 980px) {
+  .nv-links { display: flex; }
+  .nv-menu, .nv-drop { display: none; }
+}
+.nv-menu { margin-left: 0; }
+.nv-wa { display: none; }
+.lbl-short { display: none; }
+
+/* Telefono (prova): niente menu a tendina, le voci stanno in una seconda riga con la pillola arancione,
+   con nomi brevi; le lingue restano in alto a destra. */
+@media (max-width: 979px) {
+  .nv { flex-wrap: wrap; row-gap: 2px; padding-block: 6px; min-height: 0; isolation: isolate; }
+  /* Attaccata al bordo in alto e piena: sopra non spuntano pezzi di testo che scorrono. */
+  .nv { padding-inline: 14px 10px; column-gap: 10px; transition: none; }
+  /* Scorrendo la barra non si ridisegna mai: misure e testi restano uguali, compaiono solo fogli già pronti (fondo, WhatsApp, pillola).
+     Se si ridisegnasse, sul telefono per un attimo se ne vedrebbe solo metà. */
+  .nv-wrap { will-change: transform; }
+  .nv::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 22px 22px; background: var(--vino); box-shadow: 0 10px 24px -14px rgba(20, 8, 14, .7); opacity: 0; transition: opacity .25s; will-change: opacity; }
+  .nv[data-compact]::before { opacity: 1; }
+  .nv-ink { will-change: transform; }
+  .nv[data-compact] { border-radius: 0 0 22px 22px; max-width: none; padding: 6px 10px 6px 14px; min-height: 0; margin-top: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .nv:not([data-compact]) .nv-wa { opacity: 0; transform: scale(.5); visibility: hidden; }
+  .nv-wa { display: grid; will-change: transform, opacity; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.4, .5, 1), visibility .25s; place-items: center; flex: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--wa); color: #fff; }
+  .nv-wa svg { width: 22px; height: 22px; }
+  .nv[data-compact] .brand-logo { height: 34px; }
+  .nv[data-compact] .brand span { display: block; position: absolute; grid-area: 1 / 2 / 3 / 3; left: 0; bottom: -3px; font-size: 11px; white-space: nowrap; will-change: opacity; transition: opacity .25s; }
+  .nv[data-compact] .brand span { opacity: 0; }
+  .nv-menu, .nv-drop { display: none; }
+  .nv-links, .nv-ink { display: flex; justify-content: space-between; }
+  .nv-links { order: 3; width: 100%; margin: 0; }
+  .nv-link { height: 32px; padding: 0 11px; font-size: 13.5px; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+}
+
+/* Con i caratteri ingranditi la prima riga deve comunque restare una. */
+@media (max-width: 379px) {
+  .nv, .nv[data-compact] { column-gap: 6px; }
+  .nv-wa { width: 36px; height: 36px; }
+}
+@media (max-width: 345px) {
+  .nv, .nv[data-compact] { column-gap: 6px; padding-inline: 10px 8px; }
+  .nv-wa { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv { transition-duration: 1ms !important; }
+}

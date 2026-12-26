@@ -1,0 +1,31 @@
+/* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
+.pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
+.pv-testa p { font-size: 18px; line-height: 1.4; color: #e6d3c6; max-width: 46ch; }
+.pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
+.pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
+.pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
+
+/* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
+[data-vista="etna"] .pv-strato:first-child { opacity: 0; pointer-events: none; transition-delay: .8s; }
+[data-vista="sicilia"] .pv-strato:last-child { opacity: 0; pointer-events: none; }
+[data-vista="etna"] .pv-strato:last-child { transition-delay: .7s; }
+.pv-sfondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv-carosello { padding-top: 14px; }
+.pv-nota { padding-top: 16px; font-size: 13px; color: #cbb3ab; }
+.pv .cf-arrow { color: var(--panna); box-shadow: inset 0 0 0 1.6px rgba(251, 243, 234, .7); }
+.pv .cf-arrow:hover { background: var(--panna); color: var(--vino); }
+.pv .cf-dots i { background: rgba(251, 243, 234, .3); }
+.pv .cf-dots i[data-on] { background: var(--lava); }
+@media (min-width: 900px) {
+  .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
+  .pv-carosello { padding-top: 32px; }
+}
+
+/* Telefono e tavoletta: la barra è attaccata in alto (80 px), la giornata riempie quello che resta. */
+@media (max-width: 979px) {
+  .pv { --giorno: calc(100svh - 80px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-riquadro, .pv-strato { transition-duration: 1ms; transition-delay: 0s; }
+}

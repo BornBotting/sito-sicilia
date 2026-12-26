@@ -1,0 +1,24 @@
+.pg { transform-origin: 50% 96%; }
+.pg-su { transform-origin: 35px 82px; }
+.pg { width: 40px; height: 73px; overflow: visible; filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)) drop-shadow(0 4px 6px rgba(42, 21, 32, .3)); }
+.pg + .pg { margin-left: -8px; }
+@media (min-width: 900px) {
+  .pg { width: 64px; height: 117px; }
+}
+.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-scarpa, .pg-su, .pg-volto, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.pg-panno { fill: var(--tinta); }
+
+/* la gag: Andre punta "Prenota", Anna lo sgrida */
+.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia { opacity: 0; }
+
+/* la fuga: Andre corre con le braccia indietro e i pugni chiusi, poi torna piano */
+.pg-pugno { opacity: 0; }
+.pg-luce { animation: pg-luce 2s ease-in-out infinite alternate; }
+@keyframes pg-luce { to { opacity: .15; } }
+[data-debole] .pg { filter: drop-shadow(0 0 1.500px rgba(251, 243, 234, .95)); }
+.pg-testa { scale: 1.08; }
+
+/* un riflesso che ogni tanto attraversa le lenti */
+.pg-riflesso { animation: pg-riflesso 5.200s ease-in-out 2; opacity: 0; }
+@keyframes pg-riflesso { 0%, 70% { transform: translateX(0); opacity: 0; } 76% { opacity: .9; } 90%, 100% { transform: translateX(22px); opacity: 0; } }
+.pg-anna .pg-riflesso { animation-delay: 2.100s; }

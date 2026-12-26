@@ -7,7 +7,7 @@ import sharp from "sharp"
 
 const src = fileURLToPath(new URL("../public/foto/", import.meta.url))
 const out = path.join(src, "web")
-// Le stesse larghezze di src/components/Foto.tsx.
+// Le stesse larghezze di src/comuni/Foto.tsx.
 const WIDTHS = [480, 960, 1600]
 
 await mkdir(out, { recursive: true })

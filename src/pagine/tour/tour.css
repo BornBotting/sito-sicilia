@@ -1,0 +1,21 @@
+.tp-facts { color: var(--oro); font-weight: 600; margin-bottom: 26px; }
+.tp-photo { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7); }
+.tp-in { display: grid; gap: 40px; }
+@media (min-width: 900px) {
+  .tp-in { grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: start; }
+}
+.tp-side { display: grid; gap: 18px; }
+
+/* Tappe unite da una linea, come un sentiero sulla mappa. */
+.tp-steps { list-style: none; margin: 32px 0 0; padding: 0; }
+.tp-steps li { position: relative; padding: 0 0 34px 44px; }
+.tp-steps li::before { content: ""; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--lava); box-shadow: 0 0 0 5px var(--panna), 0 0 0 6.5px var(--lava); }
+.tp-steps li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 38px; bottom: 6px; border-left: 2px dashed var(--lava); }
+.tp-steps li:last-child { padding-bottom: 0; }
+.tp-steps p { color: var(--mute); margin-top: 6px; }
+.tp-others { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+  .tp-others { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tp-others a { display: grid; gap: 10px; text-decoration: none; font-weight: 600; }
+.tp-others img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }

@@ -1,0 +1,28 @@
+/* Fotosintesi: braccia aperte, viso al sole, i raggi le arrivano addosso, l'energia sale e lei restituisce ossigeno. */
+.cs .prende-sole { left: 32%; }
+.cs .prende-sole .pg-br.pg-sx { animation: cs-apre-sx 2.800s ease-in-out infinite alternate; }
+@keyframes cs-apre-sx { from { transform: rotate(46deg); } to { transform: rotate(108deg); } }
+.cs .prende-sole .pg-br.pg-dx { animation: cs-apre-dx 2.800s ease-in-out infinite alternate; }
+@keyframes cs-apre-dx { from { transform: rotate(-46deg); } to { transform: rotate(-108deg); } }
+.cs .prende-sole .pg-testa { transform-origin: 35px 42px; transform: rotate(10deg) translateY(-1px); }
+.cs .alone { opacity: .4; transform-origin: 248px 56px; animation: cs-pulsa 2.800s ease-in-out infinite alternate; }
+@keyframes cs-pulsa { to { transform: scale(1.350); opacity: .15; } }
+.cs .raggi { transform-origin: 248px 56px; animation: cs-gira 16s linear infinite; }
+@keyframes cs-gira { to { transform: rotate(360deg); } }
+.cs .raggio-lungo { stroke-dasharray: 14 16; opacity: .85; animation: cs-scende 1.200s linear infinite; }
+@keyframes cs-scende { to { stroke-dashoffset: -30; } }
+.cs .onde { animation: cs-onde 3s ease-in-out infinite alternate; }
+@keyframes cs-onde { to { transform: translateX(8px); } }
+.cs .bolla { position: absolute; bottom: 36%; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e8fbffcc; border: 1.500px solid #fff; color: #2c6e7a; font: 700 11px var(--sans); opacity: 0; animation: cs-ossigeno 4s ease-out infinite; }
+@keyframes cs-ossigeno { 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -90px) scale(1.150); } }
+.cs .bolla.b0 { left: 22%; }
+.cs .bolla.b1 { left: 62%; animation-delay: 1s; }
+.cs .bolla.b2 { left: 14%; animation-delay: 2s; }
+.cs .bolla.b3 { left: 70%; animation-delay: 3s; }
+.cs .carica { position: absolute; left: 5%; top: 7%; width: 34%; padding: 8px 12px 10px; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px #2a152099; }
+.cs .carica b { display: block; margin-bottom: 4px; font: 600 14px var(--serif); }
+.cs .carica i { display: block; height: 10px; border-radius: 99px; background: #e8ddd0; overflow: hidden; }
+.cs .carica u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e9c46a, #8fc24a); transform-origin: 0 50%; animation: cs-riempie 5.600s ease-in-out infinite; }
+@keyframes cs-riempie { 0% { transform: scaleX(.08); } 80%, 100% { transform: scaleX(1); } }
+.cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
+@keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }

@@ -1,0 +1,10 @@
+/* I loro posti nella pagina (palchi.ts): una striscia libera in ogni sezione. Nelle uscite di gruppo serve anche per la fuga. */
+@media (max-width: 899px) {
+  html[data-guide] #gruppi { padding-bottom: 104px; }
+  html[data-guide] .pv { padding-bottom: 96px; }
+  html[data-guide] .couples .pp-links { margin-top: 94px; }
+  html[data-guide] .outings { margin-top: 90px; }
+  html[data-guide] #gruppi .polaroid, html[data-guide] .policy { margin-top: 64px; }
+  html[data-guide] .how, html[data-guide] .about { padding-bottom: 104px; }
+  html[data-guide] .foot .legal { padding-top: 60px; }
+}
