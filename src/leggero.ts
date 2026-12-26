@@ -12,10 +12,14 @@ export const DEBOLE = RISPARMIO || memoria <= 2 || (n.hardwareConcurrency || 8) 
 export function avviaLeggero() {
   document.documentElement.toggleAttribute("data-debole", DEBOLE)
 }
-/** Ferma le animazioni di questi pezzi della pagina mentre non si vedono (vedi [data-fuori] in nuove.css). */
+/** Ferma le animazioni di questi pezzi della pagina mentre non si vedono ([data-fuori] in nuove.css), e segna quelli a più di mezzo
+ * schermo di distanza ([data-lontano]): le loro scene non si disegnano (chi.css). */
 export function fermaFuori(pezzi: Iterable<Element>) {
   if (!("IntersectionObserver" in window)) return () => {}
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute("data-fuori", !e.isIntersecting)), { rootMargin: "80px 0px" })
-  for (const p of pezzi) io.observe(p)
-  return () => io.disconnect()
+  const occhi = [["data-fuori", "80px 0px"], ["data-lontano", "50% 0px"]].map(([segno, rootMargin]) => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute(segno, !e.isIntersecting)), { rootMargin })
+    for (const p of pezzi) io.observe(p)
+    return io
+  })
+  return () => occhi.forEach((io) => io.disconnect())
 }

@@ -90,7 +90,8 @@ export default function App() {
       // Il segnaposto in fondo all'apertura è passato sotto la barra: vale anche con scorrimenti molto veloci.
       // Sul telefono la barra si chiude subito, altrimenti i pulsanti le passano sotto e non si legge niente.
       const fine = end.getBoundingClientRect().top
-      setCompact(fine < 100 || (window.innerWidth < 980 && window.scrollY > 24))
+      // Una volta chiusa si riapre solo proprio in cima: muovendo appena il dito non deve accendersi e spegnersi.
+      setCompact((compatta) => fine < 100 || (window.innerWidth < 980 && window.scrollY > (compatta ? 4 : 24)))
       const line = Math.min(window.innerHeight * 0.3, 260)
       let cur = ""
       for (const x of SECTIONS) {

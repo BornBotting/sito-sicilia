@@ -31,7 +31,7 @@
 @media (min-width: 900px) { .pg { width: 64px; height: 117px; } }
 .pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-scarpa, .pg-su, .pg-volto, .pg-testa { transform-box: view-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
 /* Il respiro muove la figura intera: la scheda grafica la sposta senza ridisegnarla. */
-.guide:not([data-moto="cammina"], [data-moto="salta"]) .pg { animation: pg-respiro 3.400s ease-in-out infinite; }
+.guide:not([data-moto="cammina"], [data-moto="salta"], [data-moto="scappa"], [data-moto="torna"], [data-posa="festa"]) .guide-due { transform-origin: 50% 96%; animation: pg-respiro 3.400s ease-in-out infinite; }
 @keyframes pg-respiro { 50% { scale: 1.012 .985; } }
 .pg-panno { fill: var(--tinta); }
 /* cammino: i passi li dà camminata.ts */
@@ -112,4 +112,4 @@
 .pg-riflesso { animation: pg-riflesso 5.200s ease-in-out 2; opacity: 0; }
 .pg-anna .pg-riflesso { animation-delay: 2.100s; }
 @keyframes pg-riflesso { 0%, 70% { transform: translateX(0); opacity: 0; } 76% { opacity: .9; } 90%, 100% { transform: translateX(22px); opacity: 0; } }
-[data-debole] .guide .pg { animation: none !important; }
+[data-debole] .guide :is(.pg, .guide-due) { animation: none !important; }

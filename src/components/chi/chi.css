@@ -48,12 +48,15 @@
 
 /* Le figure: stanno sul prato della scena, grandi, e si muovono solo quando la scena è quella in vista. */
 .cs .chi { position: absolute; bottom: 7%; height: 74%; aspect-ratio: 70 / 128; }
-.cs .chi .pg { width: 100%; height: 100%; margin: 0; filter: none; animation: cs-respiro 3.400s ease-in-out infinite; }
+.cs .chi .pg { width: 100%; height: 100%; margin: 0; filter: none; animation: none; }
+/* Il respiro è della cornice e non del disegno: così la scheda grafica lo muove senza ridisegnare la figura. */
+.cs .chi:not(.cammina-andre) { transform-origin: 50% 96%; animation: cs-respiro 3.400s ease-in-out infinite; }
 .cs .chi .pg-br, .cs .chi .pg-gamba, .cs .chi .pg-stinco, .cs .chi .pg-piede, .cs .chi .pg-su, .cs .chi .pg-volto, .cs .chi .pg-testa { transform-box: view-box; }
 .cs figure:not([data-on]) :is(.palco, .palco *) { animation-play-state: paused !important; }
 /* Ogni pezzo che si muove occupa memoria della scheda grafica anche da fermo: se è troppa, sul telefono sfarfallano la scena e la barra in alto.
-   Quindi si disegna solo la scena in vista (le altre mentre si scorre, vedi mostraTutte), e niente quando la sezione è fuori dallo schermo. */
-.cs .palco { content-visibility: auto; }
+   Quindi si disegna solo la scena in vista (le altre mentre si scorre, vedi mostraTutte), e niente quando la sezione è lontana dallo schermo.
+   Qui non va content-visibility: le lenti prendono i colori dal primo disegno della pagina, che saltato le lascia vuote. */
+.cs .guida[data-lontano] .palco { visibility: hidden; }
 .cs .pista:not([data-scorre]) figure:not([data-on]) .palco { visibility: hidden; }
 .cs :is(.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia, .pg-pugno) { display: none; }
 @keyframes cs-respiro { 50% { scale: 1.012 .985; } }
@@ -128,7 +131,6 @@
 /* Outdoor: Andre cammina verso chi guarda (Camminata). Snowboard: la figura segue la pista (Discesa). */
 /* Piccolo quanto basta perché gli alberi alla sua altezza lo sovrastino. */
 .cs .chi.cammina-andre { left: 39.800%; bottom: 8%; height: 50%; }
-.cs .cammina-andre .pg { animation: none; }
 .cs .cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
 .cs .surfista .pg { width: 100%; height: 100%; margin: 0; filter: none; overflow: visible; }
 .cs .surfista :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-testa, .pg-volto) { transform-box: view-box; transition: none; }

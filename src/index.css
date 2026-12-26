@@ -103,18 +103,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Telefono (prova): niente menu a tendina, le voci stanno in una seconda riga con la pillola arancione,
    con nomi brevi; le lingue restano in alto a destra. */
 @media (max-width: 979px) {
-  .nv { flex-wrap: wrap; row-gap: 2px; padding-block: 6px; min-height: 0; }
+  .nv { flex-wrap: wrap; row-gap: 2px; padding-block: 6px; min-height: 0; isolation: isolate; }
   /* Attaccata al bordo in alto e piena: sopra non spuntano pezzi di testo che scorrono. */
-  .nv { padding-inline: 14px 10px; column-gap: 10px; transition: background-color .3s; }
-  .nv[data-compact] { border-radius: 0 0 22px 22px; max-width: none; padding: 6px 10px 6px 14px; min-height: 0; margin-top: 0; background: var(--vino); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 24px -14px rgba(20, 8, 14, .7); }
-  .nv[data-compact] .nv-wa { display: grid; animation: nv-wa .35s cubic-bezier(.3, 1.4, .5, 1); }
-  @keyframes nv-wa { from { opacity: 0; scale: .5; } }
-  .nv-wa { place-items: center; flex: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--wa); color: #fff; }
+  .nv { padding-inline: 14px 10px; column-gap: 10px; transition: none; }
+  /* Scorrendo la barra non si ridisegna mai: misure e testi restano uguali, compaiono solo fogli già pronti (fondo, WhatsApp, pillola).
+     Se si ridisegnasse, sul telefono per un attimo se ne vedrebbe solo metà. */
+  .nv-wrap { will-change: transform; }
+  .nv::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 22px 22px; background: var(--vino); box-shadow: 0 10px 24px -14px rgba(20, 8, 14, .7); opacity: 0; transition: opacity .25s; will-change: opacity; }
+  .nv[data-compact]::before { opacity: 1; }
+  .nv-ink { will-change: transform; }
+  .nv[data-compact] { border-radius: 0 0 22px 22px; max-width: none; padding: 6px 10px 6px 14px; min-height: 0; margin-top: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .nv:not([data-compact]) .nv-wa { opacity: 0; transform: scale(.5); visibility: hidden; }
+  .nv-wa { display: grid; will-change: transform, opacity; transition: opacity .25s, transform .35s cubic-bezier(.3, 1.4, .5, 1), visibility .25s; place-items: center; flex: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--wa); color: #fff; }
   .nv-wa svg { width: 22px; height: 22px; }
-  .nv[data-compact] .langs-bar { margin-left: 0; }
+  .langs-bar { margin-left: 0; }
   .brand-logo, .nv[data-compact] .brand-logo { height: 34px; }
   .brand b { font-size: 18px; }
-  .brand span { font-size: 11px; }
+  .brand { position: relative; }
+  /* fuori dalle misure: compare solo in cima, dove il posto di WhatsApp è vuoto */
+  .brand span, .nv[data-compact] .brand span { display: block; position: absolute; grid-area: 1 / 2 / 3 / 3; left: 0; bottom: -3px; font-size: 11px; white-space: nowrap; will-change: opacity; transition: opacity .25s; }
+  .nv[data-compact] .brand span { opacity: 0; }
   .nv-menu, .nv-drop { display: none; }
   .langs-bar { display: flex; }
   .nv-links, .nv-ink { display: flex; justify-content: space-between; }
@@ -126,6 +134,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .langs button { min-width: 32px; min-height: 28px; font-size: 11.5px; }
 }
 @media (max-width: 420px) { .brand b { font-size: 19px; } }
+/* Con i caratteri ingranditi la prima riga deve comunque restare una. */
+@media (max-width: 379px) { .nv, .nv[data-compact] { column-gap: 6px; } .nv-wa { width: 36px; height: 36px; } }
 @media (max-width: 345px) { .nv, .nv[data-compact] { column-gap: 6px; padding-inline: 10px 8px; } .brand { column-gap: 6px; } .brand b { font-size: 16px; } .langs button { min-width: 28px; } .nv-wa { width: 36px; height: 36px; } }
 
 /* Apertura */
@@ -369,6 +379,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mp-measure { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
 @keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } }
 @keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); filter: blur(8px); } }
+/* Sul telefono senza sfocatura: costringerebbe a ridisegnare le lettere a ogni fotogramma. */
+@media (max-width: 979px) {
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); } }
+  @keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); } }
+}
 
 /* Carosello 3D dei tour */
 .cf { position: relative; perspective: 1600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
