@@ -182,16 +182,37 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
   )
 }
 
+/** I capelli di Anna: un rosso solo, appena più scuro dietro. */
+const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
+
+/** Le maglie di una treccia, dal nodo alla punta: si stringono scendendo e si aprono un poco in fuori, così spuntano dietro le braccia. */
+const MAGLIE = Array.from({ length: 7 }, (_, i) => {
+  const q = i / 7, w = 4.8 * (1 - 0.3 * q), x = 6.5 * Math.sin((q * Math.PI) / 2), y = i * 3.6
+  return [-1, 1].map((d) => {
+    const p = (dx: number, dy: number) => `${(x + d * w * dx).toFixed(2)} ${(y + dy).toFixed(2)}`
+    return `M${p(0.12, 6.3)}C${p(-0.35, 3.5)} ${p(0.2, -0.2)} ${p(0.75, 0)}C${p(1.2, 1.9)} ${p(0.95, 4.5)} ${p(0.12, 6.3)}z`
+  }).join("")
+})
+/** Una treccia con l'elastico e il ciuffo. s = -1 sinistra, 1 destra. */
+function Treccia({ s }: { s: -1 | 1 }) {
+  return (
+    <g transform={`translate(${35 + s * 15} 40) scale(${s} 1)`}>
+      <g className="pg-treccia">
+        <g fill={ROSSO} stroke="#822811" strokeWidth=".45" strokeLinejoin="round">
+          {MAGLIE.map((d) => <path key={d} d={d} />)}
+        </g>
+        <path d="M4.600 28q-1.800 4 2.700 8.500q3.500-4.500 1.500-8.500z" fill={ROSSO} />
+        <rect x="4.100" y="26.400" width="4.900" height="2.300" rx="1.100" fill="#e9c46a" />
+      </g>
+    </g>
+  )
+}
+
 export function Anna({ cosa = null }: { cosa?: Cosa }) {
   const giacca = "#155a66", pant = "#c9b595"
   return (
     <svg className="pg pg-anna" viewBox="0 0 70 128" aria-hidden="true">
       <defs>
-        <linearGradient id="pg-capelli" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="66">
-          <stop offset=".25" stopColor="#3f1d12" />
-          <stop offset=".6" stopColor="#8a3a1a" />
-          <stop offset="1" stopColor="#cf7230" />
-        </linearGradient>
         <linearGradient id="pg-viola" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#d59cff" />
           <stop offset=".5" stopColor="#8a3fd1" />
@@ -201,9 +222,10 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
       <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
-        {/* capelli dietro, lunghi e ricci */}
-        <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill="url(#pg-capelli)" />
-        <path d="M18 34q4 4 0 9t2 10M52 34q-4 4 0 9t-2 10M23 46q-3 4 1 8M47 46q3 4-1 8" fill="none" stroke="#b05a2c" strokeWidth="1.300" strokeLinecap="round" />
+        {/* capelli raccolti in due trecce, che scendono dietro le spalle */}
+        <Treccia s={-1} />
+        <Treccia s={1} />
+        <path d="M35 8q-17 0-18.500 17q-3 5-1 10q-2 6 3 10q6 5 16.500 5t16.500-5q5-4 3-10q2-5-1-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
       <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
@@ -224,11 +246,8 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
         <path d="M21 26q0-15 14-15t14 15q0 8.500-4 13.500t-10 5.500q-6 0-10-5.500t-4-13.500z" fill="#f0bd99" />
         <g className="pg-volto"><Viso donna /></g>
         {/* ciocche ricce davanti, con la riga di lato */}
-        <path d="M35 9q-17 1-17.500 17q-3 3-.500 6.500q-3 3.500.500 6.500q-2 4 2.500 6q4-1 2.500-5q3.500-2.500.5-6q3-3 1-6.500q9-6 12.500-18.500z" fill="url(#pg-capelli)" />
-        <path d="M35 9q17 1 17.500 17q3 3 .500 6.500q3 3.500-.500 6.500q2 4-2.500 6q-4-1-2.500-5q-3.500-2.500-.5-6q-3-3-1-6.500q-9-6-12.500-18.500z" fill="url(#pg-capelli)" />
-        <path d="M25 15q-6 5-6 12t-1 9M45 15q6 5 6 12t1 9" fill="none" stroke="#c2682f" strokeWidth="1.300" strokeLinecap="round" />
-        <circle cx="21.800" cy="35" r="1.300" fill="#e9c46a" />
-        <circle cx="48.200" cy="35" r="1.300" fill="#e9c46a" />
+        <path d="M35 9q-17 1-17.500 17q-3 3-.500 6.500q-3 3.500.500 6.500q-2 4 2.500 6q4-1 2.500-5q3.500-2.500.5-6q3-3 1-6.500q9-6 12.500-18.500z" fill={ROSSO} />
+        <path d="M35 9q17 1 17.500 17q3 3 .500 6.500q3 3.500-.500 6.500q2 4-2.500 6q-4-1-2.500-5q-3.500-2.500-.5-6q-3-3-1-6.500q-9-6-12.500-18.500z" fill={ROSSO} />
         <g className="pg-volto"><Occhiali /></g>
         <path className="pg-rabbia" d="M55 8l5-5M57 13l7-1M50 5l1-7" stroke="#f2673a" strokeWidth="2.400" strokeLinecap="round" />
         <Addosso cosa={cosa} />

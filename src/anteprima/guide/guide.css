@@ -34,6 +34,10 @@
 .guide:not([data-moto="cammina"], [data-moto="salta"]) .pg { animation: pg-respiro 3.400s ease-in-out infinite; }
 @keyframes pg-respiro { 50% { scale: 1.012 .985; } }
 .pg-panno { fill: var(--tinta); }
+/* le trecce di Anna: nei salti volano in fuori, poi tornano giù */
+.pg-treccia { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+[data-moto="salta"] .pg-treccia { transform: rotate(-38deg); transition-duration: .2s; }
+[data-gag="sgrida"] .pg-treccia { transform: rotate(-16deg); }
 /* cammino: i passi li dà camminata.ts */
 [data-moto="cammina"] :is(.pg-br, .pg-gamba, .pg-stinco, .pg-piede, .pg-su, .pg-volto) { transition: none; }
 [data-moto="cammina"] .pg-gamba.pg-sx .pg-panno { fill: var(--ombra); }
