@@ -21,12 +21,13 @@ Si legge in due modi: `docs/SDD.md` nel repository e `SDD.html`, un file unico c
 | Buono regalo | `regalo.html` | Costruita, la home la dice "in via di sviluppo" |
 | Pagine dei tour | un indirizzo per tour e per lingua (15) | Create nel build da `tour.html`, la home le dice "in via di sviluppo" |
 
-### Le tre versioni
+### Le versioni
 
 | Versione | Come nasce | Personaggini | Clic |
 |---|---|---|---|
 | Sito vero | ramo `main` | spenti | salvati |
-| Pagina di prova, `/prova/` | ramo di lavoro, `VITE_ANTEPRIMA=online` | accesi, pagina nascosta a Google | salvati, con pagina "prova/..." |
+| Prova A, `/prova/` | un commit preciso, `VITE_ANTEPRIMA=online` | accesi, pagina nascosta a Google | salvati, con pagina "prova/..." |
+| Prova B, `/prova-b/` | un altro commit preciso, `VITE_ANTEPRIMA=online` | accesi, pagina nascosta a Google | salvati, con pagina "prova-b/..." |
 | Anteprima chiusa | ramo di lavoro, `VITE_ANTEPRIMA=1` | accesi | solo mostrati, mai spediti |
 
 ## 2. Architettura
@@ -80,6 +81,8 @@ Le tabelle e i permessi sono definiti nel repository `escursioni`, cartella `sql
 | `site_events` | il sito legge | `day`, `name`, `description`, `start_time`, `duration`, `level`, `price`, `spots`, `photo`. Il punto d'incontro non c'è e non va mai aggiunto |
 | `conta_clic` | il sito scrive | numero casuale della visita, pagina, lingua, schermo, provenienza, elenco dei segni. Massimo 100 segni per chiamata e 50.000 al giorno |
 | `site-photos` | il sito legge | foto delle uscite |
+
+Le versioni di prova si distinguono dalla cartella davanti al nome della pagina. Nell'app escursioni, voce "Clic", si guardano una alla volta o a confronto.
 
 I clic non contengono nomi, contatti né quello che si scrive nei campi, e si cancellano dopo un anno. `?conta=no` esclude il proprio dispositivo, `?utm_source=nome` distingue la provenienza.
 
@@ -332,7 +335,11 @@ Non finisce nel sito pubblicato.
 
 ### Pubblicazione
 
-Un push su `main` pubblica il sito vero e, insieme, ricostruisce `/prova/` con l'ultima versione del ramo di lavoro. Un push sul solo ramo di lavoro non pubblica niente.
+Un push su `main` pubblica il sito vero e ricostruisce le versioni di prova, ognuna dal commit scritto in `pages.yml`: restano uguali finché non si cambia quel commit. Un push sul ramo di lavoro non pubblica niente.
+
+**Per aggiornare una versione di prova:** in `pages.yml`, su `main`, si mette il nuovo commit accanto alla sua cartella. **Per aggiungerne una:** una riga in più con una cartella nuova, e il suo nome in `VERSIONS` nel file `clic.js` dell'app escursioni.
+
+**Per confrontarle:** si mandano i due link a persone simili negli stessi giorni, poi si apre "Clic", "Confronto". Sotto le 30 visite per versione i numeri non dicono ancora niente.
 
 ### Impostazioni e strumenti
 
@@ -353,7 +360,7 @@ Aggiornate al 26 dicembre 2026.
 
 | Criticità | Conseguenza | Rimedio |
 |---|---|---|
-| Proposta, Buono regalo e pagine dei tour sono "in via di sviluppo" nella home, ma il build le crea e le mette in `sitemap.xml` | Google e chi ha il link possono aprirle | Toglierle dalla sitemap e nasconderle a Google finché non sono pronte, oppure finirle |
+| Proposta, Buono regalo e pagine dei tour sono ancora "in via di sviluppo" | Google non le mostra e non sono in `sitemap.xml`, ma chi ha il link le apre | Finirle, poi `PAGINE_PRONTE = true` in `config.ts` e i collegamenti al posto dell'avviso |
 | Partita IVA vuota | Manca un dato obbligatorio | `PIVA` in `config.ts` |
 | Prezzi non decisi | Ovunque "XX €", tranne le uscite di gruppo | Cifre in `tour.ts` e `luoghi.ts`, poi `PREZZI_DECISI = true` |
 | Email di contatto non professionale | Meno fiducia, indirizzo personale esposto | `EMAIL` in `config.ts` |
@@ -363,7 +370,6 @@ Aggiornate al 26 dicembre 2026.
 
 | Criticità | Conseguenza | Rimedio |
 |---|---|---|
-| `/prova/` si ricostruisce a ogni push su `main` dall'ultima versione del ramo di lavoro | Una modifica al sito vero può portare online anche lavoro non approvato | Legare la pagina di prova a una versione precisa (un tag) |
 | Clic e personaggini dipendono dai nomi delle classi CSS | Rinominare una classe rompe i conteggi senza errori visibili | Cercare il nome in `segna.ts` e in `personaggi/guide/` prima di cambiarlo |
 | Nessun controllo automatico | Una regressione si scopre solo guardando | Test sul messaggio di prenotazione e confronto di immagini prima di pubblicare |
 | Sfarfallio sul telefono corretto ma non confermato su un telefono vero | Potrebbe non essere risolto del tutto | Conferma sul dispositivo |

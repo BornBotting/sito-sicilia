@@ -5,7 +5,7 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import react from "@vitejs/plugin-react"
 import { build, type Plugin } from "vite"
-import { SITE } from "../src/dati/config"
+import { PAGINE_PRONTE, SITE } from "../src/dati/config"
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 
@@ -52,7 +52,7 @@ export function pagineTour(): Plugin {
           await writeFile(path.join(out, p.file), html)
         }
         await rm(path.join(out, "tour.html"))
-        const urls = ["", "proposta.html", "regalo.html", ...pages.map((p) => p.file)]
+        const urls = ["", ...(PAGINE_PRONTE ? ["proposta.html", "regalo.html", ...pages.map((p) => p.file)] : [])]
         await writeFile(
           path.join(out, "sitemap.xml"),
           '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => `  <url><loc>${SITE + u}</loc></url>\n`).join("") + "</urlset>\n",

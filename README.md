@@ -75,4 +75,6 @@ Le uscite già passate spariscono da sole. Se anche questo link è vuoto, online
 
 Ogni push su `main` pubblica il sito su GitHub Pages (`.github/workflows/pages.yml`).
 
-Insieme al sito viene pubblicata la pagina di prova, in `/prova/`: è costruita dal ramo indicato nel workflow con `VITE_ANTEPRIMA=online` (personaggini accesi, nascosta a Google). `VITE_ANTEPRIMA=1` costruisce invece l'anteprima chiusa, che non salva i clic e li mostra soltanto.
+Insieme al sito vengono pubblicate le versioni di prova, nascoste a Google e con i personaggini accesi: `/prova/` e `/prova-b/`. Ognuna è costruita dal commit scritto in `.github/workflows/pages.yml`, quindi cambia solo quando si cambia quel commit. I loro clic arrivano nell'app escursioni divisi per cartella.
+
+`VITE_ANTEPRIMA=1` costruisce invece l'anteprima chiusa, che non salva i clic e li mostra soltanto.

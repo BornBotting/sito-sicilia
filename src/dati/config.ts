@@ -17,6 +17,13 @@ export const EMAIL = "rheinekenzz@gmail.com"
 export const PREZZI_DECISI: boolean = false
 export const SEGNAPOSTO = "XX"
 
+/**
+ * Proposta, Buono regalo e pagine dei tour: finché è false il sito dice che sono in via di sviluppo, quindi Google non deve
+ * mostrarle e non stanno in sitemap.xml. Chi ha l'indirizzo le apre lo stesso. Quando sono pronte: true, e in Home.tsx
+ * rimettere i collegamenti al posto dell'avviso.
+ */
+export const PAGINE_PRONTE: boolean = false
+
 /** Indirizzo del sito, con la barra finale: serve per anteprime dei link e Google. Da cambiare con il dominio nuovo. */
 export const SITE = "https://bornbotting.github.io/sito-sicilia/"
 

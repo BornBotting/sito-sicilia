@@ -169,8 +169,11 @@ async function spedisci() {
   }
 }
 
-/** Le pagine di prova hanno davanti "prova/", per non confonderle con il sito vero. */
-const pagina = () => (import.meta.env.VITE_ANTEPRIMA === "online" ? "prova/" : "") + (location.pathname.split("/").pop() || "index.html")
+/** Le versioni di prova hanno davanti la loro cartella ("prova-b/index.html"): l'app escursioni le divide così e le mette a confronto. */
+const pagina = () => {
+  const [file, cartella] = location.pathname.split("/").reverse()
+  return (import.meta.env.VITE_ANTEPRIMA === "online" ? cartella + "/" : "") + (file || "index.html")
+}
 const schermo = () => (innerWidth < 760 ? "telefono" : innerWidth < 1100 ? "tablet" : "computer")
 /** Da dove arriva: ?utm_source=..., oppure il nome del sito di provenienza (mai l'indirizzo intero). */
 function da() {
