@@ -20,6 +20,7 @@ import { gf, LOCALE, PHRASES, pp, tp, tr, ui, type T } from "./i18n"
 import { useLang } from "./lang"
 import { fermaFuori } from "./leggero"
 import { useReducedMotion } from "./motion"
+import { useUnaRiga } from "./unaRiga"
 
 const FOTO = import.meta.env.BASE_URL + "foto/"
 const LOGO = import.meta.env.BASE_URL + "logo/"
@@ -53,6 +54,7 @@ export default function App() {
   const cardEl = useRef<HTMLElement | null>(null)
   const heroImg = useRef<HTMLDivElement>(null)
   const heroEnd = useRef<HTMLDivElement>(null)
+  const heroTesto = useRef<HTMLDivElement>(null)
 
   // Comparsa delle sezioni quando entrano nello schermo.
   useEffect(() => {
@@ -72,6 +74,7 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
+  useUnaRiga(heroTesto, l)
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   // Menu compatto dopo l'apertura, e sezione corrente.
@@ -160,7 +163,7 @@ export default function App() {
       <main id="inizio">
         <section className="hero">
           <HeroSlides ref={heroImg} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
-          <div className="wrap hero-in">
+          <div className="wrap hero-in" ref={heroTesto}>
             <p className="kicker rise" style={{ animationDelay: "150ms" }}>{t("tagline")}</p>
             <h1 aria-label={t("heroTitle")}>
               <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
@@ -168,7 +171,7 @@ export default function App() {
             </h1>
             <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
             <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
-              {t("heroCon")} <MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
+              <span>{t("heroCon")}&nbsp;</span><MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
             </p>
           </div>
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />

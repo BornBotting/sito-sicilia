@@ -12,10 +12,10 @@ export function MorphPhrase({ phrases, reduced }: { phrases: string[]; reduced: 
     const m = measure.current
     if (!m) return
     const read = () => setWidths(Array.from(m.children).map((c) => (c as HTMLElement).getBoundingClientRect().width))
-    read()
-    document.fonts?.ready.then(read)
-    window.addEventListener("resize", read)
-    return () => window.removeEventListener("resize", read)
+    // Cambia con lo schermo, con i caratteri scaricati e con la misura decisa da useUnaRiga
+    const ro = new ResizeObserver(read)
+    ro.observe(m)
+    return () => ro.disconnect()
   }, [phrases])
 
   useEffect(() => {

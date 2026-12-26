@@ -1,11 +1,12 @@
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
 .cs { background: var(--vino); color: var(--panna); }
 .hero .hero-oro { color: var(--oro); }
-/* Sul telefono "Siamo Anna e Andre." sta su una riga e i pulsanti restano vicini alla prima schermata. */
-@media (max-width: 899px) { .hero h1 { font-size: clamp(26px, 7.6vw, 60px); } }
-/* Sul telefono la frase che cambia sta sempre su una riga sua: accanto alle altre parole, a volte usciva dal bordo. */
-@media (max-width: 899px) { .hero-frase .mp { display: block; } }
-.hero-frase { margin: -8px 0 0; font: 600 21px/1.35 var(--serif); }
+/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette. */
+@media (max-width: 899px) { .hero h1 { font-size: calc(clamp(26px, 7.6vw, 60px) * var(--riga, 1)); } }
+/* Titolo e frase stanno sempre su una riga: --riga la calcola src/unaRiga.ts. */
+.hero-in { grid-template-columns: minmax(0, 1fr); }
+.hero h1, .hero-frase { white-space: nowrap; }
+.hero-frase { margin: -8px 0 0; font: 600 calc(21px * var(--riga, 1))/1.35 var(--serif); }
 .about .trust { margin-top: 0; }
 .cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
 .cs .cs-tour { display: grid; justify-items: center; padding: 8px 16px 40px; }
