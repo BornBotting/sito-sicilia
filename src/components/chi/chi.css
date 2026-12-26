@@ -6,6 +6,9 @@
 .hero-frase { margin: -8px 0 0; font: 600 21px/1.35 var(--serif); }
 .about .trust { margin-top: 0; }
 .cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
+.cs .cs-tour { display: grid; justify-items: center; padding: 8px 16px 40px; }
+/* i tour sono subito sotto: la freccia guarda in giù */
+.cs .cs-tour svg { rotate: 90deg; }
 .cs .guida header { display: flex; align-items: center; gap: 14px; }
 .cs .guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
 .cs .guida h2 { margin: 0; font: 600 30px/1.1 var(--serif); }

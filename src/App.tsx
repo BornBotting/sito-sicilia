@@ -170,23 +170,19 @@ export default function App() {
             <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
               {t("heroCon")} <MorphPhrase key={l} phrases={PHRASES[l]} reduced={reduced} />
             </p>
-            <div className="row-links rise" style={{ animationDelay: "750ms" }}>
-              <a className="btn btn-lava" href="#privati">
-                {t("heroCta")}
-                <Icon name="arrow" />
-              </a>
-              <a className="btn btn-light" href={wa} target="_blank" rel="noopener">
-                <Icon name="whatsapp" />
-                {t("heroCta2")}
-              </a>
-            </div>
-            <p className="facts rise" style={{ animationDelay: "900ms" }}>{t("heroFacts")}</p>
+            <p className="facts rise" style={{ animationDelay: "750ms" }}>{t("heroFacts")}</p>
           </div>
           <div ref={heroEnd} className="hero-end" aria-hidden="true" />
         </section>
 
         <section className="cs" id="chi-siamo" aria-label={t("navAbout")}>
           <ChiSiamo lang={l} />
+          <div className="cs-tour">
+            <a className="btn btn-lava" href="#privati">
+              {t("heroCta")}
+              <Icon name="arrow" />
+            </a>
+          </div>
         </section>
 
         <Privati
