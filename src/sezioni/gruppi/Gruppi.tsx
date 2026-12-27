@@ -5,6 +5,7 @@ import { datiTecnici } from "@/dati/dati-tecnici"
 import { bk, ui } from "@/dati/testi"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { LOCALE, tr, type Lang } from "@/servizi/lingua"
+import { Specifiche } from "./Specifiche"
 import { caricaUscite, type Outing } from "./uscite"
 import { Foto } from "@/comuni/Foto"
 import { Icona } from "@/comuni/Icona"
@@ -78,16 +79,7 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
                       <h3>{o.name}</h3>
                       <p className="o-meta">{(dt ? [day(o.date), dt.orario, tr(dt.zona, l)] : [day(o.date), o.time, o.duration, o.level]).filter(Boolean).join(" · ")}</p>
                       {o.text && <p>{o.text}</p>}
-                      {dt && (
-                        <dl className="o-dati">
-                          {[...dt.voci.slice(0, 2), { cosa: ui.difficulty, quanto: dt.difficolta }, ...dt.voci.slice(2)].map((v) => (
-                            <div key={v.cosa.it}>
-                              <dt>{tr(v.cosa, l)}</dt>
-                              <dd>{tr(v.quanto, l)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
+                      {dt && <Specifiche dati={dt} lang={l} />}
                     </div>
                     <div className="o-side">
                       {o.price !== null && (

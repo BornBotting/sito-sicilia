@@ -2047,7 +2047,7 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 **`src/sezioni/chi-siamo/scene/Animali.tsx`**
 
 ```tsx
-// Anna in tenda sotto le stelle, con la volpe che viene a farsi accarezzare.
+// Anna in tenda sotto le stelle, seduta sul prato con la volpe che viene a farsi accarezzare.
 import { Anna } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { STELLE } from "../misure"
@@ -2065,6 +2065,19 @@ const Tenda = () => (
       {[[70, 176], [104, 164], [206, 170], [226, 120], [180, 196], [20, 160]].map(([x, y], k) => <circle key={x} className="lucciola" cx={x} cy={y} r="2" fill="#fff19a" style={{ animationDelay: `${-k * 0.7}s` }} />)}
     </Mosso>
   </>
+)
+
+/** Le gambe incrociate di chi sta seduto per terra, nelle misure di Figure.tsx: il terreno qui è a y = 102. */
+const Sedute = () => (
+  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    <ellipse cx="35" cy="101.5" rx="31" ry="3" fill="#000" opacity=".18" />
+    <path d="M47 98h7" stroke="#6e5440" strokeWidth="8" />
+    <path d="M31 83L13 92Q26 98 46 97" stroke="#a8946f" strokeWidth="12" />
+    <path d="M31 83L13 92Q26 98 46 97" stroke="#c9b595" strokeWidth="10.4" />
+    <path d="M23 98.500h-7" stroke="#6e5440" strokeWidth="8" />
+    <path d="M39 83L57 92Q44 99 24 98" stroke="#a8946f" strokeWidth="12" />
+    <path d="M39 83L57 92Q44 99 24 98" stroke="#c9b595" strokeWidth="10.4" />
+  </g>
 )
 
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
@@ -2095,8 +2108,9 @@ export const animali: Scena = {
   disegno: () => (
     <>
       <Tenda />
-      <div className="chi giu saluta-volpe"><Anna /></div>
+      {/* Anna dopo la volpe: la mano sta sopra la testa, non dietro */}
       <Volpe />
+      <div className="chi saluta-volpe"><Anna gambe={<Sedute />} /></div>
       <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
     </>
   ),
@@ -2106,18 +2120,19 @@ export const animali: Scena = {
 **`src/sezioni/chi-siamo/scene/animali.css`**
 
 ```css
-/* Animali: la mano arriva sulla testa della volpe, lei chiude gli occhi e scodinzola. */
-.cs .saluta-volpe { left: 22%; }
-.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(8deg) translate(1px, 5.600px); }
+/* Animali: Anna è seduta a gambe incrociate, il terreno sta sopra il fondo del riquadro della figura. La mano arriva sulla testa della volpe, lei chiude gli occhi e scodinzola. */
+.cs .chi.saluta-volpe { left: 14%; bottom: -9.9%; height: 88%; transform-origin: 50% 80%; }
+.cs .saluta-volpe .pg-su { transform: rotate(3deg); }
+.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(9deg); }
 .cs .saluta-volpe .pg-br.pg-dx { animation: cs-carezza 1.200s ease-in-out infinite alternate; }
-@keyframes cs-carezza { from { transform: rotate(-20deg); } to { transform: rotate(-34deg); } }
+@keyframes cs-carezza { from { transform: rotate(-47deg); } to { transform: rotate(-55deg); } }
 .cs .saluta-volpe .pg-volto { transform: translate(3px, 2px); }
-.cs .volpe { position: absolute; left: 43%; bottom: 8%; width: 27%; overflow: visible; }
+.cs .volpe { position: absolute; left: 42.5%; bottom: 7%; width: 27%; overflow: visible; }
 .cs .volpe .coda { transform-origin: 54px 56px; animation: cs-coda .6s ease-in-out infinite alternate; }
 @keyframes cs-coda { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
 .cs .volpe .muso { transform-origin: 27px 40px; animation: cs-muso 1.200s ease-in-out infinite alternate; }
 @keyframes cs-muso { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(2px) rotate(4deg); } }
-.cs .cuori { position: absolute; left: 57%; top: 46%; }
+.cs .cuori { position: absolute; left: 57%; top: 44%; }
 .cs .cuori i { position: absolute; font-style: normal; color: #e0567a; font-size: 20px; opacity: 0; animation: cs-sale 2.400s ease-out infinite; }
 @keyframes cs-sale { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 .cs .cuori i:nth-child(2) { left: 20px; animation-delay: .8s; }
@@ -2392,7 +2407,7 @@ La vignetta della programmazione è il modello di stile: non va cambiata.
 **`src/sezioni/chi-siamo/scene/Sentiero.tsx`**
 
 ```tsx
-// Andre cammina verso chi guarda, nel bosco d'autunno: il paesaggio gli viene incontro.
+// Andre cammina verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
 import { useRef, type ReactNode } from "react"
 import { Andre } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
@@ -2402,7 +2417,7 @@ import { useFotogrammi } from "../useFotogrammi"
 import sentiero from "../sfondi/sentiero.svg"
 import "./sentiero.css"
 
-/** Il sentiero tra i faggi, con l'Etna in luce. children = quello che gli viene incontro. */
+/** Il sentiero tra i faggi, con l'Etna in luce. children = quello che si lascia alle spalle. */
 const Bosco = ({ children }: { children: ReactNode }) => (
   <>
     <Fermo src={sentiero} />
@@ -2416,13 +2431,13 @@ const Bosco = ({ children }: { children: ReactNode }) => (
   </>
 )
 
-/** Quello che viene incontro lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
-const INCONTRO = [
-  [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 62, "segnavia"],
+/** Quello che supera lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
+const PASSATI = [
+  [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 84, "segnavia"],
   [1, 128, "rosa canina"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 150, "faggio"], [1, 122, "pino"], [-1, 64, "erba"],
 ] as const
 
-/** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero gli viene incontro. */
+/** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero scorre via dietro di lui. */
 function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
@@ -2440,14 +2455,16 @@ function Camminata() {
     uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
     uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
 
-    // Il paesaggio: ogni cosa parte dall'orizzonte e si avvicina a passo costante, quindi ingrandisce sempre più in fretta.
-    const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".incontro")
+    // Il paesaggio: lo guardiamo in faccia, quindi ogni cosa entra grande dal bordo, accanto a noi, e a passo costante rimpicciolisce fino
+    // all'orizzonte. Al contrario (dall'orizzonte verso di noi) sembrerebbe che cammini all'indietro.
+    const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".passato")
     const messe: [number, SVGGElement][] = []
     cose.forEach((g) => {
       const k = Number(g.dataset.k)
-      const [lato, lontano] = INCONTRO[k]
-      const q = (t / 7000 + k / INCONTRO.length) % 1
-      const vicino = 1 / (9 - 8.35 * q)
+      const [lato, lontano] = PASSATI[k]
+      // q: 0 = all'orizzonte, 1 = fuori dal bordo, dalla nostra parte
+      const q = 1 - ((t / 7000 + k / PASSATI.length) % 1)
+      const vicino = 1 / (9 - 8.5 * q)
       g.setAttribute("transform", `translate(${(160 + lato * (26 + lontano) * vicino * 1.15).toFixed(1)} ${(ORIZZONTE + 62 * vicino).toFixed(1)}) scale(${(vicino * 1.3).toFixed(3)})`)
       g.style.opacity = String(Math.min(1, q * 8))
       messe.push([q, g])
@@ -2463,7 +2480,7 @@ function Camminata() {
   )
 }
 
-const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
+const Cosetta = ({ tipo }: { tipo: (typeof PASSATI)[number][2] }) =>
   tipo === "pino" ? (
     <g transform="scale(3.4)">
       <path d="M-3 0l1-30h4l1 30z" fill="#7a4a38" />
@@ -2502,8 +2519,8 @@ export const fuori: Scena = {
   disegno: () => (
     <>
       <Bosco>
-        {INCONTRO.map(([, , tipo], k) => (
-          <g key={k} data-k={k} className="incontro"><Cosetta tipo={tipo} /></g>
+        {PASSATI.map(([, , tipo], k) => (
+          <g key={k} data-k={k} className="passato"><Cosetta tipo={tipo} /></g>
         ))}
       </Bosco>
       <Camminata />
@@ -2998,7 +3015,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     if (RISPARMIO) return avvisa.current()
     let vivo = true
     let spegni = () => {}
-    const c = tela.current!, box = palco.current!
+    const c = tela.current!
 
     const avvia = (isola: Isola) => {
       const dove = new Map(PUNTI.map((p) => [p.id, isola.punto(p.lon, p.lat)]))
@@ -3026,7 +3043,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       isola.vai(mira(), 0)
       const regola = regolatore(isola, misura)
       const inizio = performance.now()
-      let raf = 0, ultimo = 0, tocco = false, x0 = 0, g0 = 0, fermo = false
+      let raf = 0, ultimo = 0, fermo = false
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
@@ -3035,9 +3052,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         if (ora.current.dentro && !isola.inVolo && (ferma += 1) > 30) return
         const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
         ultimo = adesso
-        if (!tocco) isola.giro *= 0.94
         // Con le animazioni ridotte l'immagine cambia solo quando serve.
-        const muove = isola.inVolo || Math.abs(isola.giro) > 0.05 || !fermo
+        const muove = isola.inVolo || !fermo
         if (reduced && !muove) return
         fermo = !isola.inVolo
         regola(adesso)
@@ -3080,7 +3096,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
             const b = [x + dx, y + dy - m, x + dx + largo, y + dy + m]
             return b[0] > 7 && b[2] < w - 7 && b[1] > 3 && b[3] < h - 3 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
           }
-          // La mappa dondola: finché il posto di prima è libero, il nome resta lì
+          // Durante il volo i punti si spostano: finché il posto di prima è libero, il nome resta lì
           const prima = posti[p.id]
           const k = fuori ? -1 : prima >= 0 && libero(prove[prima]) ? prima : prove.findIndex(libero)
           posti[p.id] = k
@@ -3095,20 +3111,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           filo.style.rotate = Math.atan2(dy, fx) + "rad"
         }
       }
-      const giu = (e: PointerEvent) => {
-        if ((e.target as HTMLElement).closest("button, a")) return
-        tocco = true
-        x0 = e.clientX
-        g0 = isola.giro
-      }
-      const muovi = (e: PointerEvent) => {
-        if (tocco) isola.giro = Math.max(-30, Math.min(30, g0 - (e.clientX - x0) * 0.12))
-      }
-      const su = () => (tocco = false)
-      box.addEventListener("pointerdown", giu)
-      window.addEventListener("pointermove", muovi)
-      window.addEventListener("pointerup", su)
-      window.addEventListener("pointercancel", su)
       const ro = new ResizeObserver(() => {
         misura()
         misure = {}
@@ -3125,10 +3127,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         cancelAnimationFrame(raf)
         ro.disconnect()
         inquadra.current = () => {}
-        box.removeEventListener("pointerdown", giu)
-        window.removeEventListener("pointermove", muovi)
-        window.removeEventListener("pointerup", su)
-        window.removeEventListener("pointercancel", su)
         isola.chiudi()
       }
     }
@@ -3280,8 +3278,6 @@ export class Isola {
   private volo = 1
   private durata = 1
   private v = new THREE.Vector3()
-  /** Rotazione data dal dito, in gradi. */
-  giro = 0
   /** 1 = nitidezza piena. Si abbassa da sola sui telefoni che non tengono il passo. */
   qualita = 1
 
@@ -3487,9 +3483,8 @@ export class Isola {
       this.ora = { x: m(this.da.x, this.a.x), z: m(this.da.z, this.a.z), r: m(this.da.r, this.a.r) + arco, alto: m(this.da.alto, this.a.alto) }
     }
     const { x, z, r, alto } = this.ora
-    // Un dondolio lento: la mappa non è mai ferma del tutto
-    const g = ((this.giro + Math.sin(tempo * 0.28) * 4) * Math.PI) / 180
-    this.cam.position.set(x + Math.sin(g) * Math.cos(alto) * r, Math.sin(alto) * r, z + Math.cos(g) * Math.cos(alto) * r)
+    // La vista è fissa: a muoversi sono mare, nuvole, vele e fumo
+    this.cam.position.set(x, Math.sin(alto) * r, z + Math.cos(alto) * r)
     this.cam.lookAt(x, 0.1, z)
     this.cam.updateProjectionMatrix()
     this.u.uT.value = tempo
@@ -3512,7 +3507,7 @@ export class Isola {
 
 ```css
 /* La mappa */
-.si { position: relative; height: max(var(--mappa), 290px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: clip; }
+.si { position: relative; height: max(var(--mappa), 290px); user-select: none; -webkit-user-select: none; overflow: clip; }
 .si canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
 .si[data-pronta] canvas { opacity: 1; }
 
@@ -6090,6 +6085,7 @@ import { datiTecnici } from "@/dati/dati-tecnici"
 import { bk, ui } from "@/dati/testi"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { LOCALE, tr, type Lang } from "@/servizi/lingua"
+import { Specifiche } from "./Specifiche"
 import { caricaUscite, type Outing } from "./uscite"
 import { Foto } from "@/comuni/Foto"
 import { Icona } from "@/comuni/Icona"
@@ -6163,16 +6159,7 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
                       <h3>{o.name}</h3>
                       <p className="o-meta">{(dt ? [day(o.date), dt.orario, tr(dt.zona, l)] : [day(o.date), o.time, o.duration, o.level]).filter(Boolean).join(" · ")}</p>
                       {o.text && <p>{o.text}</p>}
-                      {dt && (
-                        <dl className="o-dati">
-                          {[...dt.voci.slice(0, 2), { cosa: ui.difficulty, quanto: dt.difficolta }, ...dt.voci.slice(2)].map((v) => (
-                            <div key={v.cosa.it}>
-                              <dt>{tr(v.cosa, l)}</dt>
-                              <dd>{tr(v.quanto, l)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
+                      {dt && <Specifiche dati={dt} lang={l} />}
                     </div>
                     <div className="o-side">
                       {o.price !== null && (
@@ -6212,6 +6199,41 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
         </div>
       </div>
     </section>
+  )
+}
+```
+
+**`src/sezioni/gruppi/Specifiche.tsx`**
+
+```tsx
+// I dati tecnici di un'uscita. Sul computer si vedono sempre; sul telefono, dove occuperebbero mezzo schermo, li apre un pulsante.
+import { useId, useState } from "react"
+import type { DatiTecnici } from "@/dati/dati-tecnici"
+import { ui } from "@/dati/testi"
+import { tr, type Lang } from "@/servizi/lingua"
+
+export function Specifiche({ dati, lang: l }: { dati: DatiTecnici; lang: Lang }) {
+  const [aperte, setAperte] = useState(false)
+  const id = useId()
+  // La difficoltà va accanto a percorso e dislivello
+  const voci = [...dati.voci.slice(0, 2), { cosa: ui.difficulty, quanto: dati.difficolta }, ...dati.voci.slice(2)]
+  return (
+    <div className="o-specifiche">
+      <button type="button" className="o-apri" aria-expanded={aperte} aria-controls={id} onClick={() => setAperte(!aperte)}>
+        {tr(ui.specs, l)}
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      <div className="o-tenda" id={id}>
+        <dl className="o-dati">
+          {voci.map((v) => (
+            <div key={v.cosa.it}>
+              <dt>{tr(v.cosa, l)}</dt>
+              <dd>{tr(v.quanto, l)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
   )
 }
 ```
@@ -6378,6 +6400,7 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
 .o-meta { color: var(--oro); font-size: 14px; }
 .o-main p:not(.o-meta) { color: #ecead6; font-size: 15px; }
 /* Dati tecnici: nome piccolo e valore, uno per casella */
+.o-apri { display: none; }
 .o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
 .o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
 .o-dati dt { font-size: 12px; line-height: 1.2; color: var(--oro); }
@@ -6397,7 +6420,15 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
   .o-main h3 { align-self: end; line-height: 1.2; }
   .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
   .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
-  .o-dati { grid-column: 1 / -1; margin-top: 12px; }
+  .o-specifiche { grid-column: 1 / -1; margin-top: 12px; }
+  .o-apri { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .18); color: var(--panna); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .o-apri svg { color: var(--oro); transition: rotate .25s; }
+  .o-apri[aria-expanded="true"] svg { rotate: 180deg; }
+  /* La tenda si apre da zero alla sua altezza; chiusa, non la raggiunge nemmeno chi usa la tastiera o il lettore di schermo. */
+  .o-tenda { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility .3s; }
+  .o-apri[aria-expanded="true"] + .o-tenda { grid-template-rows: 1fr; visibility: visible; }
+  .o-dati { min-height: 0; margin: 0; overflow: hidden; }
+  .o-dati::before { content: ""; flex: 0 0 100%; }
   .o-side { margin-top: 12px; }
 }
 @media (min-width: 760px) {
@@ -6406,6 +6437,9 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
   .outing > img { grid-column: auto; aspect-ratio: 4 / 3; }
   .o-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 6px; }
   .o-side .btn, .o-side .tag { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-tenda, .o-apri svg { transition: none; }
 }
 ```
 
@@ -7702,7 +7736,8 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 /** I capelli di Anna: un rosso solo, appena più scuro dietro. */
 const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
 
-export function Anna({ cosa = null }: { cosa?: Cosa }) {
+/** gambe = un altro disegno al posto delle gambe in piedi, es. quando sta seduta. */
+export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode }) {
   const viola = useTinta()
   const giacca = "#155a66", pant = "#c9b595"
   return (
@@ -7714,15 +7749,19 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
           <stop offset="1" stopColor="#3d1a6e" />
         </linearGradient>
       </defs>
-      <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
+      {!gambe && <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />}
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         {/* capelli dietro, lunghi e ricci */}
         <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
-      <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-      <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      {gambe ?? (
+        <>
+          <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+          <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+        </>
+      )}
       <g className="pg-su">
       <g className="pg-busto">
         <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />
@@ -10443,6 +10482,7 @@ export const ui = {
     de: "Der Kalender konnte nicht geladen werden. Schreibt uns auf WhatsApp für die nächsten Termine.",
   },
   groupsSample: { it: "Uscite di esempio: collegate il Google Sheet per vedere quelle vere.", en: "Sample hikes: connect the Google Sheet to show the real ones.", de: "Beispieltermine: Google Sheet verbinden, um die echten anzuzeigen." },
+  specs: { it: "Specifiche del percorso", en: "Route details", de: "Details zur Strecke" },
   difficulty: { it: "Difficoltà", en: "Difficulty", de: "Schwierigkeit" },
   spotsLeft: { it: "posti rimasti", en: "spots left", de: "Plätze frei" },
   soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },

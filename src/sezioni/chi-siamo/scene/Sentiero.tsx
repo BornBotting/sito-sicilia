@@ -1,4 +1,4 @@
-// Andre cammina verso chi guarda, nel bosco d'autunno: il paesaggio gli viene incontro.
+// Andre cammina verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
 import { useRef, type ReactNode } from "react"
 import { Andre } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
@@ -8,7 +8,7 @@ import { useFotogrammi } from "../useFotogrammi"
 import sentiero from "../sfondi/sentiero.svg"
 import "./sentiero.css"
 
-/** Il sentiero tra i faggi, con l'Etna in luce. children = quello che gli viene incontro. */
+/** Il sentiero tra i faggi, con l'Etna in luce. children = quello che si lascia alle spalle. */
 const Bosco = ({ children }: { children: ReactNode }) => (
   <>
     <Fermo src={sentiero} />
@@ -22,13 +22,13 @@ const Bosco = ({ children }: { children: ReactNode }) => (
   </>
 )
 
-/** Quello che viene incontro lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
-const INCONTRO = [
-  [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 62, "segnavia"],
+/** Quello che supera lungo il sentiero: da che parte sta, quanto è lontano dal centro, che cos'è. */
+const PASSATI = [
+  [-1, 128, "pino"], [1, 34, "sasso"], [1, 140, "faggio"], [-1, 22, "erba"], [-1, 96, "rosa canina"], [1, 84, "segnavia"],
   [1, 128, "rosa canina"], [-1, 44, "sasso"], [1, 26, "erba"], [-1, 150, "faggio"], [1, 122, "pino"], [-1, 64, "erba"],
 ] as const
 
-/** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero gli viene incontro. */
+/** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero scorre via dietro di lui. */
 function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
@@ -46,14 +46,16 @@ function Camminata() {
     uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
     uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
 
-    // Il paesaggio: ogni cosa parte dall'orizzonte e si avvicina a passo costante, quindi ingrandisce sempre più in fretta.
-    const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".incontro")
+    // Il paesaggio: lo guardiamo in faccia, quindi ogni cosa entra grande dal bordo, accanto a noi, e a passo costante rimpicciolisce fino
+    // all'orizzonte. Al contrario (dall'orizzonte verso di noi) sembrerebbe che cammini all'indietro.
+    const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".passato")
     const messe: [number, SVGGElement][] = []
     cose.forEach((g) => {
       const k = Number(g.dataset.k)
-      const [lato, lontano] = INCONTRO[k]
-      const q = (t / 7000 + k / INCONTRO.length) % 1
-      const vicino = 1 / (9 - 8.35 * q)
+      const [lato, lontano] = PASSATI[k]
+      // q: 0 = all'orizzonte, 1 = fuori dal bordo, dalla nostra parte
+      const q = 1 - ((t / 7000 + k / PASSATI.length) % 1)
+      const vicino = 1 / (9 - 8.5 * q)
       g.setAttribute("transform", `translate(${(160 + lato * (26 + lontano) * vicino * 1.15).toFixed(1)} ${(ORIZZONTE + 62 * vicino).toFixed(1)}) scale(${(vicino * 1.3).toFixed(3)})`)
       g.style.opacity = String(Math.min(1, q * 8))
       messe.push([q, g])
@@ -69,7 +71,7 @@ function Camminata() {
   )
 }
 
-const Cosetta = ({ tipo }: { tipo: (typeof INCONTRO)[number][2] }) =>
+const Cosetta = ({ tipo }: { tipo: (typeof PASSATI)[number][2] }) =>
   tipo === "pino" ? (
     <g transform="scale(3.4)">
       <path d="M-3 0l1-30h4l1 30z" fill="#7a4a38" />
@@ -108,8 +110,8 @@ export const fuori: Scena = {
   disegno: () => (
     <>
       <Bosco>
-        {INCONTRO.map(([, , tipo], k) => (
-          <g key={k} data-k={k} className="incontro"><Cosetta tipo={tipo} /></g>
+        {PASSATI.map(([, , tipo], k) => (
+          <g key={k} data-k={k} className="passato"><Cosetta tipo={tipo} /></g>
         ))}
       </Bosco>
       <Camminata />

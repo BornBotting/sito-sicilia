@@ -1,5 +1,5 @@
 /* La mappa */
-.si { position: relative; height: max(var(--mappa), 290px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; overflow: clip; }
+.si { position: relative; height: max(var(--mappa), 290px); user-select: none; -webkit-user-select: none; overflow: clip; }
 .si canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
 .si[data-pronta] canvas { opacity: 1; }
 

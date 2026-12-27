@@ -109,8 +109,6 @@ export class Isola {
   private volo = 1
   private durata = 1
   private v = new THREE.Vector3()
-  /** Rotazione data dal dito, in gradi. */
-  giro = 0
   /** 1 = nitidezza piena. Si abbassa da sola sui telefoni che non tengono il passo. */
   qualita = 1
 
@@ -316,9 +314,8 @@ export class Isola {
       this.ora = { x: m(this.da.x, this.a.x), z: m(this.da.z, this.a.z), r: m(this.da.r, this.a.r) + arco, alto: m(this.da.alto, this.a.alto) }
     }
     const { x, z, r, alto } = this.ora
-    // Un dondolio lento: la mappa non è mai ferma del tutto
-    const g = ((this.giro + Math.sin(tempo * 0.28) * 4) * Math.PI) / 180
-    this.cam.position.set(x + Math.sin(g) * Math.cos(alto) * r, Math.sin(alto) * r, z + Math.cos(g) * Math.cos(alto) * r)
+    // La vista è fissa: a muoversi sono mare, nuvole, vele e fumo
+    this.cam.position.set(x, Math.sin(alto) * r, z + Math.cos(alto) * r)
     this.cam.lookAt(x, 0.1, z)
     this.cam.updateProjectionMatrix()
     this.u.uT.value = tempo

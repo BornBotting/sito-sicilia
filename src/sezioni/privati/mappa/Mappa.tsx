@@ -69,7 +69,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     if (RISPARMIO) return avvisa.current()
     let vivo = true
     let spegni = () => {}
-    const c = tela.current!, box = palco.current!
+    const c = tela.current!
 
     const avvia = (isola: Isola) => {
       const dove = new Map(PUNTI.map((p) => [p.id, isola.punto(p.lon, p.lat)]))
@@ -97,7 +97,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       isola.vai(mira(), 0)
       const regola = regolatore(isola, misura)
       const inizio = performance.now()
-      let raf = 0, ultimo = 0, tocco = false, x0 = 0, g0 = 0, fermo = false
+      let raf = 0, ultimo = 0, fermo = false
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
@@ -106,9 +106,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         if (ora.current.dentro && !isola.inVolo && (ferma += 1) > 30) return
         const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
         ultimo = adesso
-        if (!tocco) isola.giro *= 0.94
         // Con le animazioni ridotte l'immagine cambia solo quando serve.
-        const muove = isola.inVolo || Math.abs(isola.giro) > 0.05 || !fermo
+        const muove = isola.inVolo || !fermo
         if (reduced && !muove) return
         fermo = !isola.inVolo
         regola(adesso)
@@ -151,7 +150,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
             const b = [x + dx, y + dy - m, x + dx + largo, y + dy + m]
             return b[0] > 7 && b[2] < w - 7 && b[1] > 3 && b[3] < h - 3 && !presi.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
           }
-          // La mappa dondola: finché il posto di prima è libero, il nome resta lì
+          // Durante il volo i punti si spostano: finché il posto di prima è libero, il nome resta lì
           const prima = posti[p.id]
           const k = fuori ? -1 : prima >= 0 && libero(prove[prima]) ? prima : prove.findIndex(libero)
           posti[p.id] = k
@@ -166,20 +165,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           filo.style.rotate = Math.atan2(dy, fx) + "rad"
         }
       }
-      const giu = (e: PointerEvent) => {
-        if ((e.target as HTMLElement).closest("button, a")) return
-        tocco = true
-        x0 = e.clientX
-        g0 = isola.giro
-      }
-      const muovi = (e: PointerEvent) => {
-        if (tocco) isola.giro = Math.max(-30, Math.min(30, g0 - (e.clientX - x0) * 0.12))
-      }
-      const su = () => (tocco = false)
-      box.addEventListener("pointerdown", giu)
-      window.addEventListener("pointermove", muovi)
-      window.addEventListener("pointerup", su)
-      window.addEventListener("pointercancel", su)
       const ro = new ResizeObserver(() => {
         misura()
         misure = {}
@@ -196,10 +181,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         cancelAnimationFrame(raf)
         ro.disconnect()
         inquadra.current = () => {}
-        box.removeEventListener("pointerdown", giu)
-        window.removeEventListener("pointermove", muovi)
-        window.removeEventListener("pointerup", su)
-        window.removeEventListener("pointercancel", su)
         isola.chiudi()
       }
     }

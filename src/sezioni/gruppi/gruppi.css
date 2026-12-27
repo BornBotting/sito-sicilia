@@ -12,6 +12,7 @@
 .o-meta { color: var(--oro); font-size: 14px; }
 .o-main p:not(.o-meta) { color: #ecead6; font-size: 15px; }
 /* Dati tecnici: nome piccolo e valore, uno per casella */
+.o-apri { display: none; }
 .o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
 .o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
 .o-dati dt { font-size: 12px; line-height: 1.2; color: var(--oro); }
@@ -31,7 +32,15 @@
   .o-main h3 { align-self: end; line-height: 1.2; }
   .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
   .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
-  .o-dati { grid-column: 1 / -1; margin-top: 12px; }
+  .o-specifiche { grid-column: 1 / -1; margin-top: 12px; }
+  .o-apri { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .18); color: var(--panna); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .o-apri svg { color: var(--oro); transition: rotate .25s; }
+  .o-apri[aria-expanded="true"] svg { rotate: 180deg; }
+  /* La tenda si apre da zero alla sua altezza; chiusa, non la raggiunge nemmeno chi usa la tastiera o il lettore di schermo. */
+  .o-tenda { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility .3s; }
+  .o-apri[aria-expanded="true"] + .o-tenda { grid-template-rows: 1fr; visibility: visible; }
+  .o-dati { min-height: 0; margin: 0; overflow: hidden; }
+  .o-dati::before { content: ""; flex: 0 0 100%; }
   .o-side { margin-top: 12px; }
 }
 @media (min-width: 760px) {
@@ -40,4 +49,7 @@
   .outing > img { grid-column: auto; aspect-ratio: 4 / 3; }
   .o-side { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 6px; }
   .o-side .btn, .o-side .tag { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-tenda, .o-apri svg { transition: none; }
 }

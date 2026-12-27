@@ -215,7 +215,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 {{codice: src/dati/dati-tecnici.ts}}
 
-{{codice: src/sezioni/gruppi/Gruppi.tsx src/sezioni/gruppi/uscite.ts src/sezioni/gruppi/gruppi.css}}
+{{codice: src/sezioni/gruppi/Gruppi.tsx src/sezioni/gruppi/Specifiche.tsx src/sezioni/gruppi/uscite.ts src/sezioni/gruppi/gruppi.css}}
 
 ### Come si prenota
 

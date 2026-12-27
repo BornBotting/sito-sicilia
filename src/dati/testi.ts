@@ -93,6 +93,7 @@ export const ui = {
     de: "Der Kalender konnte nicht geladen werden. Schreibt uns auf WhatsApp für die nächsten Termine.",
   },
   groupsSample: { it: "Uscite di esempio: collegate il Google Sheet per vedere quelle vere.", en: "Sample hikes: connect the Google Sheet to show the real ones.", de: "Beispieltermine: Google Sheet verbinden, um die echten anzuzeigen." },
+  specs: { it: "Specifiche del percorso", en: "Route details", de: "Details zur Strecke" },
   difficulty: { it: "Difficoltà", en: "Difficulty", de: "Schwierigkeit" },
   spotsLeft: { it: "posti rimasti", en: "spots left", de: "Plätze frei" },
   soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },

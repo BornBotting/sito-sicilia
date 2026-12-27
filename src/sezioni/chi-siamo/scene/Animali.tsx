@@ -1,4 +1,4 @@
-// Anna in tenda sotto le stelle, con la volpe che viene a farsi accarezzare.
+// Anna in tenda sotto le stelle, seduta sul prato con la volpe che viene a farsi accarezzare.
 import { Anna } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { STELLE } from "../misure"
@@ -16,6 +16,19 @@ const Tenda = () => (
       {[[70, 176], [104, 164], [206, 170], [226, 120], [180, 196], [20, 160]].map(([x, y], k) => <circle key={x} className="lucciola" cx={x} cy={y} r="2" fill="#fff19a" style={{ animationDelay: `${-k * 0.7}s` }} />)}
     </Mosso>
   </>
+)
+
+/** Le gambe incrociate di chi sta seduto per terra, nelle misure di Figure.tsx: il terreno qui è a y = 102. */
+const Sedute = () => (
+  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    <ellipse cx="35" cy="101.5" rx="31" ry="3" fill="#000" opacity=".18" />
+    <path d="M47 98h7" stroke="#6e5440" strokeWidth="8" />
+    <path d="M31 83L13 92Q26 98 46 97" stroke="#a8946f" strokeWidth="12" />
+    <path d="M31 83L13 92Q26 98 46 97" stroke="#c9b595" strokeWidth="10.4" />
+    <path d="M23 98.500h-7" stroke="#6e5440" strokeWidth="8" />
+    <path d="M39 83L57 92Q44 99 24 98" stroke="#a8946f" strokeWidth="12" />
+    <path d="M39 83L57 92Q44 99 24 98" stroke="#c9b595" strokeWidth="10.4" />
+  </g>
 )
 
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
@@ -46,8 +59,9 @@ export const animali: Scena = {
   disegno: () => (
     <>
       <Tenda />
-      <div className="chi giu saluta-volpe"><Anna /></div>
+      {/* Anna dopo la volpe: la mano sta sopra la testa, non dietro */}
       <Volpe />
+      <div className="chi saluta-volpe"><Anna gambe={<Sedute />} /></div>
       <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
     </>
   ),

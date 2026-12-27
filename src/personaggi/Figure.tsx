@@ -191,7 +191,8 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 /** I capelli di Anna: un rosso solo, appena più scuro dietro. */
 const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
 
-export function Anna({ cosa = null }: { cosa?: Cosa }) {
+/** gambe = un altro disegno al posto delle gambe in piedi, es. quando sta seduta. */
+export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode }) {
   const viola = useTinta()
   const giacca = "#155a66", pant = "#c9b595"
   return (
@@ -203,15 +204,19 @@ export function Anna({ cosa = null }: { cosa?: Cosa }) {
           <stop offset="1" stopColor="#3d1a6e" />
         </linearGradient>
       </defs>
-      <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
+      {!gambe && <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />}
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         {/* capelli dietro, lunghi e ricci */}
         <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
-      <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-      <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      {gambe ?? (
+        <>
+          <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+          <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+        </>
+      )}
       <g className="pg-su">
       <g className="pg-busto">
         <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />
