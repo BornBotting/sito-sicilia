@@ -2,20 +2,20 @@
 .groups { background: var(--viola); color: #fff; }
 .groups .sec-head p, .groups .note { color: #fff; }
 .outings { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 12px; }
-.outing { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px 18px; background: var(--panna); color: var(--vino); box-shadow: 0 24px 50px -28px rgba(8, 16, 40, .7); border-radius: 20px; padding: 18px; align-items: start; }
+.outing { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px 18px; background: var(--panna); color: var(--vino); box-shadow: 0 24px 50px -28px rgb(var(--ombra-rgb) / .7); border-radius: 20px; padding: 18px; align-items: start; }
 .outing > img { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px; }
 .o-date { background: var(--oro); color: var(--vino); border-radius: 14px; text-align: center; padding: 8px 4px; line-height: 1.1; }
 .o-date b { display: block; font-family: var(--serif); font-size: 28px; }
 .o-date span { font-size: 13px; font-weight: 600; text-transform: capitalize; }
 .o-main { display: grid; gap: 6px; }
 .o-main h3 { font-size: 22px; }
-.o-meta { color: #6a22d6; font-weight: 600; font-size: 14px; }
+.o-meta { color: var(--accento); font-weight: 600; font-size: 14px; }
 .o-main p:not(.o-meta) { color: var(--mute); font-size: 15px; }
 /* Dati tecnici: nome piccolo e valore, uno per casella */
 .o-apri { display: none; }
 .o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
 .o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: var(--panna-2); }
-.o-dati dt { font-size: 12px; line-height: 1.2; color: #6a22d6; }
+.o-dati dt { font-size: 12px; line-height: 1.2; color: var(--accento); }
 .o-dati dd { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 600; }
 .o-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .o-price b { font-family: var(--serif); font-size: 24px; }

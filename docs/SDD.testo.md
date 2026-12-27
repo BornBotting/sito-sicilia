@@ -323,7 +323,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 Non finisce nel sito pubblicato.
 
-{{codice: src/anteprima/segni.ts src/anteprima/uscite.ts}}
+{{codice: src/anteprima/segni.ts src/anteprima/uscite.ts src/anteprima/palette.ts src/anteprima/palette.css}}
 {{elenco: src/anteprima/uscita-vischio.webp}}
 
 ## 11. Costruzione e pubblicazione

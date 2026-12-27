@@ -17,7 +17,7 @@
 .cs .pista figure { -webkit-user-select: none; user-select: none; }
 
 /* Le frecce hanno una riga loro sotto il testo: non coprono mai il disegno. */
-.cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #08102826; border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgb(var(--ombra-rgb) / 0.15); border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs .freccia:active { background: var(--oro); }
 .cs .freccia svg { width: 22px; height: 22px; }
 .cs .freccia:disabled { visibility: hidden; }

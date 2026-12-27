@@ -19,6 +19,16 @@
   --ulivo-3: #0f3f9c;
   --ink: #0b1430;
   --mute: #535d78;
+  /* Le stesse tinte scomposte, per le ombre e le sfumature trasparenti */
+  --vino-rgb: 14 27 61;
+  --ombra-rgb: 8 16 40;
+  --mare-rgb: 11 69 150;
+  --accento: #6a22d6; /* scritte colorate sul chiaro */
+  --accento-2: #c4004f;
+  --tovaglia: #f20a6b;
+  --tovaglia-rgb: 242 10 107;
+  --tappa-mare: #1a6ae0; /* le tappe dell'Etna: alba = --oro, su misura = --viola */
+  --tappa-tramonto: #e00060;
   --wa: #1fa855;
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;

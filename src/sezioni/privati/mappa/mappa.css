@@ -4,7 +4,7 @@
 .si[data-pronta] canvas { opacity: 1; }
 
 /* Il mare nasce dal colore della sezione e ci ritorna. */
-.si::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--mare), rgba(11, 69, 150, 0) 12%), linear-gradient(rgba(11, 69, 150, 0) 86%, var(--mare)); }
+.si::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--mare), rgb(var(--mare-rgb) / 0) 12%), linear-gradient(rgb(var(--mare-rgb) / 0) 86%, var(--mare)); }
 .si-punto { position: absolute; z-index: 2; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .si-punto i { position: absolute; inset: 15px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 3px var(--vino), 0 2px 8px rgba(0, 0, 0, .5); transition: scale .35s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
 @media (hover: hover) {
@@ -14,7 +14,7 @@
 .si-punto[data-on] i { background: var(--lava); scale: 1.3; }
 .si-punto[data-on] i::after, .si-punto[data-invito] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
 @keyframes si-onda { to { scale: 3.6; opacity: 0; } }
-.si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgba(14, 27, 61, .9); font: 600 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+.si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 600 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
 .si-punto em { position: absolute; left: 22px; top: 21px; height: 2px; transform-origin: 0 50%; background: var(--vino); pointer-events: none; }
 .si-punto i { z-index: 1; }
 .si-punto:not([data-nome]) :is(span, em) { opacity: 0; }
@@ -23,19 +23,19 @@
 .si-punto[data-invito] i { background: var(--rosa); }
 
 /* Su misura non ha un posto sulla mappa: sta in basso, a portata di dito. */
-.si-misura { position: absolute; z-index: 5; left: 16px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 16px/1 var(--serif); box-shadow: 0 8px 20px -8px rgba(4, 10, 30, .8); cursor: pointer; }
+.si-misura { position: absolute; z-index: 5; left: 16px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 16px/1 var(--serif); box-shadow: 0 8px 20px -8px rgb(var(--ombra-rgb) / .8); cursor: pointer; }
 .si-misura b { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--vino); color: var(--panna); font: 600 19px/1 var(--sans); }
 
 /* L'invito: triangolo di play, titolo e che cosa succede. Compare con uno scatto quando Anna lo indica.
  * È rosso fuoco con il bordo d'oro, un colore che nessun altro tasto ha: non è un posto come gli altri, fa partire l'animazione. */
-.si-punto .si-invito, .si-entra .si-invito { display: grid; width: max-content; grid-template-columns: auto auto; align-items: center; column-gap: 9px; row-gap: 3px; padding: 7px 15px 8px 7px; border-radius: 99px; background: linear-gradient(135deg, var(--rosa), var(--viola)); color: #fff; text-align: left; box-shadow: 0 0 0 2.500px var(--oro), 0 8px 24px -6px rgba(4, 10, 30, .85); animation: si-invito .5s cubic-bezier(.3, 1.6, .5, 1), si-brace 1.8s .5s ease-in-out infinite; }
+.si-punto .si-invito, .si-entra .si-invito { display: grid; width: max-content; grid-template-columns: auto auto; align-items: center; column-gap: 9px; row-gap: 3px; padding: 7px 15px 8px 7px; border-radius: 99px; background: linear-gradient(135deg, var(--rosa), var(--viola)); color: #fff; text-align: left; box-shadow: 0 0 0 2.500px var(--oro), 0 8px 24px -6px rgb(var(--ombra-rgb) / .85); animation: si-invito .5s cubic-bezier(.3, 1.6, .5, 1), si-brace 1.8s .5s ease-in-out infinite; }
 @keyframes si-brace { 50% { box-shadow: 0 0 0 2.500px var(--oro), 0 0 26px 8px rgba(255, 196, 90, .75); } }
 @keyframes si-invito { from { scale: .6; opacity: 0; } }
 .si-invito svg { grid-row: 1 / 3; width: 36px; height: 36px; padding: 6px; border-radius: 50%; background: var(--oro); color: var(--vino); }
 .si-invito b { align-self: end; font: 600 16px/1 var(--serif); }
 .si-invito small { align-self: start; font: 500 12.500px/1.1 var(--sans); }
 .si-entra { position: absolute; z-index: 2; left: 50%; bottom: 18%; translate: -50% 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--panna); white-space: nowrap; cursor: pointer; }
-.si-entra > span:not(.si-invito) { padding: 4px 8px 5px; border-radius: 99px; background: rgba(14, 27, 61, .9); font: 600 13.500px/1 var(--serif); }
+.si-entra > span:not(.si-invito) { padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 600 13.500px/1 var(--serif); }
 @media (min-width: 900px) {
   .si-punto span { font-size: 17px; padding: 7px 12px 8px; }
   .si-punto .si-invito, .si-entra .si-invito { padding: 9px 20px 10px 9px; column-gap: 12px; }

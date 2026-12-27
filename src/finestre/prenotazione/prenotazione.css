@@ -1,5 +1,5 @@
 /* Modulo di prenotazione */
-.bk-veil { position: fixed; inset: 0; z-index: 100; background: rgba(8, 16, 40, .55); }
+.bk-veil { position: fixed; inset: 0; z-index: 100; background: rgb(var(--ombra-rgb) / .55); }
 .bk {
   position: fixed; z-index: 101; left: 50%; bottom: 0; transform: translateX(-50%);
   width: min(620px, 100%); max-height: 94svh; display: flex; flex-direction: column;

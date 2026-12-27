@@ -47,6 +47,9 @@ export default function Home() {
   const origine = useRef<HTMLElement | null>(null)
 
   useComparsa()
+  useEffect(() => {
+    if (import.meta.env.VITE_ANTEPRIMA === "1") void import("@/anteprima/palette").then((m) => m.mostraPalette())
+  }, [])
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */

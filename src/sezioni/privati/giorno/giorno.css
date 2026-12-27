@@ -1,4 +1,4 @@
-.gi::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--mare), rgba(11, 69, 150, 0) 12%), linear-gradient(rgba(11, 69, 150, 0) 86%, var(--mare)); }
+.gi::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(var(--mare), rgb(var(--mare-rgb) / 0) 12%), linear-gradient(rgb(var(--mare-rgb) / 0) 86%, var(--mare)); }
 
 /* Un giorno sul vulcano */
 .gi { position: relative; height: max(var(--giorno), 500px); overflow: clip; touch-action: pan-y; }
@@ -6,15 +6,15 @@
 .gi canvas:active { cursor: grabbing; }
 .gi[data-stato="pronta"] canvas { opacity: 1; }
 .gi[data-stato="pronta"] canvas[data-buio] { opacity: 0; transition-duration: .6s; }
-.gi-sicilia { position: absolute; z-index: 4; left: 12px; top: 12px; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 17px 0 11px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 15px/1 var(--sans); cursor: pointer; box-shadow: 0 8px 20px -8px rgba(4, 10, 30, .8); }
+.gi-sicilia { position: absolute; z-index: 4; left: 12px; top: 12px; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 17px 0 11px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 15px/1 var(--sans); cursor: pointer; box-shadow: 0 8px 20px -8px rgb(var(--ombra-rgb) / .8); }
 .gi-sicilia:hover { background: var(--oro); }
 .gi-tappe button { position: absolute; z-index: 2; left: -24px; top: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; opacity: 0; transition: opacity .15s; -webkit-tap-highlight-color: transparent; }
 .gi-tappe button[data-su] { opacity: 1; }
 /* Ogni escursione ha il suo colore, sul punto, sul nome e nel riquadro: così non si confondono. */
-.gi [data-id="alba-etna"] { --tinta: #ffbe0b; --sopra: var(--vino); }
-.gi [data-id="avventura-acqua"] { --tinta: #1a6ae0; --sopra: #fff; }
-.gi [data-id="tramonto-etna"] { --tinta: #e00060; --sopra: #fff; }
-.gi [data-id="tailor-made"] { --tinta: #8338ec; --sopra: #fff; }
+.gi [data-id="alba-etna"] { --tinta: var(--oro); --sopra: var(--vino); }
+.gi [data-id="avventura-acqua"] { --tinta: var(--tappa-mare); --sopra: #fff; }
+.gi [data-id="tramonto-etna"] { --tinta: var(--tappa-tramonto); --sopra: #fff; }
+.gi [data-id="tailor-made"] { --tinta: var(--viola); --sopra: #fff; }
 .gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 3px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
 .gi-tappe [data-su] i { scale: 1; }
 .gi-tappe button:not([data-su]) { pointer-events: none; }
@@ -27,7 +27,7 @@
 }
 .gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
-.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgba(14, 27, 61, .93); box-shadow: 0 24px 44px -20px rgba(4, 10, 30, .8); }
+.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgb(var(--vino-rgb) / .93); box-shadow: 0 24px 44px -20px rgb(var(--ombra-rgb) / .8); }
 .gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
 
@@ -54,8 +54,8 @@
 .gi-ore { display: flex; align-items: center; gap: 12px; padding-right: 56px; }
 .gi-ore b { flex: none; width: 2.9em; font: 600 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
 .gi-ore input { flex: 1; max-width: 520px; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
-.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, #ffbe0b 22%, #fffaf2 45%, #ffbe0b 66%, #fb5607 80%, #7a4a60); }
-.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, #ffbe0b 22%, #fffaf2 45%, #ffbe0b 66%, #fb5607 80%, #7a4a60); }
+.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
 .gi-ore input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 .gi-ore input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 @media (min-width: 900px) {
