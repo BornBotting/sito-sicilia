@@ -12,10 +12,11 @@ export function scenaTelefono(posto: { nome: string; visto: boolean }): string |
 const tappaOra = () => TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
 
 /** Cosa sta guardando la persona: prima le finestre aperte, poi ciò che sta al centro dello schermo. */
-export function scenaOra(): string {
+export function scenaOra(): string | null {
   if (document.querySelector(".bk-done")) return "inviato"
   if (document.querySelector(".bk")) return "modulo"
-  if (document.querySelector(".sh")) return "scheda"
+  // Con una scheda aperta restano dov'erano, dietro il velo: portarli lì sopra confondeva.
+  if (document.querySelector(".sh")) return null
   const meta = innerHeight / 2
   const qui = (q: string) => {
     const r = document.querySelector(q)?.getBoundingClientRect()
@@ -41,6 +42,6 @@ export function scenaOra(): string {
 
 /** Pantalica è il loro posto preferito: se la si sceglie (mappa, carosello, scheda o modulo) fanno festa. */
 export function preferito(scena: string): boolean {
-  const q: Record<string, string> = { scheda: ".sh", modulo: ".bk", carosello: ".cf-card[data-center]", mappa: ".si-punto[data-on]" }
+  const q: Record<string, string> = { modulo: ".bk", carosello: ".cf-card[data-center]", mappa: ".si-punto[data-on]" }
   return !!q[scena] && !!document.querySelector(q[scena] + '[data-id="pantalica"]')
 }

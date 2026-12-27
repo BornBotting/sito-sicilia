@@ -108,10 +108,12 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
         passeggiano = false
       }
       const rigaPrima = riga
+      // Dietro una scheda aperta non cercano posti nuovi e non passeggiano: si ritrovano dov'erano.
+      const coperti = !!document.querySelector(".sh")
       // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
       let piedi: number | null = null
       if (tel) {
-        const finestra = obbligata(v.scena === "scheda" || v.scena === "inviato" ? v.scena : "")
+        const finestra = obbligata(v.scena === "inviato" ? v.scena : "")
         const p = finestra ? null : palcoOra(palco.current.nome, !!v.gag || !!salto, el.offsetWidth, el.offsetHeight)
         if (finestra) {
           riga = finestra
@@ -156,7 +158,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
           if (p.nome === "gruppi" && !v.gag && !salto && !attesa) avvia.current()
         }
         nascosti = piedi === null || attesa
-      } else if (!salto) {
+      } else if (!salto && !coperti) {
         let nuova = riga
         const fissa = obbligata(v.scena), qui = altezza(riga)
         const w = el.offsetWidth, h = el.offsetHeight
@@ -207,7 +209,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       // Sul telefono, davanti alla mappa, al posto della passeggiata c'è il laser.
       if (riga && riga.x >= 0 && !etna && !via && !salto && !stato && !v.gag && !v.parla && !puntoDa && !calmi
         && !(tel && (!palco.current.visto || palco.current.nome === "mappa"))
-        && t - Math.max(paginaFerma, arrivati) > (giri ? RIPASSO : RISVEGLIO)) {
+        && t - Math.max(paginaFerma, arrivati) > (giri ? RIPASSO : RISVEGLIO) && !coperti) {
         const { x: a, da: b } = riga, lontano = Math.abs(a - x) > Math.abs(b - x) ? a : b
         if (Math.abs(lontano - x) > 40) {
           sta = lontano

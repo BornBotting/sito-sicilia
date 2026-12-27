@@ -4,7 +4,7 @@ import type { Riga } from "./posto"
 /** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
 export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
-  scheda: [".sh-cap", "top"], inviato: [".bk", "top"],
+  inviato: [".bk", "top"],
 }
 
 /** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */

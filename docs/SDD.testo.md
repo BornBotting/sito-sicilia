@@ -134,9 +134,9 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Apertura
 
-**Compito:** il benvenuto. Anna e Andre affiancati (foto scontornate in `foto/`), ognuno sul suo colore; `useLinea.ts` fa trascinare la linea in mezzo. Sta dentro la sezione Chi siamo.
+**Compito:** il benvenuto. A sinistra Anna scontornata sul suo colore, a destra Andre nella foto sul cratere, con l'Etna dietro (foto in `foto/`), con la linea ferma al centro. Sta dentro la sezione Chi siamo.
 
-{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/useLinea.ts src/sezioni/apertura/apertura.css}}
+{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/apertura.css}}
 
 {{elenco: src/sezioni/apertura/foto/}}
 

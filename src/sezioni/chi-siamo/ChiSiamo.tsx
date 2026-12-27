@@ -15,10 +15,10 @@ import "./chi-siamo.css"
 /** L'ordine delle vignette: prima insieme, poi una a testa. */
 const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
 
-export function ChiSiamo({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
+export function ChiSiamo({ lang: l }: { lang: Lang }) {
   return (
     <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
-      <Apertura lang={l} reduced={reduced} />
+      <Apertura lang={l} />
       <article className="guida cs-duo">
         <h2>{tr(ui.navAbout, l)}</h2>
         <div className="cs-loro">

@@ -119,10 +119,8 @@ export default function Guide() {
   const sc = SCENE[scena]
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
-  // Sul telefono, nella scheda stanno a destra: a sinistra c'è il nome del tour scritto sulla foto.
-  const dove = scena === "scheda" && largo < 900 ? 1 : scena === "mare" && largo < 900 ? 0 : sc.dove
-  // Nella scheda coprirebbero la foto: si affacciano solo per festeggiare Pantalica.
-  const fuori = (largo < 900 && scena === "scheda" && !cuore) || scena === "prima"
+  const dove = scena === "mare" && largo < 900 ? 0 : sc.dove
+  const fuori = scena === "prima"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
@@ -168,7 +166,7 @@ export default function Guide() {
   if (scena === "modulo" && largo < 900) return null
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
-  const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
+  const sopra = scena === "inviato" ? 210 : undefined
   const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori

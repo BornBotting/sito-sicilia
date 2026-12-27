@@ -58,7 +58,7 @@ export default function Home() {
       <Barra lang={l} setLang={setL} reduced={reduced} />
 
       <main id="inizio">
-        <ChiSiamo lang={l} reduced={reduced} />
+        <ChiSiamo lang={l} />
         <Privati
           lang={l}
           reduced={reduced}
