@@ -9,8 +9,6 @@ type Scena = { posa: Posa; andre?: Cosa; anna?: Cosa; dove: number; testo: T }
 
 const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: Cosa = null, anna: Cosa = null): Scena => ({ posa, dove, andre, anna, testo: { it, en, de } })
 
-/** Sul telefono: una riga sola, così sta tra le teste e il laser. Il resto lo dice già il cartello dell'Etna. */
-export const ETNA_CORTO = { it: "Toccate l'Etna!", en: "Tap Etna!", de: "Ätna antippen!" }
 export const CIAO = { it: "Ciao!", en: "Hi!", de: "Hallo!" }
 /** Dopo il saluto accanto al carosello, o toccandoli, finché la mappa non è stata aperta. */
 export const PROVA_MAPPA = { it: "Avete provato la mappa interattiva?!", en: "Have you tried the interactive map?!", de: "Habt ihr die interaktive Karte schon probiert?!" }
@@ -25,11 +23,11 @@ export const SCENE: Record<string, Scena> = {
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
   cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },
-  gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
+  gruppi: s("saluta", 0, "Vi unite a noi?", "Will you join us?", "Kommt ihr mit uns?"),
   foto: s("festa", 1, "Ecco la banda!", "Here's the gang!", "Das ist unsere Truppe!"),
   regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),
   stelle: s("festa", 1, "Cinque stelle!", "Five stars!", "Fünf Sterne!"),
-  uscite: s("saluta", 1, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
+  uscite: s("saluta", 1, "Vi unite a noi?", "Will you join us?", "Kommt ihr mit uns?"),
   come: s("saluta", 0.5, "Basta un messaggio.", "Just one message.", "Eine Nachricht genügt."),
   // Sopra i tour privati Anna e Andre ci sono già in grande: i piccoli non si vedono (vedi fuori)
   prima: s("ferma", 0.5, "", "", ""),

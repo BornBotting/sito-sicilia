@@ -8,7 +8,7 @@ export function mostraSegni() {
   box.className = "segni"
   box.innerHTML = "<summary>Clic segnati: <b>0</b></summary><p>Solo in anteprima: ecco cosa verrebbe contato. Qui non si salva niente.</p><ol></ol>"
   const stile = document.createElement("style")
-  stile.textContent = `.segni{position:fixed;left:10px;top:118px;z-index:45;max-width:min(320px,calc(100vw - 96px));background:rgba(42,21,32,.94);color:#fff;border-radius:16px;font-size:12px;line-height:1.4}
+  stile.textContent = `.segni{position:fixed;right:10px;top:118px;z-index:45;max-width:min(320px,calc(100vw - 96px));background:rgba(42,21,32,.94);color:#fff;border-radius:16px;font-size:12px;line-height:1.4}
 .segni summary{cursor:pointer;padding:9px 14px;list-style:none}.segni p{margin:0;padding:0 14px 8px;opacity:.75}
 .segni ol{margin:0;padding:0 14px 12px;list-style:none;max-height:38vh;overflow:auto;display:grid;gap:5px}.segni em{font-style:normal;color:#ffb48f}
 /* sul telefono coprirebbe la pagina */

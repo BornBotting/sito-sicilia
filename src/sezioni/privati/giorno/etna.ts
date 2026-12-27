@@ -207,15 +207,16 @@ const VISTE: Vista[] = [
 ]
 
 /** Su uno schermo stretto il sole dell'alba resterebbe dietro la montagna: si guarda più da est, e sorge dal mare lì accanto. */
-const ALBA_STRETTA: Vista = { ang: 101, r: 13.2, y: 3.1, mira: [1.7, 1, 0.6] }
+const ALBA_STRETTA: Vista = { ang: 101, r: 13.2, y: 3.1, mira: [2.2, 1, 0.8] }
 
 /** Direzione del sentiero, in gradi come sopra: verso il mare. */
 const VERSANTE = 27
 /**
- * Un sentiero di fantasia che segue la giornata, come il sole: l'alba a est (a destra visto dal mare), giù nei boschi fino alla costa,
- * poi su a ovest per il tramonto e ai crateri per la notte. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
+ * Un sentiero di fantasia: l'alba a sud-ovest, giù nei boschi fino alla costa, poi su a est per il tramonto e ai crateri per la notte.
+ * Alba e tramonto stanno così perché il primo tratto, dall'alba ad Aci Trezza, nasce tutto sul fianco che la camera dell'alba guarda
+ * (da sud): al contrario la montagna lo nascondeva. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
  */
-const CAMMINO = [[2.0, -0.95], [2.45, -1.25], [3.0, -1.2], [3.6, -0.9], [4.3, -0.95], [5.0, -0.6], [5.75, -0.1], [5.2, 0.7], [4.5, 0.95], [3.8, 1.55], [3.0, 1.6], [2.2, 2.0], [1.15, 2.05], [1.05, 1.45], [0.95, 0.9], [0.75, 0.45]]
+const CAMMINO = [[1.15, 2.05], [2.2, 2.0], [3.0, 1.6], [3.8, 1.55], [4.5, 0.95], [5.2, 0.7], [5.75, -0.1], [5.0, -0.6], [4.3, -0.95], [3.6, -0.9], [3.0, -1.2], [2.45, -1.25], [2.0, -0.95], [1.5, -0.6], [1.05, -0.1], [0.75, 0.45]]
 /** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, Aci Trezza, tramonto, notte. */
 const SOSTE = [0, 6, 12, 15]
 const PUNTI = 260
@@ -913,8 +914,8 @@ export class Scena {
     // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
     this.cam.lookAt(v.mira[0], v.mira[1] - (alto ? 0 : 0.14), v.mira[2])
     this.cam.fov = alto ? 46 : 34
-    // La scena sta un po' più in alto (o a destra), per lasciare posto alla scheda.
-    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07, alto ? this.alto * 0.13 : 0, this.largo, this.alto)
+    // Sul telefono la montagna sta poco sopra il centro: in alto c'è il cielo col sole, sotto la barra.
+    this.cam.setViewOffset(this.largo, this.alto, 0, alto ? this.alto * 0.04 : 0, this.largo, this.alto)
     this.cam.updateProjectionMatrix()
     this.r.render(this.s, this.cam)
   }

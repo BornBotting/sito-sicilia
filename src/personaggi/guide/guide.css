@@ -29,6 +29,7 @@
 .guide-dice[data-dove="su-sx"] { left: 0; margin-bottom: 20px; }
 .guide-dice[data-dove^="alto"] { margin-bottom: 38px; }
 .guide-dice[data-dove="alto-dx"] { left: auto; right: 0; border-radius: 16px 16px 4px 16px; }
+.guide-dice[data-dove="sotto"] { bottom: auto; top: calc(100% + 8px); margin: 0; border-radius: 4px 16px 16px 16px; }
 .guide-dice[data-dove="zitti"] { visibility: hidden; left: auto; right: 0; }
 @media (max-width: 899px) {
   .guide-dice { max-width: 168px; font-size: 13px; line-height: 1.25; padding: 7px 11px; }

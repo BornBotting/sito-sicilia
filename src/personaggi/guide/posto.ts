@@ -3,8 +3,8 @@
 /** La riga su cui poggiano: il bordo di un pezzo della pagina (su = quanto più in basso del bordo alto), la x di dove stanno, fin dove
  * possono passeggiare (da) e da che parte il fumetto non copre niente (null = stanno zitti). */
 export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number; da: number; bolla: Bolla | null }
-/** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, oppure un po' più in alto per scavalcare un nome. */
-export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx"
+/** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, un po' più in alto per scavalcare un nome, oppure sotto i piedi. */
+export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx" | "sotto"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
 const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
@@ -98,16 +98,17 @@ export function trovaBolla(w: number, h: number, x: number, y: number, l: number
   const pieni = ostacoli(true)
   return POSTI_BOLLA.find((b) => {
     const [sx, su] = angoloBolla(b, w, h, x, y, l, a)
-    return sx > 5 && sx + l < innerWidth - 5 && su > 84 && !copreLaser(laser, sx, su, l, a) && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2))
+    return sx > 5 && sx + l < innerWidth - 5 && su > 84 && su + a < innerHeight - 6 && !copreLaser(laser, sx, su, l, a) && !pieni.some((o) => tocca(o.r, sx - 2, su - 2, sx + l + 2, su + a + 2))
   }) ?? null
 }
 
-const POSTI_BOLLA: Bolla[] = ["sx", "dx", "lato-sx", "lato-dx", "su-sx", "basso-dx", "alto-sx", "alto-dx"]
+const POSTI_BOLLA: Bolla[] = ["sx", "dx", "lato-sx", "lato-dx", "su-sx", "basso-dx", "alto-sx", "alto-dx", "sotto"]
 /** Angolo in alto a sinistra del fumetto in ogni posto (le stesse misure sono in guide.css). l, a = larghezza e altezza del fumetto. */
 export function angoloBolla(b: Bolla, w: number, h: number, x: number, y: number, l: number, a: number): [number, number] {
   if (b === "lato-sx") return [x - l - 8, y - h * 0.5 - a / 2]
   if (b === "lato-dx") return [x + w + 8, y - h * 0.5 - a / 2]
   if (b === "su-sx") return [x, y - h - 20 - a]
+  if (b === "sotto") return [x + 8, y + 8]
   if (b === "basso-dx") return [x + w + 8, y + 14 - a]
   return [b.endsWith("sx") ? x + 8 : x + w - l, y - h - (b.startsWith("alto") ? 38 : 4) - a]
 }
