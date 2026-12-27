@@ -2,6 +2,8 @@
 .cs { background: var(--vino); color: var(--panna); }
 .cs .guida { max-width: 640px; margin: 0 auto; padding: 26px 16px 44px; }
 .cs .guida h2 { margin: 0 0 14px; text-align: center; font: 600 36px/1.1 var(--serif); }
+/* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
+.cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
 .cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .cs .cs-loro > div { border-top: 3px solid var(--lava); padding-top: 10px; }
 .cs .cs-loro > .cs-andre { border-color: var(--ulivo); }
@@ -12,6 +14,11 @@
   .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
   .cs .cs-loro { gap: 40px; }
   .cs .cs-loro .bio { font-size: 16px; }
-  /* la vignetta resta grande come prima: 536 px */
-  .cs .guida .scene { width: 536px; margin: 0 auto; }
+}
+/* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cs .guida .scene { width: min(100%, 620px); }
+  .cs .pista figure { display: flex; align-items: center; }
+  .cs .pista .palco { flex: none; width: calc((100svh - 150px) * 4 / 3); max-width: 62%; }
+  .cs .pista figcaption { flex: 1; min-width: 0; }
 }

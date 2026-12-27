@@ -23,8 +23,6 @@ export function Carosello({
   paused,
   etichetta,
   prezzo,
-  mostra,
-  onAttiva,
   onOpen,
 }: {
   tours: CoupleTour[]
@@ -34,10 +32,6 @@ export function Carosello({
   paused: boolean
   etichetta: string
   prezzo: (t: CoupleTour) => string
-  /** Scheda da portare al centro; cambia oggetto a ogni richiesta. */
-  mostra: { id: string } | null
-  /** La scheda al centro è cambiata; dito = l'ha spostata chi guarda. */
-  onAttiva: (id: string, dito: boolean) => void
   onOpen: (i: number, el: HTMLElement) => void
 }) {
   const n = tours.length
@@ -87,19 +81,15 @@ export function Carosello({
     st.raf = requestAnimationFrame(tick)
   }, [paint, reduced])
 
-  const avvisa = useRef(onAttiva)
-  avvisa.current = onAttiva
-
   const go = useCallback(
     (t: number, dito = true) => {
       const i = ((Math.round(t) % n) + n) % n
       m.current.target = t
       setActive(i)
       if (dito) m.current.toccato = true
-      avvisa.current(tours[i].id, dito)
       run()
     },
-    [n, run, tours],
+    [n, run],
   )
   const step = useCallback((dir: number, dito = true) => go(Math.round(m.current.target) + dir, dito), [go])
   const goTo = useCallback(
@@ -109,17 +99,6 @@ export function Carosello({
     },
     [go, n],
   )
-
-  // Una scelta fatta sulla mappa porta qui la sua scheda.
-  useEffect(() => {
-    const i = mostra ? tours.findIndex((t) => t.id === mostra.id) : -1
-    if (i < 0) return
-    const st = m.current, r = Math.round(st.target)
-    st.toccato = true
-    st.target = r + Math.round(loopOffset(i, r, n))
-    setActive(i)
-    run()
-  }, [mostra, tours, n, run])
 
   useLayoutEffect(() => {
     const el = stage.current
@@ -179,10 +158,7 @@ export function Carosello({
       stage.current?.setAttribute("data-drag", "")
       if (!stage.current?.hasPointerCapture(e.pointerId)) stage.current?.setPointerCapture(e.pointerId)
     }
-    const prima = Math.round(st.pos)
     st.pos = st.sp - dx / st.gap1
-    // Trascinando, la mappa accende subito il posto della scheda che passa al centro.
-    if (Math.round(st.pos) !== prima) avvisa.current(tours[((Math.round(st.pos) % n) + n) % n].id, false)
     const now = performance.now()
     const dt = Math.max(1, now - st.lt)
     st.vx = 0.8 * ((e.clientX - st.lx) / dt) + 0.2 * st.vx

@@ -1714,6 +1714,8 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 .cs { background: var(--vino); color: var(--panna); }
 .cs .guida { max-width: 640px; margin: 0 auto; padding: 26px 16px 44px; }
 .cs .guida h2 { margin: 0 0 14px; text-align: center; font: 600 36px/1.1 var(--serif); }
+/* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
+.cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
 .cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .cs .cs-loro > div { border-top: 3px solid var(--lava); padding-top: 10px; }
 .cs .cs-loro > .cs-andre { border-color: var(--ulivo); }
@@ -1724,8 +1726,13 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
   .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
   .cs .cs-loro { gap: 40px; }
   .cs .cs-loro .bio { font-size: 16px; }
-  /* la vignetta resta grande come prima: 536 px */
-  .cs .guida .scene { width: 536px; margin: 0 auto; }
+}
+/* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cs .guida .scene { width: min(100%, 620px); }
+  .cs .pista figure { display: flex; align-items: center; }
+  .cs .pista .palco { flex: none; width: calc((100svh - 150px) * 4 / 3); max-width: 62%; }
+  .cs .pista figcaption { flex: 1; min-width: 0; }
 }
 ```
 
@@ -2456,18 +2463,17 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 **`src/sezioni/privati/Privati.tsx`**
 
 ```tsx
-// Tour privati: la mappa della Sicilia e, toccando l'Etna, la giornata sul vulcano nello stesso riquadro.
-// Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
-// e la scheda al centro accende il suo posto.
-import { useCallback, useEffect, useRef, useState } from "react"
+// Tour privati: il carosello di tutte le esperienze e, a richiesta, la mappa della Sicilia che toccando l'Etna diventa la giornata
+// sul vulcano. Carosello e mappa non si muovono a vicenda: hanno in comune solo le schede.
+import { useEffect, useRef, useState } from "react"
 import { Icona } from "@/comuni/Icona"
 import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
+import { SCHEDE, schedaDi } from "@/dati/luoghi"
 import { daEuro } from "@/servizi/prezzi"
 import { Carosello } from "./carosello/Carosello"
 import { DEBOLE } from "@/servizi/leggero"
-import { Giorno, TAPPE } from "./giorno/Giorno"
+import { Giorno } from "./giorno/Giorno"
 import { Mappa } from "./mappa/Mappa"
 import "./privati.css"
 
@@ -2503,15 +2509,13 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
     }
   }, [])
   const pulsante = useRef<HTMLButtonElement>(null)
-  const [mostra, setMostra] = useState<{ id: string } | null>(null)
-  const [tappa, setTappa] = useState<{ id: string } | null>(null)
 
   const allinea = () => {
     const nav = document.querySelector(".nv")?.getBoundingClientRect().bottom ?? 0
     window.scrollTo({ top: riquadro.current!.getBoundingClientRect().top + scrollY - nav - (innerWidth < 980 ? 0 : 8), behavior: reduced ? "instant" : "smooth" })
   }
-  const dove = useRef({ dentro, allinea })
-  useEffect(() => void (dove.current = { dentro, allinea }))
+  const dove = useRef(allinea)
+  useEffect(() => void (dove.current = allinea))
   const apriMappa = () => {
     const vista = !aperte.vista
     setAperte({ vista, montata: true })
@@ -2522,20 +2526,16 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       return
     }
     // Si scorre quando il riquadro ha cominciato ad aprirsi.
-    scorri.current = window.setTimeout(() => dove.current.allinea(), 120)
+    scorri.current = window.setTimeout(() => dove.current(), 120)
   }
   /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
   const scegli = (punto: string, el?: HTMLElement) => {
+    setScelto(punto)
     if (punto !== "etna") {
-      const id = punto === "misura" ? "tailor-made" : schedaDi(punto)
-      setScelto(punto)
-      setMostra({ id })
-      if (el) onOpen(id, el, false)
+      // In comune col carosello c'è solo la scheda: è la stessa, da modificare in un posto solo.
+      if (el) onOpen(punto === "misura" ? "tailor-made" : schedaDi(punto), el, false)
       return
     }
-    setScelto(punto)
-    setMostra({ id: schedaDi(punto) })
-    setTappa(null)
     setDentro(true)
     allinea()
   }
@@ -2544,18 +2544,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
     setScelto("etna")
     allinea()
   }
-  const onAttiva = useCallback((id: string, dito: boolean) => {
-    const punto = puntoDi(id)
-    setScelto(punto)
-    // Dal carosello, dentro l'Etna: un tour che ha una tappa ferma il giorno a quell'ora, un altro posto riporta alla mappa.
-    if (!dito || !dove.current.dentro) return
-    if (TAPPE.includes(id)) setTappa({ id })
-    else {
-      setDentro(false)
-      dove.current.allinea()
-    }
-  }, [])
-
   return (
     <section className="pv" id="privati" aria-labelledby="pv-title">
       <div className="wrap pv-testa" data-rv="">
@@ -2569,11 +2557,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           lang={l}
           reduced={reduced}
           hidden={SCHEDE.findIndex((t) => t.id === aperta)}
-          paused={paused || dentro}
+          paused={paused}
           etichetta={tr(gi.title, l)}
           prezzo={(t) => daEuro(t.price, l)}
-          mostra={mostra}
-          onAttiva={onAttiva}
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
       </div>
@@ -2595,8 +2581,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
               paused={paused || !aperte.vista}
               attiva={dentro}
               carica={dentro || (mappaPronta && !DEBOLE)}
-              richiesta={tappa}
-              onScelta={(id) => setMostra({ id })}
               onIndietro={esci}
               onOpen={(id, el) => onOpen(id, el, false)}
               onBook={onBook}
@@ -3336,8 +3320,6 @@ import "./giorno.css"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di etna.ts. Il picnic ha la sua sezione. */
 const ORE = ["alba-etna", "avventura-acqua", "tramonto-etna", "tailor-made"].map((id) => ({ id, tour: COUPLE_TOURS.find((t) => t.id === id)! }))
-/** I tour che hanno una tappa dentro l'Etna. */
-export const TAPPE = ORE.map((o) => o.id)
 /** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. Alla fine il buio, e si ricomincia. */
 const FINE = ORE.length
 const MOMENTO = 5
@@ -3370,15 +3352,12 @@ type Props = {
   attiva: boolean
   /** Si può cominciare a scaricare la scena. */
   carica: boolean
-  /** Tappa chiesta dal carosello; cambia oggetto a ogni richiesta. */
-  richiesta: { id: string } | null
-  onScelta: (id: string) => void
   onIndietro: () => void
   onOpen: (id: string, foto: HTMLElement) => void
   onBook: (id: string) => void
 }
 
-export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, onScelta, onIndietro, onOpen, onBook }: Props) {
+export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen, onBook }: Props) {
   const sezione = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
@@ -3523,7 +3502,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   }
   const scegli = (i: number) => {
     ferma(i)
-    onScelta(ORE[i].id)
   }
   const riparti = () => {
     meta.current.dentro = false
@@ -3532,11 +3510,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   useEffect(() => {
     if (!attiva) riparti()
   }, [attiva])
-  useEffect(() => {
-    const i = richiesta ? ORE.findIndex((o) => o.id === richiesta.id) : -1
-    if (i >= 0) ferma(i)
-    else riparti()
-  }, [richiesta])
 
   return (
     <div className="gi" id="etna" ref={sezione} data-stato={stato} role="group" aria-label={tr(gi.day, l)}>
@@ -4734,8 +4707,6 @@ export function Carosello({
   paused,
   etichetta,
   prezzo,
-  mostra,
-  onAttiva,
   onOpen,
 }: {
   tours: CoupleTour[]
@@ -4745,10 +4716,6 @@ export function Carosello({
   paused: boolean
   etichetta: string
   prezzo: (t: CoupleTour) => string
-  /** Scheda da portare al centro; cambia oggetto a ogni richiesta. */
-  mostra: { id: string } | null
-  /** La scheda al centro è cambiata; dito = l'ha spostata chi guarda. */
-  onAttiva: (id: string, dito: boolean) => void
   onOpen: (i: number, el: HTMLElement) => void
 }) {
   const n = tours.length
@@ -4798,19 +4765,15 @@ export function Carosello({
     st.raf = requestAnimationFrame(tick)
   }, [paint, reduced])
 
-  const avvisa = useRef(onAttiva)
-  avvisa.current = onAttiva
-
   const go = useCallback(
     (t: number, dito = true) => {
       const i = ((Math.round(t) % n) + n) % n
       m.current.target = t
       setActive(i)
       if (dito) m.current.toccato = true
-      avvisa.current(tours[i].id, dito)
       run()
     },
-    [n, run, tours],
+    [n, run],
   )
   const step = useCallback((dir: number, dito = true) => go(Math.round(m.current.target) + dir, dito), [go])
   const goTo = useCallback(
@@ -4820,17 +4783,6 @@ export function Carosello({
     },
     [go, n],
   )
-
-  // Una scelta fatta sulla mappa porta qui la sua scheda.
-  useEffect(() => {
-    const i = mostra ? tours.findIndex((t) => t.id === mostra.id) : -1
-    if (i < 0) return
-    const st = m.current, r = Math.round(st.target)
-    st.toccato = true
-    st.target = r + Math.round(loopOffset(i, r, n))
-    setActive(i)
-    run()
-  }, [mostra, tours, n, run])
 
   useLayoutEffect(() => {
     const el = stage.current
@@ -4890,10 +4842,7 @@ export function Carosello({
       stage.current?.setAttribute("data-drag", "")
       if (!stage.current?.hasPointerCapture(e.pointerId)) stage.current?.setPointerCapture(e.pointerId)
     }
-    const prima = Math.round(st.pos)
     st.pos = st.sp - dx / st.gap1
-    // Trascinando, la mappa accende subito il posto della scheda che passa al centro.
-    if (Math.round(st.pos) !== prima) avvisa.current(tours[((Math.round(st.pos) % n) + n) % n].id, false)
     const now = performance.now()
     const dt = Math.max(1, now - st.lt)
     st.vx = 0.8 * ((e.clientX - st.lx) / dt) + 0.2 * st.vx

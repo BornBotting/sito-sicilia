@@ -1,15 +1,14 @@
-// Tour privati: la mappa della Sicilia e, toccando l'Etna, la giornata sul vulcano nello stesso riquadro.
-// Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
-// e la scheda al centro accende il suo posto.
-import { useCallback, useEffect, useRef, useState } from "react"
+// Tour privati: il carosello di tutte le esperienze e, a richiesta, la mappa della Sicilia che toccando l'Etna diventa la giornata
+// sul vulcano. Carosello e mappa non si muovono a vicenda: hanno in comune solo le schede.
+import { useEffect, useRef, useState } from "react"
 import { Icona } from "@/comuni/Icona"
 import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
+import { SCHEDE, schedaDi } from "@/dati/luoghi"
 import { daEuro } from "@/servizi/prezzi"
 import { Carosello } from "./carosello/Carosello"
 import { DEBOLE } from "@/servizi/leggero"
-import { Giorno, TAPPE } from "./giorno/Giorno"
+import { Giorno } from "./giorno/Giorno"
 import { Mappa } from "./mappa/Mappa"
 import "./privati.css"
 
@@ -45,15 +44,13 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
     }
   }, [])
   const pulsante = useRef<HTMLButtonElement>(null)
-  const [mostra, setMostra] = useState<{ id: string } | null>(null)
-  const [tappa, setTappa] = useState<{ id: string } | null>(null)
 
   const allinea = () => {
     const nav = document.querySelector(".nv")?.getBoundingClientRect().bottom ?? 0
     window.scrollTo({ top: riquadro.current!.getBoundingClientRect().top + scrollY - nav - (innerWidth < 980 ? 0 : 8), behavior: reduced ? "instant" : "smooth" })
   }
-  const dove = useRef({ dentro, allinea })
-  useEffect(() => void (dove.current = { dentro, allinea }))
+  const dove = useRef(allinea)
+  useEffect(() => void (dove.current = allinea))
   const apriMappa = () => {
     const vista = !aperte.vista
     setAperte({ vista, montata: true })
@@ -64,20 +61,16 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       return
     }
     // Si scorre quando il riquadro ha cominciato ad aprirsi.
-    scorri.current = window.setTimeout(() => dove.current.allinea(), 120)
+    scorri.current = window.setTimeout(() => dove.current(), 120)
   }
   /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
   const scegli = (punto: string, el?: HTMLElement) => {
+    setScelto(punto)
     if (punto !== "etna") {
-      const id = punto === "misura" ? "tailor-made" : schedaDi(punto)
-      setScelto(punto)
-      setMostra({ id })
-      if (el) onOpen(id, el, false)
+      // In comune col carosello c'è solo la scheda: è la stessa, da modificare in un posto solo.
+      if (el) onOpen(punto === "misura" ? "tailor-made" : schedaDi(punto), el, false)
       return
     }
-    setScelto(punto)
-    setMostra({ id: schedaDi(punto) })
-    setTappa(null)
     setDentro(true)
     allinea()
   }
@@ -86,18 +79,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
     setScelto("etna")
     allinea()
   }
-  const onAttiva = useCallback((id: string, dito: boolean) => {
-    const punto = puntoDi(id)
-    setScelto(punto)
-    // Dal carosello, dentro l'Etna: un tour che ha una tappa ferma il giorno a quell'ora, un altro posto riporta alla mappa.
-    if (!dito || !dove.current.dentro) return
-    if (TAPPE.includes(id)) setTappa({ id })
-    else {
-      setDentro(false)
-      dove.current.allinea()
-    }
-  }, [])
-
   return (
     <section className="pv" id="privati" aria-labelledby="pv-title">
       <div className="wrap pv-testa" data-rv="">
@@ -111,11 +92,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           lang={l}
           reduced={reduced}
           hidden={SCHEDE.findIndex((t) => t.id === aperta)}
-          paused={paused || dentro}
+          paused={paused}
           etichetta={tr(gi.title, l)}
           prezzo={(t) => daEuro(t.price, l)}
-          mostra={mostra}
-          onAttiva={onAttiva}
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
       </div>
@@ -137,8 +116,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
               paused={paused || !aperte.vista}
               attiva={dentro}
               carica={dentro || (mappaPronta && !DEBOLE)}
-              richiesta={tappa}
-              onScelta={(id) => setMostra({ id })}
               onIndietro={esci}
               onOpen={(id, el) => onOpen(id, el, false)}
               onBook={onBook}

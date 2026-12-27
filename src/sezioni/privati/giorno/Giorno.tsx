@@ -15,8 +15,6 @@ import "./giorno.css"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di etna.ts. Il picnic ha la sua sezione. */
 const ORE = ["alba-etna", "avventura-acqua", "tramonto-etna", "tailor-made"].map((id) => ({ id, tour: COUPLE_TOURS.find((t) => t.id === id)! }))
-/** I tour che hanno una tappa dentro l'Etna. */
-export const TAPPE = ORE.map((o) => o.id)
 /** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. Alla fine il buio, e si ricomincia. */
 const FINE = ORE.length
 const MOMENTO = 5
@@ -49,15 +47,12 @@ type Props = {
   attiva: boolean
   /** Si può cominciare a scaricare la scena. */
   carica: boolean
-  /** Tappa chiesta dal carosello; cambia oggetto a ogni richiesta. */
-  richiesta: { id: string } | null
-  onScelta: (id: string) => void
   onIndietro: () => void
   onOpen: (id: string, foto: HTMLElement) => void
   onBook: (id: string) => void
 }
 
-export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, onScelta, onIndietro, onOpen, onBook }: Props) {
+export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen, onBook }: Props) {
   const sezione = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
@@ -202,7 +197,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   }
   const scegli = (i: number) => {
     ferma(i)
-    onScelta(ORE[i].id)
   }
   const riparti = () => {
     meta.current.dentro = false
@@ -211,11 +205,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   useEffect(() => {
     if (!attiva) riparti()
   }, [attiva])
-  useEffect(() => {
-    const i = richiesta ? ORE.findIndex((o) => o.id === richiesta.id) : -1
-    if (i >= 0) ferma(i)
-    else riparti()
-  }, [richiesta])
 
   return (
     <div className="gi" id="etna" ref={sezione} data-stato={stato} role="group" aria-label={tr(gi.day, l)}>
