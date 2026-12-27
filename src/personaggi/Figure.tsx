@@ -3,7 +3,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react"
 import "./figure.css"
 
-export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | "lente" | null
+export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
 
 const PELLE = "#eab48d", OMBRA = "#d4946d"
 
@@ -35,16 +35,7 @@ function Cartina() {
     </g>
   )
 }
-function Lente() {
-  return (
-    <g className="pg-cosa">
-      <path d="M-1 1l-5 7" stroke="#3b1e2e" strokeWidth="3.200" strokeLinecap="round" />
-      <circle cx="-11" cy="15" r="9" fill="#dff4ff" fillOpacity=".55" stroke="#3b1e2e" strokeWidth="2.400" />
-      <path d="M-16 12q2-4 6-4" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" />
-    </g>
-  )
-}
-const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina />, lente: <Lente /> }
+const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
 
 /** Una gamba in due pezzi, con il ginocchio e la caviglia: la camminata è in camminata.ts. s = -1 sinistra, 1 destra. */
 function Gamba({ s, tinta, ombra, tasca, scarpa, suola }: { s: -1 | 1; tinta: string; ombra: string; tasca: string; scarpa: string; suola: string }) {
@@ -191,8 +182,7 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 /** I capelli di Anna: un rosso solo, appena più scuro dietro. */
 const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
 
-/** gambe = un altro disegno al posto delle gambe in piedi, es. quando sta seduta. */
-export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode }) {
+export function Anna({ cosa = null }: { cosa?: Cosa }) {
   const viola = useTinta()
   const giacca = "#155a66", pant = "#c9b595"
   return (
@@ -204,19 +194,15 @@ export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode })
           <stop offset="1" stopColor="#3d1a6e" />
         </linearGradient>
       </defs>
-      {!gambe && <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />}
+      <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         {/* capelli dietro, lunghi e ricci */}
         <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
-      {gambe ?? (
-        <>
-          <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-          <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-        </>
-      )}
+      <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
       <g className="pg-su">
       <g className="pg-busto">
         <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />

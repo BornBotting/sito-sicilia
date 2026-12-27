@@ -2017,14 +2017,6 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 .cs .pista:not([data-scorre]) figure:not([data-on]) .palco { visibility: hidden; }
 .cs :is(.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia, .pg-pugno) { display: none; }
 
-/* Accovacciati: il bacino scende, le ginocchia si aprono e i piedi restano piatti a terra. */
-.cs .giu .pg-su { transform: translateY(5.600px); }
-.cs .giu .pg-gamba.pg-sx { transform: translateY(5.600px) rotate(32deg); }
-.cs .giu .pg-gamba.pg-dx { transform: translateY(5.600px) rotate(-32deg); }
-.cs .giu .pg-gamba.pg-sx .pg-stinco { transform: rotate(-64deg); }
-.cs .giu .pg-gamba.pg-dx .pg-stinco { transform: rotate(64deg); }
-.cs .giu .pg-gamba.pg-sx .pg-piede { transform: rotate(32deg); }
-.cs .giu .pg-gamba.pg-dx .pg-piede { transform: rotate(-32deg); }
 .cs .fumo { animation: cs-fumo-etna 4s ease-in-out infinite alternate; }
 @keyframes cs-fumo-etna { to { transform: translate(6px, -3px); } }
 
@@ -2047,7 +2039,7 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 **`src/sezioni/chi-siamo/scene/Animali.tsx`**
 
 ```tsx
-// Anna in tenda sotto le stelle, seduta sul prato con la volpe che viene a farsi accarezzare.
+// Anna in tenda sotto le stelle, in piedi accanto alla volpe che, da un sasso, si fa accarezzare.
 import { Anna } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { STELLE } from "../misure"
@@ -2060,24 +2052,15 @@ const Tenda = () => (
   <>
     <Fermo src={tenda} />
     <Mosso>
+      {/* il sasso su cui siede la volpe: così Anna la accarezza stando dritta */}
+      <ellipse cx="171" cy="219" rx="42" ry="4" fill="#000" opacity=".18" />
+      <path d="M133 219q-1-15 18-19q20-4 40 0q19 5 18 19z" fill="#6c648c" />
+      <path d="M141 207q8-7 24-8" fill="none" stroke="#a59cc4" strokeWidth="3" strokeLinecap="round" />
       {STELLE.map(({ x, y, r, brilla }, k) => brilla && <circle key={k} className="stella" cx={x} cy={y} r={r} fill="#fff6df" style={{ animationDelay: `${-k * 0.3}s` }} />)}
       <Fumo tinta="#d9d4ff" />
       {[[70, 176], [104, 164], [206, 170], [226, 120], [180, 196], [20, 160]].map(([x, y], k) => <circle key={x} className="lucciola" cx={x} cy={y} r="2" fill="#fff19a" style={{ animationDelay: `${-k * 0.7}s` }} />)}
     </Mosso>
   </>
-)
-
-/** Le gambe incrociate di chi sta seduto per terra, nelle misure di Figure.tsx: il terreno qui è a y = 102. */
-const Sedute = () => (
-  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-    <ellipse cx="35" cy="101.5" rx="31" ry="3" fill="#000" opacity=".18" />
-    <path d="M47 98h7" stroke="#6e5440" strokeWidth="8" />
-    <path d="M31 83L13 92Q26 98 46 97" stroke="#a8946f" strokeWidth="12" />
-    <path d="M31 83L13 92Q26 98 46 97" stroke="#c9b595" strokeWidth="10.4" />
-    <path d="M23 98.500h-7" stroke="#6e5440" strokeWidth="8" />
-    <path d="M39 83L57 92Q44 99 24 98" stroke="#a8946f" strokeWidth="12" />
-    <path d="M39 83L57 92Q44 99 24 98" stroke="#c9b595" strokeWidth="10.4" />
-  </g>
 )
 
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
@@ -2110,7 +2093,7 @@ export const animali: Scena = {
       <Tenda />
       {/* Anna dopo la volpe: la mano sta sopra la testa, non dietro */}
       <Volpe />
-      <div className="chi saluta-volpe"><Anna gambe={<Sedute />} /></div>
+      <div className="chi saluta-volpe"><Anna /></div>
       <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
     </>
   ),
@@ -2120,19 +2103,18 @@ export const animali: Scena = {
 **`src/sezioni/chi-siamo/scene/animali.css`**
 
 ```css
-/* Animali: Anna è seduta a gambe incrociate, il terreno sta sopra il fondo del riquadro della figura. La mano arriva sulla testa della volpe, lei chiude gli occhi e scodinzola. */
-.cs .chi.saluta-volpe { left: 14%; bottom: -9.9%; height: 88%; transform-origin: 50% 80%; }
-.cs .saluta-volpe .pg-su { transform: rotate(3deg); }
-.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(9deg); }
+/* Animali: Anna sta dritta, la volpe è sul sasso all'altezza giusta. La mano le passa sulla testa, lei chiude gli occhi e scodinzola. */
+.cs .saluta-volpe { left: 19%; }
+.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(8deg); }
 .cs .saluta-volpe .pg-br.pg-dx { animation: cs-carezza 1.200s ease-in-out infinite alternate; }
-@keyframes cs-carezza { from { transform: rotate(-47deg); } to { transform: rotate(-55deg); } }
+@keyframes cs-carezza { from { transform: rotate(-36deg); } to { transform: rotate(-45deg); } }
 .cs .saluta-volpe .pg-volto { transform: translate(3px, 2px); }
-.cs .volpe { position: absolute; left: 42.5%; bottom: 7%; width: 27%; overflow: visible; }
+.cs .volpe { position: absolute; left: 40%; bottom: 14.3%; width: 27%; overflow: visible; }
 .cs .volpe .coda { transform-origin: 54px 56px; animation: cs-coda .6s ease-in-out infinite alternate; }
 @keyframes cs-coda { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
 .cs .volpe .muso { transform-origin: 27px 40px; animation: cs-muso 1.200s ease-in-out infinite alternate; }
 @keyframes cs-muso { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(2px) rotate(4deg); } }
-.cs .cuori { position: absolute; left: 57%; top: 44%; }
+.cs .cuori { position: absolute; left: 52%; top: 45%; }
 .cs .cuori i { position: absolute; font-style: normal; color: #e0567a; font-size: 20px; opacity: 0; animation: cs-sale 2.400s ease-out infinite; }
 @keyframes cs-sale { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 .cs .cuori i:nth-child(2) { left: 20px; animation-delay: .8s; }
@@ -2235,7 +2217,7 @@ export const sole: Scena = {
 **`src/sezioni/chi-siamo/scene/Fiori.tsx`**
 
 ```tsx
-// Anna agronomo, con la lente tra i fiori spontanei. Solo piante originarie della Sicilia.
+// Anna agronomo, in piedi tra i fiori spontanei: nella lente compare, ingrandito, il fiore di cui si parla. Solo piante originarie della Sicilia.
 import type { ReactNode } from "react"
 import { Anna } from "@/personaggi/Figure"
 import { tr, type T } from "@/servizi/lingua"
@@ -2258,6 +2240,7 @@ const Prato = ({ children }: { children: ReactNode }) => (
       <Fumo />
       {[212, 252, 286].map((x, k) => <ellipse key={x} className="foglia" cx={x} cy="50" rx="3" ry="2" fill="#fff" style={{ animationDelay: `${-k * 2.1}s` }} />)}
       {children}
+      <Lente />
       <Farfalla x={206} y={96} c="#f7922e" k={0} /><Farfalla x={92} y={150} c="#fff" k={1} />
     </Mosso>
   </>
@@ -2349,6 +2332,27 @@ const FIORI: [T, T][] = [
   [{ it: "Ciclamino", en: "Cyclamen", de: "Alpenveilchen" }, { it: "bello, ma il tubero è velenoso", en: "pretty, but the tuber is poisonous", de: "schön, aber die Knolle ist giftig" }],
 ]
 
+/** Scala e altezza con cui ogni fiore di FIORI, nello stesso ordine, riempie la lente. */
+const NEL_VETRO: [() => ReactNode, number, number][] = [[Borragine, 1.6, 10], [Finocchietto, 1.15, 3], [Ginestra, 1.05, 1], [Asfodelo, 1.05, 4], [Ciclamino, 1.5, 6]]
+
+/** La lente che Anna tiene di lato, col manico nella sua mano (misure del fondale, 320 × 240). */
+const Lente = () => (
+  <g>
+    <path d="M159 119l12 11" stroke="#3b1e2e" strokeWidth="8" strokeLinecap="round" />
+    <circle cx="135" cy="96" r="34" fill="#eef9ff" />
+    <g clipPath="url(#cs-vetro)">
+      {NEL_VETRO.map(([F, s, y], k) => (
+        <g key={k} className="nel-vetro" style={{ animationDelay: `${k * 2.5}s` }}>
+          <g transform={`translate(135 ${96 - y * s}) scale(${s})`}><F /></g>
+        </g>
+      ))}
+    </g>
+    <circle cx="135" cy="96" r="34" fill="none" stroke="#3b1e2e" strokeWidth="5" />
+    <path d="M110 86q5-15 21-20" fill="none" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" />
+    <clipPath id="cs-vetro"><circle cx="135" cy="96" r="32" /></clipPath>
+  </g>
+)
+
 /** Il cartellino di un fiore: nome e uso, a turno. */
 const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) => (
   <span className="cartellino" style={{ animationDelay: `${k * 2.5}s` }}>
@@ -2365,7 +2369,7 @@ export const fiori: Scena = {
   disegno: (l) => (
     <>
       <Prato>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Prato>
-      <div className="chi giu studia-fiori"><Anna cosa="lente" /></div>
+      <div className="chi studia-fiori"><Anna /></div>
       <span className="cartellini">
         {FIORI.map(([nome, uso], k) => (
           <Cartellino key={k} k={k} nome={tr(nome, l)} uso={tr(uso, l)} />
@@ -2379,14 +2383,14 @@ export const fiori: Scena = {
 **`src/sezioni/chi-siamo/scene/fiori.css`**
 
 ```css
-/* Fiori: accovacciata sul prato, passa la lente da un fiore all'altro. */
-.cs .studia-fiori { left: 40%; }
-.cs .studia-fiori .pg-testa { transform-origin: 35px 42px; animation: cs-annuisce 3s ease-in-out infinite; }
-@keyframes cs-annuisce { 0%, 100% { transform: translateY(5.600px) rotate(-3deg); } 35%, 60% { transform: translate(-1px, 7px) rotate(-10deg); } }
-.cs .studia-fiori .pg-br.pg-sx { animation: cs-scruta 3s ease-in-out infinite; }
-@keyframes cs-scruta { 0%, 100% { transform: rotate(26deg); } 35%, 60% { transform: rotate(52deg); } }
-.cs .studia-fiori .pg-br.pg-dx { transform: rotate(-20deg); }
-.cs .studia-fiori .pg-volto { transform: translate(-3px, 3px); }
+/* Fiori: in piedi sul prato, tiene la lente di lato e la guarda. Dentro, i fiori si danno il turno insieme ai cartellini. */
+.cs .studia-fiori { left: 55%; }
+.cs .studia-fiori .pg-testa { transform-origin: 35px 42px; animation: cs-annuisce 2.500s ease-in-out infinite; }
+@keyframes cs-annuisce { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-9deg); } }
+.cs .studia-fiori .pg-br.pg-sx { transform: rotate(70deg); }
+.cs .studia-fiori .pg-volto { transform: translate(-3px, 0); }
+.cs .nel-vetro { opacity: 0; animation: cs-nel-vetro 12.500s ease-in-out infinite backwards; }
+@keyframes cs-nel-vetro { 0% { opacity: 0; } 3%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
 .cs .dondola { transform-origin: 0 30px; animation: cs-dondola 2.600s ease-in-out infinite alternate; }
 @keyframes cs-dondola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 .cs .cartellino { position: absolute; left: 5%; top: 7%; max-width: 52%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.3; box-shadow: 0 8px 20px -10px #2a152099; opacity: 0; animation: cs-turno 12.500s ease-in-out infinite backwards; }
@@ -2396,6 +2400,9 @@ export const fiori: Scena = {
 @keyframes cs-farfalla { 0%, 100% { transform: none; } 25% { transform: translate(14px, -10px); } 50% { transform: translate(26px, 4px); } 75% { transform: translate(10px, 9px); } }
 .cs .ali { animation: cs-ali .22s ease-in-out infinite alternate; }
 @keyframes cs-ali { to { transform: scaleX(.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .cs .nel-vetro:first-child { opacity: 1; }
+}
 ```
 
 
@@ -7548,7 +7555,7 @@ export function InSviluppo({ cosa, lang: l, onClose }: { cosa: string; lang: Lan
 import { useId, type CSSProperties, type ReactNode } from "react"
 import "./figure.css"
 
-export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | "lente" | null
+export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
 
 const PELLE = "#eab48d", OMBRA = "#d4946d"
 
@@ -7580,16 +7587,7 @@ function Cartina() {
     </g>
   )
 }
-function Lente() {
-  return (
-    <g className="pg-cosa">
-      <path d="M-1 1l-5 7" stroke="#3b1e2e" strokeWidth="3.200" strokeLinecap="round" />
-      <circle cx="-11" cy="15" r="9" fill="#dff4ff" fillOpacity=".55" stroke="#3b1e2e" strokeWidth="2.400" />
-      <path d="M-16 12q2-4 6-4" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" />
-    </g>
-  )
-}
-const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina />, lente: <Lente /> }
+const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
 
 /** Una gamba in due pezzi, con il ginocchio e la caviglia: la camminata è in camminata.ts. s = -1 sinistra, 1 destra. */
 function Gamba({ s, tinta, ombra, tasca, scarpa, suola }: { s: -1 | 1; tinta: string; ombra: string; tasca: string; scarpa: string; suola: string }) {
@@ -7736,8 +7734,7 @@ export function Andre({ cosa = null }: { cosa?: Cosa }) {
 /** I capelli di Anna: un rosso solo, appena più scuro dietro. */
 const ROSSO = "#a63a1c", ROSSO_DIETRO = "#993418"
 
-/** gambe = un altro disegno al posto delle gambe in piedi, es. quando sta seduta. */
-export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode }) {
+export function Anna({ cosa = null }: { cosa?: Cosa }) {
   const viola = useTinta()
   const giacca = "#155a66", pant = "#c9b595"
   return (
@@ -7749,19 +7746,15 @@ export function Anna({ cosa = null, gambe }: { cosa?: Cosa; gambe?: ReactNode })
           <stop offset="1" stopColor="#3d1a6e" />
         </linearGradient>
       </defs>
-      {!gambe && <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />}
+      <ellipse cx="35" cy="124" rx="18" ry="2.800" fill="#000" opacity=".18" />
       <g className="pg-su">
       <g className="pg-testa" style={{ transformOrigin: "35px 42px" }}>
         {/* capelli dietro, lunghi e ricci */}
         <path d="M35 8q-17 0-18.500 17q-4 5-1.500 10q-4 4-.500 9q-3 5 1.500 9q-1 6 5 7q3 5 8 1.500l2-3h10l2 3q5 3.500 8-1.500q6-1 5-7q4.500-4 1.500-9q3.500-5-.500-9q2.500-5-1.500-10Q52 8 35 8z" fill={ROSSO_DIETRO} />
       </g>
       </g>
-      {gambe ?? (
-        <>
-          <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-          <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
-        </>
-      )}
+      <Gamba s={-1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
+      <Gamba s={1} tinta={pant} ombra="#a8946f" tasca="#a08d6e" scarpa="#6e5440" suola="#35281e" />
       <g className="pg-su">
       <g className="pg-busto">
         <path d="M23.500 48q3.500-4.500 11.500-4.500t11.500 4.500l1 34q-12.500 4-25 0z" fill={giacca} />

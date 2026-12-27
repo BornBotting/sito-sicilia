@@ -1,16 +1,15 @@
-/* Animali: Anna è seduta a gambe incrociate, il terreno sta sopra il fondo del riquadro della figura. La mano arriva sulla testa della volpe, lei chiude gli occhi e scodinzola. */
-.cs .chi.saluta-volpe { left: 14%; bottom: -9.9%; height: 88%; transform-origin: 50% 80%; }
-.cs .saluta-volpe .pg-su { transform: rotate(3deg); }
-.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(9deg); }
+/* Animali: Anna sta dritta, la volpe è sul sasso all'altezza giusta. La mano le passa sulla testa, lei chiude gli occhi e scodinzola. */
+.cs .saluta-volpe { left: 19%; }
+.cs .saluta-volpe .pg-testa { transform-origin: 35px 42px; transform: rotate(8deg); }
 .cs .saluta-volpe .pg-br.pg-dx { animation: cs-carezza 1.200s ease-in-out infinite alternate; }
-@keyframes cs-carezza { from { transform: rotate(-47deg); } to { transform: rotate(-55deg); } }
+@keyframes cs-carezza { from { transform: rotate(-36deg); } to { transform: rotate(-45deg); } }
 .cs .saluta-volpe .pg-volto { transform: translate(3px, 2px); }
-.cs .volpe { position: absolute; left: 42.5%; bottom: 7%; width: 27%; overflow: visible; }
+.cs .volpe { position: absolute; left: 40%; bottom: 14.3%; width: 27%; overflow: visible; }
 .cs .volpe .coda { transform-origin: 54px 56px; animation: cs-coda .6s ease-in-out infinite alternate; }
 @keyframes cs-coda { from { transform: rotate(8deg); } to { transform: rotate(-18deg); } }
 .cs .volpe .muso { transform-origin: 27px 40px; animation: cs-muso 1.200s ease-in-out infinite alternate; }
 @keyframes cs-muso { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(2px) rotate(4deg); } }
-.cs .cuori { position: absolute; left: 57%; top: 44%; }
+.cs .cuori { position: absolute; left: 52%; top: 45%; }
 .cs .cuori i { position: absolute; font-style: normal; color: #e0567a; font-size: 20px; opacity: 0; animation: cs-sale 2.400s ease-out infinite; }
 @keyframes cs-sale { 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 .cs .cuori i:nth-child(2) { left: 20px; animation-delay: .8s; }

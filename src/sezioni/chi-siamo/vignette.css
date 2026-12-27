@@ -45,14 +45,6 @@
 .cs .pista:not([data-scorre]) figure:not([data-on]) .palco { visibility: hidden; }
 .cs :is(.pg-dito, .pg-grida, .pg-broncio, .pg-goccia, .pg-rabbia, .pg-pugno) { display: none; }
 
-/* Accovacciati: il bacino scende, le ginocchia si aprono e i piedi restano piatti a terra. */
-.cs .giu .pg-su { transform: translateY(5.600px); }
-.cs .giu .pg-gamba.pg-sx { transform: translateY(5.600px) rotate(32deg); }
-.cs .giu .pg-gamba.pg-dx { transform: translateY(5.600px) rotate(-32deg); }
-.cs .giu .pg-gamba.pg-sx .pg-stinco { transform: rotate(-64deg); }
-.cs .giu .pg-gamba.pg-dx .pg-stinco { transform: rotate(64deg); }
-.cs .giu .pg-gamba.pg-sx .pg-piede { transform: rotate(32deg); }
-.cs .giu .pg-gamba.pg-dx .pg-piede { transform: rotate(-32deg); }
 .cs .fumo { animation: cs-fumo-etna 4s ease-in-out infinite alternate; }
 @keyframes cs-fumo-etna { to { transform: translate(6px, -3px); } }
 

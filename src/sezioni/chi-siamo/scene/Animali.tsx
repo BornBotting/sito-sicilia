@@ -1,4 +1,4 @@
-// Anna in tenda sotto le stelle, seduta sul prato con la volpe che viene a farsi accarezzare.
+// Anna in tenda sotto le stelle, in piedi accanto alla volpe che, da un sasso, si fa accarezzare.
 import { Anna } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { STELLE } from "../misure"
@@ -11,24 +11,15 @@ const Tenda = () => (
   <>
     <Fermo src={tenda} />
     <Mosso>
+      {/* il sasso su cui siede la volpe: così Anna la accarezza stando dritta */}
+      <ellipse cx="171" cy="219" rx="42" ry="4" fill="#000" opacity=".18" />
+      <path d="M133 219q-1-15 18-19q20-4 40 0q19 5 18 19z" fill="#6c648c" />
+      <path d="M141 207q8-7 24-8" fill="none" stroke="#a59cc4" strokeWidth="3" strokeLinecap="round" />
       {STELLE.map(({ x, y, r, brilla }, k) => brilla && <circle key={k} className="stella" cx={x} cy={y} r={r} fill="#fff6df" style={{ animationDelay: `${-k * 0.3}s` }} />)}
       <Fumo tinta="#d9d4ff" />
       {[[70, 176], [104, 164], [206, 170], [226, 120], [180, 196], [20, 160]].map(([x, y], k) => <circle key={x} className="lucciola" cx={x} cy={y} r="2" fill="#fff19a" style={{ animationDelay: `${-k * 0.7}s` }} />)}
     </Mosso>
   </>
-)
-
-/** Le gambe incrociate di chi sta seduto per terra, nelle misure di Figure.tsx: il terreno qui è a y = 102. */
-const Sedute = () => (
-  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-    <ellipse cx="35" cy="101.5" rx="31" ry="3" fill="#000" opacity=".18" />
-    <path d="M47 98h7" stroke="#6e5440" strokeWidth="8" />
-    <path d="M31 83L13 92Q26 98 46 97" stroke="#a8946f" strokeWidth="12" />
-    <path d="M31 83L13 92Q26 98 46 97" stroke="#c9b595" strokeWidth="10.4" />
-    <path d="M23 98.500h-7" stroke="#6e5440" strokeWidth="8" />
-    <path d="M39 83L57 92Q44 99 24 98" stroke="#a8946f" strokeWidth="12" />
-    <path d="M39 83L57 92Q44 99 24 98" stroke="#c9b595" strokeWidth="10.4" />
-  </g>
 )
 
 /** Una volpe seduta: coda che si muove, orecchie ritte. */
@@ -61,7 +52,7 @@ export const animali: Scena = {
       <Tenda />
       {/* Anna dopo la volpe: la mano sta sopra la testa, non dietro */}
       <Volpe />
-      <div className="chi saluta-volpe"><Anna gambe={<Sedute />} /></div>
+      <div className="chi saluta-volpe"><Anna /></div>
       <span className="cuori" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>
     </>
   ),
