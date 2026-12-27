@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Foto } from "@/comuni/Foto"
 import { Icona } from "@/comuni/Icona"
-import { cp, gf, pp, ui } from "@/dati/testi"
+import { cp, gf, pp, tv, ui } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { useFinestra } from "@/finestre/useFinestra"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Tovaglia } from "@/sezioni/coppie/tovaglia/Tovaglia"
+import { CESTO_VUOTO, Tovaglia, type Cesto } from "@/sezioni/coppie/tovaglia/Tovaglia"
 import type { Idea } from "@/sezioni/coppie/Coppie"
 import "./coppia.css"
 
@@ -20,17 +20,19 @@ const DATI = {
 type Props = {
   idea: Idea
   lang: Lang
-  /** C'è un'altra finestra aperta sopra (scheda di un tour o modulo). */
+  /** C'è un'altra finestra aperta sopra. */
   coperta: boolean
   onClose: () => void
-  onOpen: (id: string, foto: HTMLElement, extra: string[]) => void
-  onBook: (id: string, extra: string[]) => void
 }
 
-export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }: Props) {
+export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
   const d = DATI[idea]
   const foto = COUPLE_TOURS.find((t) => t.id === d.foto)!
   const [aperta, setAperta] = useState(false)
+  const [cesto, setCesto] = useState<Cesto>(CESTO_VUOTO)
+  const cose = cesto.cose.map((c) => tr(tv.names[c as keyof typeof tv.names], l).replace("\n", " "))
+  const menu = [cesto.menu && tr(tv[cesto.menu], l), cesto.glutine && tr(tv.glutine, l)].filter(Boolean)
+  const messaggio = [tr(ui.waHello, l) + " (" + tr(d.titolo, l) + ")", cose.length && tr(cp.nelCesto, l) + ": " + cose.join(", "), menu.length && tr(cp.menu, l) + ": " + menu.join(", ")].filter(Boolean).join("\n")
   const x = useRef<HTMLButtonElement>(null)
   const chiudi = useCallback(() => onClose(), [onClose])
   useFinestra(chiudi, !coperta)
@@ -57,13 +59,15 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }
             {d.passi.map((p) => <li key={p.it}>{tr(p, l)}</li>)}
           </ol>
           <p className="cp-prezzo">{tr(ui.from, l)} <b>XX €</b> {tr(ui.perCouple, l)}</p>
-          <a className="btn btn-lava" href={linkWhatsApp(tr(ui.waHello, l) + " (" + tr(d.titolo, l) + ")")} target="_blank" rel="noopener">
+          <h3>{tr(cp.cesto, l)}</h3>
+        </div>
+        <Tovaglia lang={l} scelto={cesto} onScelto={setCesto} />
+        <div className="cp-chiedi">
+          <a className="btn btn-lava" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
             <Icona name="whatsapp" />
             {tr(ui.askQuestion, l)}
           </a>
-          <h3>{tr(cp.cesto, l)}</h3>
         </div>
-        <Tovaglia lang={l} onOpen={onOpen} onBook={onBook} />
       </div>
     </div>
   )

@@ -20,10 +20,10 @@ import { Gruppi } from "@/sezioni/gruppi/Gruppi"
 import { Privati } from "@/sezioni/privati/Privati"
 import { Recensioni } from "@/sezioni/recensioni/Recensioni"
 
-/** Il modulo aperto, con gli extra già messi nel cesto. persone = tour privato: il modulo chiede quanti sono. */
-type Modulo = Scelta & { extras?: string[]; persone?: boolean }
+/** Il modulo aperto. persone = tour privato: il modulo chiede quanti sono. */
+type Modulo = Scelta & { persone?: boolean }
 /** La scheda aperta. from = da dove si allarga; carta = è nata dal carosello, che intanto nasconde la sua. */
-type Aperta = { id: string; from: Rect; extras?: string[]; persone?: boolean; carta?: boolean }
+type Aperta = { id: string; from: Rect; persone?: boolean; carta?: boolean }
 
 const rectOf = (el: HTMLElement | null): Rect | null => {
   if (!el) return null
@@ -53,7 +53,7 @@ export default function Home() {
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */
-  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "extras" | "persone" | "carta"> = {}) => {
+  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone" | "carta"> = {}) => {
     origine.current = el
     const from = rectOf(el)
     if (from) setScheda({ id, from, ...altro })
@@ -88,8 +88,6 @@ export default function Home() {
           lang={l}
           coperta={!!scheda || !!modulo || !!lavori}
           onClose={chiudiIdea}
-          onOpen={(id, el, extras) => apri(id, el, { extras })}
-          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
         />
       )}
       {scheda && (
@@ -101,12 +99,12 @@ export default function Home() {
           reduced={reduced}
           getRect={() => rectOf(origine.current)}
           onClosed={() => setScheda(null)}
-          onBook={() => setModulo({ kind: "couple", id: scheda.id, extras: scheda.extras, persone: scheda.persone })}
+          onBook={() => setModulo({ kind: "couple", id: scheda.id, persone: scheda.persone })}
           onPagina={() => setLavori(tp.full)}
           coperta={!!modulo || !!lavori}
         />
       )}
-      {modulo && <Prenotazione lang={l} initial={modulo} askPeople={modulo.persone} startExtras={modulo.extras} onClose={chiudiModulo} />}
+      {modulo && <Prenotazione lang={l} initial={modulo} askPeople={modulo.persone} onClose={chiudiModulo} />}
       {lavori && <InSviluppo cosa={tr(lavori, l)} lang={l} onClose={chiudiLavori} />}
     </>
   )

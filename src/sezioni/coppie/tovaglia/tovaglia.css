@@ -25,21 +25,18 @@
 /* Cestino chiuso: una striscia bassa con il cesto coperto dal tovagliolo. Aprendolo la tovaglia si allunga e spunta il resto. */
 .tv:not([data-aperto]) .tv-campo { height: 184px; }
 .tv:not([data-aperto]) .tv-cesto { translate: -50% -18px; scale: 1.08; }
+.tv[data-aperto] .tv-campo { --alza: 92px; height: 450px; }
 .tv[data-aperto] .tv-telo { translate: -130% 40px; rotate: -38deg; opacity: 0; }
 .tv-apri { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 30px; -webkit-tap-highlight-color: transparent; }
 .tv-apri path, .tv:not([data-aperto]) .tv-apri { pointer-events: auto; }
-.tv:not([data-aperto]) :is(.tv-ogg, .tv-incluso) { opacity: 0; scale: .2; visibility: hidden; }
-.tv[data-aperto] :is(.tv-ogg, .tv-incluso) { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
+.tv:not([data-aperto]) .tv-ogg { opacity: 0; scale: .2; visibility: hidden; }
+.tv[data-aperto] .tv-ogg { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
 @keyframes tv-spunta { from { left: 50%; top: calc(100% - var(--alza) - var(--largo) * .4); scale: .2; opacity: 0; } 35% { opacity: 1; } }
-.tv-incluso { position: absolute; z-index: 2; pointer-events: none; aspect-ratio: 1; width: calc(var(--largo) * .29); left: calc(50% + (var(--i) - 1) * var(--largo) * .27); top: calc(100% - var(--alza) - var(--largo) * .53); translate: -50% -50%; rotate: calc((var(--i) - 1) * 14deg); transition: scale .3s, opacity .3s, visibility .3s; }
-.tv-incluso svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.tv-incluso .tv-ombra { opacity: 0; }
 .tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 7px 8px 8px; border-radius: 14px; background: var(--panna); color: var(--vino); font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 6px 14px -6px rgb(var(--vino-rgb) / .55); transition: opacity .3s .35s; }
 .tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); }
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
-.tv-conto:not([data-pieno]) { display: none; }
 .tv-ogg {
   --dx: 0px; --dy: 0px;
   position: absolute; left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); width: min(calc(var(--tl) * 1%), 21svh, 180px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: grab; z-index: 2; border-radius: 24px;
@@ -50,56 +47,46 @@
 .tv-ombra * { fill: rgba(80, 4, 44, .36); stroke: rgba(80, 4, 44, .36); stroke-width: 12; stroke-linejoin: round; opacity: 1; }
 .tv-ombra { opacity: .5; transition: translate .2s; }
 .tv-bordo * { fill: #fff; stroke: #fff; stroke-width: 15; stroke-linejoin: round; stroke-dasharray: none; opacity: 1; }
-.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: nowrap; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
+.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: pre; text-align: center; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
 .tv-extra > span { background: #fff; color: var(--vino); font-size: 14px; }
-.tv-ogg i { font: 600 13px var(--sans); color: var(--accento-2); }
 .tv-preso { z-index: 6; cursor: grabbing; transition: none; }
 .tv-preso svg { scale: 1.1; }
 .tv-preso .tv-ombra { translate: 10px 16px; }
 .tv-preso > span, .tv-dentro > span { opacity: 0; }
-.tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: min(23vw, 140px); --rot: var(--giro); z-index: 3; }
-.tv-dentro.tv-extra { width: min(17vw, 104px); }
+.tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: min(17vw, 104px); --rot: var(--giro); z-index: 3; }
 .tv-dentro.tv-preso { z-index: 6; }
 .tv-dentro .tv-ombra { opacity: 0; }
 @media (hover: hover) {
   .tv-ogg:not(.tv-preso):hover svg { scale: 1.06; }
 }
-.tv-conto { position: relative; z-index: 5; margin: 14px auto 0; width: min(620px, 100% - 32px); min-height: 84px; background: var(--vino); color: var(--panna); border-radius: 26px; padding: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 24px 40px -24px rgb(var(--ombra-rgb) / .8); }
 .tv-piede { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
 .tv-piede p { padding: 6px 14px 7px; border-radius: 99px; background: var(--vino); color: var(--oro); font-size: 14px; line-height: 1.3; }
 .tv-chiudi { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 22px 0 16px; border: 0; border-radius: 99px; background: #fff; color: var(--vino); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 .tv-chiudi:hover { background: var(--panna); }
-.tv-foto { flex: none; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; cursor: pointer; }
-.tv-foto img { width: 100%; height: 100%; object-fit: cover; }
-.tv-conto p { flex: 1; line-height: 1.25; }
-.tv-conto p b { display: block; font: 650 19px/1.15 var(--serif); }
-.tv-conto p span { display: block; font-size: 14px; color: #dbe6fb; }
-.tv-conto .btn { flex: none; padding: 0 20px; }
-.tv-link { border: 0; background: none; padding: 5px 0; color: var(--oro); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-
-/* Prezzo sotto il nome: su una riga sola il cartellino uscirebbe dallo schermo. */
+/* La scelta del menù: su una riga sua, sopra il resto */
+.tv-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border: 0; margin: 0 16px 4px; padding: 10px 8px 12px; border-radius: 20px; background: #fff; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); max-width: 460px; }
+.tv-menu legend { float: left; width: 100%; padding: 0 0 2px; text-align: center; font: 650 16px/1.3 var(--serif); color: var(--vino); }
+.tv-menu button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--vino); background: #fff; color: var(--vino); font: 600 15px var(--sans); cursor: pointer; }
+.tv-menu button[aria-pressed="true"] { background: var(--vino); color: var(--panna); }
+.tv-menu .tv-glutine { border-style: dashed; }
+/* Sui telefoni i nomi lunghi devono stare nello schermo */
 @media (max-width: 480px) {
-  .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13.5px; text-align: center; }
-  .tv-extra i { display: block; margin-top: 1px; font-size: 12px; line-height: 1.1; }
-  .tv-conto[data-pieno] { flex-wrap: wrap; }
-  .tv-conto .btn { width: 100%; }
+  .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13px; line-height: 1.15; }
 }
 @media (min-width: 760px) {
   .tv { --q: 46px; padding: 46px 0 38px; }
   .tv-campo { height: 410px; }
+  .tv[data-aperto] .tv-campo { --alza: 78px; height: 440px; }
   .tv:not([data-aperto]) .tv-campo { height: 216px; }
   .tv-ogg { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pl) * 1%); max-width: 128px; }
   .tv-ogg > span { font-size: 18px; }
   .tv-extra > span { font-size: 16px; }
-  .tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: 116px; }
-  .tv-dentro.tv-extra { width: 86px; }
-  .tv-conto { margin-top: 20px; }
-  .tv-conto p b { font-size: 22px; }
+  .tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: 86px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-formiche { display: none; }
-  .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso { animation: none !important; }
-  .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso { transition-duration: 1ms; transition-delay: 0s; }
+  .tv-foglie, .tv-cesto svg, .tv .tv-ogg { animation: none !important; }
+  .tv-campo, .tv-ogg, .tv-cesto { transition-duration: 1ms; transition-delay: 0s; }
 }
 [data-fuori] .tv-foglie { visibility: hidden; }
 [data-debole] .tv-foglie { animation: none; }

@@ -1,4 +1,5 @@
 // Cosa dicono e come si mettono Anna e Andre in ogni scena, e la gag del laser. Qui si cambiano le frasi, senza toccare i movimenti.
+import { PICNIC } from "@/dati/testi"
 import type { T } from "@/servizi/lingua"
 import type { Cosa } from "@/personaggi/Figure"
 import { telefono } from "./palchi"
@@ -22,8 +23,8 @@ export const SCENE: Record<string, Scena> = {
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
-  // Ai tour di coppia Anna e Andre sono già disegnati nella pagina: quelli che camminano si fanno da parte.
-  cestino: s("ferma", 1, "", "", ""),
+  // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
+  cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },
   gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
   foto: s("festa", 1, "Ecco la banda!", "Here's the gang!", "Das ist unsere Truppe!"),
   regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),

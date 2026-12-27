@@ -1,9 +1,7 @@
-// Tour di coppia: prima le due idee (proposta e regalo), poi Anna e Andre che raccontano del picnic. Il cestino sta dentro le due schede.
+// Tour di coppia: prima le due idee (proposta e regalo), sotto il posto da cui Anna e Andre raccontano del picnic. Il cestino sta dentro le due schede.
 import { Icona } from "@/comuni/Icona"
-import { gf, pp, ui } from "@/dati/testi"
+import { gf, PICNIC, pp, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Andre, Anna } from "@/personaggi/Figure"
-import "@/personaggi/guide/pose.css"
 import "./coppie.css"
 
 /** Le due schede che si aprono da qui. */
@@ -30,15 +28,9 @@ export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) =
             </button>
           ))}
         </div>
-        <div className="pp-picnic" data-rv="">
-          <p className="pp-dice">
-            <b>{t("picnicTitle")}</b>
-            {t("couplesShort")}
-          </p>
-          <div className="pp-loro" data-posa="saluta" aria-hidden="true">
-            <Andre />
-            <Anna cosa="cesto" />
-          </div>
+        {/* Qui arrivano Anna e Andre in piccolo e lo dicono loro (personaggi/guide). La riga nascosta è per chi usa un lettore di schermo. */}
+        <div className="pp-picnic">
+          <p className="sr">{tr(PICNIC, l)}</p>
         </div>
       </div>
     </section>

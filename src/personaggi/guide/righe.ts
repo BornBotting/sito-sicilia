@@ -7,6 +7,8 @@ export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   inviato: [".bk", "top"],
   // Sulla mappa stanno sempre a sinistra, dove arrivano la prima volta: chi sta scegliendo non deve vederli girare.
   mappa: [".pv-riquadro", "top"],
+  // Il picnic: hanno il loro spazio sotto proposta e regalo
+  cestino: [".pp-picnic", "bottom"],
 }
 
 /** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */

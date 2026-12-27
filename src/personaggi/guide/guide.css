@@ -33,6 +33,9 @@
 @media (max-width: 899px) {
   .guide-dice { max-width: 168px; font-size: 13px; line-height: 1.25; padding: 7px 11px; }
 }
+/* Il picnic è la frase più lunga: fumetto un po' più largo e cuori rosa */
+.guide[data-scena="cestino"] .guide-dice { max-width: min(250px, 66vw); }
+.guide[data-scena="cestino"] .guide-cuori i { color: var(--rosa); }
 .guide-cuori { position: absolute; left: 0; right: 0; bottom: 55%; pointer-events: none; }
 .guide-cuori i { position: absolute; left: 45%; font-style: normal; font-size: 18px; color: var(--lava); text-shadow: 0 0 3px var(--panna); opacity: 0; animation: pg-cuore 1.8s ease-out infinite; }
 @keyframes pg-cuore { 20% { opacity: 1; } to { opacity: 0; transform: translateY(-70px); } }

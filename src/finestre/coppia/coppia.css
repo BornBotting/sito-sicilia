@@ -16,3 +16,5 @@
 .cp-prezzo b { font: 650 24px var(--serif); color: var(--vino); }
 .cp-testo h3 { justify-self: center; margin-top: 14px; font-size: 22px; text-align: center; color: var(--vino); }
 @media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
+/* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto */
+.cp-chiedi { display: flex; justify-content: center; padding: 18px 16px 26px; }

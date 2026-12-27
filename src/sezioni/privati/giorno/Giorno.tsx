@@ -3,7 +3,7 @@
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, tv, ui } from "@/dati/testi"
+import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
@@ -232,7 +232,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           {ORE.map((o, i) => (
             <button key={i} type="button" data-id={o.id} data-on={i === ora ? "" : undefined} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
               <i />
-              <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
+              <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(TAPPE_CORTE[o.id as keyof typeof TAPPE_CORTE], l)}</span>
             </button>
           ))}
         </div>

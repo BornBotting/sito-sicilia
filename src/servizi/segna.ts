@@ -51,7 +51,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
-  [".tv-foto, .tv-link", "com'è"], [".tv-conto .btn-lava", "prenota"],
+  [".tv-menu button", (el) => "menù " + (el.textContent ?? "")], [".cp-chiedi a", "domanda su proposta o regalo"],
   [".hero-dots button", "pallini delle foto"], [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
   [".sh-body .btn-lava", (el) => "prenota " + id(el)], [".sh-passi", (el) => "in sviluppo: pagina del tour " + id(el)], ["button.sh-full", (el) => "con una guida " + id(el)], [".pp-link", (el) => "in sviluppo: " + id(el)], [".wip .btn-lava", "ho capito"], [".sh-credito a", "autore della foto"],
   [".bk-done .btn-ghost", "modifica il messaggio"], [".bk-done .btn", "fine"], [".pp-places button", "scegli il posto"], ["button.btn-lava", "prenota"],

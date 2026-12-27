@@ -179,10 +179,10 @@ import { Gruppi } from "@/sezioni/gruppi/Gruppi"
 import { Privati } from "@/sezioni/privati/Privati"
 import { Recensioni } from "@/sezioni/recensioni/Recensioni"
 
-/** Il modulo aperto, con gli extra già messi nel cesto. persone = tour privato: il modulo chiede quanti sono. */
-type Modulo = Scelta & { extras?: string[]; persone?: boolean }
+/** Il modulo aperto. persone = tour privato: il modulo chiede quanti sono. */
+type Modulo = Scelta & { persone?: boolean }
 /** La scheda aperta. from = da dove si allarga; carta = è nata dal carosello, che intanto nasconde la sua. */
-type Aperta = { id: string; from: Rect; extras?: string[]; persone?: boolean; carta?: boolean }
+type Aperta = { id: string; from: Rect; persone?: boolean; carta?: boolean }
 
 const rectOf = (el: HTMLElement | null): Rect | null => {
   if (!el) return null
@@ -212,7 +212,7 @@ export default function Home() {
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */
-  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "extras" | "persone" | "carta"> = {}) => {
+  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone" | "carta"> = {}) => {
     origine.current = el
     const from = rectOf(el)
     if (from) setScheda({ id, from, ...altro })
@@ -247,8 +247,6 @@ export default function Home() {
           lang={l}
           coperta={!!scheda || !!modulo || !!lavori}
           onClose={chiudiIdea}
-          onOpen={(id, el, extras) => apri(id, el, { extras })}
-          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
         />
       )}
       {scheda && (
@@ -260,12 +258,12 @@ export default function Home() {
           reduced={reduced}
           getRect={() => rectOf(origine.current)}
           onClosed={() => setScheda(null)}
-          onBook={() => setModulo({ kind: "couple", id: scheda.id, extras: scheda.extras, persone: scheda.persone })}
+          onBook={() => setModulo({ kind: "couple", id: scheda.id, persone: scheda.persone })}
           onPagina={() => setLavori(tp.full)}
           coperta={!!modulo || !!lavori}
         />
       )}
-      {modulo && <Prenotazione lang={l} initial={modulo} askPeople={modulo.persone} startExtras={modulo.extras} onClose={chiudiModulo} />}
+      {modulo && <Prenotazione lang={l} initial={modulo} askPeople={modulo.persone} onClose={chiudiModulo} />}
       {lavori && <InSviluppo cosa={tr(lavori, l)} lang={l} onClose={chiudiLavori} />}
     </>
   )
@@ -3235,7 +3233,7 @@ export class Isola {
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, tv, ui } from "@/dati/testi"
+import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
@@ -3464,7 +3462,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           {ORE.map((o, i) => (
             <button key={i} type="button" data-id={o.id} data-on={i === ora ? "" : undefined} ref={(el) => void (nomi.current[i] = el)} onClick={() => scegli(i)}>
               <i />
-              <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(tv.names[o.id as keyof typeof tv.names], l)}</span>
+              <span>{o.id === "avventura-acqua" ? "Aci Trezza" : tr(TAPPE_CORTE[o.id as keyof typeof TAPPE_CORTE], l)}</span>
             </button>
           ))}
         </div>
@@ -4990,18 +4988,16 @@ export function cardPose(d: number, gap1: number, gap2: number) {
 
 ### Coppie e tovaglia
 
-**Compito:** `Coppie.tsx` mostra i due pulsanti (Proposta e Regalo per due) e sotto Anna e Andre che raccontano del picnic. I pulsanti aprono `SchedaCoppia.tsx` (testi e prezzi di prova), con dentro il cestino: `Tovaglia.tsx` lo gestisce, `oggetti.tsx` sono i disegni.
+**Compito:** `Coppie.tsx` mostra i due pulsanti (Proposta e Regalo per due) e sotto lascia il posto ad Anna e Andre in piccolo, che raccontano del picnic (personaggi/guide). I pulsanti aprono `SchedaCoppia.tsx` (testi e prezzi di prova), con dentro il cestino (parte vuoto; le scelte, col menù, finiscono nel messaggio WhatsApp): `Tovaglia.tsx` lo gestisce, `oggetti.tsx` sono i disegni.
 
 
 **`src/sezioni/coppie/Coppie.tsx`**
 
 ```tsx
-// Tour di coppia: prima le due idee (proposta e regalo), poi Anna e Andre che raccontano del picnic. Il cestino sta dentro le due schede.
+// Tour di coppia: prima le due idee (proposta e regalo), sotto il posto da cui Anna e Andre raccontano del picnic. Il cestino sta dentro le due schede.
 import { Icona } from "@/comuni/Icona"
-import { gf, pp, ui } from "@/dati/testi"
+import { gf, PICNIC, pp, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Andre, Anna } from "@/personaggi/Figure"
-import "@/personaggi/guide/pose.css"
 import "./coppie.css"
 
 /** Le due schede che si aprono da qui. */
@@ -5028,15 +5024,9 @@ export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) =
             </button>
           ))}
         </div>
-        <div className="pp-picnic" data-rv="">
-          <p className="pp-dice">
-            <b>{t("picnicTitle")}</b>
-            {t("couplesShort")}
-          </p>
-          <div className="pp-loro" data-posa="saluta" aria-hidden="true">
-            <Andre />
-            <Anna cosa="cesto" />
-          </div>
+        {/* Qui arrivano Anna e Andre in piccolo e lo dicono loro (personaggi/guide). La riga nascosta è per chi usa un lettore di schermo. */}
+        <div className="pp-picnic">
+          <p className="sr">{tr(PICNIC, l)}</p>
         </div>
       </div>
     </section>
@@ -5062,20 +5052,8 @@ export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) =
 .couples { padding-bottom: clamp(48px, 7vw, 88px); }
 .couples .sec-head { margin-bottom: 26px; }
 .couples .pp-links { margin-top: 0; }
-/* Anna e Andre raccontano del picnic: disegnati grandi, col loro fumetto */
-.pp-picnic { display: grid; justify-items: center; gap: 14px; margin-top: 34px; }
-.pp-dice { position: relative; max-width: 460px; padding: 18px 22px; border-radius: 24px; background: #fff; box-shadow: 0 18px 40px -24px rgb(var(--vino-rgb) / .5); color: var(--mute); text-align: center; }
-.pp-dice b { display: block; margin-bottom: 6px; font: 650 22px/1.25 var(--serif); color: var(--vino); }
-.pp-dice::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 20px; height: 20px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
-.pp-loro { display: flex; align-items: flex-end; }
-.pp-loro .pg { width: 92px; height: 168px; }
-.pp-loro .pg + .pg { margin-left: -10px; }
-@media (min-width: 900px) {
-  .pp-picnic { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 28px; }
-  .pp-loro { order: -1; }
-  .pp-dice { text-align: left; }
-  .pp-dice::after { left: -9px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(45deg); }
-}
+/* La striscia libera dove arrivano Anna e Andre, col fumetto sopra la testa */
+.pp-picnic { height: 220px; margin-top: 8px; }
 @media (max-width: 699px) {
   .couples { padding-bottom: 32px; }
 }
@@ -5084,58 +5062,42 @@ export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) =
 **`src/sezioni/coppie/tovaglia/Tovaglia.tsx`**
 
 ```tsx
-// La tovaglia: al centro un cestino chiuso. Aprendolo spuntano i tour di coppia e gli extra, da rimettere nel cesto
-// toccandoli o trascinandoli, e quello che è già incluso. Il modulo di prenotazione si apre già compilato.
-import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { COUPLE_TOURS, EXTRAS } from "@/dati/tour"
-import { tv, ui } from "@/dati/testi"
+// La tovaglia: al centro un cestino chiuso e vuoto. Aprendolo spuntano le cose da metterci, toccandole o trascinandole,
+// e sotto la scelta del menù. Niente è obbligatorio. Quello che si sceglie lo tiene la scheda (finestre/coppia).
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react"
+import { tv } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { euro } from "@/servizi/prezzi"
-import { Foto } from "@/comuni/Foto"
 import foglie from "./ombra-foglie.webp"
 import { CestoDavanti, CestoDietro, Formica, Oggetto, Tovagliolo } from "./oggetti"
 import "./tovaglia.css"
 
-/** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. Il SUP non c'è: in acqua non si fa il picnic. */
-const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
-  "alba-etna": { tel: [17, 12, 24], pc: [12, 25, 12], rot: -5 },
-  "tramonto-etna": { tel: [50, 12, 24], pc: [32, 20, 12], rot: 4 },
-  "picnic-boschi": { tel: [83, 12, 24], pc: [68, 20, 12], rot: 4 },
-  "tailor-made": { tel: [29, 39, 23], pc: [88, 25, 12], rot: -4 },
-  "kit-proposta": { tel: [71, 39, 22], pc: [79, 70, 11], rot: -4 },
-  kodak: { tel: [13, 75, 19], pc: [13, 72, 10.5], rot: 8 },
-  vini: { tel: [88, 75, 20], pc: [93, 71, 10.5], rot: 10 },
+export type Cesto = { cose: string[]; menu: "" | "vegano" | "vegetariano"; glutine: boolean }
+export const CESTO_VUOTO: Cesto = { cose: [], menu: "", glutine: false }
+
+/** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. Dove finisce nel cesto: cx e giro. */
+const POSTI: Record<keyof typeof tv.names, { tel: number[]; pc: number[]; rot: number; cx: number; giro: number }> = {
+  "kit-proposta": { tel: [17, 12, 23], pc: [13, 27, 11], rot: -5, cx: -0.3, giro: -13 },
+  vini: { tel: [50, 11, 20], pc: [31, 20, 10], rot: 4, cx: -0.15, giro: -6 },
+  calici: { tel: [83, 12, 23], pc: [69, 20, 11], rot: 4, cx: 0.02, giro: 4 },
+  antipasti: { tel: [27, 41, 30], pc: [87, 27, 13], rot: -4, cx: 0.18, giro: 8 },
+  kodak: { tel: [77, 41, 21], pc: [85, 70, 10.5], rot: 8, cx: 0.31, giro: 14 },
 }
-const TOUR = COUPLE_TOURS.map((t) => t.id).filter((id) => id in POSTI)
-const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
-const INCLUSI = ["incluso-cibo", "incluso-fornello", "incluso-menu"]
-const EXTRA = Object.keys(POSTI).filter((id) => !TOUR.includes(id))
 /** Quanto si può sbagliare la mira lasciando un oggetto vicino al cesto, in px. */
 const MARGINE = 30
 
-export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id: string, foto: HTMLElement, extra: string[]) => void; onBook: (id: string, extra: string[]) => void }) {
+export function Tovaglia({ lang: l, scelto, onScelto }: { lang: Lang; scelto: Cesto; onScelto: Dispatch<SetStateAction<Cesto>> }) {
   const [aperto, setAperto] = useState(false)
-  const [scelto, setScelto] = useState<string | null>(null)
-  const [extra, setExtra] = useState<string[]>([])
   const [salta, setSalta] = useState(0)
   const [preso, setPreso] = useState<string | null>(null)
   const campo = useRef<HTMLDivElement>(null)
   const cesto = useRef<HTMLDivElement>(null)
-  const foto = useRef<HTMLButtonElement>(null)
 
-  const dentro = (id: string) => scelto === id || extra.includes(id)
+  const dentro = (id: string) => scelto.cose.includes(id)
   const metti = (id: string) => {
     setSalta((n) => n + 1)
-    if (TOUR.includes(id)) {
-      setScelto(id)
-      // Nel "su misura" gli extra si raccontano a parole: il modulo non li elenca.
-      if (tour(id).custom) setExtra([])
-    } else {
-      if (scelto && tour(scelto).custom) setScelto(null)
-      setExtra((x) => (x.includes(id) ? x : [...x, id]))
-    }
+    onScelto((c) => (c.cose.includes(id) ? c : { ...c, cose: [...c.cose, id] }))
   }
-  const togli = (id: string) => (id === scelto ? setScelto(null) : setExtra((x) => x.filter((y) => y !== id)))
+  const togli = (id: string) => onScelto((c) => ({ ...c, cose: c.cose.filter((y) => y !== id) }))
   const apri = () => {
     setAperto(true)
     // Il pulsante sparisce: chi usa la tastiera riparte dal cestino.
@@ -5239,15 +5201,6 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
     }
   }, [])
 
-  const t = scelto ? tour(scelto) : null
-  const somma = EXTRAS.filter((e) => extra.includes(e.id)).reduce((n, e) => n + e.price, 0)
-  // Dove finisce ogni oggetto dentro il cesto: il tour al centro, gli extra ai lati.
-  const nelCesto = (id: string) => {
-    if (id === scelto) return { "--cx": 0, "--giro": "4deg" }
-    const k = EXTRA.indexOf(id)
-    return { "--cx": [-0.17, -0.3, 0.3][k], "--giro": ["-6deg", "-14deg", "12deg"][k] }
-  }
-
   return (
     <div className="tv" ref={campo} data-aperto={aperto ? "" : undefined}>
       <img className="tv-foglie" src={foglie} alt="" loading="lazy" decoding="async" />
@@ -5258,29 +5211,25 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
       </div>
       <div className="tv-campo">
         <div className="tv-cesto tv-dietro" key={"d" + salta}><CestoDietro /></div>
-        {INCLUSI.map((id, i) => <div key={id} className="tv-incluso" style={{ "--i": i } as CSSProperties} aria-hidden="true"><Oggetto id={id} /></div>)}
         {Object.entries(POSTI).map(([id, p], i) => {
-          const ex = EXTRAS.find((e) => e.id === id)
+          const nome = tr(tv.names[id as keyof typeof tv.names], l)
           return (
             <button
               key={id}
               type="button"
               data-id={id}
               aria-pressed={dentro(id)}
-              className={"tv-ogg" + (dentro(id) ? " tv-dentro" : "") + (preso === id ? " tv-preso" : "") + (ex ? " tv-extra" : "")}
-              style={{ "--tx": p.tel[0], "--ty": p.tel[1], "--tl": p.tel[2], "--px": p.pc[0], "--py": p.pc[1], "--pl": p.pc[2], "--rot": p.rot + "deg", "--i": i, ...(dentro(id) ? nelCesto(id) : {}) } as CSSProperties}
+              className={"tv-ogg tv-extra" + (dentro(id) ? " tv-dentro" : "") + (preso === id ? " tv-preso" : "")}
+              style={{ "--tx": p.tel[0], "--ty": p.tel[1], "--tl": p.tel[2], "--px": p.pc[0], "--py": p.pc[1], "--pl": p.pc[2], "--rot": p.rot + "deg", "--i": i, ...(dentro(id) ? { "--cx": p.cx, "--giro": p.giro + "deg" } : {}) } as CSSProperties}
               onClick={() => {
                 if (fatto.current) return
                 if (dentro(id)) togli(id)
                 else metti(id)
               }}
-              aria-label={ex ? tr(ex.name, l) + ", " + euro(ex.price, l) : tr(tour(id).name, l)}
+              aria-label={nome.replace("\n", " ")}
             >
               <Oggetto id={id} />
-              <span>
-                {tr(tv.names[id as keyof typeof tv.names], l)}
-                {ex && <i> +{euro(ex.price, l)}</i>}
-              </span>
+              <span>{nome}</span>
             </button>
           )
         })}
@@ -5291,35 +5240,26 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
           </button>
           <p className="tv-cartellino">
             <b>{tr(tv.included, l)}</b>
-            {(t ? tr(t.includes, l) : tr(tv.food, l)).replace(/^./, (c) => (l === "de" ? c : c.toLocaleLowerCase())) + ", " + tr(t?.custom ? tv.restCustom : tv.rest, l)}
+            {tr(tv.food, l) + ", " + tr(tv.rest, l)}
           </p>
         </div>
         <button type="button" className="btn btn-lava tv-invito" onClick={apri}>{tr(tv.open, l)}</button>
       </div>
-      <div className="tv-conto" aria-live="polite" data-pieno={t ? "" : undefined}>
-        {t ? (
-          <>
-            <button type="button" className="tv-foto" ref={foto} onClick={() => onOpen(t.id, foto.current!, extra)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
-              <Foto src={t.img} sizes="80px" alt="" loading="lazy" style={{ objectPosition: t.focus }} />
-            </button>
-            <p>
-              <b>{tr(t.name, l)}</b>
-              {extra.length > 0 && <span>+ {extra.map((e) => tr(tv.names[e as keyof typeof tv.names], l).toLocaleLowerCase()).join(", ")}</span>}
-              <button type="button" className="tv-link" onClick={() => onOpen(t.id, foto.current!, extra)}>{tr(tv.how, l)}</button>
-            </p>
-            <button type="button" className="btn btn-lava" onClick={() => onBook(t.id, extra)}>
-              {t.price === null ? tr(tv.write, l) : tr(ui.navBook, l) + " · " + euro(t.price + somma, l)}
-            </button>
-          </>
-        ) : null}
-      </div>
       {aperto && (
         <div className="tv-piede">
-        {!t && <p>{tr(extra.length ? tv.needTour : tv.empty, l)}</p>}
-        <button type="button" className="tv-chiudi" onClick={chiudi} aria-label={tr(tv.close, l)}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-          {tr(tv.shut, l)}
-        </button>
+          <fieldset className="tv-menu">
+            <legend>{tr(tv.menu, l)}</legend>
+            {/* Uno solo dei due, e toccandolo di nuovo si toglie */}
+            {(["vegano", "vegetariano"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={scelto.menu === m} onClick={() => onScelto((c) => ({ ...c, menu: c.menu === m ? "" : m }))}>{tr(tv[m], l)}</button>
+            ))}
+            <button type="button" className="tv-glutine" aria-pressed={scelto.glutine} onClick={() => onScelto((c) => ({ ...c, glutine: !c.glutine }))}>{tr(tv.glutine, l)}</button>
+          </fieldset>
+          {!scelto.cose.length && <p>{tr(tv.empty, l)}</p>}
+          <button type="button" className="tv-chiudi" onClick={chiudi} aria-label={tr(tv.close, l)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+            {tr(tv.shut, l)}
+          </button>
         </div>
       )}
     </div>
@@ -5334,66 +5274,6 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
 import type { ReactNode } from "react"
 
 const D: Record<string, ReactNode> = {
-  // Il sole che spunta dal mare
-  "alba-etna": (
-    <>
-      <path d="M100 6l9 34H91zM54 20l25 26-16 9zM146 20l-25 26 16 9zM18 58l35 12-9 15zM182 58l-35 12 9 15z" fill="#ffc83d" />
-      <path d="M42 122a58 58 0 0 1 116 0z" fill="#ff9a2e" />
-      <path d="M42 122a58 58 0 0 1 64-57.700c-26 8-40 30-42 57.700z" fill="#ffc83d" />
-      <path d="M8 118h184c0 40-36 72-92 72S8 158 8 118z" fill="#1f7fa6" />
-      <path d="M8 118h184l-2 14H10z" fill="#5cc0d6" />
-      <path d="M66 140h68l-8 10H74zM76 158h48l-8 9H84zM88 174h24l-6 8H94z" fill="#ffd982" />
-      <path d="M24 146h24M150 150h24M44 166h18M140 168h16" stroke="#5cc0d6" strokeWidth="6" strokeLinecap="round" />
-    </>
-  ),
-  // Il sole che scende dietro l'Etna, col pennacchio
-  "tramonto-etna": (
-    <>
-      <path d="M100 10a90 90 0 1 0 0 180a90 90 0 1 0 0-180z" fill="#ff8a3c" />
-      <path d="M100 10a90 90 0 0 0-83 55h166a90 90 0 0 0-83-55z" fill="#6b3a78" />
-      <path d="M17 65a90 90 0 0 0-6 24h178a90 90 0 0 0-6-24z" fill="#c4486a" />
-      <path d="M62 58a40 40 0 1 0 0 80a40 40 0 1 0 0-80z" fill="#ffd45c" />
-      <path d="M124 74c-14-10-8-24 4-26 0-14 18-20 28-10 12-6 22 8 12 16-6 8-16 4-22 8s-6 10-10 14z" fill="#d9a7bd" />
-      <path d="M11.8 118 50 122 108 76h36l44.2 42A90 90 0 0 1 11.8 118z" fill="#3b1e2e" />
-      <path d="M50 122 108 76h12l-14 34-22 30-40 24a90 90 0 0 1-32-46z" fill="#7a3040" />
-      <path d="M108 76h36l-6 10h-24z" fill="#f2673a" />
-      <path d="M130 100l14 18 8-6 14 20M112 130l12 14 10-8 14 18" stroke="#6b3a5c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </>
-  ),
-  // Il plaid nel bosco: il picnic
-  "picnic-boschi": (
-    <>
-      <path d="M48 96h14v50H48z" fill="#7a4a24" />
-      <path d="M55 6 22 58h14L10 104h90L74 58h14z" fill="#2f5c3b" />
-      <path d="M55 6 22 58h14L10 104h30c4-34 8-66 15-98z" fill="#4c8050" />
-      <path d="M134 92h16v54h-16z" fill="#7a4a24" />
-      <path d="M142 22c20-4 34 10 34 26 18 6 18 34 0 42-8 14-28 16-36 8-14 6-32-2-34-16-14-10-8-32 6-34 2-16 14-26 30-26z" fill="#7d9a2e" />
-      <path d="M142 22c-10 10-18 16-20 30-12 8-12 26-2 40-8-2-13-6-14-14-14-10-8-32 6-34 2-14 14-24 30-22z" fill="#a3bd4c" />
-      <path d="M40 130h120l34 52H6z" fill="#fff" />
-      <path d="M40 130h24l-16 52H6zM88 130h24l4 52H84zM136 130h24l34 52h-42z" fill="#1746c7" />
-      <path d="M33 141h134l11 17H22z" fill="#1746c7" opacity=".45" />
-      <path d="M70 146c0-14 60-14 60 0l-5 24H75z" fill="#c9772e" />
-      <path d="M70 146c0-14 60-14 60 0l-1 6H71z" fill="#ffd84a" />
-      <path d="M78 148c0-32 44-32 44 0" stroke="#8a5320" strokeWidth="6" fill="none" />
-    </>
-  ),
-  // Un cartello con tre direzioni: il giro lo decidono loro
-  "tailor-made": (
-    <>
-      <path d="M92 8h18v178H92z" fill="#8a5a30" />
-      <path d="M92 8h8v178h-8z" fill="#b98148" />
-      <path d="M40 22h110l30 23-30 23H40z" fill="#f2673a" />
-      <path d="M40 22h110l12 9H40z" fill="#ff9468" />
-      <path d="M160 78H54L22 101l32 23h106z" fill="#1f7fa6" />
-      <path d="M160 78H54L42 87h118z" fill="#5cc0d6" />
-      <path d="M50 132h92l28 21-28 21H50z" fill="#d3202f" />
-      <path d="M50 132h92l11 8H50z" fill="#f4525f" />
-      <path d="m64 60 20-28 10 12 6-7 18 23z" fill="#fff" />
-      <path d="M66 102c8-9 14-9 21 0s14 9 21 0 14-9 21 0 8 6 14 4" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" />
-      <path d="M98 170c-24-15-20-31-9-31 5 0 8 3 9 7 1-4 4-7 9-7 11 0 15 16-9 31z" fill="#fff" />
-      <path d="M66 190c4-14 12-14 16-6 6-14 14-12 18-2 6-12 14-10 18 2 6-8 14-6 16 6z" fill="#7d9a2e" />
-    </>
-  ),
   // Macchina fotografica istantanea
   kodak: (
     <>
@@ -5446,45 +5326,34 @@ const D: Record<string, ReactNode> = {
       <path d="M140 34V12M122 36l-8-16M158 36l8-16" stroke="#e2b33c" strokeWidth="7" strokeLinecap="round" />
     </>
   ),
-  // Le cose già incluse, che spuntano dal cesto: un cartoccio di arancini, il fornellino, i pomodorini
-  "incluso-cibo": (
+  // Due calici, bianco e rosso: la degustazione di vini
+  calici: (
     <>
-      <path d="M72 4c12 18 30 30 30 54 0 16-14 24-28 24S46 74 46 58C46 34 62 24 72 4z" fill="#d9802a" />
-      <path d="M136 12c8 18 24 28 22 50-2 16-14 22-28 20s-26-10-24-26c4-20 22-26 30-44z" fill="#c9691e" />
-      <path d="M104 24c10 18 28 28 28 50 0 18-14 26-28 26s-28-8-28-26c0-22 18-32 28-50z" fill="#ee9a3a" />
-      <path d="M88 70c2-8 6-14 11-19M56 54c2-8 6-13 10-18" stroke="#ffc878" strokeWidth="7" strokeLinecap="round" fill="none" />
-      <path d="M32 74c40 20 96 20 136 0l-50 112c-6 8-30 8-36 0z" fill="#fbf3ea" />
-      <path d="M32 74c14 7 30 11 46 13l16 104c-6 0-10-2-12-5z" fill="#fff" />
-      <path d="M58 118c28 9 58 9 84 0l-7 17c-22 7-48 7-70 0z" fill="#d3202f" />
-    </>
-  ),
-  "incluso-fornello": (
-    <>
-      <path d="M52 166h96l-8 16H60z" fill="#22222c" />
-      <path d="M66 138h68l12 28H54z" fill="#1746c7" />
-      <path d="M66 138h22l-8 28H54z" fill="#3f6ff0" />
-      <path d="M76 124h48v14H76z" fill="#6b7383" />
-      <path d="M78 124c2-12 8-8 10-18 6 8 8 4 12-4 4 8 8 12 12 4 2 10 8 6 10 18z" fill="#ff9a1f" />
-      <path d="M148 74h40c6 0 8 10 0 12h-40z" fill="#22222c" />
-      <path d="M38 58h112v42c0 10-6 14-14 14H52c-8 0-14-4-14-14z" fill="#c9d0db" />
-      <path d="M38 58h30v56H52c-8 0-14-4-14-14z" fill="#eef2f7" />
-      <path d="M128 58h22v42c0 10-6 14-14 14h-14z" fill="#97a2b3" />
-      <ellipse cx="94" cy="58" rx="58" ry="13" fill="#97a2b3" />
-      <g fill="#ffd84a" stroke="#d99a1e" strokeWidth="2">
-        <path d="m48 48 30-16 6 11-30 16z" /><path d="m78 30 34-4 2 13-34 4z" /><path d="m104 34 30 14-6 11-30-14z" /><path d="m66 48 34-2 1 13-34 2z" />
-        <path d="m88 14 28-10 5 12-28 10z" />
+      <g transform="rotate(-9 64 100)">
+        <path d="M60 108h8v66h-8z" fill="#a9c9d8" /><path d="M38 172h52v11H38z" fill="#a9c9d8" />
+        <path d="M34 22h60c6 52-6 90-30 90S28 74 34 22z" fill="#e6f3f8" />
+        <path d="M33 58h62c0 34-9 50-31 50S33 92 33 58z" fill="#8f1f3c" /><path d="M33 58h18c0 26 4 40 13 50-22 0-31-16-31-50z" fill="#b93a58" />
+      </g>
+      <g transform="rotate(9 138 100)">
+        <path d="M134 108h8v66h-8z" fill="#a9c9d8" /><path d="M112 172h52v11h-52z" fill="#a9c9d8" />
+        <path d="M108 22h60c6 52-6 90-30 90s-36-38-30-90z" fill="#e6f3f8" />
+        <path d="M107 58h62c0 34-9 50-31 50s-31-16-31-50z" fill="#f2c94c" /><path d="M107 58h18c0 26 4 40 13 50-22 0-31-16-31-50z" fill="#ffe594" />
       </g>
     </>
   ),
-  "incluso-menu": (
+  // Il tagliere con olive, formaggio, pomodorini e salame: gli antipasti siciliani
+  antipasti: (
     <>
-      <path d="M98 8c10 36-6 70 4 120" stroke="#56702a" strokeWidth="9" strokeLinecap="round" fill="none" />
-      <path d="M99 56 64 66M100 60l36 6M99 98l-34 10M101 100l36 8" stroke="#56702a" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="58" cy="78" r="28" fill="#d3202f" /><circle cx="142" cy="80" r="28" fill="#c01a28" />
-      <circle cx="62" cy="126" r="29" fill="#e0303c" /><circle cx="140" cy="128" r="29" fill="#d3202f" />
-      <circle cx="101" cy="160" r="29" fill="#e0303c" />
-      <path d="M44 70c3-6 7-8 12-9M128 72c3-6 7-8 12-9M47 118c3-6 7-8 12-9M125 120c3-6 7-8 12-9M86 152c3-6 7-8 12-9" stroke="#ff8d8d" strokeWidth="7" strokeLinecap="round" fill="none" />
-      <path d="M58 50l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1zM142 52l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1zM101 131l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1z" fill="#7d9a2e" />
+      <path d="M22 62h132c22 0 40 17 40 38s-18 38-40 38H22c-9 0-16-7-16-16V78c0-9 7-16 16-16z" fill="#b9813f" />
+      <path d="M22 62h132c18 0 33 11 38 26H8V76c1-8 7-14 14-14z" fill="#d9a55c" />
+      <circle cx="177" cy="100" r="7" fill="#7a4a1e" />
+      <path d="m28 122 18-56 42 36z" fill="#ffd45c" /><path d="m28 122 60-20v14z" fill="#e0a82e" />
+      <circle cx="52" cy="92" r="5" fill="#e0a82e" /><circle cx="63" cy="102" r="3.500" fill="#e0a82e" />
+      <circle cx="108" cy="78" r="21" fill="#a8323f" /><circle cx="132" cy="90" r="21" fill="#c04250" />
+      <path d="M100 70h4M116 82h4M126 84h4M138 98h4M104 86h4" stroke="#f7d5cd" strokeWidth="6" strokeLinecap="round" />
+      <ellipse cx="90" cy="134" rx="13" ry="10" fill="#5d7a24" /><ellipse cx="112" cy="124" rx="13" ry="10" fill="#7d9a2e" /><ellipse cx="116" cy="146" rx="13" ry="10" fill="#3f5418" />
+      <circle cx="145" cy="128" r="14" fill="#d3202f" /><circle cx="162" cy="142" r="13" fill="#e0303c" />
+      <path d="M139 122c2-4 5-5 8-6M157 136c2-3 4-4 7-5" stroke="#ff8d8d" strokeWidth="5" strokeLinecap="round" fill="none" />
     </>
   ),
 }
@@ -5573,21 +5442,18 @@ export const Formica = () => (
 /* Cestino chiuso: una striscia bassa con il cesto coperto dal tovagliolo. Aprendolo la tovaglia si allunga e spunta il resto. */
 .tv:not([data-aperto]) .tv-campo { height: 184px; }
 .tv:not([data-aperto]) .tv-cesto { translate: -50% -18px; scale: 1.08; }
+.tv[data-aperto] .tv-campo { --alza: 92px; height: 450px; }
 .tv[data-aperto] .tv-telo { translate: -130% 40px; rotate: -38deg; opacity: 0; }
 .tv-apri { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 30px; -webkit-tap-highlight-color: transparent; }
 .tv-apri path, .tv:not([data-aperto]) .tv-apri { pointer-events: auto; }
-.tv:not([data-aperto]) :is(.tv-ogg, .tv-incluso) { opacity: 0; scale: .2; visibility: hidden; }
-.tv[data-aperto] :is(.tv-ogg, .tv-incluso) { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
+.tv:not([data-aperto]) .tv-ogg { opacity: 0; scale: .2; visibility: hidden; }
+.tv[data-aperto] .tv-ogg { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
 @keyframes tv-spunta { from { left: 50%; top: calc(100% - var(--alza) - var(--largo) * .4); scale: .2; opacity: 0; } 35% { opacity: 1; } }
-.tv-incluso { position: absolute; z-index: 2; pointer-events: none; aspect-ratio: 1; width: calc(var(--largo) * .29); left: calc(50% + (var(--i) - 1) * var(--largo) * .27); top: calc(100% - var(--alza) - var(--largo) * .53); translate: -50% -50%; rotate: calc((var(--i) - 1) * 14deg); transition: scale .3s, opacity .3s, visibility .3s; }
-.tv-incluso svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.tv-incluso .tv-ombra { opacity: 0; }
 .tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 7px 8px 8px; border-radius: 14px; background: var(--panna); color: var(--vino); font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 6px 14px -6px rgb(var(--vino-rgb) / .55); transition: opacity .3s .35s; }
 .tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); }
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
-.tv-conto:not([data-pieno]) { display: none; }
 .tv-ogg {
   --dx: 0px; --dy: 0px;
   position: absolute; left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); width: min(calc(var(--tl) * 1%), 21svh, 180px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: grab; z-index: 2; border-radius: 24px;
@@ -5598,56 +5464,46 @@ export const Formica = () => (
 .tv-ombra * { fill: rgba(80, 4, 44, .36); stroke: rgba(80, 4, 44, .36); stroke-width: 12; stroke-linejoin: round; opacity: 1; }
 .tv-ombra { opacity: .5; transition: translate .2s; }
 .tv-bordo * { fill: #fff; stroke: #fff; stroke-width: 15; stroke-linejoin: round; stroke-dasharray: none; opacity: 1; }
-.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: nowrap; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
+.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: pre; text-align: center; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
 .tv-extra > span { background: #fff; color: var(--vino); font-size: 14px; }
-.tv-ogg i { font: 600 13px var(--sans); color: var(--accento-2); }
 .tv-preso { z-index: 6; cursor: grabbing; transition: none; }
 .tv-preso svg { scale: 1.1; }
 .tv-preso .tv-ombra { translate: 10px 16px; }
 .tv-preso > span, .tv-dentro > span { opacity: 0; }
-.tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: min(23vw, 140px); --rot: var(--giro); z-index: 3; }
-.tv-dentro.tv-extra { width: min(17vw, 104px); }
+.tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: min(17vw, 104px); --rot: var(--giro); z-index: 3; }
 .tv-dentro.tv-preso { z-index: 6; }
 .tv-dentro .tv-ombra { opacity: 0; }
 @media (hover: hover) {
   .tv-ogg:not(.tv-preso):hover svg { scale: 1.06; }
 }
-.tv-conto { position: relative; z-index: 5; margin: 14px auto 0; width: min(620px, 100% - 32px); min-height: 84px; background: var(--vino); color: var(--panna); border-radius: 26px; padding: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 24px 40px -24px rgb(var(--ombra-rgb) / .8); }
 .tv-piede { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
 .tv-piede p { padding: 6px 14px 7px; border-radius: 99px; background: var(--vino); color: var(--oro); font-size: 14px; line-height: 1.3; }
 .tv-chiudi { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 22px 0 16px; border: 0; border-radius: 99px; background: #fff; color: var(--vino); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 .tv-chiudi:hover { background: var(--panna); }
-.tv-foto { flex: none; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; cursor: pointer; }
-.tv-foto img { width: 100%; height: 100%; object-fit: cover; }
-.tv-conto p { flex: 1; line-height: 1.25; }
-.tv-conto p b { display: block; font: 650 19px/1.15 var(--serif); }
-.tv-conto p span { display: block; font-size: 14px; color: #dbe6fb; }
-.tv-conto .btn { flex: none; padding: 0 20px; }
-.tv-link { border: 0; background: none; padding: 5px 0; color: var(--oro); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-
-/* Prezzo sotto il nome: su una riga sola il cartellino uscirebbe dallo schermo. */
+/* La scelta del menù: su una riga sua, sopra il resto */
+.tv-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border: 0; margin: 0 16px 4px; padding: 10px 8px 12px; border-radius: 20px; background: #fff; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); max-width: 460px; }
+.tv-menu legend { float: left; width: 100%; padding: 0 0 2px; text-align: center; font: 650 16px/1.3 var(--serif); color: var(--vino); }
+.tv-menu button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--vino); background: #fff; color: var(--vino); font: 600 15px var(--sans); cursor: pointer; }
+.tv-menu button[aria-pressed="true"] { background: var(--vino); color: var(--panna); }
+.tv-menu .tv-glutine { border-style: dashed; }
+/* Sui telefoni i nomi lunghi devono stare nello schermo */
 @media (max-width: 480px) {
-  .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13.5px; text-align: center; }
-  .tv-extra i { display: block; margin-top: 1px; font-size: 12px; line-height: 1.1; }
-  .tv-conto[data-pieno] { flex-wrap: wrap; }
-  .tv-conto .btn { width: 100%; }
+  .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13px; line-height: 1.15; }
 }
 @media (min-width: 760px) {
   .tv { --q: 46px; padding: 46px 0 38px; }
   .tv-campo { height: 410px; }
+  .tv[data-aperto] .tv-campo { --alza: 78px; height: 440px; }
   .tv:not([data-aperto]) .tv-campo { height: 216px; }
   .tv-ogg { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pl) * 1%); max-width: 128px; }
   .tv-ogg > span { font-size: 18px; }
   .tv-extra > span { font-size: 16px; }
-  .tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: 116px; }
-  .tv-dentro.tv-extra { width: 86px; }
-  .tv-conto { margin-top: 20px; }
-  .tv-conto p b { font-size: 22px; }
+  .tv-dentro { left: calc(50% + var(--cx) * var(--largo)); top: calc(100% - var(--alza) - var(--largo) * .42); width: 86px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-formiche { display: none; }
-  .tv-foglie, .tv-cesto svg, .tv .tv-ogg, .tv .tv-incluso { animation: none !important; }
-  .tv-campo, .tv-ogg, .tv-cesto, .tv-incluso { transition-duration: 1ms; transition-delay: 0s; }
+  .tv-foglie, .tv-cesto svg, .tv .tv-ogg { animation: none !important; }
+  .tv-campo, .tv-ogg, .tv-cesto { transition-duration: 1ms; transition-delay: 0s; }
 }
 [data-fuori] .tv-foglie { visibility: hidden; }
 [data-debole] .tv-foglie { animation: none; }
@@ -5662,12 +5518,12 @@ export const Formica = () => (
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Foto } from "@/comuni/Foto"
 import { Icona } from "@/comuni/Icona"
-import { cp, gf, pp, ui } from "@/dati/testi"
+import { cp, gf, pp, tv, ui } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { useFinestra } from "@/finestre/useFinestra"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Tovaglia } from "@/sezioni/coppie/tovaglia/Tovaglia"
+import { CESTO_VUOTO, Tovaglia, type Cesto } from "@/sezioni/coppie/tovaglia/Tovaglia"
 import type { Idea } from "@/sezioni/coppie/Coppie"
 import "./coppia.css"
 
@@ -5679,17 +5535,19 @@ const DATI = {
 type Props = {
   idea: Idea
   lang: Lang
-  /** C'è un'altra finestra aperta sopra (scheda di un tour o modulo). */
+  /** C'è un'altra finestra aperta sopra. */
   coperta: boolean
   onClose: () => void
-  onOpen: (id: string, foto: HTMLElement, extra: string[]) => void
-  onBook: (id: string, extra: string[]) => void
 }
 
-export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }: Props) {
+export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
   const d = DATI[idea]
   const foto = COUPLE_TOURS.find((t) => t.id === d.foto)!
   const [aperta, setAperta] = useState(false)
+  const [cesto, setCesto] = useState<Cesto>(CESTO_VUOTO)
+  const cose = cesto.cose.map((c) => tr(tv.names[c as keyof typeof tv.names], l).replace("\n", " "))
+  const menu = [cesto.menu && tr(tv[cesto.menu], l), cesto.glutine && tr(tv.glutine, l)].filter(Boolean)
+  const messaggio = [tr(ui.waHello, l) + " (" + tr(d.titolo, l) + ")", cose.length && tr(cp.nelCesto, l) + ": " + cose.join(", "), menu.length && tr(cp.menu, l) + ": " + menu.join(", ")].filter(Boolean).join("\n")
   const x = useRef<HTMLButtonElement>(null)
   const chiudi = useCallback(() => onClose(), [onClose])
   useFinestra(chiudi, !coperta)
@@ -5716,13 +5574,15 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }
             {d.passi.map((p) => <li key={p.it}>{tr(p, l)}</li>)}
           </ol>
           <p className="cp-prezzo">{tr(ui.from, l)} <b>XX €</b> {tr(ui.perCouple, l)}</p>
-          <a className="btn btn-lava" href={linkWhatsApp(tr(ui.waHello, l) + " (" + tr(d.titolo, l) + ")")} target="_blank" rel="noopener">
+          <h3>{tr(cp.cesto, l)}</h3>
+        </div>
+        <Tovaglia lang={l} scelto={cesto} onScelto={setCesto} />
+        <div className="cp-chiedi">
+          <a className="btn btn-lava" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
             <Icona name="whatsapp" />
             {tr(ui.askQuestion, l)}
           </a>
-          <h3>{tr(cp.cesto, l)}</h3>
         </div>
-        <Tovaglia lang={l} onOpen={onOpen} onBook={onBook} />
       </div>
     </div>
   )
@@ -5750,6 +5610,8 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }
 .cp-prezzo b { font: 650 24px var(--serif); color: var(--vino); }
 .cp-testo h3 { justify-self: center; margin-top: 14px; font-size: 22px; text-align: center; color: var(--vino); }
 @media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
+/* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto */
+.cp-chiedi { display: flex; justify-content: center; padding: 18px 16px 26px; }
 ```
 
 - `src/sezioni/coppie/tovaglia/ombra-foglie.webp` (29 KB)
@@ -6774,9 +6636,8 @@ export type Scelta = { id: string; kind: "couple" | "private" }
 /**
  * secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza.
  * askPeople = tour privato: chiede quante persone sono (nei tour di coppia sono sempre due).
- * startExtras = extra già spuntati quando il modulo si apre (id di EXTRAS).
  */
-export function Prenotazione({ lang: l, initial, secret = false, askPeople = false, startExtras = [], onClose }: { lang: Lang; initial: Scelta; secret?: boolean; askPeople?: boolean; startExtras?: string[]; onClose: () => void }) {
+export function Prenotazione({ lang: l, initial, secret = false, askPeople = false, onClose }: { lang: Lang; initial: Scelta; secret?: boolean; askPeople?: boolean; onClose: () => void }) {
   const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
   const [variant, setVariant] = useState(0)
   const [date, setDate] = useState("")
@@ -6786,7 +6647,7 @@ export function Prenotazione({ lang: l, initial, secret = false, askPeople = fal
   const [occ, setOcc] = useState(secret ? 2 : 0)
   const [quiet, setQuiet] = useState("")
   const [people, setPeople] = useState(2)
-  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : startExtras)
+  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : [])
   const [diet, setDiet] = useState("")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
@@ -7729,7 +7590,7 @@ export default function Guide() {
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   const dove = scena === "mare" && largo < 900 ? 0 : sc.dove
-  const fuori = scena === "prima" || scena === "cestino"
+  const fuori = scena === "prima"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
@@ -7754,6 +7615,8 @@ export default function Guide() {
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
   useEffect(() => {
     setDetto(true)
+    // Il picnic lo devono poter leggere con calma
+    if (scena === "cestino") return
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
   }, [scena, cuore, indicata, domanda])
@@ -7793,7 +7656,7 @@ export default function Guide() {
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
       {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
-      {cuore && !fuori && (
+      {(cuore || scena === "cestino") && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>
           <i>♥</i>
@@ -7815,6 +7678,7 @@ export default function Guide() {
 
 ```ts
 // Cosa dicono e come si mettono Anna e Andre in ogni scena, e la gag del laser. Qui si cambiano le frasi, senza toccare i movimenti.
+import { PICNIC } from "@/dati/testi"
 import type { T } from "@/servizi/lingua"
 import type { Cosa } from "@/personaggi/Figure"
 import { telefono } from "./palchi"
@@ -7838,8 +7702,8 @@ export const SCENE: Record<string, Scena> = {
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
-  // Ai tour di coppia Anna e Andre sono già disegnati nella pagina: quelli che camminano si fanno da parte.
-  cestino: s("ferma", 1, "", "", ""),
+  // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
+  cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },
   gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
   foto: s("festa", 1, "Ecco la banda!", "Here's the gang!", "Das ist unsere Truppe!"),
   regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),
@@ -7936,7 +7800,7 @@ const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
-  ["cestino", ".pp-picnic", "top", 2, true, -170],
+  ["cestino", ".pp-picnic", "bottom", -8, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
   ["uscite", ".outing", "top", 2, true, -170],
   ["gruppi", "#gruppi", "bottom", -8, true, -170],
@@ -8148,6 +8012,8 @@ export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   inviato: [".bk", "top"],
   // Sulla mappa stanno sempre a sinistra, dove arrivano la prima volta: chi sta scegliendo non deve vederli girare.
   mappa: [".pv-riquadro", "top"],
+  // Il picnic: hanno il loro spazio sotto proposta e regalo
+  cestino: [".pp-picnic", "bottom"],
 }
 
 /** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */
@@ -8758,6 +8624,9 @@ export function mira(due: NodeListOf<SVGSVGElement>, raggio: SVGSVGElement, q: s
 @media (max-width: 899px) {
   .guide-dice { max-width: 168px; font-size: 13px; line-height: 1.25; padding: 7px 11px; }
 }
+/* Il picnic è la frase più lunga: fumetto un po' più largo e cuori rosa */
+.guide[data-scena="cestino"] .guide-dice { max-width: min(250px, 66vw); }
+.guide[data-scena="cestino"] .guide-cuori i { color: var(--rosa); }
 .guide-cuori { position: absolute; left: 0; right: 0; bottom: 55%; pointer-events: none; }
 .guide-cuori i { position: absolute; left: 45%; font-style: normal; font-size: 18px; color: var(--lava); text-shadow: 0 0 3px var(--panna); opacity: 0; animation: pg-cuore 1.8s ease-out infinite; }
 @keyframes pg-cuore { 20% { opacity: 1; } to { opacity: 0; transform: translateY(-70px); } }
@@ -9590,7 +9459,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
-  [".tv-foto, .tv-link", "com'è"], [".tv-conto .btn-lava", "prenota"],
+  [".tv-menu button", (el) => "menù " + (el.textContent ?? "")], [".cp-chiedi a", "domanda su proposta o regalo"],
   [".hero-dots button", "pallini delle foto"], [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
   [".sh-body .btn-lava", (el) => "prenota " + id(el)], [".sh-passi", (el) => "in sviluppo: pagina del tour " + id(el)], ["button.sh-full", (el) => "con una guida " + id(el)], [".pp-link", (el) => "in sviluppo: " + id(el)], [".wip .btn-lava", "ho capito"], [".sh-credito a", "autore della foto"],
   [".bk-done .btn-ghost", "modifica il messaggio"], [".bk-done .btn", "fine"], [".pp-places button", "scegli il posto"], ["button.btn-lava", "prenota"],
@@ -10212,12 +10081,6 @@ export const ui = {
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
-  picnicTitle: { it: "Lo sapevate? Con un tour privato potete chiedere anche un picnic!", en: "Did you know? You can add a picnic to your private tour!", de: "Wusstet ihr schon? Zur privaten Tour gibt es auf Wunsch ein Picknick!" },
-  couplesShort: {
-    it: "Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine. Il cestino è dentro la proposta e il regalo: apritelo.",
-    en: "We prepare the food, vegetarian, vegan or gluten-free too. The basket is inside the proposal and the gift: open it.",
-    de: "Das Essen bereiten wir zu, auch vegetarisch, vegan oder glutenfrei. Der Korb steckt im Antrag und im Geschenk: öffnet ihn.",
-  },
   from: { it: "da", en: "from", de: "ab" },
   perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
   onRequest: { it: "su preventivo", en: "on request", de: "auf Anfrage" },
@@ -10345,25 +10208,32 @@ export const tv = {
   close: { it: "Chiudete il cestino", en: "Close the basket", de: "Den Korb schließen" },
   included: { it: "Già inclusi", en: "Already included", de: "Schon dabei" },
   food: { it: "cibo fatto da noi", en: "food made by us", de: "Essen von uns" },
-  rest: { it: "due guide, menù veg o senza glutine", en: "two guides, veggie or gluten-free menu", de: "zwei Guides, Menü nach Wunsch" },
-  restCustom: { it: "due guide, tutto su misura", en: "two guides, all made to measure", de: "zwei Guides, alles nach Maß" },
+  rest: { it: "due guide, menù veg o senza glutine, tovaglia, cestino da picnic, piattini, posate e bicchieri", en: "two guides, veggie or gluten-free menu, tablecloth, picnic basket, plates, cutlery and glasses", de: "zwei Guides, Menü nach Wunsch, Tischdecke, Picknickkorb, Teller, Besteck und Gläser" },
   shut: { it: "Chiudete", en: "Close", de: "Schließen" },
   empty: { it: "Toccate o trascinate", en: "Tap or drag", de: "Antippen oder ziehen" },
-  needTour: { it: "Buona idea. Ora scegliete il tour", en: "Lovely. Now choose your tour", de: "Schöne Idee. Jetzt fehlt noch die Tour" },
   how: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
-  write: { it: "Raccontateci", en: "Tell us", de: "Erzählt uns" },
+  menu: { it: "Menù, se volete", en: "Menu, if you like", de: "Menü, wenn ihr mögt" },
+  vegano: { it: "Vegano", en: "Vegan", de: "Vegan" },
+  vegetariano: { it: "Vegetariano", en: "Vegetarian", de: "Vegetarisch" },
+  glutine: { it: "Senza glutine", en: "Gluten-free", de: "Glutenfrei" },
+  // A capo dove il nome va su due righe
   names: {
-    "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
-    "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
-    "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
-    kodak: { it: "Foto", en: "Photos", de: "Fotos" },
-    vini: { it: "Vini", en: "Wines", de: "Weine" },
     "kit-proposta": { it: "Brindisi", en: "A toast", de: "Anstoßen" },
+    vini: { it: "Vino", en: "Wine", de: "Wein" },
+    calici: { it: "Degustazione\ndi vini", en: "Wine\ntasting", de: "Wein-\nverkostung" },
+    antipasti: { it: "Degustazione di\nantipasti siciliani", en: "Sicilian\nstarter tasting", de: "Sizilianische\nVorspeisen" },
+    kodak: { it: "Foto", en: "Photos", de: "Fotos" },
   } satisfies Record<string, T>,
 }
 
 /** La giornata sull'Etna (src/sezioni/privati/giorno). */
+/** I nomi corti delle tappe sul sentiero. */
+export const TAPPE_CORTE = {
+  "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
+  "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
+  "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
+} satisfies Record<string, T>
+
 export const gi = {
   title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
   text: {
@@ -10567,6 +10437,8 @@ export const bk = {
 export const cp = {
   prova: { it: "Scheda di prova", en: "Sample page", de: "Beispielseite" },
   cesto: { it: "Aprite il cestino e scegliete cosa metterci", en: "Open the basket and choose what goes in", de: "Öffnet den Korb und wählt, was hineinkommt" },
+  nelCesto: { it: "Nel cestino", en: "In the basket", de: "Im Korb" },
+  menu: { it: "Menù", en: "Menu", de: "Menü" },
   proposta: {
     testo: { it: "Un punto panoramico sull'Etna, il sole che scende e il momento giusto per la domanda. Il resto lo prepariamo noi, senza farci scoprire.", en: "A viewpoint on Etna, the setting sun and the right moment for the question. We prepare the rest without giving it away.", de: "Ein Aussichtspunkt am Ätna, die sinkende Sonne und der richtige Moment für die Frage. Den Rest bereiten wir unbemerkt vor." },
     passi: [
@@ -10578,11 +10450,18 @@ export const cp = {
   regalo: {
     testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
     passi: [
-      { it: "Scegliete il tour e cosa mettere nel cestino.", en: "Choose the tour and what goes in the basket.", de: "Wählt die Tour und den Inhalt des Korbs." },
+      { it: "Scegliete cosa mettere nel cestino.", en: "Choose what goes in the basket.", de: "Wählt den Inhalt des Korbs." },
       { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
       { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
     ],
   },
+}
+
+/** Lo dicono Anna e Andre sotto proposta e regalo. */
+export const PICNIC = {
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nella proposta e nel regalo per due.",
+  en: "You can add a picnic to any private tour! Find the basket in the proposal and in the gift for two.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Antrag und beim Geschenk für zwei.",
 }
 ```
 

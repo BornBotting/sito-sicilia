@@ -120,7 +120,7 @@ export default function Guide() {
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   const dove = scena === "mare" && largo < 900 ? 0 : sc.dove
-  const fuori = scena === "prima" || scena === "cestino"
+  const fuori = scena === "prima"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
@@ -145,6 +145,8 @@ export default function Guide() {
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
   useEffect(() => {
     setDetto(true)
+    // Il picnic lo devono poter leggere con calma
+    if (scena === "cestino") return
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
   }, [scena, cuore, indicata, domanda])
@@ -184,7 +186,7 @@ export default function Guide() {
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
       {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
-      {cuore && !fuori && (
+      {(cuore || scena === "cestino") && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>
           <i>♥</i>

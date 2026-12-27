@@ -10,7 +10,7 @@ const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
-  ["cestino", ".pp-picnic", "top", 2, true, -170],
+  ["cestino", ".pp-picnic", "bottom", -8, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
   ["uscite", ".outing", "top", 2, true, -170],
   ["gruppi", "#gruppi", "bottom", -8, true, -170],

@@ -43,12 +43,6 @@ export const ui = {
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
-  picnicTitle: { it: "Lo sapevate? Con un tour privato potete chiedere anche un picnic!", en: "Did you know? You can add a picnic to your private tour!", de: "Wusstet ihr schon? Zur privaten Tour gibt es auf Wunsch ein Picknick!" },
-  couplesShort: {
-    it: "Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine. Il cestino è dentro la proposta e il regalo: apritelo.",
-    en: "We prepare the food, vegetarian, vegan or gluten-free too. The basket is inside the proposal and the gift: open it.",
-    de: "Das Essen bereiten wir zu, auch vegetarisch, vegan oder glutenfrei. Der Korb steckt im Antrag und im Geschenk: öffnet ihn.",
-  },
   from: { it: "da", en: "from", de: "ab" },
   perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
   onRequest: { it: "su preventivo", en: "on request", de: "auf Anfrage" },
@@ -176,25 +170,32 @@ export const tv = {
   close: { it: "Chiudete il cestino", en: "Close the basket", de: "Den Korb schließen" },
   included: { it: "Già inclusi", en: "Already included", de: "Schon dabei" },
   food: { it: "cibo fatto da noi", en: "food made by us", de: "Essen von uns" },
-  rest: { it: "due guide, menù veg o senza glutine", en: "two guides, veggie or gluten-free menu", de: "zwei Guides, Menü nach Wunsch" },
-  restCustom: { it: "due guide, tutto su misura", en: "two guides, all made to measure", de: "zwei Guides, alles nach Maß" },
+  rest: { it: "due guide, menù veg o senza glutine, tovaglia, cestino da picnic, piattini, posate e bicchieri", en: "two guides, veggie or gluten-free menu, tablecloth, picnic basket, plates, cutlery and glasses", de: "zwei Guides, Menü nach Wunsch, Tischdecke, Picknickkorb, Teller, Besteck und Gläser" },
   shut: { it: "Chiudete", en: "Close", de: "Schließen" },
   empty: { it: "Toccate o trascinate", en: "Tap or drag", de: "Antippen oder ziehen" },
-  needTour: { it: "Buona idea. Ora scegliete il tour", en: "Lovely. Now choose your tour", de: "Schöne Idee. Jetzt fehlt noch die Tour" },
   how: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
-  write: { it: "Raccontateci", en: "Tell us", de: "Erzählt uns" },
+  menu: { it: "Menù, se volete", en: "Menu, if you like", de: "Menü, wenn ihr mögt" },
+  vegano: { it: "Vegano", en: "Vegan", de: "Vegan" },
+  vegetariano: { it: "Vegetariano", en: "Vegetarian", de: "Vegetarisch" },
+  glutine: { it: "Senza glutine", en: "Gluten-free", de: "Glutenfrei" },
+  // A capo dove il nome va su due righe
   names: {
-    "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
-    "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
-    "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
-    kodak: { it: "Foto", en: "Photos", de: "Fotos" },
-    vini: { it: "Vini", en: "Wines", de: "Weine" },
     "kit-proposta": { it: "Brindisi", en: "A toast", de: "Anstoßen" },
+    vini: { it: "Vino", en: "Wine", de: "Wein" },
+    calici: { it: "Degustazione\ndi vini", en: "Wine\ntasting", de: "Wein-\nverkostung" },
+    antipasti: { it: "Degustazione di\nantipasti siciliani", en: "Sicilian\nstarter tasting", de: "Sizilianische\nVorspeisen" },
+    kodak: { it: "Foto", en: "Photos", de: "Fotos" },
   } satisfies Record<string, T>,
 }
 
 /** La giornata sull'Etna (src/sezioni/privati/giorno). */
+/** I nomi corti delle tappe sul sentiero. */
+export const TAPPE_CORTE = {
+  "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
+  "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
+  "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
+} satisfies Record<string, T>
+
 export const gi = {
   title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
   text: {
@@ -398,6 +399,8 @@ export const bk = {
 export const cp = {
   prova: { it: "Scheda di prova", en: "Sample page", de: "Beispielseite" },
   cesto: { it: "Aprite il cestino e scegliete cosa metterci", en: "Open the basket and choose what goes in", de: "Öffnet den Korb und wählt, was hineinkommt" },
+  nelCesto: { it: "Nel cestino", en: "In the basket", de: "Im Korb" },
+  menu: { it: "Menù", en: "Menu", de: "Menü" },
   proposta: {
     testo: { it: "Un punto panoramico sull'Etna, il sole che scende e il momento giusto per la domanda. Il resto lo prepariamo noi, senza farci scoprire.", en: "A viewpoint on Etna, the setting sun and the right moment for the question. We prepare the rest without giving it away.", de: "Ein Aussichtspunkt am Ätna, die sinkende Sonne und der richtige Moment für die Frage. Den Rest bereiten wir unbemerkt vor." },
     passi: [
@@ -409,9 +412,16 @@ export const cp = {
   regalo: {
     testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
     passi: [
-      { it: "Scegliete il tour e cosa mettere nel cestino.", en: "Choose the tour and what goes in the basket.", de: "Wählt die Tour und den Inhalt des Korbs." },
+      { it: "Scegliete cosa mettere nel cestino.", en: "Choose what goes in the basket.", de: "Wählt den Inhalt des Korbs." },
       { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
       { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
     ],
   },
+}
+
+/** Lo dicono Anna e Andre sotto proposta e regalo. */
+export const PICNIC = {
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nella proposta e nel regalo per due.",
+  en: "You can add a picnic to any private tour! Find the basket in the proposal and in the gift for two.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Antrag und beim Geschenk für zwei.",
 }

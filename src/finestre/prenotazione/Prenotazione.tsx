@@ -24,9 +24,8 @@ export type Scelta = { id: string; kind: "couple" | "private" }
 /**
  * secret = proposta di matrimonio: occasione e kit già scelti, e il messaggio chiede riservatezza.
  * askPeople = tour privato: chiede quante persone sono (nei tour di coppia sono sempre due).
- * startExtras = extra già spuntati quando il modulo si apre (id di EXTRAS).
  */
-export function Prenotazione({ lang: l, initial, secret = false, askPeople = false, startExtras = [], onClose }: { lang: Lang; initial: Scelta; secret?: boolean; askPeople?: boolean; startExtras?: string[]; onClose: () => void }) {
+export function Prenotazione({ lang: l, initial, secret = false, askPeople = false, onClose }: { lang: Lang; initial: Scelta; secret?: boolean; askPeople?: boolean; onClose: () => void }) {
   const [choice, setChoice] = useState(initial.kind + ":" + initial.id)
   const [variant, setVariant] = useState(0)
   const [date, setDate] = useState("")
@@ -36,7 +35,7 @@ export function Prenotazione({ lang: l, initial, secret = false, askPeople = fal
   const [occ, setOcc] = useState(secret ? 2 : 0)
   const [quiet, setQuiet] = useState("")
   const [people, setPeople] = useState(2)
-  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : startExtras)
+  const [extras, setExtras] = useState<string[]>(secret ? ["kit-proposta"] : [])
   const [diet, setDiet] = useState("")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
