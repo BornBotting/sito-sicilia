@@ -2217,7 +2217,7 @@ export const sole: Scena = {
 **`src/sezioni/chi-siamo/scene/Fiori.tsx`**
 
 ```tsx
-// Anna agronomo, in piedi tra i fiori spontanei: nella lente compare, ingrandito, il fiore di cui si parla. Solo piante originarie della Sicilia.
+// Anna agronomo, con la lente tra i fiori spontanei. Solo piante originarie della Sicilia.
 import type { ReactNode } from "react"
 import { Anna } from "@/personaggi/Figure"
 import { tr, type T } from "@/servizi/lingua"
@@ -2240,7 +2240,6 @@ const Prato = ({ children }: { children: ReactNode }) => (
       <Fumo />
       {[212, 252, 286].map((x, k) => <ellipse key={x} className="foglia" cx={x} cy="50" rx="3" ry="2" fill="#fff" style={{ animationDelay: `${-k * 2.1}s` }} />)}
       {children}
-      <Lente />
       <Farfalla x={206} y={96} c="#f7922e" k={0} /><Farfalla x={92} y={150} c="#fff" k={1} />
     </Mosso>
   </>
@@ -2332,27 +2331,6 @@ const FIORI: [T, T][] = [
   [{ it: "Ciclamino", en: "Cyclamen", de: "Alpenveilchen" }, { it: "bello, ma il tubero è velenoso", en: "pretty, but the tuber is poisonous", de: "schön, aber die Knolle ist giftig" }],
 ]
 
-/** Scala e altezza con cui ogni fiore di FIORI, nello stesso ordine, riempie la lente. */
-const NEL_VETRO: [() => ReactNode, number, number][] = [[Borragine, 1.6, 10], [Finocchietto, 1.15, 3], [Ginestra, 1.05, 1], [Asfodelo, 1.05, 4], [Ciclamino, 1.5, 6]]
-
-/** La lente che Anna tiene di lato, col manico nella sua mano (misure del fondale, 320 × 240). */
-const Lente = () => (
-  <g>
-    <path d="M159 119l12 11" stroke="#3b1e2e" strokeWidth="8" strokeLinecap="round" />
-    <circle cx="135" cy="96" r="34" fill="#eef9ff" />
-    <g clipPath="url(#cs-vetro)">
-      {NEL_VETRO.map(([F, s, y], k) => (
-        <g key={k} className="nel-vetro" style={{ animationDelay: `${k * 2.5}s` }}>
-          <g transform={`translate(135 ${96 - y * s}) scale(${s})`}><F /></g>
-        </g>
-      ))}
-    </g>
-    <circle cx="135" cy="96" r="34" fill="none" stroke="#3b1e2e" strokeWidth="5" />
-    <path d="M110 86q5-15 21-20" fill="none" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" />
-    <clipPath id="cs-vetro"><circle cx="135" cy="96" r="32" /></clipPath>
-  </g>
-)
-
 /** Il cartellino di un fiore: nome e uso, a turno. */
 const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) => (
   <span className="cartellino" style={{ animationDelay: `${k * 2.5}s` }}>
@@ -2369,7 +2347,7 @@ export const fiori: Scena = {
   disegno: (l) => (
     <>
       <Prato>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Prato>
-      <div className="chi studia-fiori"><Anna /></div>
+      <div className="chi studia-fiori"><Anna cosa="lente" /></div>
       <span className="cartellini">
         {FIORI.map(([nome, uso], k) => (
           <Cartellino key={k} k={k} nome={tr(nome, l)} uso={tr(uso, l)} />
@@ -2383,14 +2361,14 @@ export const fiori: Scena = {
 **`src/sezioni/chi-siamo/scene/fiori.css`**
 
 ```css
-/* Fiori: in piedi sul prato, tiene la lente di lato e la guarda. Dentro, i fiori si danno il turno insieme ai cartellini. */
-.cs .studia-fiori { left: 55%; }
-.cs .studia-fiori .pg-testa { transform-origin: 35px 42px; animation: cs-annuisce 2.500s ease-in-out infinite; }
-@keyframes cs-annuisce { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-9deg); } }
-.cs .studia-fiori .pg-br.pg-sx { transform: rotate(70deg); }
-.cs .studia-fiori .pg-volto { transform: translate(-3px, 0); }
-.cs .nel-vetro { opacity: 0; animation: cs-nel-vetro 12.500s ease-in-out infinite backwards; }
-@keyframes cs-nel-vetro { 0% { opacity: 0; } 3%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+/* Fiori: in piedi sul prato, passa la lente da un fiore all'altro. */
+.cs .studia-fiori { left: 40%; }
+.cs .studia-fiori .pg-testa { transform-origin: 35px 42px; animation: cs-annuisce 3s ease-in-out infinite; }
+@keyframes cs-annuisce { 0%, 100% { transform: rotate(-3deg); } 35%, 60% { transform: translate(-1px, 1.400px) rotate(-10deg); } }
+.cs .studia-fiori .pg-br.pg-sx { animation: cs-scruta 3s ease-in-out infinite; }
+@keyframes cs-scruta { 0%, 100% { transform: rotate(26deg); } 35%, 60% { transform: rotate(52deg); } }
+.cs .studia-fiori .pg-br.pg-dx { transform: rotate(-20deg); }
+.cs .studia-fiori .pg-volto { transform: translate(-3px, 3px); }
 .cs .dondola { transform-origin: 0 30px; animation: cs-dondola 2.600s ease-in-out infinite alternate; }
 @keyframes cs-dondola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 .cs .cartellino { position: absolute; left: 5%; top: 7%; max-width: 52%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.3; box-shadow: 0 8px 20px -10px #2a152099; opacity: 0; animation: cs-turno 12.500s ease-in-out infinite backwards; }
@@ -2400,9 +2378,6 @@ export const fiori: Scena = {
 @keyframes cs-farfalla { 0%, 100% { transform: none; } 25% { transform: translate(14px, -10px); } 50% { transform: translate(26px, 4px); } 75% { transform: translate(10px, 9px); } }
 .cs .ali { animation: cs-ali .22s ease-in-out infinite alternate; }
 @keyframes cs-ali { to { transform: scaleX(.35); } }
-@media (prefers-reduced-motion: reduce) {
-  .cs .nel-vetro:first-child { opacity: 1; }
-}
 ```
 
 
@@ -7555,7 +7530,7 @@ export function InSviluppo({ cosa, lang: l, onClose }: { cosa: string; lang: Lan
 import { useId, type CSSProperties, type ReactNode } from "react"
 import "./figure.css"
 
-export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | null
+export type Cosa = "cesto" | "pagaia" | "frontale" | "mappa" | "lente" | null
 
 const PELLE = "#eab48d", OMBRA = "#d4946d"
 
@@ -7587,7 +7562,16 @@ function Cartina() {
     </g>
   )
 }
-const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina /> }
+function Lente() {
+  return (
+    <g className="pg-cosa">
+      <path d="M-1 1l-5 7" stroke="#3b1e2e" strokeWidth="3.200" strokeLinecap="round" />
+      <circle cx="-11" cy="15" r="9" fill="#dff4ff" fillOpacity=".55" stroke="#3b1e2e" strokeWidth="2.400" />
+      <path d="M-16 12q2-4 6-4" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" />
+    </g>
+  )
+}
+const inMano: Partial<Record<NonNullable<Cosa>, ReactNode>> = { cesto: <Cesto />, pagaia: <Pagaia />, mappa: <Cartina />, lente: <Lente /> }
 
 /** Una gamba in due pezzi, con il ginocchio e la caviglia: la camminata è in camminata.ts. s = -1 sinistra, 1 destra. */
 function Gamba({ s, tinta, ombra, tasca, scarpa, suola }: { s: -1 | 1; tinta: string; ombra: string; tasca: string; scarpa: string; suola: string }) {

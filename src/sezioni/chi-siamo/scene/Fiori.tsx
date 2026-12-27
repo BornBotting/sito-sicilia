@@ -1,4 +1,4 @@
-// Anna agronomo, in piedi tra i fiori spontanei: nella lente compare, ingrandito, il fiore di cui si parla. Solo piante originarie della Sicilia.
+// Anna agronomo, con la lente tra i fiori spontanei. Solo piante originarie della Sicilia.
 import type { ReactNode } from "react"
 import { Anna } from "@/personaggi/Figure"
 import { tr, type T } from "@/servizi/lingua"
@@ -21,7 +21,6 @@ const Prato = ({ children }: { children: ReactNode }) => (
       <Fumo />
       {[212, 252, 286].map((x, k) => <ellipse key={x} className="foglia" cx={x} cy="50" rx="3" ry="2" fill="#fff" style={{ animationDelay: `${-k * 2.1}s` }} />)}
       {children}
-      <Lente />
       <Farfalla x={206} y={96} c="#f7922e" k={0} /><Farfalla x={92} y={150} c="#fff" k={1} />
     </Mosso>
   </>
@@ -113,27 +112,6 @@ const FIORI: [T, T][] = [
   [{ it: "Ciclamino", en: "Cyclamen", de: "Alpenveilchen" }, { it: "bello, ma il tubero è velenoso", en: "pretty, but the tuber is poisonous", de: "schön, aber die Knolle ist giftig" }],
 ]
 
-/** Scala e altezza con cui ogni fiore di FIORI, nello stesso ordine, riempie la lente. */
-const NEL_VETRO: [() => ReactNode, number, number][] = [[Borragine, 1.6, 10], [Finocchietto, 1.15, 3], [Ginestra, 1.05, 1], [Asfodelo, 1.05, 4], [Ciclamino, 1.5, 6]]
-
-/** La lente che Anna tiene di lato, col manico nella sua mano (misure del fondale, 320 × 240). */
-const Lente = () => (
-  <g>
-    <path d="M159 119l12 11" stroke="#3b1e2e" strokeWidth="8" strokeLinecap="round" />
-    <circle cx="135" cy="96" r="34" fill="#eef9ff" />
-    <g clipPath="url(#cs-vetro)">
-      {NEL_VETRO.map(([F, s, y], k) => (
-        <g key={k} className="nel-vetro" style={{ animationDelay: `${k * 2.5}s` }}>
-          <g transform={`translate(135 ${96 - y * s}) scale(${s})`}><F /></g>
-        </g>
-      ))}
-    </g>
-    <circle cx="135" cy="96" r="34" fill="none" stroke="#3b1e2e" strokeWidth="5" />
-    <path d="M110 86q5-15 21-20" fill="none" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" />
-    <clipPath id="cs-vetro"><circle cx="135" cy="96" r="32" /></clipPath>
-  </g>
-)
-
 /** Il cartellino di un fiore: nome e uso, a turno. */
 const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) => (
   <span className="cartellino" style={{ animationDelay: `${k * 2.5}s` }}>
@@ -150,7 +128,7 @@ export const fiori: Scena = {
   disegno: (l) => (
     <>
       <Prato>{PIANTE.map(([x, y, F], k) => <Stelo key={k} x={x} y={y} k={k}><F /></Stelo>)}</Prato>
-      <div className="chi studia-fiori"><Anna /></div>
+      <div className="chi studia-fiori"><Anna cosa="lente" /></div>
       <span className="cartellini">
         {FIORI.map(([nome, uso], k) => (
           <Cartellino key={k} k={k} nome={tr(nome, l)} uso={tr(uso, l)} />
