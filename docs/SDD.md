@@ -5248,12 +5248,17 @@ export function Tovaglia({ lang: l, scelto, onScelto }: { lang: Lang; scelto: Ce
       {aperto && (
         <div className="tv-piede">
           <fieldset className="tv-menu">
-            <legend>{tr(tv.menu, l)}</legend>
-            {/* Uno solo dei due, e toccandolo di nuovo si toglie */}
-            {(["vegano", "vegetariano"] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={scelto.menu === m} onClick={() => onScelto((c) => ({ ...c, menu: c.menu === m ? "" : m }))}>{tr(tv[m], l)}</button>
-            ))}
-            <button type="button" className="tv-glutine" aria-pressed={scelto.glutine} onClick={() => onScelto((c) => ({ ...c, glutine: !c.glutine }))}>{tr(tv.glutine, l)}</button>
+            <legend><span>{tr(tv.menu, l)}</span></legend>
+            {/* Vegano o vegetariano: uno solo, e toccandolo di nuovo si toglie. Senza glutine si aggiunge a parte. */}
+            {(["vegano", "vegetariano", "glutine"] as const).map((m) => {
+              const su = m === "glutine" ? scelto.glutine : scelto.menu === m
+              return (
+                <button key={m} type="button" aria-pressed={su} onClick={() => onScelto((c) => (m === "glutine" ? { ...c, glutine: !c.glutine } : { ...c, menu: c.menu === m ? "" : m }))}>
+                  <Oggetto id={m} />
+                  <span>{tr(tv[m], l)}</span>
+                </button>
+              )
+            })}
           </fieldset>
           {!scelto.cose.length && <p>{tr(tv.empty, l)}</p>}
           <button type="button" className="tv-chiudi" onClick={chiudi} aria-label={tr(tv.close, l)}>
@@ -5356,6 +5361,35 @@ const D: Record<string, ReactNode> = {
       <path d="M139 122c2-4 5-5 8-6M157 136c2-3 4-4 7-5" stroke="#ff8d8d" strokeWidth="5" strokeLinecap="round" fill="none" />
     </>
   ),
+  // I tre menù, adesivi come il resto: foglie per il vegano, una carota per il vegetariano, la spiga barrata per il senza glutine
+  vegano: (
+    <>
+      <path d="M96 176C40 168 18 116 28 52c60 2 92 42 72 112z" fill="#3f9b4b" />
+      <path d="M100 176c-8-76 24-134 78-148 14 74-16 134-74 144z" fill="#7cc35a" />
+      <path d="M46 72c24 26 40 54 52 104M164 50c-32 34-52 74-62 126" fill="none" stroke="#d8f0b0" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  vegetariano: (
+    <>
+      <path d="M126 62c-6-28 4-46 20-52 8 18 4 34-6 46 18-18 36-20 50-10-10 20-28 26-48 22z" fill="#4c9a3f" />
+      <path d="M112 50c22-8 48 16 40 40-18 42-66 72-124 98-6 2-11-3-9-9 24-56 52-108 93-129z" fill="#ff8a2a" />
+      <path d="M112 50c-41 21-69 73-93 129-2 6 3 11 9 9 14-62 50-112 96-134z" fill="#ffab52" />
+      <path d="m84 96 20 12M62 128l18 10M112 70l18 14" stroke="#c95f12" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  glutine: (
+    <>
+      <path d="M62 180 132 60" stroke="#c98a22" strokeWidth="10" strokeLinecap="round" />
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${96 + i * 20} ${122 - i * 34}) rotate(30)`}>
+          <path d="M0 0c-30 0-42-22-36-44 26 2 40 20 36 44z" fill="#ffd45c" />
+          <path d="M0 0c30 0 42-22 36-44C10-42-4-24 0 0z" fill="#e9ab30" />
+        </g>
+      ))}
+      <path d="M146 44c-6-20 0-32 10-38 10 8 14 22 4 38z" fill="#ffd45c" />
+      <path d="m30 40 140 130" stroke="#d3202f" strokeWidth="18" strokeLinecap="round" />
+    </>
+  ),
 }
 
 /** L'oggetto con l'ombra sulla tovaglia e il bordo bianco da adesivo. */
@@ -5449,8 +5483,8 @@ export const Formica = () => (
 .tv:not([data-aperto]) .tv-ogg { opacity: 0; scale: .2; visibility: hidden; }
 .tv[data-aperto] .tv-ogg { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
 @keyframes tv-spunta { from { left: 50%; top: calc(100% - var(--alza) - var(--largo) * .4); scale: .2; opacity: 0; } 35% { opacity: 1; } }
-.tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 7px 8px 8px; border-radius: 14px; background: var(--panna); color: var(--vino); font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 6px 14px -6px rgb(var(--vino-rgb) / .55); transition: opacity .3s .35s; }
-.tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); }
+.tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 7px 8px 8px; border-radius: 18px; background: var(--vino); color: var(--panna); font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 6px 14px -6px rgb(var(--vino-rgb) / .55); transition: opacity .3s .35s; }
+.tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); color: var(--oro); }
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
@@ -5465,7 +5499,7 @@ export const Formica = () => (
 .tv-ombra { opacity: .5; transition: translate .2s; }
 .tv-bordo * { fill: #fff; stroke: #fff; stroke-width: 15; stroke-linejoin: round; stroke-dasharray: none; opacity: 1; }
 .tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: pre; text-align: center; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
-.tv-extra > span { background: #fff; color: var(--vino); font-size: 14px; }
+.tv-extra > span { background: var(--vino); color: var(--panna); font-size: 14px; }
 .tv-preso { z-index: 6; cursor: grabbing; transition: none; }
 .tv-preso svg { scale: 1.1; }
 .tv-preso .tv-ombra { translate: 10px 16px; }
@@ -5478,16 +5512,25 @@ export const Formica = () => (
 }
 .tv-piede { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
 .tv-piede p { padding: 6px 14px 7px; border-radius: 99px; background: var(--vino); color: var(--oro); font-size: 14px; line-height: 1.3; }
-.tv-chiudi { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 22px 0 16px; border: 0; border-radius: 99px; background: #fff; color: var(--vino); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
-.tv-chiudi:hover { background: var(--panna); }
-/* La scelta del menù: su una riga sua, sopra il resto */
-.tv-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border: 0; margin: 0 16px 4px; padding: 10px 8px 12px; border-radius: 20px; background: #fff; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); max-width: 460px; }
-.tv-menu legend { float: left; width: 100%; padding: 0 0 2px; text-align: center; font: 650 16px/1.3 var(--serif); color: var(--vino); }
-.tv-menu button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--vino); background: #fff; color: var(--vino); font: 600 15px var(--sans); cursor: pointer; }
-.tv-menu button[aria-pressed="true"] { background: var(--vino); color: var(--panna); }
-.tv-menu .tv-glutine { border-style: dashed; }
+.tv-chiudi { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 22px 0 16px; border: 0; border-radius: 99px; background: var(--vino); color: var(--panna); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
+.tv-chiudi:hover { background: var(--oro); color: var(--vino); }
+/* La scelta del menù: tre adesivi posati sulla tovaglia, come gli oggetti. Niente riquadri. */
+.tv-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px 4px; border: 0; margin: 0 0 4px; padding: 0 6px; min-width: 0; }
+.tv-menu legend { float: left; width: 100%; padding: 0; text-align: center; }
+.tv-menu legend span { display: inline-block; padding: 6px 16px 7px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 650 16px/1.2 var(--serif); }
+.tv-menu button { display: flex; flex-direction: column; align-items: center; width: 114px; padding: 3px 0 4px; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tv-menu svg { width: 74px; height: 74px; overflow: visible; rotate: -5deg; transition: scale .35s cubic-bezier(.2, 1.5, .4, 1), rotate .35s, translate .35s; }
+.tv-menu button span { margin-top: -6px; position: relative; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 650 13px/1.1 var(--serif); box-shadow: 0 6px 14px -8px rgb(var(--vino-rgb) / .8); }
+.tv-menu button[aria-pressed="true"] svg { scale: 1.18; rotate: 7deg; translate: 0 -6px; }
+.tv-menu button[aria-pressed="true"] span { background: var(--oro); color: var(--vino); box-shadow: 0 0 0 3px var(--vino); }
+.tv-menu button[aria-pressed="true"] span::before { content: "✓ "; }
+@media (hover: hover) { .tv-menu button:hover svg { scale: 1.1; } }
 /* Sui telefoni i nomi lunghi devono stare nello schermo */
 @media (max-width: 480px) {
+  .tv-menu { gap: 4px 2px; padding: 0 4px; }
+  .tv-menu button { width: 106px; }
+  .tv-menu button span { padding: 5px 7px 6px; font-size: 12.5px; }
+  .tv-menu button[aria-pressed="true"] span::before { content: none; }
   .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13px; line-height: 1.15; }
 }
 @media (min-width: 760px) {
@@ -5502,6 +5545,7 @@ export const Formica = () => (
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-formiche { display: none; }
+  .tv-menu svg { transition: none; }
   .tv-foglie, .tv-cesto svg, .tv .tv-ogg { animation: none !important; }
   .tv-campo, .tv-ogg, .tv-cesto { transition-duration: 1ms; transition-delay: 0s; }
 }

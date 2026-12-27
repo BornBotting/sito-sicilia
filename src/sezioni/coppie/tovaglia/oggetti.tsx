@@ -84,6 +84,35 @@ const D: Record<string, ReactNode> = {
       <path d="M139 122c2-4 5-5 8-6M157 136c2-3 4-4 7-5" stroke="#ff8d8d" strokeWidth="5" strokeLinecap="round" fill="none" />
     </>
   ),
+  // I tre menù, adesivi come il resto: foglie per il vegano, una carota per il vegetariano, la spiga barrata per il senza glutine
+  vegano: (
+    <>
+      <path d="M96 176C40 168 18 116 28 52c60 2 92 42 72 112z" fill="#3f9b4b" />
+      <path d="M100 176c-8-76 24-134 78-148 14 74-16 134-74 144z" fill="#7cc35a" />
+      <path d="M46 72c24 26 40 54 52 104M164 50c-32 34-52 74-62 126" fill="none" stroke="#d8f0b0" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  vegetariano: (
+    <>
+      <path d="M126 62c-6-28 4-46 20-52 8 18 4 34-6 46 18-18 36-20 50-10-10 20-28 26-48 22z" fill="#4c9a3f" />
+      <path d="M112 50c22-8 48 16 40 40-18 42-66 72-124 98-6 2-11-3-9-9 24-56 52-108 93-129z" fill="#ff8a2a" />
+      <path d="M112 50c-41 21-69 73-93 129-2 6 3 11 9 9 14-62 50-112 96-134z" fill="#ffab52" />
+      <path d="m84 96 20 12M62 128l18 10M112 70l18 14" stroke="#c95f12" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  glutine: (
+    <>
+      <path d="M62 180 132 60" stroke="#c98a22" strokeWidth="10" strokeLinecap="round" />
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${96 + i * 20} ${122 - i * 34}) rotate(30)`}>
+          <path d="M0 0c-30 0-42-22-36-44 26 2 40 20 36 44z" fill="#ffd45c" />
+          <path d="M0 0c30 0 42-22 36-44C10-42-4-24 0 0z" fill="#e9ab30" />
+        </g>
+      ))}
+      <path d="M146 44c-6-20 0-32 10-38 10 8 14 22 4 38z" fill="#ffd45c" />
+      <path d="m30 40 140 130" stroke="#d3202f" strokeWidth="18" strokeLinecap="round" />
+    </>
+  ),
 }
 
 /** L'oggetto con l'ombra sulla tovaglia e il bordo bianco da adesivo. */

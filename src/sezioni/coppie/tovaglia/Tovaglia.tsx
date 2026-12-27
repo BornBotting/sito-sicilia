@@ -184,12 +184,17 @@ export function Tovaglia({ lang: l, scelto, onScelto }: { lang: Lang; scelto: Ce
       {aperto && (
         <div className="tv-piede">
           <fieldset className="tv-menu">
-            <legend>{tr(tv.menu, l)}</legend>
-            {/* Uno solo dei due, e toccandolo di nuovo si toglie */}
-            {(["vegano", "vegetariano"] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={scelto.menu === m} onClick={() => onScelto((c) => ({ ...c, menu: c.menu === m ? "" : m }))}>{tr(tv[m], l)}</button>
-            ))}
-            <button type="button" className="tv-glutine" aria-pressed={scelto.glutine} onClick={() => onScelto((c) => ({ ...c, glutine: !c.glutine }))}>{tr(tv.glutine, l)}</button>
+            <legend><span>{tr(tv.menu, l)}</span></legend>
+            {/* Vegano o vegetariano: uno solo, e toccandolo di nuovo si toglie. Senza glutine si aggiunge a parte. */}
+            {(["vegano", "vegetariano", "glutine"] as const).map((m) => {
+              const su = m === "glutine" ? scelto.glutine : scelto.menu === m
+              return (
+                <button key={m} type="button" aria-pressed={su} onClick={() => onScelto((c) => (m === "glutine" ? { ...c, glutine: !c.glutine } : { ...c, menu: c.menu === m ? "" : m }))}>
+                  <Oggetto id={m} />
+                  <span>{tr(tv[m], l)}</span>
+                </button>
+              )
+            })}
           </fieldset>
           {!scelto.cose.length && <p>{tr(tv.empty, l)}</p>}
           <button type="button" className="tv-chiudi" onClick={chiudi} aria-label={tr(tv.close, l)}>
