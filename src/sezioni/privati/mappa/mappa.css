@@ -22,6 +22,10 @@
 .si-punto[data-invito] { z-index: 4; }
 .si-punto[data-invito] i { background: var(--lava); }
 
+/* Su misura non ha un posto sulla mappa: sta in basso, a portata di dito. */
+.si-misura { position: absolute; z-index: 5; left: 16px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 16px/1 var(--serif); box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); cursor: pointer; }
+.si-misura b { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--vino); color: var(--panna); font: 600 19px/1 var(--sans); }
+
 /* L'invito: triangolo di play, titolo e che cosa succede. Compare con uno scatto quando Anna lo indica. */
 .si-punto .si-invito, .si-entra .si-invito { display: grid; width: max-content; grid-template-columns: auto auto; align-items: center; column-gap: 9px; row-gap: 3px; padding: 7px 15px 8px 7px; border-radius: 99px; background: var(--lava); color: var(--vino); text-align: left; box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); animation: si-invito .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes si-invito { from { scale: .6; opacity: 0; } }
@@ -40,6 +44,8 @@
 @media (max-width: 899px) {
   .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; }
 }
+/* sul telefono in basso a sinistra ci sono Anna e Andre */
+@media (max-width: 899px) { .si-misura { left: auto; right: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   .si-punto i::after, .si-invito { animation: none !important; }
 }

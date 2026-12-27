@@ -1,50 +1,37 @@
-// Chi siamo: Anna e Andre, ognuno con tre vignette animate da sfogliare. Le figure sono quelle dei personaggini (Figure.tsx).
-import { Icona } from "@/comuni/Icona"
+// Chi siamo: il benvenuto con le foto, due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
+// Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
+import { Apertura } from "@/sezioni/apertura/Apertura"
 import type { Scena } from "./scena"
 import { animali } from "./scene/Animali"
 import { codice } from "./scene/Codice"
 import { fiori } from "./scene/Fiori"
-import { fuori } from "./scene/Sentiero"
+import { insieme } from "./scene/Sentiero"
 import { snowboard } from "./scene/Snowboard"
-import { sole } from "./scene/Sole"
 import { Vignette } from "./Vignette"
 import "./chi-siamo.css"
 
-/** L'ordine delle vignette. */
-const ANNA = [animali, sole, fiori]
-const ANDRE = [fuori, snowboard, codice]
+/** L'ordine delle vignette: prima insieme, poi una a testa. */
+const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
 
-function Guida({ chi, nome, scene, lang }: { chi: "anna" | "andre"; nome: string; scene: Scena[]; lang: Lang }) {
+export function ChiSiamo({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
   return (
-    <article className={"guida cs-" + chi}>
-      <header>
-        <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={68} height={68} loading="lazy" />
-        <div>
-          <h2>{nome}</h2>
-          <p>{tr(cs[chi].ruolo, lang)}</p>
+    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
+      <Apertura lang={l} reduced={reduced} />
+      <article className="guida cs-duo">
+        <h2>{tr(ui.navAbout, l)}</h2>
+        <div className="cs-loro">
+          {(["anna", "andre"] as const).map((chi) => (
+            <div key={chi} className={"cs-" + chi}>
+              <h3>{chi === "anna" ? "Anna" : "Andre"}</h3>
+              <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
+              <p className="bio">{tr(cs[chi].testo, l)}</p>
+            </div>
+          ))}
         </div>
-      </header>
-      <p className="bio">{tr(cs[chi].testo, lang)}</p>
-      <Vignette scene={scene} nome={nome} lang={lang} />
-    </article>
-  )
-}
-
-export function ChiSiamo({ lang }: { lang: Lang }) {
-  return (
-    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, lang)}>
-      <div className="cs-due">
-        <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
-        <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
-      </div>
-      <div className="cs-tour">
-        <a className="btn btn-lava" href="#privati">
-          {tr(ui.heroCta, lang)}
-          <Icona name="arrow" />
-        </a>
-      </div>
+        <Vignette scene={SCENE} nome="Anna e Andre" lang={l} />
+      </article>
     </section>
   )
 }

@@ -27,7 +27,10 @@ export function scenaOra(): string {
   }
   if (qui(".pv-carosello")) return "carosello"
   // Prima della mappa non ci sono ancora: li si trova lì
-  if (qui("#privati")) return document.querySelector(".pv-riquadro")!.getBoundingClientRect().top > meta ? "prima" : "mappa"
+  if (qui("#privati")) {
+    const r = document.querySelector(".pv-riquadro")!
+    return r.hasAttribute("data-chiusa") ? "carosello" : r.getBoundingClientRect().top > meta ? "prima" : "mappa"
+  }
   if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"

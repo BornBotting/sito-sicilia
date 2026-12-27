@@ -50,33 +50,6 @@ export const Tenda = () => (
 )
 
 
-/** Palma nana, l'unica palma spontanea in Sicilia, tra gli scogli di lava. */
-const PalmaNana = ({ x, y, k = 1, v = 1 }: { x: number; y: number; k?: number; v?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${k * v} ${k})`}>
-    <path d="M-34 4q4-18 18-20l12 5 14-7q18 4 24 22z" fill="#54324a" /><path d="M10-18q18 4 24 22H8q6-10 2-22z" fill="#3d2338" />
-    {[[-3, -16, -62, 0.8], [2, -16, 58, 0.85], [-2, -18, -30, 1], [3, -18, 26, 1.05], [0, -20, -3, 1.15]].map(([px, py, r, g], j) => (
-      <g key={j} transform={`translate(${px} ${py}) rotate(${r}) scale(${g})`}>
-        <path d="M0 0V-20" stroke="#5f7a3c" strokeWidth="2" />
-        {[-80, -60, -40, -20, 0, 20, 40, 60, 80].map((a, n) => <path key={a} d="M-2.200 0Q-1.800-13 0-22Q1.800-13 2.200 0z" fill={(n + j) % 2 ? "#3c9159" : "#2b7348"} transform={`translate(0 -19) rotate(${a})`} />)}
-      </g>
-    ))}
-  </g>
-)
-
-/** Sole: Aci Trezza, i faraglioni e la palma nana. */
-export const Faraglioni = () => (
-  <Fondale id="mare" tinte={["#f0646e", "#ff9a5e", "#ffd27a", "#fff0b8"]}>
-    <path d="M0 160h320v80H0z" fill="#2467ad" />
-    <path d="M0 172q40-5 80 0t80 0 80 0 80 0v68H0z" fill="#2f86c4" />
-    <path d="M12 170l8-38 9-16 8 10 6-4 10 22 7 26z" fill="#6b3f52" /><path d="M29 116l8 10 6-4 10 22 7 26H40q2-30-11-54z" fill="#472a40" />
-    <path d="M70 172l6-30 7-10 8 14 6 26z" fill="#6b3f52" /><path d="M83 132l8 14 6 26H86q3-20-3-40z" fill="#472a40" />
-    <path d="M100 173l4-14 5-4 6 18z" fill="#54324a" />
-    <path d="M0 214q60-16 130-8t190-4v38H0z" fill="#e8a95a" />
-    <path d="M0 226q90-12 170-2t150-6v22H0z" fill="#cf8544" />
-    <PalmaNana x={26} y={236} k={0.95} /><PalmaNana x={300} y={242} k={0.72} v={-1} />
-  </Fondale>
-)
-
 /** Roverella: chioma larga e tonda. */
 const Roverella = ({ x, y, k }: { x: number; y: number; k: number }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`}>

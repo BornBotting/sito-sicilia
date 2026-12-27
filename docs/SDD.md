@@ -171,7 +171,6 @@ import { Scheda, type Rect } from "@/finestre/scheda/Scheda"
 import { fermaFuori } from "@/servizi/leggero"
 import { tr, useLingua, type T } from "@/servizi/lingua"
 import { useMenoMoto } from "@/servizi/moto"
-import { Apertura } from "@/sezioni/apertura/Apertura"
 import { Barra } from "@/sezioni/barra/Barra"
 import { ChiSiamo } from "@/sezioni/chi-siamo/ChiSiamo"
 import { ComeSiPrenota } from "@/sezioni/come-si-prenota/ComeSiPrenota"
@@ -220,8 +219,7 @@ export default function Home() {
       <Barra lang={l} setLang={setL} reduced={reduced} />
 
       <main id="inizio">
-        <Apertura lang={l} reduced={reduced} />
-        <ChiSiamo lang={l} />
+        <ChiSiamo lang={l} reduced={reduced} />
         <Privati
           lang={l}
           reduced={reduced}
@@ -1286,388 +1284,170 @@ export const VOCI = [
 
 ### Apertura
 
-**Compito:** foto di copertina, titolo, frase che cambia. `useUnaRiga.ts` stringe titolo e frase perché non vadano mai a capo, anche con i caratteri del telefono ingranditi. `useParallasse.ts` muove appena le foto.
+**Compito:** il benvenuto. Anna e Andre affiancati (foto scontornate in `foto/`), ognuno sul suo colore; `useLinea.ts` fa trascinare la linea in mezzo. Sta dentro la sezione Chi siamo.
 
 
 **`src/sezioni/apertura/Apertura.tsx`**
 
 ```tsx
-// L'apertura: le foto di copertina che scorrono, il titolo e la frase che cambia.
+// Il benvenuto: Anna e Andre affiancati, ognuno sul suo colore, con la linea in mezzo che si trascina.
 import { useRef } from "react"
-import { PHRASES, ui } from "@/dati/testi"
+import { ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { FotoApertura } from "./FotoApertura"
-import { FraseViva } from "./FraseViva"
-import { useParallasse } from "./useParallasse"
-import { useUnaRiga } from "./useUnaRiga"
+import { useLinea } from "./useLinea"
+import anna from "./foto/anna.webp"
+import andre from "./foto/andre.webp"
 import "./apertura.css"
 
-const FOTO = import.meta.env.BASE_URL + "foto/"
-
-/**
- * Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro.
- * Usare solo foto grandi (meglio se almeno 2000 px di larghezza): su computer vengono mostrate a tutta larghezza.
- */
-const HERO_SLIDES = [
-  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%", destra: true },
-  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%", tall: true },
-  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%", destra: true },
-  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
-]
+/** Le foglie dietro Anna e le onde dietro Andre: disegni fermi, appena accennati. */
+const Foglie = () => (
+  <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {[[60, 190, 20, 1.5], [250, 40, -30, 1.1], [30, 370, -50, 1.8], [180, 470, 15, 1.2], [90, 640, 70, 1.6], [170, 300, 60, 1.3]].map(([x, y, r, s]) => (
+      <g key={y} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+        <path d="M0 48C-34 26-30-16 0-46c30 30 34 72 0 94z" />
+      </g>
+    ))}
+  </svg>
+)
+const Onde = () => (
+  <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M-80 ${40 + i * 68}q40-34 80 0t80 0t80 0t80 0t80 0t80 0`} transform={`translate(${(i % 2) * 40} 0)`} />)}
+  </svg>
+)
 
 export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
-  const foto = useRef<HTMLDivElement>(null)
-  const testo = useRef<HTMLDivElement>(null)
-  const t = (k: keyof typeof ui) => tr(ui[k], l)
-  useUnaRiga(testo, l)
-  useParallasse(foto, reduced)
-
+  const palco = useRef<HTMLDivElement>(null)
+  const linea = useLinea(palco, reduced)
   return (
-    <section className="hero">
-      <FotoApertura ref={foto} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
-      <div className="wrap hero-in" ref={testo}>
-        <h1 aria-label={t("heroTitle")}>
-          <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
-          <span className="rise hero-oro" style={{ animationDelay: "400ms" }} aria-hidden="true">{t("heroLine2")}</span>
-        </h1>
-        <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
-          <span>{t("heroCon")}&nbsp;</span><FraseViva key={l} phrases={PHRASES[l]} reduced={reduced} />
-        </p>
+    <div className="hero" ref={palco}>
+      <h1 className="hero-voce">{tr(ui.heroTitle, l)}</h1>
+      <div className="hero-meta hero-andre">
+        <Onde />
+        <b aria-hidden="true">Andre</b>
+        <img src={andre} alt="Andre" width={275} height={812} draggable={false} />
       </div>
+      <div className="hero-meta hero-anna">
+        <Foglie />
+        <b aria-hidden="true">Anna</b>
+        <img src={anna} alt="Anna" width={296} height={865} draggable={false} />
+      </div>
+      <span className="hero-linea" aria-hidden="true" />
+      <button type="button" className="hero-manico" role="slider" aria-label={tr(ui.heroLinea, l)} aria-valuemin={26} aria-valuemax={74} aria-valuenow={50} onKeyDown={linea}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-7 7 7 7zM15 5l7 7-7 7z" fill="currentColor" /></svg>
+      </button>
+      <p className="hero-ciao">{tr(ui.welcome, l)}</p>
       <div className="hero-end" aria-hidden="true" />
-    </section>
-  )
-}
-```
-
-**`src/sezioni/apertura/FotoApertura.tsx`**
-
-```tsx
-// Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
-import { forwardRef, useEffect, useState } from "react"
-import { RISPARMIO } from "@/servizi/leggero"
-import { Foto } from "@/comuni/Foto"
-
-/** Su computer: tall = foto verticale, si mostra intera con la stessa foto sfocata ai lati; destra = foto larga accostata a destra, così il titolo non copre i visi. */
-type Slide = { src: string; alt: string; focus?: string; tall?: boolean; destra?: boolean }
-
-const EVERY = 5200
-
-export const FotoApertura = forwardRef<HTMLDivElement, { slides: Slide[]; reduced: boolean; label: string }>(function FotoApertura(
-  { slides, reduced, label },
-  ref,
-) {
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
-  /** La prima foto è arrivata: da qui sfuma dal viola invece di comparire di colpo. */
-  const [arrivata, setArrivata] = useState(false)
-  // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
-  const [ready, setReady] = useState(0)
-  useEffect(() => {
-    if (RISPARMIO) return
-    const id = window.setTimeout(() => setReady((r) => Math.max(r, i + 1)), 1500)
-    return () => window.clearTimeout(id)
-  }, [i])
-
-  useEffect(() => {
-    if (paused || RISPARMIO || slides.length < 2) return
-    const id = window.setInterval(() => {
-      if (!document.hidden) setI((n) => (n + 1) % slides.length)
-    }, reduced ? EVERY * 1.6 : EVERY)
-    return () => window.clearInterval(id)
-  }, [paused, reduced, slides.length])
-
-  return (
-    <div className="hero-media">
-      <div className="hero-pan" ref={ref} data-arrivata={arrivata ? "" : undefined}>
-        {slides.map((s, k) => (
-          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} data-destra={s.destra ? "" : undefined} aria-hidden={k === i ? undefined : true}>
-            {k <= Math.max(ready, i) && (s.tall || s.destra) && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
-            {k <= Math.max(ready, i) && <Foto
-              className="hero-img"
-              src={s.src}
-              sizes={s.tall ? "(max-width: 899px) 110vw, 60vw" : "(max-width: 899px) 190vw, 100vw"}
-              alt={k === i ? s.alt : ""}
-              style={{ objectPosition: s.focus }}
-              onLoad={k === 0 ? () => setArrivata(true) : undefined}
-              onError={k === 0 ? () => setArrivata(true) : undefined}
-              fetchPriority={k === 0 ? "high" : undefined}
-              decoding="async"
-            />}
-          </div>
-        ))}
-      </div>
-      <div className="hero-shade" />
-      {slides.length > 1 && (
-        <div className="hero-dots" role="group" aria-label={label}>
-          {slides.map((s, k) => (
-            <button
-              key={s.src}
-              type="button"
-              aria-label={String(k + 1)}
-              aria-current={k === i ? "true" : undefined}
-              onClick={() => {
-                setI(k)
-                setPaused(true)
-              }}
-            />
-          ))}
-        </div>
-      )}
     </div>
   )
-})
-```
-
-**`src/sezioni/apertura/FraseViva.tsx`**
-
-```tsx
-// Parte del titolo che cambia da sola: la larghezza scivola, le lettere vecchie sfumano via e le nuove si posano.
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import "./frase-viva.css"
-
-export function FraseViva({ phrases, reduced }: { phrases: string[]; reduced: boolean }) {
-  const [i, setI] = useState(0)
-  const [prev, setPrev] = useState(-1)
-  const [widths, setWidths] = useState<number[]>([])
-  const wrap = useRef<HTMLSpanElement>(null)
-  const measure = useRef<HTMLSpanElement>(null)
-
-  useLayoutEffect(() => {
-    const m = measure.current
-    if (!m) return
-    const read = () => setWidths(Array.from(m.children).map((c) => (c as HTMLElement).getBoundingClientRect().width))
-    // Cambia con lo schermo, con i caratteri scaricati e con la misura decisa da useUnaRiga
-    const ro = new ResizeObserver(read)
-    ro.observe(m)
-    return () => ro.disconnect()
-  }, [phrases])
-
-  useEffect(() => {
-    if (reduced || phrases.length < 2) return
-    let visible = true
-    const io = new IntersectionObserver((es) => (visible = es[0]?.isIntersecting ?? true))
-    if (wrap.current) io.observe(wrap.current)
-    const t = window.setInterval(() => {
-      if (!visible || document.hidden) return
-      setI((c) => {
-        setPrev(c)
-        return (c + 1) % phrases.length
-      })
-    }, 3200)
-    return () => {
-      window.clearInterval(t)
-      io.disconnect()
-    }
-  }, [reduced, phrases.length])
-
-  const letters = (s: string, out: boolean) =>
-    s.split("").map((ch, k) => (
-      <span key={k} className="mp-ch" style={{ animationDelay: (out ? k * 12 : 400 + k * 30) + "ms" }}>
-        {ch}
-      </span>
-    ))
-
-  return (
-    <span className="mp" ref={wrap} style={widths[i] ? { width: widths[i] } : undefined}>
-      <span className="mp-measure" ref={measure} aria-hidden="true">
-        {phrases.map((p) => (
-          <span key={p}>{p}</span>
-        ))}
-      </span>
-      {prev >= 0 && prev !== i && (
-        <span key={"o" + prev + "-" + i} data-out="" aria-hidden="true">
-          {letters(phrases[prev], true)}
-        </span>
-      )}
-      <span key={"i" + i} data-in={prev >= 0 ? "" : undefined}>
-        {prev >= 0 ? letters(phrases[i], false) : phrases[i]}
-      </span>
-    </span>
-  )
 }
 ```
 
-**`src/sezioni/apertura/useParallasse.ts`**
+**`src/sezioni/apertura/useLinea.ts`**
 
 ```ts
-import { useEffect, type RefObject } from "react"
+// La linea tra Anna e Andre si trascina col dito o col mouse (e con le frecce della tastiera). All'inizio dondola una volta, per farsi capire.
+import { useCallback, useEffect, useRef, type KeyboardEvent, type RefObject } from "react"
 
-/** Scorrendo, la foto dell'apertura scende più piano della pagina e si ingrandisce appena. */
-export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean) {
+const MIN = 0.26, MAX = 0.74
+
+export function useLinea(palco: RefObject<HTMLDivElement | null>, reduced: boolean) {
+  const ora = useRef(0.5)
+  const toccata = useRef(false)
+  const metti = useCallback((v: number) => {
+    const p = palco.current!
+    ora.current = Math.min(MAX, Math.max(MIN, v))
+    p.style.setProperty("--s", ora.current.toFixed(3))
+    p.querySelector(".hero-manico")!.setAttribute("aria-valuenow", String(Math.round(ora.current * 100)))
+  }, [palco])
+
   useEffect(() => {
-    let raf = 0, primaY = -1
-    const frame = () => {
-      raf = 0
-      const img = foto.current
-      if (img && !reduced) {
-        const r = (img.closest(".hero") as HTMLElement).getBoundingClientRect()
-        const y = Math.min(Math.max(-r.top, 0), r.height)
-        if (y !== primaY) img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
-        primaY = y
-      }
+    const p = palco.current!
+    let x0 = 0, s0 = 0, id = -1, preso = false
+    const giu = (e: PointerEvent) => {
+      if (e.button) return
+      ;[id, x0, s0, preso, toccata.current] = [e.pointerId, e.clientX, ora.current, false, true]
+      p.removeAttribute("data-dondola")
     }
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(frame)
+    const sposta = (e: PointerEvent) => {
+      if (e.pointerId !== id || (!preso && Math.abs(e.clientX - x0) < 6)) return
+      preso = true
+      p.setAttribute("data-preso", "")
+      metti(s0 + (e.clientX - x0) / p.clientWidth)
     }
-    frame()
-    window.addEventListener("scroll", on, { passive: true })
-    window.addEventListener("resize", on)
+    const su = () => {
+      id = -1
+      p.removeAttribute("data-preso")
+    }
+    p.addEventListener("pointerdown", giu)
+    addEventListener("pointermove", sposta)
+    addEventListener("pointerup", su)
+    addEventListener("pointercancel", su)
+    const giri = reduced ? [] : [[900, 0.6], [1600, 0.41], [2300, 0.5]].map(([ms, v]) => setTimeout(() => !toccata.current && metti(v), ms))
+    if (!reduced) p.setAttribute("data-dondola", "")
+    const fine = setTimeout(() => p.removeAttribute("data-dondola"), 3200)
     return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener("scroll", on)
-      window.removeEventListener("resize", on)
+      giri.forEach(clearTimeout)
+      clearTimeout(fine)
+      p.removeEventListener("pointerdown", giu)
+      removeEventListener("pointermove", sposta)
+      removeEventListener("pointerup", su)
+      removeEventListener("pointercancel", su)
     }
-  }, [foto, reduced])
-}
-```
+  }, [palco, reduced, metti])
 
-**`src/sezioni/apertura/useUnaRiga.ts`**
-
-```ts
-import { useLayoutEffect, type RefObject } from "react"
-
-/**
- * Tiene su una riga sola il titolo e la frase dell'apertura: se non ci stanno, i caratteri si stringono quanto basta (--riga in apertura.css).
- * Si misura sullo schermo, perché chi ingrandisce i caratteri del telefono ha meno posto di quanto dica la larghezza.
- */
-export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const largo = (n: Node) => {
-      const r = document.createRange()
-      r.selectNodeContents(n)
-      return r.getBoundingClientRect().width
-    }
-    const titolo = el.querySelector<HTMLElement>("h1")!, frase = el.querySelector<HTMLElement>(".hero-frase")!
-    const misura = () => {
-      const adatta = (e: HTMLElement, quanto: () => number) => {
-        e.style.setProperty("--riga", "1")
-        let k = 1
-        // Due giri: rimpicciolendo, le lettere di Fraunces si allargano un po' e il primo conto non basta.
-        for (let i = 0; i < 2; i++) {
-          k = Math.min(1, (k * (e.clientWidth - 2)) / quanto())
-          e.style.setProperty("--riga", k.toFixed(3))
-        }
-      }
-      // Ogni riga del titolo ha la sua misura: la seconda è lunga e da sola rimpicciolirebbe anche i nomi.
-      for (const riga of titolo.children) adatta(riga as HTMLElement, () => largo(riga))
-      // La frase cambia: conta la più lunga, così la misura dei caratteri non salta.
-      adatta(frase, () => largo(frase.firstElementChild!) + Math.max(...[...frase.querySelectorAll(".mp-measure > span")].map(largo)))
-    }
-    misura()
-    document.fonts?.ready.then(misura)
-    window.addEventListener("resize", misura)
-    return () => window.removeEventListener("resize", misura)
-  }, [box, lang])
+  return (e: KeyboardEvent) => {
+    const passo = e.key === "ArrowLeft" ? -0.08 : e.key === "ArrowRight" ? 0.08 : 0
+    if (!passo) return
+    e.preventDefault()
+    toccata.current = true
+    metti(ora.current + passo)
+  }
 }
 ```
 
 **`src/sezioni/apertura/apertura.css`**
 
 ```css
-@media (max-width: 979px) {
-  .hero .hero-dots { top: 104px; }
-}
-
-/* Apertura */
-.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; overflow: clip; }
-.hero-media { inset: 0; overflow: hidden; overflow: clip; }
-.hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
-.hero-pan:not([data-arrivata]) { opacity: 0; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
-.hero-slide[data-on] { opacity: 1; }
-.hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
-@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
-.hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide[data-on] .hero-img { animation: none; }
-}
-.hero-dots { position: absolute; display: flex; gap: 6px; z-index: 1; }
-.hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(251, 243, 234, .55); cursor: pointer; transition: width .3s, background .3s; }
-.hero-dots button[aria-current] { width: 22px; background: var(--oro); }
-.hero-shade { position: absolute; inset: 0; }
-.hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
-.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
-.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
-.hero-end { position: absolute; left: 0; right: 0; height: 1px; }
-
-/* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
-   La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
-.hero { display: block; min-height: 0; }
-.hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
-.hero-dots { top: 88px; bottom: auto; right: 16px; }
-.hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 97%); }
-.hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
-.hero-end { bottom: 40px; }
-
-/* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
-@media (max-width: 899px) {
-  .hero { box-shadow: 0 1px 0 var(--vino); }
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--vino); }
-  .hero-in { z-index: 1; }
-}
-
-/* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il viola sfuma solo in basso, dietro al testo. */
+/* Il benvenuto. --s = dove sta la linea (0..1); Anna è il foglio di sopra, tagliato di sbieco. */
+@property --s { syntax: "<number>"; inherits: true; initial-value: .5; }
+.hero { --s: .5; --sbieco: 6%; position: relative; height: clamp(540px, 90svh, 860px); overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: ew-resize; }
+.hero[data-dondola] { transition: --s .65s cubic-bezier(.5, 0, .3, 1); }
+.hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-meta { position: absolute; inset: 0; overflow: hidden; }
+.hero-anna { background: linear-gradient(160deg, var(--lava), #c4461f); clip-path: polygon(0 0, calc(var(--s) * 100% + var(--sbieco)) 0, calc(var(--s) * 100% - var(--sbieco)) 100%, 0 100%); }
+.hero-andre { background: linear-gradient(200deg, #66723d, #343a1f); }
+.hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; }
+.hero-anna .hero-segni { fill: var(--panna); }
+.hero-andre .hero-segni { fill: none; stroke: var(--panna); stroke-width: 12; }
+.hero-meta b { position: absolute; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px #2a152055; }
+.hero-anna b { left: 0; }
+.hero-andre b { right: 0; color: var(--oro); }
+.hero-meta img { position: absolute; top: max(172px, 25%); height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px #2a152066); pointer-events: none; }
+/* le foto seguono la linea, così nessuno dei due sparisce del tutto */
+.hero-anna img { left: calc(var(--s) * 52%); }
+.hero-andre img { left: calc(50% + var(--s) * 48%); }
+.hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(var(--s) * 100% + var(--sbieco) - 3px) 0, calc(var(--s) * 100% + var(--sbieco) + 3px) 0, calc(var(--s) * 100% - var(--sbieco) + 3px) 100%, calc(var(--s) * 100% - var(--sbieco) - 3px) 100%); }
+/* il manico sta sulla linea anche se è di sbieco: a 74% dall'alto */
+.hero-manico { position: absolute; z-index: 1; top: 74%; left: calc(var(--s) * 100% - var(--sbieco) * .48); translate: -50% -50%; width: 60px; height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--panna); color: var(--vino); box-shadow: 0 10px 26px -8px #2a152099; cursor: ew-resize; }
+.hero-manico svg { width: 30px; height: 30px; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 18%; background: linear-gradient(transparent, var(--vino)); pointer-events: none; }
+.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 26px 11px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 600 22px/1 var(--serif); white-space: nowrap; box-shadow: 0 0 0 1.500px #fbf3ea55; }
+.hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
 @media (min-width: 900px) {
-  .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
-  .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
-  .hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 14%, rgba(59, 30, 46, 0) 50%, rgba(59, 30, 46, .7) 78%, rgba(59, 30, 46, .92) 100%); }
-  .hero-dots { top: auto; bottom: 34px; right: 104px; }
-  /* Foto verticali: intere al centro, con la stessa foto sfocata a riempire i lati. */
-  .hero-slide[data-tall] .hero-fill { display: block; }
-  .hero-slide[data-tall] .hero-img { object-fit: contain; object-position: 82% 50% !important; }
-  .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
-  .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
-  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
-  .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
-  .hero-end { bottom: 80px; }
-}
-@media (max-width: 699px) {
-  .hero-in { padding-bottom: 20px; }
-}
-[data-debole] .hero-slide[data-on] .hero-img { animation: none; }
-.hero .hero-oro { color: var(--oro); }
-
-/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette, e la riga sotto fa da sottotitolo. */
-@media (max-width: 899px) {
-  .hero h1 { font-size: clamp(26px, 9.4vw, 64px); row-gap: 8px; }
-}
-
-/* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
-.hero-in { grid-template-columns: minmax(0, 1fr); }
-.hero h1, .hero-frase { white-space: nowrap; }
-.hero-frase { margin: -8px 0 0; font: 600 calc(21px * var(--riga, 1))/1.35 var(--serif); }
-```
-
-**`src/sezioni/apertura/frase-viva.css`**
-
-```css
-/* Titolo che cambia */
-.mp { position: relative; display: inline-block; vertical-align: top; white-space: nowrap; color: var(--oro); font-style: italic; transition: width .75s cubic-bezier(.2, .8, .2, 1); }
-.mp > span { display: inline-block; }
-.mp > span[data-out] { position: absolute; left: 0; top: 0; }
-.mp-ch { display: inline-block; white-space: pre; }
-.mp > span[data-in] .mp-ch { animation: mp-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } }
-.mp > span[data-out] .mp-ch { animation: mp-out .32s cubic-bezier(.5, 0, .75, 0) both; }
-@keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); filter: blur(8px); } }
-.mp-measure { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-  .mp-ch { animation: none !important; }
-}
-@media (max-width: 979px) {
-  @keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); } }
-  @keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); } }
+  .hero { --sbieco: 4%; }
+  .hero-meta b { top: 130px; }
+  .hero-meta img { top: 30%; height: 120%; }
 }
 ```
+
+
+- `src/sezioni/apertura/foto/andre.webp` (30 KB)
+- `src/sezioni/apertura/foto/anna.webp` (42 KB)
 
 
 ### Chi siamo
 
-**Compito:** Anna e Andre, tre vignette ciascuno. `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** benvenuto, due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -1677,53 +1457,40 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
 **`src/sezioni/chi-siamo/ChiSiamo.tsx`**
 
 ```tsx
-// Chi siamo: Anna e Andre, ognuno con tre vignette animate da sfogliare. Le figure sono quelle dei personaggini (Figure.tsx).
-import { Icona } from "@/comuni/Icona"
+// Chi siamo: il benvenuto con le foto, due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
+// Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
+import { Apertura } from "@/sezioni/apertura/Apertura"
 import type { Scena } from "./scena"
 import { animali } from "./scene/Animali"
 import { codice } from "./scene/Codice"
 import { fiori } from "./scene/Fiori"
-import { fuori } from "./scene/Sentiero"
+import { insieme } from "./scene/Sentiero"
 import { snowboard } from "./scene/Snowboard"
-import { sole } from "./scene/Sole"
 import { Vignette } from "./Vignette"
 import "./chi-siamo.css"
 
-/** L'ordine delle vignette. */
-const ANNA = [animali, sole, fiori]
-const ANDRE = [fuori, snowboard, codice]
+/** L'ordine delle vignette: prima insieme, poi una a testa. */
+const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
 
-function Guida({ chi, nome, scene, lang }: { chi: "anna" | "andre"; nome: string; scene: Scena[]; lang: Lang }) {
+export function ChiSiamo({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
   return (
-    <article className={"guida cs-" + chi}>
-      <header>
-        <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={68} height={68} loading="lazy" />
-        <div>
-          <h2>{nome}</h2>
-          <p>{tr(cs[chi].ruolo, lang)}</p>
+    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
+      <Apertura lang={l} reduced={reduced} />
+      <article className="guida cs-duo">
+        <h2>{tr(ui.navAbout, l)}</h2>
+        <div className="cs-loro">
+          {(["anna", "andre"] as const).map((chi) => (
+            <div key={chi} className={"cs-" + chi}>
+              <h3>{chi === "anna" ? "Anna" : "Andre"}</h3>
+              <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
+              <p className="bio">{tr(cs[chi].testo, l)}</p>
+            </div>
+          ))}
         </div>
-      </header>
-      <p className="bio">{tr(cs[chi].testo, lang)}</p>
-      <Vignette scene={scene} nome={nome} lang={lang} />
-    </article>
-  )
-}
-
-export function ChiSiamo({ lang }: { lang: Lang }) {
-  return (
-    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, lang)}>
-      <div className="cs-due">
-        <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
-        <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
-      </div>
-      <div className="cs-tour">
-        <a className="btn btn-lava" href="#privati">
-          {tr(ui.heroCta, lang)}
-          <Icona name="arrow" />
-        </a>
-      </div>
+        <Vignette scene={SCENE} nome="Anna e Andre" lang={l} />
+      </article>
     </section>
   )
 }
@@ -1838,6 +1605,7 @@ export function Vignette({ scene, nome, lang: l }: { scene: Scena[]; nome: strin
             <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
               <div className="palco">{x.disegno(l)}</div>
               <figcaption>
+                <small>{x.chi}</small>
                 <b>{tr(x.titolo, l)}</b>
                 {tr(x.testo, l)}
               </figcaption>
@@ -1892,7 +1660,7 @@ import type { ReactNode } from "react"
 import type { Lang, T } from "@/servizi/lingua"
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
-export type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
+export type Scena = { id: string; /** di chi è la vignetta: si legge accanto al titolo */ chi: "Anna" | "Andre" | "Anna e Andre"; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
 ```
 
 **`src/sezioni/chi-siamo/misure.ts`**
@@ -1944,26 +1712,18 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 ```css
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
 .cs { background: var(--vino); color: var(--panna); }
-.cs .cs-due { display: grid; gap: 44px; padding: 40px 16px 24px; }
-.cs .cs-tour { display: grid; justify-items: center; padding: 8px 16px 40px; }
-
-/* i tour sono subito sotto: la freccia guarda in giù */
-.cs .cs-tour svg { rotate: 90deg; }
-.cs .guida header { display: flex; align-items: center; gap: 14px; }
-.cs .guida header img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
-.cs .guida h2 { margin: 0; font: 600 30px/1.1 var(--serif); }
-.cs .guida header p { margin: 2px 0 0; font-size: 14px; color: var(--oro); }
-.cs .bio { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #ecdccf; }
+.cs .guida { max-width: 640px; margin: 0 auto; padding: 26px 16px 44px; }
+.cs .guida h2 { margin: 0 0 14px; text-align: center; font: 600 36px/1.1 var(--serif); }
+.cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.cs .cs-loro > div { border-top: 3px solid var(--lava); padding-top: 10px; }
+.cs .cs-loro > .cs-andre { border-color: var(--ulivo); }
+.cs .cs-loro h3 { margin: 0; font: 600 21px/1.2 var(--serif); }
+.cs .cs-loro .ruolo { margin: 2px 0 8px; font-size: 13.500px; line-height: 1.35; color: var(--oro); }
+.cs .cs-loro .bio { margin: 0; font-size: 14.500px; line-height: 1.45; color: #ecdccf; }
 @media (min-width: 900px) {
-  .cs .cs-due { gap: 72px; max-width: 1040px; margin: 0 auto; padding: 64px 32px 32px; }
-  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; align-content: center; }
-  .cs .guida header { align-self: end; }
-  .cs .guida .scene { grid-column: 2; grid-row: 1 / 3; }
-  .cs .guida:nth-child(even) { grid-template-columns: 1.350fr 1fr; }
-  .cs .guida:nth-child(even) .scene { grid-column: 1; }
-  .cs .guida:nth-child(even) :is(header, .bio) { grid-column: 2; }
-  .cs .guida:nth-child(even) header { grid-row: 1; }
-  .cs .guida:nth-child(even) .bio { grid-row: 2; }
+  .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
+  .cs .cs-loro { gap: 40px; }
+  .cs .cs-loro .bio { font-size: 16px; }
 }
 ```
 
@@ -1981,6 +1741,7 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 /* Quello che si muove sta su un foglio suo: lo sfondo sotto non si ridipinge mai. */
 .cs .mosso { will-change: transform; }
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
+.cs .pista figcaption small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .cs .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
 .cs .quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
 .cs .comandi { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; padding: 0 12px 12px; }
@@ -2021,7 +1782,7 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 @keyframes cs-fumo-etna { to { transform: translate(6px, -3px); } }
 
 /* Il respiro è della cornice e non del disegno: così la scheda grafica lo muove senza ridisegnare la figura. */
-.cs .chi:not(.cammina-andre) { transform-origin: 50% 96%; animation: cs-respiro 3.400s ease-in-out infinite; }
+.cs .chi:not(.cammina-andre, .cammina-anna) { transform-origin: 50% 96%; animation: cs-respiro 3.400s ease-in-out infinite; }
 @keyframes cs-respiro { 50% { scale: 1.012 .985; } }
 
 /* Foglie e petali che cadono, usati da più scene. */
@@ -2086,6 +1847,7 @@ const Volpe = () => (
 
 export const animali: Scena = {
   id: "animali",
+  chi: "Anna",
   titolo: { it: "Amica degli animali", en: "Friend of all animals", de: "Freundin aller Tiere" },
   testo: { it: "Pianto la tenda e gli animali vengono a salutarmi.", en: "I pitch my tent and the animals come to say hello.", de: "Kaum steht mein Zelt, kommen die Tiere und sagen Hallo." },
   disegno: () => (
@@ -2123,95 +1885,6 @@ export const animali: Scena = {
 @keyframes cs-stella { from { opacity: .25; } }
 .cs .lucciola { animation: cs-lucciola 4.2s ease-in-out infinite; }
 @keyframes cs-lucciola { 0%, 100% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: .3; transform: translate(9px, -12px); } }
-```
-
-**`src/sezioni/chi-siamo/scene/Sole.tsx`**
-
-```tsx
-// Anna prende il sole ad Aci Trezza, davanti ai faraglioni: i raggi la caricano e lei restituisce ossigeno.
-import { Anna } from "@/personaggi/Figure"
-import { tr } from "@/servizi/lingua"
-import { Fermo, Mosso } from "../Fondo"
-import type { Scena } from "../scena"
-import faraglioni from "../sfondi/faraglioni.svg"
-import "./sole.css"
-
-/** Il mare coi faraglioni e la palma nana. Il sole gira coi suoi raggi. */
-const Faraglioni = () => (
-  <>
-    <Fermo src={faraglioni} />
-    <Mosso>
-      <circle className="alone" cx="248" cy="56" r="44" fill="#fff6cf" />
-      <g className="raggi" stroke="#fff6cf" strokeWidth="4" strokeLinecap="round">
-        {Array.from({ length: 12 }, (_, k) => <path key={k} d="M248 4v14" transform={`rotate(${k * 30} 248 56)`} />)}
-        <circle cx="248" cy="56" r="30" fill="#ffd84d" stroke="none" />
-      </g>
-      <g className="onde" fill="none" strokeLinecap="round">
-        <path d="M212 166h66M224 173h48M206 181h60M232 189h36" stroke="#ffe08a" strokeWidth="3" />
-        <path d="M10 176q8 4 16 0t16 0 16 0M68 178q8 4 16 0t16 0" stroke="#d8f1ff" strokeWidth="2" />
-      </g>
-      {/* una barca da pesca, coi colori di qui */}
-      <g className="barca"><path d="M262 190h44q-4 13-11 14h-24q-7-2-9-14z" fill="#e8f0f4" /><path d="M262 190h44l-1.500 5h-41z" fill="#e0402f" /><path d="M264 196h40l-1.800 4h-36z" fill="#f7c52e" /><path d="M284 190v-24l15 21z" fill="#fff" /></g>
-      {/* tre raggi che scendono su di lei */}
-      {[0, 1, 2].map((k) => (
-        <path key={k} className="raggio-lungo" d={`M${228 - k * 6} ${74 + k * 12}L${168 - k * 4} ${108 + k * 22}`} stroke="#fff3a8" strokeWidth="5" strokeLinecap="round" style={{ animationDelay: `${k * 0.3}s` }} />
-      ))}
-    </Mosso>
-  </>
-)
-
-export const sole: Scena = {
-  id: "sole",
-  titolo: { it: "Faccio la fotosintesi", en: "I run on photosynthesis", de: "Ich betreibe Photosynthese" },
-  testo: { it: "Il sole mi riempie di energie.", en: "The sun fills me with energy.", de: "Die Sonne gibt mir Energie." },
-  dura: 5600,
-  disegno: (l) => (
-    <>
-      <Faraglioni />
-      <div className="chi prende-sole"><Anna /></div>
-      {[0, 1, 2, 3].map((k) => (
-        <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
-      ))}
-      <span className="carica" aria-hidden="true">
-        <b>{tr({ it: "Energia", en: "Energy", de: "Energie" }, l)}</b>
-        <i><u /></i>
-      </span>
-    </>
-  ),
-}
-```
-
-**`src/sezioni/chi-siamo/scene/sole.css`**
-
-```css
-/* Fotosintesi: braccia aperte, viso al sole, i raggi le arrivano addosso, l'energia sale e lei restituisce ossigeno. */
-.cs .prende-sole { left: 32%; }
-.cs .prende-sole .pg-br.pg-sx { animation: cs-apre-sx 2.800s ease-in-out infinite alternate; }
-@keyframes cs-apre-sx { from { transform: rotate(46deg); } to { transform: rotate(108deg); } }
-.cs .prende-sole .pg-br.pg-dx { animation: cs-apre-dx 2.800s ease-in-out infinite alternate; }
-@keyframes cs-apre-dx { from { transform: rotate(-46deg); } to { transform: rotate(-108deg); } }
-.cs .prende-sole .pg-testa { transform-origin: 35px 42px; transform: rotate(10deg) translateY(-1px); }
-.cs .alone { opacity: .4; transform-origin: 248px 56px; animation: cs-pulsa 2.800s ease-in-out infinite alternate; }
-@keyframes cs-pulsa { to { transform: scale(1.350); opacity: .15; } }
-.cs .raggi { transform-origin: 248px 56px; animation: cs-gira 16s linear infinite; }
-@keyframes cs-gira { to { transform: rotate(360deg); } }
-.cs .raggio-lungo { stroke-dasharray: 14 16; opacity: .85; animation: cs-scende 1.200s linear infinite; }
-@keyframes cs-scende { to { stroke-dashoffset: -30; } }
-.cs .onde { animation: cs-onde 3s ease-in-out infinite alternate; }
-@keyframes cs-onde { to { transform: translateX(8px); } }
-.cs .bolla { position: absolute; bottom: 36%; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e8fbffcc; border: 1.500px solid #fff; color: #2c6e7a; font: 700 11px var(--sans); opacity: 0; animation: cs-ossigeno 4s ease-out infinite; }
-@keyframes cs-ossigeno { 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -90px) scale(1.150); } }
-.cs .bolla.b0 { left: 22%; }
-.cs .bolla.b1 { left: 62%; animation-delay: 1s; }
-.cs .bolla.b2 { left: 14%; animation-delay: 2s; }
-.cs .bolla.b3 { left: 70%; animation-delay: 3s; }
-.cs .carica { position: absolute; left: 5%; top: 7%; width: 34%; padding: 8px 12px 10px; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px #2a152099; }
-.cs .carica b { display: block; margin-bottom: 4px; font: 600 14px var(--serif); }
-.cs .carica i { display: block; height: 10px; border-radius: 99px; background: #e8ddd0; overflow: hidden; }
-.cs .carica u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e9c46a, #8fc24a); transform-origin: 0 50%; animation: cs-riempie 5.600s ease-in-out infinite; }
-@keyframes cs-riempie { 0% { transform: scaleX(.08); } 80%, 100% { transform: scaleX(1); } }
-.cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
-@keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }
 ```
 
 **`src/sezioni/chi-siamo/scene/Fiori.tsx`**
@@ -2341,6 +2014,7 @@ const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) 
 
 export const fiori: Scena = {
   id: "fiori",
+  chi: "Anna",
   titolo: { it: "Agronomo dei fiori spontanei", en: "Agronomist of wild flowers", de: "Agronomin der Wildblumen" },
   dura: 12500,
   testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },
@@ -2389,9 +2063,9 @@ La vignetta della programmazione è il modello di stile: non va cambiata.
 **`src/sezioni/chi-siamo/scene/Sentiero.tsx`**
 
 ```tsx
-// Andre cammina verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
+// Anna e Andre camminano insieme verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
 import { useRef, type ReactNode } from "react"
-import { Andre } from "@/personaggi/Figure"
+import { Andre, Anna } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { ORIZZONTE } from "../misure"
 import type { Scena } from "../scena"
@@ -2420,11 +2094,14 @@ const PASSATI = [
 ] as const
 
 /** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero scorre via dietro di lui. */
-function Camminata() {
+function Camminata({ chi }: { chi: "anna" | "andre" }) {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
+    // Anna ha due strati per busto e testa (i capelli dietro e il resto): si muovono insieme.
     const uno = (q: string) => el.querySelector<SVGGElement>(q)!
-    const giro = (t / 1100) % 1, onda = Math.sin(giro * 2 * Math.PI)
+    const tutti = (q: string, f: (g: SVGGElement) => void) => el.querySelectorAll<SVGGElement>(q).forEach(f)
+    // Anna fa il passo un attimo dopo Andre.
+    const giro = (t / 1100 + (chi === "anna" ? 0.36 : 0)) % 1, onda = Math.sin(giro * 2 * Math.PI)
     ;([["sx", 1], ["dx", -1]] as const).forEach(([lato, v]) => {
       // La gamba che avanza si stacca da terra e il piede, più vicino, si vede più grande.
       const su = Math.max(0, v * onda)
@@ -2434,9 +2111,11 @@ function Camminata() {
       uno(".pg-br.pg-" + lato).style.transform = `rotate(${(v * (3 + 2 * Math.abs(onda))).toFixed(2)}deg) scaleY(${(1 - 0.09 * v * onda).toFixed(3)})`
     })
     const molla = Math.abs(Math.cos(giro * 2 * Math.PI))
-    uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
-    uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
+    tutti(".pg-su", (g) => (g.style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`))
+    tutti(".pg-testa", (g) => (g.style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`))
 
+    // Il paesaggio lo muove uno solo dei due.
+    if (chi !== "andre") return
     // Il paesaggio: lo guardiamo in faccia, quindi ogni cosa entra grande dal bordo, accanto a noi, e a passo costante rimpicciolisce fino
     // all'orizzonte. Al contrario (dall'orizzonte verso di noi) sembrerebbe che cammini all'indietro.
     const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".passato")
@@ -2456,8 +2135,8 @@ function Camminata() {
     if (messe.some(([, g], i) => cose[i] !== g)) messe.forEach(([, g]) => g.parentNode!.appendChild(g))
   })
   return (
-    <div className="chi cammina-andre" ref={box}>
-      <Andre />
+    <div className={"chi cammina-" + chi} ref={box}>
+      {chi === "anna" ? <Anna /> : <Andre />}
     </div>
   )
 }
@@ -2494,10 +2173,11 @@ const Cosetta = ({ tipo }: { tipo: (typeof PASSATI)[number][2] }) =>
     <path d="M-10 0l-4-13 6 7 1-14 5 12 4-17 3 16 6-10-1 11 6-5-4 13z" fill="#c3cf62" />
   )
 
-export const fuori: Scena = {
+export const insieme: Scena = {
   id: "outdoor",
+  chi: "Anna e Andre",
   titolo: { it: "Sempre fuori", en: "Always outdoors", de: "Immer draußen" },
-  testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
+  testo: { it: "Se abbiamo un'ora libera, la passiamo all'aperto.", en: "If we have a free hour, we spend it outside.", de: "Haben wir eine Stunde frei, sind wir draußen." },
   disegno: () => (
     <>
       <Bosco>
@@ -2505,7 +2185,8 @@ export const fuori: Scena = {
           <g key={k} data-k={k} className="passato"><Cosetta tipo={tipo} /></g>
         ))}
       </Bosco>
-      <Camminata />
+      <Camminata chi="andre" />
+      <Camminata chi="anna" />
     </>
   ),
 }
@@ -2515,8 +2196,9 @@ export const fuori: Scena = {
 
 ```css
 /* Piccolo quanto basta perché gli alberi alla sua altezza lo sovrastino. */
-.cs .chi.cammina-andre { left: 39.800%; bottom: 8%; height: 50%; }
-.cs .cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
+.cs .chi.cammina-andre { left: 29%; bottom: 8%; height: 50%; }
+.cs .chi.cammina-anna { left: 51%; bottom: 8%; height: 48%; }
+.cs :is(.cammina-andre, .cammina-anna) :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
 .cs .falchi { animation: cs-falchi 9s ease-in-out infinite alternate; }
 @keyframes cs-falchi { to { transform: translate(-46px, -14px); } }
 ```
@@ -2609,6 +2291,7 @@ function Discesa() {
 
 export const snowboard: Scena = {
   id: "snowboard",
+  chi: "Andre",
   titolo: { it: "Snowboard", en: "Snowboard", de: "Snowboard" },
   testo: { it: "D'inverno mi trovate sulla neve, con la tavola.", en: "In winter you will find me on the snow, on my board.", de: "Im Winter findet ihr mich im Schnee, auf dem Board." },
   dura: 6000,
@@ -2702,6 +2385,7 @@ function Editor({ lang }: { lang: Lang }) {
 
 export const codice: Scena = {
   id: "codice",
+  chi: "Andre",
   titolo: { it: "Programmatore", en: "Programmer", de: "Programmierer" },
   testo: { it: "E quando piove programmo: questo sito l'ho fatto io.", en: "And when it rains I code: I built this website.", de: "Und wenn es regnet, programmiere ich: Diese Website ist von mir." },
   dura: 13000,
@@ -2756,7 +2440,6 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 - `src/sezioni/chi-siamo/sfondi/cratere-davanti.svg` (2 KB)
 - `src/sezioni/chi-siamo/sfondi/cratere.svg` (2 KB)
-- `src/sezioni/chi-siamo/sfondi/faraglioni.svg` (12 KB)
 - `src/sezioni/chi-siamo/sfondi/prato.svg` (14 KB)
 - `src/sezioni/chi-siamo/sfondi/sentiero.svg` (5 KB)
 - `src/sezioni/chi-siamo/sfondi/stanza.svg` (563 B)
@@ -2765,7 +2448,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa è chiusa finché non si tocca il pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
 
 
 **`src/sezioni/privati/Privati.tsx`**
@@ -2775,7 +2458,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 // Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
 // e la scheda al centro accende il suo posto.
 import { useCallback, useEffect, useRef, useState } from "react"
-import { gi } from "@/dati/testi"
+import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
 import { daEuro } from "@/servizi/prezzi"
@@ -2801,6 +2484,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
+  /** La mappa si apre col pulsante; la prima volta si monta, poi resta. */
+  const [aperte, setAperte] = useState({ vista: false, montata: false })
+  const pulsante = useRef<HTMLButtonElement>(null)
   const { visibile } = useVicinanza(riquadro)
   const [mostra, setMostra] = useState<{ id: string } | null>(null)
   const [tappa, setTappa] = useState<{ id: string } | null>(null)
@@ -2811,10 +2497,28 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   }
   const dove = useRef({ dentro, allinea })
   useEffect(() => void (dove.current = { dentro, allinea }))
-  const scegli = (punto: string) => {
+  const apriMappa = () => {
+    const vista = !aperte.vista
+    setAperte({ vista, montata: true })
+    if (!vista) {
+      setDentro(false)
+      setScelto("etna")
+      return
+    }
+    // Si scorre quando il riquadro ha cominciato ad aprirsi.
+    setTimeout(() => dove.current.allinea(), 120)
+  }
+  /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
+  const scegli = (punto: string, el?: HTMLElement) => {
+    if (punto !== "etna") {
+      const id = punto === "misura" ? "tailor-made" : schedaDi(punto)
+      setScelto(punto)
+      setMostra({ id })
+      if (el) onOpen(id, el, false)
+      return
+    }
     setScelto(punto)
     setMostra({ id: schedaDi(punto) })
-    if (punto !== "etna") return
     setTappa(null)
     setDentro(true)
     allinea()
@@ -2839,27 +2543,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   return (
     <section className="pv" id="privati" aria-labelledby="pv-title">
       <div className="wrap pv-testa" data-rv="">
-        <h2 id="pv-title">{tr(gi.title, l)}</h2>
+        <p className="pv-sopra">{tr(gi.title, l)}</p>
+        <h2 id="pv-title">{tr(ui.heroCta, l)}</h2>
         <p>{tr(gi.text, l)}</p>
-      </div>
-      <div className="pv-riquadro" ref={riquadro} data-vista={dentro ? "etna" : "sicilia"}>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", dentro)}>
-          <Mappa lang={l} reduced={reduced} paused={paused} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />
-        </div>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", !dentro)}>
-          <Giorno
-            lang={l}
-            reduced={reduced}
-            paused={paused}
-            attiva={dentro}
-            carica={dentro || (mappaPronta && visibile && !DEBOLE)}
-            richiesta={tappa}
-            onScelta={(id) => setMostra({ id })}
-            onIndietro={esci}
-            onOpen={(id, el) => onOpen(id, el, false)}
-            onBook={onBook}
-          />
-        </div>
       </div>
       <div className="pv-carosello">
         <Carosello
@@ -2875,6 +2561,32 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
       </div>
+      <div className="pv-apri">
+        <button type="button" className="btn btn-lava" ref={pulsante} aria-expanded={aperte.vista} onClick={apriMappa}>
+          {tr(aperte.vista ? ui.mapHide : ui.mapShow, l)}
+        </button>
+      </div>
+      <div className="pv-riquadro" ref={riquadro} data-vista={dentro ? "etna" : "sicilia"} data-chiusa={aperte.vista ? undefined : ""}>
+        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", dentro || !aperte.vista)}>
+          {aperte.montata && <Mappa lang={l} reduced={reduced} paused={paused || !aperte.vista} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />}
+        </div>
+        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", !dentro)}>
+          {aperte.montata && (
+            <Giorno
+              lang={l}
+              reduced={reduced}
+              paused={paused || !aperte.vista}
+              attiva={dentro}
+              carica={dentro || (mappaPronta && visibile && !DEBOLE)}
+              richiesta={tappa}
+              onScelta={(id) => setMostra({ id })}
+              onIndietro={esci}
+              onOpen={(id, el) => onOpen(id, el, false)}
+              onBook={onBook}
+            />
+          )}
+        </div>
+      </div>
     </section>
   )
 }
@@ -2884,11 +2596,13 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 
 ```css
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
-.pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv { --mappa: min(74svh, 640px); --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.4; color: #e6d3c6; max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
 .pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
+.pv-riquadro[data-chiusa] { height: 0; visibility: hidden; transition: height .5s cubic-bezier(.6, 0, .2, 1), visibility 0s .5s; }
+.pv-apri { display: grid; justify-items: center; padding: 18px 16px 14px; }
 .pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
 
 /* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
@@ -2902,7 +2616,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 .pv .cf-dots i { background: rgba(251, 243, 234, .3); }
 .pv .cf-dots i[data-on] { background: var(--lava); }
 @media (min-width: 900px) {
-  .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
+  .pv { --mappa: min(84svh, 780px); padding-bottom: 56px; }
   .pv-carosello { padding-top: 32px; }
 }
 
@@ -2930,6 +2644,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 // passa a Giorno.tsx; toccando un altro posto il carosello mostra la sua scheda.
 import { useEffect, useRef, useState } from "react"
 import { si } from "@/dati/testi"
+import { COUPLE_TOURS } from "@/dati/tour"
 import { tr, type Lang, type T } from "@/servizi/lingua"
 import { GIA_SUL_SITO, LUOGHI } from "@/dati/luoghi"
 import type { Isola, Mira } from "./isola"
@@ -2947,7 +2662,8 @@ type Props = {
   scelto: string | null
   /** La vista è passata dentro l'Etna. */
   dentro: boolean
-  onScegli: (id: string) => void
+  /** el = il pallino toccato: da lì si apre la scheda. */
+  onScegli: (id: string, el?: HTMLElement) => void
   onPronta: () => void
 }
 
@@ -3004,7 +2720,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        const tutta = isola.intera(0)
+        // La Sicilia orientale, dove stanno tutti i posti: così a sud-est c'è spazio tra un nome e l'altro.
+        const tutta = isola.oriente()
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
@@ -3048,6 +2765,9 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const peso = (id: string) => (id === ora.current.scelto ? 2 : id === "etna" ? 1 : 0)
       const disponi = () => {
         const presi: number[][] = []
+        // I nomi non passano sotto il pulsante "Su misura"
+        const sm = palco.current!.querySelector<HTMLElement>(".si-misura")
+        if (sm) presi.push([sm.offsetLeft, sm.offsetTop, sm.offsetLeft + sm.offsetWidth, sm.offsetTop + sm.offsetHeight])
         const ordine = [...PUNTI].sort((a, b) => peso(b.id) - peso(a.id) || b.lat - a.lat)
         const pos = new Map(PUNTI.map((p) => [p.id, isola.proietta(dove.get(p.id)!)]))
         for (const p of ordine) {
@@ -3128,9 +2848,13 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     <div className="si" ref={palco} data-pronta={pronta ? "" : undefined} role="group" aria-label={tr(si.map, l)}>
       <Sfondo nome="sicilia" />
       <canvas ref={tela} aria-hidden="true" />
+      <button type="button" className="si-misura" data-id="misura" onClick={(e) => onScegli("misura", e.currentTarget)}>
+        <b aria-hidden="true">+</b>
+        {tr(COUPLE_TOURS.find((t) => t.id === "tailor-made")!.name, l)}
+      </button>
       {pronta ? (
         PUNTI.map((x) => (
-          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
+          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={(e) => onScegli(x.id, e.currentTarget)}>
             <i />
             <em />
             {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{tr(x.name, l)}</span>}
@@ -3442,6 +3166,14 @@ export class Isola {
     return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
   }
 
+  /** La Sicilia orientale, da Catania a Vendicari: dove ci sono i posti dei tour. */
+  oriente(): Mira {
+    const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
+    const r = Math.max(3.1 / (2 * mezza * this.cam.aspect), 4.1 / (2 * mezza))
+    const c = this.punto(15.1, 37.27)
+    return { x: c.x, z: c.z, r, alto: 0.92 }
+  }
+
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */
   vai(m: Mira, durata: number) {
     this.da = { ...this.ora }
@@ -3512,6 +3244,10 @@ export class Isola {
 .si-punto[data-invito] { z-index: 4; }
 .si-punto[data-invito] i { background: var(--lava); }
 
+/* Su misura non ha un posto sulla mappa: sta in basso, a portata di dito. */
+.si-misura { position: absolute; z-index: 5; left: 16px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 16px/1 var(--serif); box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); cursor: pointer; }
+.si-misura b { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--vino); color: var(--panna); font: 600 19px/1 var(--sans); }
+
 /* L'invito: triangolo di play, titolo e che cosa succede. Compare con uno scatto quando Anna lo indica. */
 .si-punto .si-invito, .si-entra .si-invito { display: grid; width: max-content; grid-template-columns: auto auto; align-items: center; column-gap: 9px; row-gap: 3px; padding: 7px 15px 8px 7px; border-radius: 99px; background: var(--lava); color: var(--vino); text-align: left; box-shadow: 0 8px 20px -8px rgba(20, 8, 14, .8); animation: si-invito .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes si-invito { from { scale: .6; opacity: 0; } }
@@ -3530,6 +3266,8 @@ export class Isola {
 @media (max-width: 899px) {
   .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; }
 }
+/* sul telefono in basso a sinistra ci sono Anna e Andre */
+@media (max-width: 899px) { .si-misura { left: auto; right: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   .si-punto i::after, .si-invito { animation: none !important; }
 }
@@ -8132,7 +7870,10 @@ export function scenaOra(): string {
   }
   if (qui(".pv-carosello")) return "carosello"
   // Prima della mappa non ci sono ancora: li si trova lì
-  if (qui("#privati")) return document.querySelector(".pv-riquadro")!.getBoundingClientRect().top > meta ? "prima" : "mappa"
+  if (qui("#privati")) {
+    const r = document.querySelector(".pv-riquadro")!
+    return r.hasAttribute("data-chiusa") ? "carosello" : r.getBoundingClientRect().top > meta ? "prima" : "mappa"
+  }
   if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
@@ -8193,7 +7934,7 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
-    if (!el) continue
+    if (!el || el.hasAttribute("data-chiusa")) continue
     let y = el.getBoundingClientRect()[l] + g
     if (nome === "mappa" && el.getAttribute("data-vista") === "etna") {
       // Dentro l'Etna stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
@@ -8223,7 +7964,7 @@ export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number
 export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
-const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
+const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
 const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-riquadro, #gruppi figure"
 
@@ -8274,7 +8015,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
     righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
   }
   // La mappa è alta quasi quanto lo schermo e il suo bordo si vede tardi: possono stare anche sul mare a sinistra della Sicilia
-  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]')
+  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]:not([data-chiusa])')
   if (mappa) {
     const b = mappa.getBoundingClientRect(), giu = b.height * 0.62
     righe.push({ el: mappa, lato: "top", y: b.top + giu, giu, l: b.left, r: b.left + b.width * 0.14 })
@@ -9787,7 +9528,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
   [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
   [".cs .freccia", (el) => (el.closest(".prima") ? "freccia indietro" : el.closest("[data-fine]") ? "da capo" : "freccia avanti")], [".cs .palco", (el) => "tocca la scena " + el.closest("[data-scena]")?.getAttribute("data-scena")],
-  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"],
+  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"], [".si-misura", "nome su misura"], [".pv-apri button", (el) => (el.getAttribute("aria-expanded") === "true" ? "nascondi mappa" : "mostra mappa")],
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
@@ -10184,7 +9925,7 @@ export const COUPLE_TOURS: CoupleTour[] = [
       { title: { it: "La costruiamo insieme", en: "We build it together", de: "Wir gestalten sie gemeinsam" }, text: { it: "Vi proponiamo percorso, tempi e cibo, e li sistemiamo finché vi convincono.", en: "We suggest route, timing and food, and adjust them until you're happy.", de: "Wir schlagen Strecke, Zeiten und Essen vor und passen alles an, bis es euch gefällt." } },
       { title: { it: "Vi mandiamo il preventivo", en: "We send you a quote", de: "Ihr bekommt ein Angebot" }, text: { it: "Il prezzo è chiaro prima di confermare.", en: "The price is clear before you confirm.", de: "Der Preis steht fest, bevor ihr zusagt." } },
     ],
-    name: { it: "Tailor made", en: "Tailor made", de: "Tailor made" },
+    name: { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
     text: {
       it: "Avete un'idea vostra? Un luogo, una sorpresa, un giorno speciale: lo costruiamo insieme, su misura per voi.",
       en: "Have an idea of your own? A place, a surprise, a special day: we build it together, made to measure.",
@@ -10367,7 +10108,7 @@ export const schedaDi = (punto: string) => SCHEDE.find((t) => puntoDi(t.id) === 
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
 
-import type { Lang, T } from "@/servizi/lingua"
+import type { T } from "@/servizi/lingua"
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -10402,10 +10143,10 @@ export const ui = {
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  heroLine1: { it: "Siamo Anna\u00a0e\u00a0Andre.", en: "We're Anna\u00a0and\u00a0Andre.", de: "Wir sind Anna\u00a0und\u00a0Andre." },
-  heroLine2: { it: "Siciliani innamorati della propria terra.", en: "Sicilians in love with our land.", de: "Sizilianer, verliebt in unser Land." },
-  /** Continua con le frasi che cambiano (PHRASES). */
-  heroCon: { it: "Con noi la vivete", en: "With us you live it", de: "Mit uns erlebt ihr sie" },
+  welcome: { it: "Benvenuti", en: "Welcome", de: "Willkommen" },
+  heroLinea: { it: "Linea tra Anna e Andre", en: "Line between Anna and Andre", de: "Linie zwischen Anna und Andre" },
+  mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
+  mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
@@ -10514,13 +10255,6 @@ export const ui = {
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
 } satisfies Record<string, T>
 
-/** Frasi che si alternano nel titolo, corte perché stiano su una riga anche sul telefono. */
-export const PHRASES: Record<Lang, string[]> = {
-  it: ["come la viviamo noi.", "sull'Etna.", "nei boschi.", "in acqua.", "in due."],
-  en: ["the way we do.", "on Etna.", "in the woods.", "on the water.", "as a couple."],
-  de: ["so wie wir.", "am Ätna.", "im Wald.", "am Wasser.", "zu zweit."],
-}
-
 /** Chi siamo (src/sezioni/chi-siamo): i testi delle vignette stanno accanto ai disegni, in scene/. */
 export const cs = {
   prima: { it: "Torna indietro", en: "Go back", de: "Zurück" },
@@ -10561,7 +10295,7 @@ export const tv = {
     "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
     "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
     "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
+    "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
     kodak: { it: "Foto", en: "Photos", de: "Fotos" },
     vini: { it: "Vini", en: "Wines", de: "Weine" },
     "kit-proposta": { it: "Brindisi", en: "A toast", de: "Anstoßen" },
@@ -11166,7 +10900,7 @@ import { createServer } from "vite"
 
 const server = await createServer({ configFile: false, appType: "custom", server: { middlewareMode: true }, logLevel: "error", optimizeDeps: { noDiscovery: true } })
 const fermi = await server.ssrLoadModule("/scripts/vignette/Fermi.tsx")
-const nomi = { Tenda: "tenda", Faraglioni: "faraglioni", Prato: "prato", Sentiero: "sentiero", Cratere: "cratere", CratereDavanti: "cratere-davanti", Stanza: "stanza" }
+const nomi = { Tenda: "tenda", Prato: "prato", Sentiero: "sentiero", Cratere: "cratere", CratereDavanti: "cratere-davanti", Stanza: "stanza" }
 for (const [pezzo, nome] of Object.entries(nomi))
   await writeFile(new URL(`../src/sezioni/chi-siamo/sfondi/${nome}.svg`, import.meta.url), renderToStaticMarkup(createElement(fermi[pezzo])).replace(/(\d\.\d\d)\d+/g, "$1") + "\n")
 await server.close()
@@ -11227,33 +10961,6 @@ export const Tenda = () => (
   </Fondale>
 )
 
-
-/** Palma nana, l'unica palma spontanea in Sicilia, tra gli scogli di lava. */
-const PalmaNana = ({ x, y, k = 1, v = 1 }: { x: number; y: number; k?: number; v?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${k * v} ${k})`}>
-    <path d="M-34 4q4-18 18-20l12 5 14-7q18 4 24 22z" fill="#54324a" /><path d="M10-18q18 4 24 22H8q6-10 2-22z" fill="#3d2338" />
-    {[[-3, -16, -62, 0.8], [2, -16, 58, 0.85], [-2, -18, -30, 1], [3, -18, 26, 1.05], [0, -20, -3, 1.15]].map(([px, py, r, g], j) => (
-      <g key={j} transform={`translate(${px} ${py}) rotate(${r}) scale(${g})`}>
-        <path d="M0 0V-20" stroke="#5f7a3c" strokeWidth="2" />
-        {[-80, -60, -40, -20, 0, 20, 40, 60, 80].map((a, n) => <path key={a} d="M-2.200 0Q-1.800-13 0-22Q1.800-13 2.200 0z" fill={(n + j) % 2 ? "#3c9159" : "#2b7348"} transform={`translate(0 -19) rotate(${a})`} />)}
-      </g>
-    ))}
-  </g>
-)
-
-/** Sole: Aci Trezza, i faraglioni e la palma nana. */
-export const Faraglioni = () => (
-  <Fondale id="mare" tinte={["#f0646e", "#ff9a5e", "#ffd27a", "#fff0b8"]}>
-    <path d="M0 160h320v80H0z" fill="#2467ad" />
-    <path d="M0 172q40-5 80 0t80 0 80 0 80 0v68H0z" fill="#2f86c4" />
-    <path d="M12 170l8-38 9-16 8 10 6-4 10 22 7 26z" fill="#6b3f52" /><path d="M29 116l8 10 6-4 10 22 7 26H40q2-30-11-54z" fill="#472a40" />
-    <path d="M70 172l6-30 7-10 8 14 6 26z" fill="#6b3f52" /><path d="M83 132l8 14 6 26H86q3-20-3-40z" fill="#472a40" />
-    <path d="M100 173l4-14 5-4 6 18z" fill="#54324a" />
-    <path d="M0 214q60-16 130-8t190-4v38H0z" fill="#e8a95a" />
-    <path d="M0 226q90-12 170-2t150-6v22H0z" fill="#cf8544" />
-    <PalmaNana x={26} y={236} k={0.95} /><PalmaNana x={300} y={242} k={0.72} v={-1} />
-  </Fondale>
-)
 
 /** Roverella: chioma larga e tonda. */
 const Roverella = ({ x, y, k }: { x: number; y: number; k: number }) => (

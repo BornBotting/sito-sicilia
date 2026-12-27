@@ -122,6 +122,7 @@ const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) 
 
 export const fiori: Scena = {
   id: "fiori",
+  chi: "Anna",
   titolo: { it: "Agronomo dei fiori spontanei", en: "Agronomist of wild flowers", de: "Agronomin der Wildblumen" },
   dura: 12500,
   testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },

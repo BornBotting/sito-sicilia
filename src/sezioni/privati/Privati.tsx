@@ -2,7 +2,7 @@
 // Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
 // e la scheda al centro accende il suo posto.
 import { useCallback, useEffect, useRef, useState } from "react"
-import { gi } from "@/dati/testi"
+import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
 import { daEuro } from "@/servizi/prezzi"
@@ -28,6 +28,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
+  /** La mappa si apre col pulsante; la prima volta si monta, poi resta. */
+  const [aperte, setAperte] = useState({ vista: false, montata: false })
+  const pulsante = useRef<HTMLButtonElement>(null)
   const { visibile } = useVicinanza(riquadro)
   const [mostra, setMostra] = useState<{ id: string } | null>(null)
   const [tappa, setTappa] = useState<{ id: string } | null>(null)
@@ -38,10 +41,28 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   }
   const dove = useRef({ dentro, allinea })
   useEffect(() => void (dove.current = { dentro, allinea }))
-  const scegli = (punto: string) => {
+  const apriMappa = () => {
+    const vista = !aperte.vista
+    setAperte({ vista, montata: true })
+    if (!vista) {
+      setDentro(false)
+      setScelto("etna")
+      return
+    }
+    // Si scorre quando il riquadro ha cominciato ad aprirsi.
+    setTimeout(() => dove.current.allinea(), 120)
+  }
+  /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
+  const scegli = (punto: string, el?: HTMLElement) => {
+    if (punto !== "etna") {
+      const id = punto === "misura" ? "tailor-made" : schedaDi(punto)
+      setScelto(punto)
+      setMostra({ id })
+      if (el) onOpen(id, el, false)
+      return
+    }
     setScelto(punto)
     setMostra({ id: schedaDi(punto) })
-    if (punto !== "etna") return
     setTappa(null)
     setDentro(true)
     allinea()
@@ -66,27 +87,9 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   return (
     <section className="pv" id="privati" aria-labelledby="pv-title">
       <div className="wrap pv-testa" data-rv="">
-        <h2 id="pv-title">{tr(gi.title, l)}</h2>
+        <p className="pv-sopra">{tr(gi.title, l)}</p>
+        <h2 id="pv-title">{tr(ui.heroCta, l)}</h2>
         <p>{tr(gi.text, l)}</p>
-      </div>
-      <div className="pv-riquadro" ref={riquadro} data-vista={dentro ? "etna" : "sicilia"}>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", dentro)}>
-          <Mappa lang={l} reduced={reduced} paused={paused} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />
-        </div>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", !dentro)}>
-          <Giorno
-            lang={l}
-            reduced={reduced}
-            paused={paused}
-            attiva={dentro}
-            carica={dentro || (mappaPronta && visibile && !DEBOLE)}
-            richiesta={tappa}
-            onScelta={(id) => setMostra({ id })}
-            onIndietro={esci}
-            onOpen={(id, el) => onOpen(id, el, false)}
-            onBook={onBook}
-          />
-        </div>
       </div>
       <div className="pv-carosello">
         <Carosello
@@ -101,6 +104,32 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           onAttiva={onAttiva}
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
+      </div>
+      <div className="pv-apri">
+        <button type="button" className="btn btn-lava" ref={pulsante} aria-expanded={aperte.vista} onClick={apriMappa}>
+          {tr(aperte.vista ? ui.mapHide : ui.mapShow, l)}
+        </button>
+      </div>
+      <div className="pv-riquadro" ref={riquadro} data-vista={dentro ? "etna" : "sicilia"} data-chiusa={aperte.vista ? undefined : ""}>
+        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", dentro || !aperte.vista)}>
+          {aperte.montata && <Mappa lang={l} reduced={reduced} paused={paused || !aperte.vista} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />}
+        </div>
+        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", !dentro)}>
+          {aperte.montata && (
+            <Giorno
+              lang={l}
+              reduced={reduced}
+              paused={paused || !aperte.vista}
+              attiva={dentro}
+              carica={dentro || (mappaPronta && visibile && !DEBOLE)}
+              richiesta={tappa}
+              onScelta={(id) => setMostra({ id })}
+              onIndietro={esci}
+              onOpen={(id, el) => onOpen(id, el, false)}
+              onBook={onBook}
+            />
+          )}
+        </div>
       </div>
     </section>
   )

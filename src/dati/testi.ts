@@ -1,7 +1,7 @@
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
 
-import type { Lang, T } from "@/servizi/lingua"
+import type { T } from "@/servizi/lingua"
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -36,10 +36,10 @@ export const ui = {
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  heroLine1: { it: "Siamo Anna\u00a0e\u00a0Andre.", en: "We're Anna\u00a0and\u00a0Andre.", de: "Wir sind Anna\u00a0und\u00a0Andre." },
-  heroLine2: { it: "Siciliani innamorati della propria terra.", en: "Sicilians in love with our land.", de: "Sizilianer, verliebt in unser Land." },
-  /** Continua con le frasi che cambiano (PHRASES). */
-  heroCon: { it: "Con noi la vivete", en: "With us you live it", de: "Mit uns erlebt ihr sie" },
+  welcome: { it: "Benvenuti", en: "Welcome", de: "Willkommen" },
+  heroLinea: { it: "Linea tra Anna e Andre", en: "Line between Anna and Andre", de: "Linie zwischen Anna und Andre" },
+  mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
+  mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
@@ -148,13 +148,6 @@ export const ui = {
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
 } satisfies Record<string, T>
 
-/** Frasi che si alternano nel titolo, corte perché stiano su una riga anche sul telefono. */
-export const PHRASES: Record<Lang, string[]> = {
-  it: ["come la viviamo noi.", "sull'Etna.", "nei boschi.", "in acqua.", "in due."],
-  en: ["the way we do.", "on Etna.", "in the woods.", "on the water.", "as a couple."],
-  de: ["so wie wir.", "am Ätna.", "im Wald.", "am Wasser.", "zu zweit."],
-}
-
 /** Chi siamo (src/sezioni/chi-siamo): i testi delle vignette stanno accanto ai disegni, in scene/. */
 export const cs = {
   prima: { it: "Torna indietro", en: "Go back", de: "Zurück" },
@@ -195,7 +188,7 @@ export const tv = {
     "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
     "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
     "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
+    "tailor-made": { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
     kodak: { it: "Foto", en: "Photos", de: "Fotos" },
     vini: { it: "Vini", en: "Wines", de: "Weine" },
     "kit-proposta": { it: "Brindisi", en: "A toast", de: "Anstoßen" },

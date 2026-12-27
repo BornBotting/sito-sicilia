@@ -163,7 +163,7 @@ export const COUPLE_TOURS: CoupleTour[] = [
       { title: { it: "La costruiamo insieme", en: "We build it together", de: "Wir gestalten sie gemeinsam" }, text: { it: "Vi proponiamo percorso, tempi e cibo, e li sistemiamo finché vi convincono.", en: "We suggest route, timing and food, and adjust them until you're happy.", de: "Wir schlagen Strecke, Zeiten und Essen vor und passen alles an, bis es euch gefällt." } },
       { title: { it: "Vi mandiamo il preventivo", en: "We send you a quote", de: "Ihr bekommt ein Angebot" }, text: { it: "Il prezzo è chiaro prima di confermare.", en: "The price is clear before you confirm.", de: "Der Preis steht fest, bevor ihr zusagt." } },
     ],
-    name: { it: "Tailor made", en: "Tailor made", de: "Tailor made" },
+    name: { it: "Su misura", en: "Tailor-made", de: "Nach Maß" },
     text: {
       it: "Avete un'idea vostra? Un luogo, una sorpresa, un giorno speciale: lo costruiamo insieme, su misura per voi.",
       en: "Have an idea of your own? A place, a surprise, a special day: we build it together, made to measure.",

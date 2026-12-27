@@ -3,4 +3,4 @@ import type { ReactNode } from "react"
 import type { Lang, T } from "@/servizi/lingua"
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
-export type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
+export type Scena = { id: string; /** di chi è la vignetta: si legge accanto al titolo */ chi: "Anna" | "Andre" | "Anna e Andre"; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }

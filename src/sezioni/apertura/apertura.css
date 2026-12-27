@@ -1,73 +1,30 @@
-@media (max-width: 979px) {
-  .hero .hero-dots { top: 104px; }
-}
-
-/* Apertura */
-.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; overflow: clip; }
-.hero-media { inset: 0; overflow: hidden; overflow: clip; }
-.hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
-.hero-pan:not([data-arrivata]) { opacity: 0; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
-.hero-slide[data-on] { opacity: 1; }
-.hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
-@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
-.hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide[data-on] .hero-img { animation: none; }
-}
-.hero-dots { position: absolute; display: flex; gap: 6px; z-index: 1; }
-.hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(251, 243, 234, .55); cursor: pointer; transition: width .3s, background .3s; }
-.hero-dots button[aria-current] { width: 22px; background: var(--oro); }
-.hero-shade { position: absolute; inset: 0; }
-.hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
-.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
-.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
-.hero-end { position: absolute; left: 0; right: 0; height: 1px; }
-
-/* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
-   La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
-.hero { display: block; min-height: 0; }
-.hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
-.hero-dots { top: 88px; bottom: auto; right: 16px; }
-.hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 18%, rgba(59, 30, 46, 0) 62%, var(--vino) 97%); }
-.hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
-.hero-end { bottom: 40px; }
-
-/* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
-@media (max-width: 899px) {
-  .hero { box-shadow: 0 1px 0 var(--vino); }
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--vino); }
-  .hero-in { z-index: 1; }
-}
-
-/* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il viola sfuma solo in basso, dietro al testo. */
+/* Il benvenuto. --s = dove sta la linea (0..1); Anna è il foglio di sopra, tagliato di sbieco. */
+@property --s { syntax: "<number>"; inherits: true; initial-value: .5; }
+.hero { --s: .5; --sbieco: 6%; position: relative; height: clamp(540px, 90svh, 860px); overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: ew-resize; }
+.hero[data-dondola] { transition: --s .65s cubic-bezier(.5, 0, .3, 1); }
+.hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-meta { position: absolute; inset: 0; overflow: hidden; }
+.hero-anna { background: linear-gradient(160deg, var(--lava), #c4461f); clip-path: polygon(0 0, calc(var(--s) * 100% + var(--sbieco)) 0, calc(var(--s) * 100% - var(--sbieco)) 100%, 0 100%); }
+.hero-andre { background: linear-gradient(200deg, #66723d, #343a1f); }
+.hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; }
+.hero-anna .hero-segni { fill: var(--panna); }
+.hero-andre .hero-segni { fill: none; stroke: var(--panna); stroke-width: 12; }
+.hero-meta b { position: absolute; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px #2a152055; }
+.hero-anna b { left: 0; }
+.hero-andre b { right: 0; color: var(--oro); }
+.hero-meta img { position: absolute; top: max(172px, 25%); height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px #2a152066); pointer-events: none; }
+/* le foto seguono la linea, così nessuno dei due sparisce del tutto */
+.hero-anna img { left: calc(var(--s) * 52%); }
+.hero-andre img { left: calc(50% + var(--s) * 48%); }
+.hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(var(--s) * 100% + var(--sbieco) - 3px) 0, calc(var(--s) * 100% + var(--sbieco) + 3px) 0, calc(var(--s) * 100% - var(--sbieco) + 3px) 100%, calc(var(--s) * 100% - var(--sbieco) - 3px) 100%); }
+/* il manico sta sulla linea anche se è di sbieco: a 74% dall'alto */
+.hero-manico { position: absolute; z-index: 1; top: 74%; left: calc(var(--s) * 100% - var(--sbieco) * .48); translate: -50% -50%; width: 60px; height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--panna); color: var(--vino); box-shadow: 0 10px 26px -8px #2a152099; cursor: ew-resize; }
+.hero-manico svg { width: 30px; height: 30px; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 18%; background: linear-gradient(transparent, var(--vino)); pointer-events: none; }
+.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 26px 11px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 600 22px/1 var(--serif); white-space: nowrap; box-shadow: 0 0 0 1.500px #fbf3ea55; }
+.hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
 @media (min-width: 900px) {
-  .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
-  .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
-  .hero-shade { background: linear-gradient(180deg, rgba(59, 30, 46, .35) 0%, rgba(59, 30, 46, 0) 14%, rgba(59, 30, 46, 0) 50%, rgba(59, 30, 46, .7) 78%, rgba(59, 30, 46, .92) 100%); }
-  .hero-dots { top: auto; bottom: 34px; right: 104px; }
-  /* Foto verticali: intere al centro, con la stessa foto sfocata a riempire i lati. */
-  .hero-slide[data-tall] .hero-fill { display: block; }
-  .hero-slide[data-tall] .hero-img { object-fit: contain; object-position: 82% 50% !important; }
-  .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
-  .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
-  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
-  .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
-  .hero-end { bottom: 80px; }
+  .hero { --sbieco: 4%; }
+  .hero-meta b { top: 130px; }
+  .hero-meta img { top: 30%; height: 120%; }
 }
-@media (max-width: 699px) {
-  .hero-in { padding-bottom: 20px; }
-}
-[data-debole] .hero-slide[data-on] .hero-img { animation: none; }
-.hero .hero-oro { color: var(--oro); }
-
-/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette, e la riga sotto fa da sottotitolo. */
-@media (max-width: 899px) {
-  .hero h1 { font-size: clamp(26px, 9.4vw, 64px); row-gap: 8px; }
-}
-
-/* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
-.hero-in { grid-template-columns: minmax(0, 1fr); }
-.hero h1, .hero-frase { white-space: nowrap; }
-.hero-frase { margin: -8px 0 0; font: 600 calc(21px * var(--riga, 1))/1.35 var(--serif); }

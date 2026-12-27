@@ -1,5 +1,6 @@
 /* Piccolo quanto basta perché gli alberi alla sua altezza lo sovrastino. */
-.cs .chi.cammina-andre { left: 39.800%; bottom: 8%; height: 50%; }
-.cs .cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
+.cs .chi.cammina-andre { left: 29%; bottom: 8%; height: 50%; }
+.cs .chi.cammina-anna { left: 51%; bottom: 8%; height: 48%; }
+.cs :is(.cammina-andre, .cammina-anna) :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
 .cs .falchi { animation: cs-falchi 9s ease-in-out infinite alternate; }
 @keyframes cs-falchi { to { transform: translate(-46px, -14px); } }

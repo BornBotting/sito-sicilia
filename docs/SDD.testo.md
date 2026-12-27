@@ -134,13 +134,15 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Apertura
 
-**Compito:** foto di copertina, titolo, frase che cambia. `useUnaRiga.ts` stringe titolo e frase perché non vadano mai a capo, anche con i caratteri del telefono ingranditi. `useParallasse.ts` muove appena le foto.
+**Compito:** il benvenuto. Anna e Andre affiancati (foto scontornate in `foto/`), ognuno sul suo colore; `useLinea.ts` fa trascinare la linea in mezzo. Sta dentro la sezione Chi siamo.
 
-{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/FotoApertura.tsx src/sezioni/apertura/FraseViva.tsx src/sezioni/apertura/useParallasse.ts src/sezioni/apertura/useUnaRiga.ts src/sezioni/apertura/apertura.css src/sezioni/apertura/frase-viva.css}}
+{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/useLinea.ts src/sezioni/apertura/apertura.css}}
+
+{{elenco: src/sezioni/apertura/foto/}}
 
 ### Chi siamo
 
-**Compito:** Anna e Andre, tre vignette ciascuno. `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** benvenuto, due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -150,7 +152,7 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 #### Vignette di Anna
 
-{{codice: src/sezioni/chi-siamo/scene/Animali.tsx src/sezioni/chi-siamo/scene/animali.css src/sezioni/chi-siamo/scene/Sole.tsx src/sezioni/chi-siamo/scene/sole.css src/sezioni/chi-siamo/scene/Fiori.tsx src/sezioni/chi-siamo/scene/fiori.css}}
+{{codice: src/sezioni/chi-siamo/scene/Animali.tsx src/sezioni/chi-siamo/scene/animali.css src/sezioni/chi-siamo/scene/Fiori.tsx src/sezioni/chi-siamo/scene/fiori.css}}
 
 #### Vignette di Andre
 
@@ -166,7 +168,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa è chiusa finché non si tocca il pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
 
 {{codice: src/sezioni/privati/Privati.tsx src/sezioni/privati/privati.css}}
 

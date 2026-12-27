@@ -2,6 +2,7 @@
 // passa a Giorno.tsx; toccando un altro posto il carosello mostra la sua scheda.
 import { useEffect, useRef, useState } from "react"
 import { si } from "@/dati/testi"
+import { COUPLE_TOURS } from "@/dati/tour"
 import { tr, type Lang, type T } from "@/servizi/lingua"
 import { GIA_SUL_SITO, LUOGHI } from "@/dati/luoghi"
 import type { Isola, Mira } from "./isola"
@@ -19,7 +20,8 @@ type Props = {
   scelto: string | null
   /** La vista è passata dentro l'Etna. */
   dentro: boolean
-  onScegli: (id: string) => void
+  /** el = il pallino toccato: da lì si apre la scheda. */
+  onScegli: (id: string, el?: HTMLElement) => void
   onPronta: () => void
 }
 
@@ -76,7 +78,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        const tutta = isola.intera(0)
+        // La Sicilia orientale, dove stanno tutti i posti: così a sud-est c'è spazio tra un nome e l'altro.
+        const tutta = isola.oriente()
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
@@ -120,6 +123,9 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const peso = (id: string) => (id === ora.current.scelto ? 2 : id === "etna" ? 1 : 0)
       const disponi = () => {
         const presi: number[][] = []
+        // I nomi non passano sotto il pulsante "Su misura"
+        const sm = palco.current!.querySelector<HTMLElement>(".si-misura")
+        if (sm) presi.push([sm.offsetLeft, sm.offsetTop, sm.offsetLeft + sm.offsetWidth, sm.offsetTop + sm.offsetHeight])
         const ordine = [...PUNTI].sort((a, b) => peso(b.id) - peso(a.id) || b.lat - a.lat)
         const pos = new Map(PUNTI.map((p) => [p.id, isola.proietta(dove.get(p.id)!)]))
         for (const p of ordine) {
@@ -200,9 +206,13 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     <div className="si" ref={palco} data-pronta={pronta ? "" : undefined} role="group" aria-label={tr(si.map, l)}>
       <Sfondo nome="sicilia" />
       <canvas ref={tela} aria-hidden="true" />
+      <button type="button" className="si-misura" data-id="misura" onClick={(e) => onScegli("misura", e.currentTarget)}>
+        <b aria-hidden="true">+</b>
+        {tr(COUPLE_TOURS.find((t) => t.id === "tailor-made")!.name, l)}
+      </button>
       {pronta ? (
         PUNTI.map((x) => (
-          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={() => onScegli(x.id)}>
+          <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={(e) => onScegli(x.id, e.currentTarget)}>
             <i />
             <em />
             {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{tr(x.name, l)}</span>}

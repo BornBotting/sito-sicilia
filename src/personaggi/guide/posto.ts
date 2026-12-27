@@ -7,7 +7,7 @@ export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number
 export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx"
 
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
-const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
+const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
 const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-riquadro, #gruppi figure"
 
@@ -58,7 +58,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
     righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
   }
   // La mappa è alta quasi quanto lo schermo e il suo bordo si vede tardi: possono stare anche sul mare a sinistra della Sicilia
-  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]')
+  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]:not([data-chiusa])')
   if (mappa) {
     const b = mappa.getBoundingClientRect(), giu = b.height * 0.62
     righe.push({ el: mappa, lato: "top", y: b.top + giu, giu, l: b.left, r: b.left + b.width * 0.14 })

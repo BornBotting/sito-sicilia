@@ -70,6 +70,7 @@ function Editor({ lang }: { lang: Lang }) {
 
 export const codice: Scena = {
   id: "codice",
+  chi: "Andre",
   titolo: { it: "Programmatore", en: "Programmer", de: "Programmierer" },
   testo: { it: "E quando piove programmo: questo sito l'ho fatto io.", en: "And when it rains I code: I built this website.", de: "Und wenn es regnet, programmiere ich: Diese Website ist von mir." },
   dura: 13000,

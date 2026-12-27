@@ -40,7 +40,7 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
-    if (!el) continue
+    if (!el || el.hasAttribute("data-chiusa")) continue
     let y = el.getBoundingClientRect()[l] + g
     if (nome === "mappa" && el.getAttribute("data-vista") === "etna") {
       // Dentro l'Etna stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
