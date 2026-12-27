@@ -1,5 +1,5 @@
 /* Avviso "in via di sviluppo" (InSviluppo.tsx): sta sopra anche alla scheda del tour. */
-.wip { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: rgba(42, 21, 32, .66); animation: wip-velo .25s both; }
+.wip { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: rgba(8, 16, 40, .66); animation: wip-velo .25s both; }
 @keyframes wip-velo { from { opacity: 0; } }
 .wip-carta { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 30px 24px 24px; border-radius: 26px; background: var(--panna); color: var(--ink); text-align: center; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .6); animation: wip-su .4s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes wip-su { from { opacity: 0; transform: translateY(18px) scale(.97); } }

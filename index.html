@@ -3,16 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#3b1e2e" />
+    <meta name="theme-color" content="#0e1b3d" />
     <link rel="icon" type="image/png" sizes="64x64" href="./logo/icona-64.png" />
     <link rel="apple-touch-icon" href="./logo/icona-180.png" />
-    <!-- La prima foto parte subito, senza aspettare il programma. Stesse misure di FotoApertura.tsx. -->
-    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="./foto/web/etna-coppia-480.avif 480w, ./foto/web/etna-coppia-960.avif 960w, ./foto/web/etna-coppia-1600.avif 1600w" imagesizes="(max-width: 899px) 190vw, 100vw" />
     <style>
       /* Quello che si vede nei primi istanti, con una rete lenta. */
-      body { margin: 0; background: #3b1e2e; }
-      .attesa { margin: 0; min-height: 100vh; background: #3b1e2e; display: grid; place-items: center; font: 600 30px Georgia, serif; color: #fbf3ea; }
-      /* Il nome compare solo se c'è davvero da aspettare: con una rete normale si passa dal viola alla foto, senza lampi. */
+      body { margin: 0; background: #0e1b3d; }
+      .attesa { margin: 0; min-height: 100vh; background: #0e1b3d; display: grid; place-items: center; font: 600 30px Georgia, serif; color: #fffaf2; }
+      /* Il nome compare solo se c'è davvero da aspettare: con una rete normale si passa dal blu alla foto, senza lampi. */
       .attesa span { animation: attesa .5s 1.2s both; }
       @keyframes attesa { from { opacity: 0; } }
     </style>

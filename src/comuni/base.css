@@ -2,17 +2,23 @@
 @import "@fontsource-variable/fraunces/opsz.css";
 @import "@fontsource-variable/outfit/index.css";
 :root {
-  --vino: #3b1e2e;
-  --vino-2: #4d2a3c;
-  --lava: #f2673a;
-  --oro: #e9c46a;
-  --panna: #fbf3ea;
-  --panna-2: #f4e7d8;
-  --ulivo: #7d8a4e;
-  --ulivo-2: #5f6a38; /* sfondo con testo chiaro sopra */
-  --ulivo-3: #434c26; /* schede sull'ulivo */
-  --ink: #2a1520;
-  --mute: #6e5a63;
+  /* La palette "Vibrant Color Fiesta" (andrea, 27/12): ambra, arancio, rosa, viola e azzurro sopra un blu notte e un bianco caldo.
+   * I nomi --vino, --lava, --oro e --ulivo sono quelli di prima: ora dicono il ruolo del colore, non la tinta. */
+  --vino: #0e1b3d; /* superfici scure e testo sul chiaro: blu notte */
+  --vino-2: #1a2d5e;
+  --lava: #fb5607; /* azione */
+  --oro: #ffbe0b;
+  --rosa: #ff006e;
+  --viola: #8338ec;
+  --azzurro: #3a86ff;
+  --mare: #0b4596; /* l'azzurro scurito, per il testo chiaro: tour privati */
+  --panna: #fffaf2;
+  --panna-2: #f1ece4;
+  --ulivo: #3a86ff;
+  --ulivo-2: #1552c4;
+  --ulivo-3: #0f3f9c;
+  --ink: #0b1430;
+  --mute: #535d78;
   --wa: #1fa855;
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -22,7 +28,7 @@
 
 /* Il colore della tela: si intravede quando si scorre così in fretta che la pagina non è ancora disegnata. */
 @media (pointer: coarse) {
-  html { background: #3b1e2e; }
+  html { background: #0e1b3d; }
 }
 html { scrollbar-gutter: stable; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 
@@ -47,7 +53,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #f6e9dc; }
+.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #eef3ff; }
 
 /* Comparse */
 .rise { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }

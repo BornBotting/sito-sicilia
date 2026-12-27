@@ -2,7 +2,7 @@
 .brand-logo { grid-row: span 2; height: 46px; width: auto; display: block; }
 .brand b { font-family: var(--serif); font-size: 22px; font-weight: 650; }
 .brand span { font-size: 12px; color: var(--oro); }
-.langs { margin-left: auto; display: flex; gap: 2px; background: rgba(251, 243, 234, .12); border-radius: 999px; padding: 3px; flex: none; }
+.langs { margin-left: auto; display: flex; gap: 2px; background: rgba(255, 250, 242, .12); border-radius: 999px; padding: 3px; flex: none; }
 .langs button { min-width: 42px; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--panna); font-size: 13px; font-weight: 600; cursor: pointer; }
 .langs button[aria-pressed="true"] { background: var(--panna); color: var(--vino); }
 @media (min-width: 980px) {

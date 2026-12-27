@@ -1,7 +1,7 @@
 /* Le pagine singole: proposta, buono regalo e tour. */
 .pp-top { background: var(--vino); color: var(--panna); }
 .pp-bar { display: flex; align-items: center; min-height: 72px; }
-.pp-hero { background: linear-gradient(180deg, var(--vino) 0%, #6b2f33 70%, #a8492f 100%); color: var(--panna); padding-block: clamp(28px, 5vw, 72px) clamp(56px, 7vw, 96px); overflow: clip; }
+.pp-hero { background: linear-gradient(180deg, var(--vino) 0%, var(--mare) 68%, var(--azzurro) 100%); color: var(--panna); padding-block: clamp(28px, 5vw, 72px) clamp(56px, 7vw, 96px); overflow: clip; }
 .pp-hero-in { display: grid; gap: 44px; align-items: center; }
 .pp-hero h1 { font-size: clamp(42px, 7vw, 78px); line-height: 1.04; margin-bottom: 20px; }
 .pp-hero h1 em { display: block; color: var(--oro); }

@@ -1,5 +1,5 @@
 /* Contatti */
-.foot { background: var(--ink); color: var(--panna); }
+.foot { background: var(--ink); color: var(--panna); border-top: 6px solid; border-image: linear-gradient(90deg, var(--oro) 20%, var(--lava) 20% 40%, var(--rosa) 40% 60%, var(--viola) 60% 80%, var(--azzurro) 80%) 1; }
 .foot-in { display: grid; gap: 40px; }
 .foot-logo { width: 150px; height: auto; display: block; }
 @media (min-width: 900px) {
@@ -8,7 +8,7 @@
   .foot-logo { width: 190px; }
 }
 .foot h2 { margin-bottom: 12px; }
-.foot p { color: #e6d3c6; max-width: 56ch; margin-bottom: 22px; }
+.foot p { color: #dbe6fb; max-width: 56ch; margin-bottom: 22px; }
 .foot .btn { text-transform: none; }
 .legal { font-size: 14px; margin: 0 !important; }
 

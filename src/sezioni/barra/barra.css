@@ -7,7 +7,7 @@
 }
 .nv[data-compact] {
   margin-top: 10px; max-width: min(1040px, calc(100% - 20px)); min-height: 60px; padding: 0 10px 0 22px; border-radius: 999px;
-  background: rgba(59, 30, 46, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(251, 243, 234, .14), 0 18px 40px -18px rgba(0, 0, 0, .55);
+  background: rgba(14, 27, 61, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255, 250, 242, .14), 0 18px 40px -18px rgba(0, 0, 0, .55);
 }
 .nv[data-compact] .brand-logo { height: 40px; }
 .nv[data-compact] .brand span { display: none; }
@@ -15,14 +15,14 @@
 .nv-link { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-size: 15px; white-space: nowrap; }
 .nv-ink { position: absolute; inset: 0; display: flex; background: var(--lava); color: var(--vino); border-radius: 999px; pointer-events: none; clip-path: inset(0 50% 0 50% round 999px); }
 .nv-ink .nv-link { font-weight: 600; }
-.nv-menu { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .12); display: grid; place-content: center; gap: 6px; cursor: pointer; }
+.nv-menu { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .12); display: grid; place-content: center; gap: 6px; cursor: pointer; }
 .nv-menu i { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--panna); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .nv-menu[aria-expanded="true"] i:first-child { transform: translateY(4px) rotate(45deg); }
 .nv-menu[aria-expanded="true"] i:last-child { transform: translateY(-4px) rotate(-45deg); }
 .nv-drop { position: absolute; top: calc(100% + 8px); left: 10px; right: 10px; display: grid; padding: 8px; border-radius: 24px; background: var(--vino); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: top; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
 .nv-drop[data-open] { opacity: 1; transform: none; pointer-events: auto; }
 .nv-drop a { padding: 14px 16px; border-radius: 14px; text-decoration: none; font-size: 17px; }
-.nv-drop a[aria-current="true"] { background: rgba(251, 243, 234, .1); color: var(--oro); }
+.nv-drop a[aria-current="true"] { background: rgba(255, 250, 242, .1); color: var(--oro); }
 @media (min-width: 980px) {
   .nv-links { display: flex; }
   .nv-menu, .nv-drop { display: none; }
@@ -40,7 +40,7 @@
   /* Scorrendo la barra non si ridisegna mai: misure e testi restano uguali, compaiono solo fogli già pronti (fondo, WhatsApp, pillola).
      Se si ridisegnasse, sul telefono per un attimo se ne vedrebbe solo metà. */
   .nv-wrap { will-change: transform; }
-  .nv::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 22px 22px; background: var(--vino); box-shadow: 0 10px 24px -14px rgba(20, 8, 14, .7); opacity: 0; transition: opacity .25s; will-change: opacity; }
+  .nv::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 22px 22px; background: var(--vino); box-shadow: 0 10px 24px -14px rgba(4, 10, 30, .7); opacity: 0; transition: opacity .25s; will-change: opacity; }
   .nv[data-compact]::before { opacity: 1; }
   .nv-ink { will-change: transform; }
   .nv[data-compact] { border-radius: 0 0 22px 22px; max-width: none; padding: 6px 10px 6px 14px; min-height: 0; margin-top: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }

@@ -1,10 +1,10 @@
 /* Tour di coppia */
 .couples { background: var(--panna); overflow-x: clip; }
 /* la riga piccola sopra il titolo */
-.pv-sopra { font-weight: 600; color: #a83c17; }
+.pv-sopra { font-weight: 600; color: #c4004f; }
 
 /* Invito alla pagina della proposta, sotto i tour di coppia. */
-.pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #f6e9dc; text-decoration: none; transition: transform .25s; }
+.pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #eef3ff; text-decoration: none; transition: transform .25s; }
 .pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
 .pp-link b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.25; color: var(--oro); }
