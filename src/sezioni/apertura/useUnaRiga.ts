@@ -17,9 +17,15 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
     const misura = () => {
       const adatta = (e: HTMLElement, quanto: () => number) => {
         e.style.setProperty("--riga", "1")
-        e.style.setProperty("--riga", Math.min(1, (e.clientWidth - 2) / quanto()).toFixed(3))
+        let k = 1
+        // Due giri: rimpicciolendo, le lettere di Fraunces si allargano un po' e il primo conto non basta.
+        for (let i = 0; i < 2; i++) {
+          k = Math.min(1, (k * (e.clientWidth - 2)) / quanto())
+          e.style.setProperty("--riga", k.toFixed(3))
+        }
       }
-      adatta(titolo, () => Math.max(...[...titolo.children].map(largo)))
+      // Ogni riga del titolo ha la sua misura: la seconda è lunga e da sola rimpicciolirebbe anche i nomi.
+      for (const riga of titolo.children) adatta(riga as HTMLElement, () => largo(riga))
       // La frase cambia: conta la più lunga, così la misura dei caratteri non salta.
       adatta(frase, () => largo(frase.firstElementChild!) + Math.max(...[...frase.querySelectorAll(".mp-measure > span")].map(largo)))
     }

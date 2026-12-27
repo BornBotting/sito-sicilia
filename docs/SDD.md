@@ -1330,7 +1330,6 @@ export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean })
           <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
           <span className="rise hero-oro" style={{ animationDelay: "400ms" }} aria-hidden="true">{t("heroLine2")}</span>
         </h1>
-        <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
         <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
           <span>{t("heroCon")}&nbsp;</span><FraseViva key={l} phrases={PHRASES[l]} reduced={reduced} />
         </p>
@@ -1545,9 +1544,15 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
     const misura = () => {
       const adatta = (e: HTMLElement, quanto: () => number) => {
         e.style.setProperty("--riga", "1")
-        e.style.setProperty("--riga", Math.min(1, (e.clientWidth - 2) / quanto()).toFixed(3))
+        let k = 1
+        // Due giri: rimpicciolendo, le lettere di Fraunces si allargano un po' e il primo conto non basta.
+        for (let i = 0; i < 2; i++) {
+          k = Math.min(1, (k * (e.clientWidth - 2)) / quanto())
+          e.style.setProperty("--riga", k.toFixed(3))
+        }
       }
-      adatta(titolo, () => Math.max(...[...titolo.children].map(largo)))
+      // Ogni riga del titolo ha la sua misura: la seconda è lunga e da sola rimpicciolirebbe anche i nomi.
+      for (const riga of titolo.children) adatta(riga as HTMLElement, () => largo(riga))
       // La frase cambia: conta la più lunga, così la misura dei caratteri non salta.
       adatta(frase, () => largo(frase.firstElementChild!) + Math.max(...[...frase.querySelectorAll(".mp-measure > span")].map(largo)))
     }
@@ -1585,8 +1590,8 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
 .hero-dots button[aria-current] { width: 22px; background: var(--oro); }
 .hero-shade { position: absolute; inset: 0; }
 .hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
-.hero h1 { font-size: calc(clamp(38px, 7vw, 78px) * var(--riga, 1)); line-height: 1.04; display: grid; }
-.hero h1 > span { display: block; }
+.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
+.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
 .hero-end { position: absolute; left: 0; right: 0; height: 1px; }
 
 /* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
@@ -1616,7 +1621,7 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
   .hero-slide[data-tall] .hero-img { object-fit: contain; object-position: 82% 50% !important; }
   .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
   .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
-  .hero h1 { font-size: calc(clamp(38px, 5vw, 78px) * var(--riga, 1)); }
+  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
   .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
   .hero-end { bottom: 80px; }
 }
@@ -1626,9 +1631,9 @@ export function useUnaRiga(box: RefObject<HTMLElement | null>, lang: string) {
 [data-debole] .hero-slide[data-on] .hero-img { animation: none; }
 .hero .hero-oro { color: var(--oro); }
 
-/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette. */
+/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette, e la riga sotto fa da sottotitolo. */
 @media (max-width: 899px) {
-  .hero h1 { font-size: calc(clamp(26px, 7.6vw, 60px) * var(--riga, 1)); }
+  .hero h1 { font-size: clamp(26px, 9.4vw, 64px); row-gap: 8px; }
 }
 
 /* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
@@ -2871,7 +2876,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
       </div>
-      <p className="wrap pv-nota">{tr(gi.note, l)}</p>
     </section>
   )
 }
@@ -2894,7 +2898,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 [data-vista="etna"] .pv-strato:last-child { transition-delay: .7s; }
 .pv-sfondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pv-carosello { padding-top: 14px; }
-.pv-nota { padding-top: 16px; font-size: 13px; color: #cbb3ab; }
 .pv .cf-arrow { color: var(--panna); box-shadow: inset 0 0 0 1.6px rgba(251, 243, 234, .7); }
 .pv .cf-arrow:hover { background: var(--panna); color: var(--vino); }
 .pv .cf-dots i { background: rgba(251, 243, 234, .3); }
@@ -5462,20 +5465,19 @@ import foglie from "./ombra-foglie.webp"
 import { CestoDavanti, CestoDietro, Formica, Oggetto, Tovagliolo } from "./oggetti"
 import "./tovaglia.css"
 
-/** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. */
+/** Posto sulla tovaglia: x, y e larghezza in % del campo, prima su telefono e poi su computer. Il SUP non c'è: in acqua non si fa il picnic. */
 const POSTI: Record<string, { tel: number[]; pc: number[]; rot: number }> = {
-  "alba-etna": { tel: [15, 12, 23], pc: [11, 25, 12], rot: -7 },
-  "tramonto-etna": { tel: [50, 12, 23], pc: [30, 20, 12], rot: 5 },
-  "picnic-boschi": { tel: [84, 12, 24], pc: [70, 20, 12.5], rot: 6 },
-  "avventura-acqua": { tel: [15, 40, 23], pc: [89, 25, 12.5], rot: -12 },
-  "tailor-made": { tel: [50, 37, 19], pc: [50, 17, 11], rot: 4 },
-  "kit-proposta": { tel: [82, 40, 22], pc: [79, 70, 11], rot: -4 },
+  "alba-etna": { tel: [17, 12, 24], pc: [12, 25, 12], rot: -5 },
+  "tramonto-etna": { tel: [50, 12, 24], pc: [32, 20, 12], rot: 4 },
+  "picnic-boschi": { tel: [83, 12, 24], pc: [68, 20, 12], rot: 4 },
+  "tailor-made": { tel: [29, 39, 23], pc: [88, 25, 12], rot: -4 },
+  "kit-proposta": { tel: [71, 39, 22], pc: [79, 70, 11], rot: -4 },
   kodak: { tel: [13, 75, 19], pc: [13, 72, 10.5], rot: 8 },
   vini: { tel: [88, 75, 20], pc: [93, 71, 10.5], rot: 10 },
 }
-const TOUR = COUPLE_TOURS.map((t) => t.id)
+const TOUR = COUPLE_TOURS.map((t) => t.id).filter((id) => id in POSTI)
 const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
-const INCLUSI = ["incluso-cibo", "incluso-guide", "incluso-menu"]
+const INCLUSI = ["incluso-cibo", "incluso-fornello", "incluso-menu"]
 const EXTRA = Object.keys(POSTI).filter((id) => !TOUR.includes(id))
 /** Quanto si può sbagliare la mira lasciando un oggetto vicino al cesto, in px. */
 const MARGINE = 30
@@ -5700,85 +5702,64 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
 import type { ReactNode } from "react"
 
 const D: Record<string, ReactNode> = {
-  // Moka: la colazione dell'alba
+  // Il sole che spunta dal mare
   "alba-etna": (
     <>
-      <path d="M128 62h26c10 0 14 6 13 14l-7 44c-1 7-8 9-13 6s-5-8-4-13l4-28c0-3-1-5-4-5h-17z" fill="#22222c" />
-      <path d="M58 58 40 52l8 26 12 12z" fill="#aab4c2" />
-      <path d="M56 50h76l-10 60H66z" fill="#d5dce6" />
-      <path d="M56 50h26l2 60H66z" fill="#f4f7fb" />
-      <path d="M112 50h20l-10 60h-14z" fill="#9aa5b5" />
-      <path d="M52 50 66 36h56l14 14z" fill="#bcc6d4" />
-      <circle cx="94" cy="30" r="8" fill="#22222c" />
-      <path d="M64 108h60v14H64z" fill="#8592a5" />
-      <path d="M64 122h60l16 56H48z" fill="#d5dce6" />
-      <path d="M64 122h20l-4 56H48z" fill="#f4f7fb" />
-      <path d="M108 122h16l16 56h-24z" fill="#9aa5b5" />
-      <circle cx="96" cy="146" r="6" fill="#e2b33c" />
+      <path d="M100 6l9 34H91zM54 20l25 26-16 9zM146 20l-25 26 16 9zM18 58l35 12-9 15zM182 58l-35 12 9 15z" fill="#ffc83d" />
+      <path d="M42 122a58 58 0 0 1 116 0z" fill="#ff9a2e" />
+      <path d="M42 122a58 58 0 0 1 64-57.700c-26 8-40 30-42 57.700z" fill="#ffc83d" />
+      <path d="M8 118h184c0 40-36 72-92 72S8 158 8 118z" fill="#1f7fa6" />
+      <path d="M8 118h184l-2 14H10z" fill="#5cc0d6" />
+      <path d="M66 140h68l-8 10H74zM76 158h48l-8 9H84zM88 174h24l-6 8H94z" fill="#ffd982" />
+      <path d="M24 146h24M150 150h24M44 166h18M140 168h16" stroke="#5cc0d6" strokeWidth="6" strokeLinecap="round" />
     </>
   ),
-  // Spritz con arancia e olive: l'aperitivo del tramonto
+  // Il sole che scende dietro l'Etna, col pennacchio
   "tramonto-etna": (
     <>
-      <path d="M94 118h12v50H94z" fill="#cfe4ee" />
-      <ellipse cx="100" cy="174" rx="38" ry="9" fill="#cfe4ee" />
-      <path d="M50 30h100c4 54-16 92-50 92S46 84 50 30z" fill="#e6f3f8" />
-      <path d="M52 54h96c0 40-18 62-48 62S52 94 52 54z" fill="#ff7a1f" />
-      <path d="M52 54h30c-4 26 2 48 14 62-28-2-44-24-44-62z" fill="#ffa14a" />
-      <path d="m76 66 22-8 8 20-22 8zM110 74l20-4 4 20-20 4z" fill="#ffd9a8" opacity=".85" />
-      <circle cx="146" cy="36" r="27" fill="#ff9a1f" />
-      <circle cx="146" cy="36" r="21" fill="#ffd27a" />
-      <path d="M146 36 146 16M146 36l18-10M146 36l18 10M146 36v20M146 36l-18 10M146 36l-18-10" stroke="#ff9a1f" strokeWidth="4" fill="none" />
-      <path d="M66 12 92 78" stroke="#8a5a30" strokeWidth="4" fill="none" />
-      <circle cx="70" cy="24" r="9" fill="#7d9a2e" />
-      <circle cx="78" cy="43" r="9" fill="#93b23a" />
+      <path d="M100 10a90 90 0 1 0 0 180a90 90 0 1 0 0-180z" fill="#ff8a3c" />
+      <path d="M100 10a90 90 0 0 0-83 55h166a90 90 0 0 0-83-55z" fill="#6b3a78" />
+      <path d="M17 65a90 90 0 0 0-6 24h178a90 90 0 0 0-6-24z" fill="#c4486a" />
+      <path d="M62 58a40 40 0 1 0 0 80a40 40 0 1 0 0-80z" fill="#ffd45c" />
+      <path d="M124 74c-14-10-8-24 4-26 0-14 18-20 28-10 12-6 22 8 12 16-6 8-16 4-22 8s-6 10-10 14z" fill="#d9a7bd" />
+      <path d="M11.8 118 50 122 108 76h36l44.2 42A90 90 0 0 1 11.8 118z" fill="#3b1e2e" />
+      <path d="M50 122 108 76h12l-14 34-22 30-40 24a90 90 0 0 1-32-46z" fill="#7a3040" />
+      <path d="M108 76h36l-6 10h-24z" fill="#f2673a" />
+      <path d="M130 100l14 18 8-6 14 20M112 130l12 14 10-8 14 18" stroke="#6b3a5c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </>
   ),
-  // Pentolino sul fornello: il pranzo nel bosco
+  // Il plaid nel bosco: il picnic
   "picnic-boschi": (
     <>
-      <path d="M52 166h96l-8 16H60z" fill="#22222c" />
-      <path d="M66 138h68l12 28H54z" fill="#1746c7" />
-      <path d="M66 138h22l-8 28H54z" fill="#3f6ff0" />
-      <path d="M76 124h48v14H76z" fill="#6b7383" />
-      <path d="M78 124c2-12 8-8 10-18 6 8 8 4 12-4 4 8 8 12 12 4 2 10 8 6 10 18z" fill="#ff9a1f" />
-      <path d="M148 74h40c6 0 8 10 0 12h-40z" fill="#22222c" />
-      <path d="M38 58h112v42c0 10-6 14-14 14H52c-8 0-14-4-14-14z" fill="#c9d0db" />
-      <path d="M38 58h30v56H52c-8 0-14-4-14-14z" fill="#eef2f7" />
-      <path d="M128 58h22v42c0 10-6 14-14 14h-14z" fill="#97a2b3" />
-      <ellipse cx="94" cy="58" rx="58" ry="13" fill="#97a2b3" />
-      <g fill="#ffd84a" stroke="#d99a1e" strokeWidth="2">
-        <path d="m48 48 30-16 6 11-30 16z" /><path d="m78 30 34-4 2 13-34 4z" /><path d="m104 34 30 14-6 11-30-14z" /><path d="m66 48 34-2 1 13-34 2z" />
-        <path d="m88 14 28-10 5 12-28 10z" />
-      </g>
+      <path d="M48 96h14v50H48z" fill="#7a4a24" />
+      <path d="M55 6 22 58h14L10 104h90L74 58h14z" fill="#2f5c3b" />
+      <path d="M55 6 22 58h14L10 104h30c4-34 8-66 15-98z" fill="#4c8050" />
+      <path d="M134 92h16v54h-16z" fill="#7a4a24" />
+      <path d="M142 22c20-4 34 10 34 26 18 6 18 34 0 42-8 14-28 16-36 8-14 6-32-2-34-16-14-10-8-32 6-34 2-16 14-26 30-26z" fill="#7d9a2e" />
+      <path d="M142 22c-10 10-18 16-20 30-12 8-12 26-2 40-8-2-13-6-14-14-14-10-8-32 6-34 2-14 14-24 30-22z" fill="#a3bd4c" />
+      <path d="M40 130h120l34 52H6z" fill="#fff" />
+      <path d="M40 130h24l-16 52H6zM88 130h24l4 52H84zM136 130h24l34 52h-42z" fill="#1746c7" />
+      <path d="M33 141h134l11 17H22z" fill="#1746c7" opacity=".45" />
+      <path d="M70 146c0-14 60-14 60 0l-5 24H75z" fill="#c9772e" />
+      <path d="M70 146c0-14 60-14 60 0l-1 6H71z" fill="#ffd84a" />
+      <path d="M78 148c0-32 44-32 44 0" stroke="#8a5320" strokeWidth="6" fill="none" />
     </>
   ),
-  // Tavola da SUP e pagaia
-  "avventura-acqua": (
-    <>
-      <path d="M82 6c30 22 40 60 40 96s-12 70-40 92c-28-22-40-56-40-92S52 28 82 6z" fill="#28b5c9" />
-      <path d="M82 6c-30 22-40 60-40 96s12 70 40 92z" fill="#5ad3e0" />
-      <path d="M46 72c24 12 48 12 73 0l3 20c-26 12-54 12-80 0z" fill="#fff" />
-      <path d="M50 134c22 8 42 8 64 0l-6 18c-18 6-34 6-52 0z" fill="#ffd84a" />
-      <path d="M62 98h40v26H62z" fill="#17858f" opacity=".5" />
-      <path d="M156 24v110" stroke="#8a5a30" strokeWidth="8" fill="none" />
-      <path d="M142 18h28v11h-28z" fill="#22222c" />
-      <path d="M156 122c18 6 20 34 14 52-3 12-25 12-28 0-6-18-4-46 14-52z" fill="#d3202f" />
-      <path d="M156 122c-18 6-20 34-14 52 1 6 8 9 14 9z" fill="#f4525f" />
-    </>
-  ),
-  // Taccuino e matita: su misura
+  // Un cartello con tre direzioni: il giro lo decidono loro
   "tailor-made": (
     <>
-      <path d="M36 28h108a8 8 0 0 1 8 8v132a8 8 0 0 1-8 8H36z" fill="#1746c7" />
-      <path d="M36 28h16v148H36z" fill="#0f2f8d" />
-      <path d="M62 42h78v120H62z" fill="#fff" />
-      <path d="M74 140c4-30 16-10 22-34s16-6 22-32" stroke="#d3202f" strokeWidth="5" strokeDasharray="7 7" fill="none" strokeLinecap="round" />
-      <path d="m110 60 14 14M124 60l-14 14" stroke="#d3202f" strokeWidth="6" strokeLinecap="round" />
-      <path d="m176 58 14 10-56 82-18 10 4-20z" fill="#ffd84a" />
-      <path d="m176 58 14 10 5-8c3-4-9-14-13-10z" fill="#f4525f" />
-      <path d="m120 140-4 20 18-10z" fill="#f1cfa2" />
-      <path d="m118 151-2 9 8-4z" fill="#22222c" />
+      <path d="M92 8h18v178H92z" fill="#8a5a30" />
+      <path d="M92 8h8v178h-8z" fill="#b98148" />
+      <path d="M40 22h110l30 23-30 23H40z" fill="#f2673a" />
+      <path d="M40 22h110l12 9H40z" fill="#ff9468" />
+      <path d="M160 78H54L22 101l32 23h106z" fill="#1f7fa6" />
+      <path d="M160 78H54L42 87h118z" fill="#5cc0d6" />
+      <path d="M50 132h92l28 21-28 21H50z" fill="#d3202f" />
+      <path d="M50 132h92l11 8H50z" fill="#f4525f" />
+      <path d="m64 60 20-28 10 12 6-7 18 23z" fill="#fff" />
+      <path d="M66 102c8-9 14-9 21 0s14 9 21 0 14-9 21 0 8 6 14 4" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path d="M98 170c-24-15-20-31-9-31 5 0 8 3 9 7 1-4 4-7 9-7 11 0 15 16-9 31z" fill="#fff" />
+      <path d="M66 190c4-14 12-14 16-6 6-14 14-12 18-2 6-12 14-10 18 2 6-8 14-6 16 6z" fill="#7d9a2e" />
     </>
   ),
   // Macchina fotografica istantanea
@@ -5808,46 +5789,70 @@ const D: Record<string, ReactNode> = {
       <path d="m88 131 6-9 8 8-4 5z" fill="#d3202f" />
     </>
   ),
-  // Cannoli per il brindisi
+  // Prosecco e due calici: il brindisi
   "kit-proposta": (
     <>
-      <ellipse cx="100" cy="134" rx="90" ry="44" fill="#1746c7" />
-      <ellipse cx="100" cy="129" rx="84" ry="39" fill="#fff" />
-      <ellipse cx="100" cy="129" rx="62" ry="27" fill="#e4ecff" />
-      {[[0, 0], [22, 30]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(-14 90 100)`}>
-          <path d="M34 78h104c8 8 8 30 0 38H34c-8-8-8-30 0-38z" fill="#c9772e" />
-          <path d="M34 78h104c4 4 6 10 6 16H28c0-6 2-12 6-16z" fill="#e39a4c" />
-          <path d="M60 78c14 10 20 26 14 38M100 78c14 10 20 26 14 38" stroke="#8f4d18" strokeWidth="4" fill="none" />
-          <circle cx="34" cy="97" r="19" fill="#fffaf0" /><circle cx="138" cy="97" r="19" fill="#fffaf0" />
-          <circle cx="30" cy="92" r="5" fill="#6fa63a" /><circle cx="39" cy="103" r="4" fill="#6fa63a" /><circle cx="142" cy="97" r="7" fill="#d3202f" />
-        </g>
-      ))}
+      <path d="M36 30h26v40c0 14 16 20 16 42v66c0 8-4 12-10 12H30c-6 0-10-4-10-12v-66c0-22 16-28 16-42z" fill="#2f5c3b" />
+      <path d="M36 62h8c0 24-14 28-14 52v76c-6 0-10-4-10-12v-66c0-22 16-28 16-50z" fill="#5d8f5a" />
+      <path d="M33 24h32l4 50c-12 8-28 8-40 0z" fill="#e2b33c" />
+      <path d="M33 24h12l-4 54c-4 0-8-2-12-4z" fill="#ffe08a" />
+      <path d="M36 8h26v18H36z" fill="#c9772e" />
+      <path d="M20 118h58v42H20z" fill="#fbf3ea" />
+      <path d="M49 152c-17-11-14-22-6-22 3 0 5 2 6 5 1-3 3-5 6-5 8 0 11 11-6 22z" fill="#d3202f" />
+      <g transform="rotate(12 112 110)">
+        <path d="M109 120h7v56h-7z" fill="#a9c9d8" /><path d="M94 174h37v9H94z" fill="#a9c9d8" />
+        <path d="M96 46h33c2 40-2 78-16.5 78S94 86 96 46z" fill="#e6f3f8" />
+        <path d="M95.5 66h34c0 34-4 54-17 54s-17-20-17-54z" fill="#ffcf4a" /><path d="M95.5 66h13c-2 24 0 42 4 54-13 0-17-20-17-54z" fill="#ffe594" />
+        <circle cx="117" cy="80" r="3.5" fill="#fff" /><circle cx="110" cy="96" r="3" fill="#fff" />
+      </g>
+      <g transform="rotate(-12 166 110)">
+        <path d="M163 120h7v56h-7z" fill="#a9c9d8" /><path d="M148 174h37v9h-37z" fill="#a9c9d8" />
+        <path d="M150 46h33c2 40-2 78-16.5 78S148 86 150 46z" fill="#e6f3f8" />
+        <path d="M149.5 66h34c0 34-4 54-17 54s-17-20-17-54z" fill="#ffcf4a" /><path d="M149.5 66h13c-2 24 0 42 4 54-13 0-17-20-17-54z" fill="#ffe594" />
+        <circle cx="171" cy="84" r="3.5" fill="#fff" /><circle cx="164" cy="100" r="3" fill="#fff" />
+      </g>
+      <path d="M140 34V12M122 36l-8-16M158 36l8-16" stroke="#e2b33c" strokeWidth="7" strokeLinecap="round" />
     </>
   ),
-  // Le cose già incluse, che spuntano dal cesto: pane, cappello da guida, verdure
+  // Le cose già incluse, che spuntano dal cesto: un cartoccio di arancini, il fornellino, i pomodorini
   "incluso-cibo": (
     <>
-      <path d="M52 176C34 120 60 40 96 18c20-10 40 4 38 30-4 50-24 100-44 130-10 14-32 14-38-2z" fill="#c9772e" />
-      <path d="M52 176C34 120 60 40 96 18c10-5 20-4 27 2-30 20-54 90-50 164-9 4-18 1-21-8z" fill="#e39a4c" />
-      <path d="M80 62l34 16M68 94l36 18M62 128l32 16" stroke="#f8dcae" strokeWidth="9" strokeLinecap="round" fill="none" />
+      <path d="M72 4c12 18 30 30 30 54 0 16-14 24-28 24S46 74 46 58C46 34 62 24 72 4z" fill="#d9802a" />
+      <path d="M136 12c8 18 24 28 22 50-2 16-14 22-28 20s-26-10-24-26c4-20 22-26 30-44z" fill="#c9691e" />
+      <path d="M104 24c10 18 28 28 28 50 0 18-14 26-28 26s-28-8-28-26c0-22 18-32 28-50z" fill="#ee9a3a" />
+      <path d="M88 70c2-8 6-14 11-19M56 54c2-8 6-13 10-18" stroke="#ffc878" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path d="M32 74c40 20 96 20 136 0l-50 112c-6 8-30 8-36 0z" fill="#fbf3ea" />
+      <path d="M32 74c14 7 30 11 46 13l16 104c-6 0-10-2-12-5z" fill="#fff" />
+      <path d="M58 118c28 9 58 9 84 0l-7 17c-22 7-48 7-70 0z" fill="#d3202f" />
     </>
   ),
-  "incluso-guide": (
+  "incluso-fornello": (
     <>
-      <path d="M14 122c10-14 40-12 46-20 2-36 14-66 40-66s38 30 40 66c6 8 36 6 46 20 6 14-34 34-86 34S8 136 14 122z" fill="#7d8a4e" />
-      <path d="M60 102c2-36 14-66 40-66 8 0 14 3 20 8-24 8-34 32-36 66-10 0-18-3-24-8z" fill="#97a566" />
-      <path d="M59 96c22 12 60 12 82 0l1 18c-24 14-60 14-84 0z" fill="#3b1e2e" />
-      <circle cx="128" cy="108" r="9" fill="#ffd84a" />
+      <path d="M52 166h96l-8 16H60z" fill="#22222c" />
+      <path d="M66 138h68l12 28H54z" fill="#1746c7" />
+      <path d="M66 138h22l-8 28H54z" fill="#3f6ff0" />
+      <path d="M76 124h48v14H76z" fill="#6b7383" />
+      <path d="M78 124c2-12 8-8 10-18 6 8 8 4 12-4 4 8 8 12 12 4 2 10 8 6 10 18z" fill="#ff9a1f" />
+      <path d="M148 74h40c6 0 8 10 0 12h-40z" fill="#22222c" />
+      <path d="M38 58h112v42c0 10-6 14-14 14H52c-8 0-14-4-14-14z" fill="#c9d0db" />
+      <path d="M38 58h30v56H52c-8 0-14-4-14-14z" fill="#eef2f7" />
+      <path d="M128 58h22v42c0 10-6 14-14 14h-14z" fill="#97a2b3" />
+      <ellipse cx="94" cy="58" rx="58" ry="13" fill="#97a2b3" />
+      <g fill="#ffd84a" stroke="#d99a1e" strokeWidth="2">
+        <path d="m48 48 30-16 6 11-30 16z" /><path d="m78 30 34-4 2 13-34 4z" /><path d="m104 34 30 14-6 11-30-14z" /><path d="m66 48 34-2 1 13-34 2z" />
+        <path d="m88 14 28-10 5 12-28 10z" />
+      </g>
     </>
   ),
   "incluso-menu": (
     <>
-      <path d="M96 78c-14-30-8-54 4-66 12 14 18 40 6 66zM88 82C64 62 50 40 54 26c20 4 38 26 44 52zM112 82c24-20 38-42 34-56-20 4-38 26-44 52z" fill="#56702a" />
-      <path d="M96 78c-8-26-6-48 4-66 2 20 4 44 4 66z" fill="#7d9a2e" />
-      <path d="M62 92c10-20 66-20 76 0 6 40-14 74-38 98C76 166 56 132 62 92z" fill="#f07a24" />
-      <path d="M62 92c5-10 20-15 36-15-14 30-14 70-4 107C72 160 57 130 62 92z" fill="#ff9d4d" />
-      <path d="M70 116h22M108 104h24M82 146h20" stroke="#c9541a" strokeWidth="6" strokeLinecap="round" />
+      <path d="M98 8c10 36-6 70 4 120" stroke="#56702a" strokeWidth="9" strokeLinecap="round" fill="none" />
+      <path d="M99 56 64 66M100 60l36 6M99 98l-34 10M101 100l36 8" stroke="#56702a" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="58" cy="78" r="28" fill="#d3202f" /><circle cx="142" cy="80" r="28" fill="#c01a28" />
+      <circle cx="62" cy="126" r="29" fill="#e0303c" /><circle cx="140" cy="128" r="29" fill="#d3202f" />
+      <circle cx="101" cy="160" r="29" fill="#e0303c" />
+      <path d="M44 70c3-6 7-8 12-9M128 72c3-6 7-8 12-9M47 118c3-6 7-8 12-9M125 120c3-6 7-8 12-9M86 152c3-6 7-8 12-9" stroke="#ff8d8d" strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path d="M58 50l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1zM142 52l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1zM101 131l5 12 12-3-8 11 4 9-13-5-12 5 4-10-8-9 12 1z" fill="#7d9a2e" />
     </>
   ),
 }
@@ -6026,6 +6031,54 @@ export const Formica = () => (
 
 **Attenzione:** il messaggio di prenotazione dei gruppi è sempre in italiano, per scelta.
 
+**Dati tecnici:** percorso, dislivello e simili non sono nel calendario: stanno in `src/dati/dati-tecnici.ts`, una voce per uscita. Dove ci sono, orario, zona e difficoltà prendono il posto di quelli del calendario.
+
+
+**`src/dati/dati-tecnici.ts`**
+
+```ts
+// I dati tecnici delle uscite di gruppo, che il calendario dell'app escursioni non prevede.
+// Si aggiunge una voce per uscita: vale solo se il giorno coincide e il nome contiene `nome`, così un cambio di data non lascia dati sbagliati.
+// Mai scrivere qui il punto d'incontro: si manda solo su WhatsApp a chi prenota.
+import type { T } from "@/servizi/lingua"
+
+export type DatiTecnici = {
+  /** Giorno dell'uscita, "AAAA-MM-GG", e una parola del suo nome. */
+  giorno: string
+  nome: string
+  /** Prendono il posto di orario, durata e difficoltà del calendario. */
+  orario: string
+  zona: T
+  difficolta: T
+  /** Ogni voce è una coppia, es. Dislivello: +350 m. */
+  voci: { cosa: T; quanto: T }[]
+}
+
+const uguale = (s: string): T => ({ it: s, en: s, de: s })
+
+const DATI: DatiTecnici[] = [
+  {
+    giorno: "2026-12-29",
+    nome: "vischio",
+    orario: "9:00-16:00",
+    zona: { it: "Etna Sud-Ovest", en: "South-west Etna", de: "Südwestlicher Ätna" },
+    difficolta: { it: "E (media)", en: "E (moderate)", de: "E (mittel)" },
+    voci: [
+      { cosa: { it: "Percorso", en: "Route", de: "Strecke" }, quanto: { it: "9,5 km ad anello", en: "9.5 km loop", de: "9,5 km Rundweg" } },
+      { cosa: { it: "Dislivello", en: "Ascent", de: "Aufstieg" }, quanto: uguale("+350 m") },
+      { cosa: { it: "Pranzo", en: "Lunch", de: "Mittagessen" }, quanto: { it: "al sacco", en: "bring your own", de: "selbst mitbringen" } },
+      { cosa: { it: "Incluso", en: "Included", de: "Inklusive" }, quanto: { it: "cioccolata calda con latte d'avena", en: "hot chocolate with oat milk", de: "heiße Schokolade mit Hafermilch" } },
+      { cosa: { it: "Gruppo", en: "Group", de: "Gruppe" }, quanto: { it: "da 5 a 15 persone", en: "5 to 15 people", de: "5 bis 15 Personen" } },
+    ],
+  },
+]
+
+export function datiTecnici(nome: string, data: Date) {
+  const giorno = [data.getFullYear(), data.getMonth() + 1, data.getDate()].map((n) => String(n).padStart(2, "0")).join("-")
+  return DATI.find((d) => d.giorno === giorno && nome.toLowerCase().includes(d.nome))
+}
+```
+
 
 **`src/sezioni/gruppi/Gruppi.tsx`**
 
@@ -6033,6 +6086,7 @@ export const Formica = () => (
 // Prossime uscite di gruppo, lette dal calendario dell'app escursioni (vedi uscite.ts e src/dati/config.ts).
 import { useEffect, useRef, useState } from "react"
 import { INSTAGRAM, WHATSAPP_CHANNEL } from "@/dati/config"
+import { datiTecnici } from "@/dati/dati-tecnici"
 import { bk, ui } from "@/dati/testi"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { LOCALE, tr, type Lang } from "@/servizi/lingua"
@@ -6097,6 +6151,7 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
             <ul className="outings">
               {s.outings.map((o, i) => {
                 const full = o.spots !== null && o.spots <= 0
+                const dt = datiTecnici(o.name, o.date)
                 return (
                   <li key={i} className="outing" data-id={o.name}>
                     {o.photo && <FotoVicina src={o.photo} />}
@@ -6106,8 +6161,18 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
                     </div>
                     <div className="o-main">
                       <h3>{o.name}</h3>
-                      <p className="o-meta">{[day(o.date), o.time, o.duration, o.level].filter(Boolean).join(" · ")}</p>
+                      <p className="o-meta">{(dt ? [day(o.date), dt.orario, tr(dt.zona, l)] : [day(o.date), o.time, o.duration, o.level]).filter(Boolean).join(" · ")}</p>
                       {o.text && <p>{o.text}</p>}
+                      {dt && (
+                        <dl className="o-dati">
+                          {[...dt.voci.slice(0, 2), { cosa: ui.difficulty, quanto: dt.difficolta }, ...dt.voci.slice(2)].map((v) => (
+                            <div key={v.cosa.it}>
+                              <dt>{tr(v.cosa, l)}</dt>
+                              <dd>{tr(v.quanto, l)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
                     </div>
                     <div className="o-side">
                       {o.price !== null && (
@@ -6312,6 +6377,11 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
 .o-main h3 { font-size: 22px; }
 .o-meta { color: var(--oro); font-size: 14px; }
 .o-main p:not(.o-meta) { color: #ecead6; font-size: 15px; }
+/* Dati tecnici: nome piccolo e valore, uno per casella */
+.o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
+.o-dati dt { font-size: 12px; line-height: 1.2; color: var(--oro); }
+.o-dati dd { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 600; }
 .o-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .o-price b { font-family: var(--serif); font-size: 24px; }
 .o-price span, .o-spots { font-size: 14px; color: #ecead6; }
@@ -6327,6 +6397,7 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
   .o-main h3 { align-self: end; line-height: 1.2; }
   .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
   .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
+  .o-dati { grid-column: 1 / -1; margin-top: 12px; }
   .o-side { margin-top: 12px; }
 }
 @media (min-width: 760px) {
@@ -6541,7 +6612,7 @@ export function Contatti({ lang: l }: { lang: Lang }) {
               </a>
             </div>
           </div>
-          <RigaLegale lang={l} />
+          <RigaLegale lang={l} nota={ui.rilievo} />
         </div>
       </footer>
 
@@ -8138,7 +8209,7 @@ export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" |
 const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
 const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
-const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-nota, .pv-riquadro, #gruppi figure"
+const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-riquadro, #gruppi figure"
 
 /** Quanto è largo il fumetto, più o meno. */
 export const FUMETTO = 176
@@ -9401,16 +9472,17 @@ export const Regole = ({ lang: l, ultima, className = "policy", ...altro }: { la
 **`src/comuni/RigaLegale.tsx`**
 
 ```tsx
-// L'ultima riga di ogni pagina: anno, Partita IVA (se c'è) e la nota sui clic contati.
+// L'ultima riga di ogni pagina: anno, Partita IVA (se c'è), la nota sui clic contati e, dove serve, un credito dovuto.
 import { PIVA } from "@/dati/config"
 import { ui } from "@/dati/testi"
-import { tr, type Lang } from "@/servizi/lingua"
+import { tr, type Lang, type T } from "@/servizi/lingua"
 
-export const RigaLegale = ({ lang: l, className = "legal" }: { lang: Lang; className?: string }) => (
+export const RigaLegale = ({ lang: l, className = "legal", nota }: { lang: Lang; className?: string; nota?: T }) => (
   <p className={className}>
     © {new Date().getFullYear()} Anna e Andre · {tr(ui.tagline, l)}
     {PIVA && " · " + tr(ui.vat, l) + " " + PIVA}
     {" · " + tr(ui.conta, l)}
+    {nota && " " + tr(nota, l)}
   </p>
 )
 ```
@@ -10245,10 +10317,9 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
 ]
 
-/** I posti dei tour di coppia che ci sono già: sulla mappa portano al tour. */
+/** I posti dei tour di coppia che ci sono già: sulla mappa portano al tour. Aci Trezza non c'è: fa parte della giornata sull'Etna. */
 export const GIA_SUL_SITO = [
   { id: "etna", lon: 14.995, lat: 37.751, name: { it: "Etna", en: "Etna", de: "Ätna" } },
-  { id: "aci-trezza", lon: 15.163, lat: 37.562, name: { it: "Aci Trezza", en: "Aci Trezza", de: "Aci Trezza" } },
 ] satisfies { id: string; lon: number; lat: number; name: T }[]
 
 const comeScheda = (p: Luogo): CoupleTour => ({
@@ -10260,14 +10331,16 @@ const comeScheda = (p: Luogo): CoupleTour => ({
   credito: p.foto && { autore: p.foto.autore, licenza: p.foto.licenza, link: LICENZE[p.foto.licenza], fonte: "https://commons.wikimedia.org/wiki/File:" + p.foto.file },
 })
 
-/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. Il picnic ha la sua sezione. */
+const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
+
+/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
 export const SCHEDE: CoupleTour[] = [
-  ...["alba-etna", "tramonto-etna", "avventura-acqua"].map((id) => COUPLE_TOURS.find((t) => t.id === id)!),
+  ...["alba-etna", "tramonto-etna"].map(tour),
   ...LUOGHI.map(comeScheda),
-  COUPLE_TOURS.find((t) => t.id === "tailor-made")!,
+  ...["avventura-acqua", "tailor-made"].map(tour),
 ]
 /** Il punto della mappa di una scheda. Il tour su misura non ne ha. */
-export const puntoDi = (id: string) => (LUOGHI.some((p) => p.id === id) ? id : id === "avventura-acqua" ? "aci-trezza" : id === "tailor-made" ? null : "etna")
+export const puntoDi = (id: string) => (LUOGHI.some((p) => p.id === id) ? id : id === "tailor-made" ? null : "etna")
 /** La prima scheda di un punto della mappa. */
 export const schedaDi = (punto: string) => SCHEDE.find((t) => puntoDi(t.id) === punto)!.id
 ```
@@ -10299,7 +10372,7 @@ export const ui = {
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
-  heroTitle: { it: "Siamo Anna e Andre. Siciliani, fino in fondo.", en: "We're Anna and Andre. Sicilian to the core.", de: "Wir sind Anna und Andre. Sizilianer durch und durch." },
+  heroTitle: { it: "Siamo Anna e Andre. Siciliani innamorati della propria terra.", en: "We're Anna and Andre. Sicilians in love with our land.", de: "Wir sind Anna und Andre. Sizilianer, verliebt in unser Land." },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
@@ -10314,14 +10387,9 @@ export const ui = {
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   heroLine1: { it: "Siamo Anna\u00a0e\u00a0Andre.", en: "We're Anna\u00a0and\u00a0Andre.", de: "Wir sind Anna\u00a0und\u00a0Andre." },
-  heroLine2: { it: "Siciliani, fino in fondo.", en: "Sicilian to the core.", de: "Sizilianer durch und durch." },
+  heroLine2: { it: "Siciliani innamorati della propria terra.", en: "Sicilians in love with our land.", de: "Sizilianer, verliebt in unser Land." },
   /** Continua con le frasi che cambiano (PHRASES). */
   heroCon: { it: "Con noi la vivete", en: "With us you live it", de: "Mit uns erlebt ihr sie" },
-  heroText: {
-    it: "Amiamo la nostra terra e ogni momento libero lo passiamo in natura.",
-    en: "We love our island and spend every free moment out in nature.",
-    de: "Wir lieben unsere Insel und verbringen jede freie Minute in der Natur.",
-  },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
@@ -10375,6 +10443,7 @@ export const ui = {
     de: "Der Kalender konnte nicht geladen werden. Schreibt uns auf WhatsApp für die nächsten Termine.",
   },
   groupsSample: { it: "Uscite di esempio: collegate il Google Sheet per vedere quelle vere.", en: "Sample hikes: connect the Google Sheet to show the real ones.", de: "Beispieltermine: Google Sheet verbinden, um die echten anzuzeigen." },
+  difficulty: { it: "Difficoltà", en: "Difficulty", de: "Schwierigkeit" },
   spotsLeft: { it: "posti rimasti", en: "spots left", de: "Plätze frei" },
   soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },
   perPerson: { it: "a persona", en: "per person", de: "pro Person" },
@@ -10417,6 +10486,12 @@ export const ui = {
     it: "Avete un'idea, una data o una domanda? Rispondiamo di persona, in italiano, inglese o tedesco.",
     en: "Got an idea, a date or a question? We answer personally, in Italian, English or German.",
     de: "Ihr habt eine Idee, ein Datum oder eine Frage? Wir antworten persönlich, auf Italienisch, Englisch oder Deutsch.",
+  },
+  /** Lo chiede la licenza dei dati con cui è fatto il rilievo dell'Etna (EU-DEM): non va tolto finché c'è la scena. */
+  rilievo: {
+    it: "Rilievo dell'Etna: dati Copernicus EU-DEM, finanziati dall'Unione europea.",
+    en: "Etna relief: Copernicus EU-DEM data, funded by the European Union.",
+    de: "Ätna-Relief: Copernicus-Daten EU-DEM, finanziert von der Europäischen Union.",
   },
   vat: { it: "P. IVA", en: "VAT no.", de: "USt-IdNr." },
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
@@ -10469,7 +10544,6 @@ export const tv = {
     "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
     "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
     "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "avventura-acqua": { it: "SUP", en: "SUP", de: "SUP" },
     "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
     kodak: { it: "Foto", en: "Photos", de: "Fotos" },
     vini: { it: "Vini", en: "Wines", de: "Weine" },
@@ -10480,7 +10554,11 @@ export const tv = {
 /** La giornata sull'Etna (src/sezioni/privati/giorno). */
 export const gi = {
   title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
-  text: { it: "Toccate l'Etna per viverla dall'alba alla notte, o scegliete un altro posto.", en: "Tap Etna to live it from sunrise to night, or pick another place.", de: "Tippt auf den Ätna und erlebt ihn von früh bis spät, oder wählt einen anderen Ort." },
+  text: {
+    it: "Organizziamo tour privati di mezza giornata o di una giornata intera: trekking naturalistici nei maggiori siti d'interesse e, su richiesta, anche in luoghi meno battuti.",
+    en: "We run private half-day and full-day tours: nature hikes in the best-known sites and, on request, in quieter places too.",
+    de: "Wir organisieren private Halbtages- und Tagestouren: Naturwanderungen zu den bekanntesten Orten und auf Wunsch auch zu weniger besuchten.",
+  },
   pick: { it: "Scegliete una tappa", en: "Pick a stop", de: "Wählt eine Station" },
   idea: { it: "Scriveteci", en: "Write to us", de: "Schreibt uns" },
   day: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
@@ -10488,7 +10566,6 @@ export const gi = {
   play: { it: "Fate ripartire il giorno", en: "Resume the day", de: "Den Tag weiterlaufen lassen" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
   night: { it: "Tour su misura", en: "Tailor-made tour", de: "Tour nach Maß" },
-  note: { it: "Illustrazioni sul rilievo vero (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distanze, altezze e sentiero non sono in scala.", en: "Illustrations on real relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distances, heights and trail are not to scale.", de: "Illustrationen auf echtem Relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Entfernungen, Höhen und Weg sind nicht maßstäblich." },
 } satisfies Record<string, T>
 
 /** Il resto della Sicilia (src/sezioni/privati). I luoghi stanno in src/dati/luoghi.ts. */

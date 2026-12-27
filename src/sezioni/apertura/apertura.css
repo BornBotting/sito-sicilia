@@ -21,8 +21,8 @@
 .hero-dots button[aria-current] { width: 22px; background: var(--oro); }
 .hero-shade { position: absolute; inset: 0; }
 .hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
-.hero h1 { font-size: calc(clamp(38px, 7vw, 78px) * var(--riga, 1)); line-height: 1.04; display: grid; }
-.hero h1 > span { display: block; }
+.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
+.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
 .hero-end { position: absolute; left: 0; right: 0; height: 1px; }
 
 /* Foto in alto (con le vostre facce) e parte viola in basso con il testo, su telefono e computer.
@@ -52,7 +52,7 @@
   .hero-slide[data-tall] .hero-img { object-fit: contain; object-position: 82% 50% !important; }
   .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
   .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
-  .hero h1 { font-size: calc(clamp(38px, 5vw, 78px) * var(--riga, 1)); }
+  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
   .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
   .hero-end { bottom: 80px; }
 }
@@ -62,9 +62,9 @@
 [data-debole] .hero-slide[data-on] .hero-img { animation: none; }
 .hero .hero-oro { color: var(--oro); }
 
-/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette. */
+/* Sul telefono "Siamo Anna e Andre." è grande quanto lo schermo permette, e la riga sotto fa da sottotitolo. */
 @media (max-width: 899px) {
-  .hero h1 { font-size: calc(clamp(26px, 7.6vw, 60px) * var(--riga, 1)); }
+  .hero h1 { font-size: clamp(26px, 9.4vw, 64px); row-gap: 8px; }
 }
 
 /* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */

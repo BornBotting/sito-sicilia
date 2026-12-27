@@ -87,10 +87,9 @@ export const LUOGHI: Luogo[] = [
   }, null, null),
 ]
 
-/** I posti dei tour di coppia che ci sono già: sulla mappa portano al tour. */
+/** I posti dei tour di coppia che ci sono già: sulla mappa portano al tour. Aci Trezza non c'è: fa parte della giornata sull'Etna. */
 export const GIA_SUL_SITO = [
   { id: "etna", lon: 14.995, lat: 37.751, name: { it: "Etna", en: "Etna", de: "Ätna" } },
-  { id: "aci-trezza", lon: 15.163, lat: 37.562, name: { it: "Aci Trezza", en: "Aci Trezza", de: "Aci Trezza" } },
 ] satisfies { id: string; lon: number; lat: number; name: T }[]
 
 const comeScheda = (p: Luogo): CoupleTour => ({
@@ -102,13 +101,15 @@ const comeScheda = (p: Luogo): CoupleTour => ({
   credito: p.foto && { autore: p.foto.autore, licenza: p.foto.licenza, link: LICENZE[p.foto.licenza], fonte: "https://commons.wikimedia.org/wiki/File:" + p.foto.file },
 })
 
-/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il mare, il resto della Sicilia, su misura. Il picnic ha la sua sezione. */
+const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
+
+/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
 export const SCHEDE: CoupleTour[] = [
-  ...["alba-etna", "tramonto-etna", "avventura-acqua"].map((id) => COUPLE_TOURS.find((t) => t.id === id)!),
+  ...["alba-etna", "tramonto-etna"].map(tour),
   ...LUOGHI.map(comeScheda),
-  COUPLE_TOURS.find((t) => t.id === "tailor-made")!,
+  ...["avventura-acqua", "tailor-made"].map(tour),
 ]
 /** Il punto della mappa di una scheda. Il tour su misura non ne ha. */
-export const puntoDi = (id: string) => (LUOGHI.some((p) => p.id === id) ? id : id === "avventura-acqua" ? "aci-trezza" : id === "tailor-made" ? null : "etna")
+export const puntoDi = (id: string) => (LUOGHI.some((p) => p.id === id) ? id : id === "tailor-made" ? null : "etna")
 /** La prima scheda di un punto della mappa. */
 export const schedaDi = (punto: string) => SCHEDE.find((t) => puntoDi(t.id) === punto)!.id

@@ -1,6 +1,7 @@
 // Prossime uscite di gruppo, lette dal calendario dell'app escursioni (vedi uscite.ts e src/dati/config.ts).
 import { useEffect, useRef, useState } from "react"
 import { INSTAGRAM, WHATSAPP_CHANNEL } from "@/dati/config"
+import { datiTecnici } from "@/dati/dati-tecnici"
 import { bk, ui } from "@/dati/testi"
 import { linkWhatsApp } from "@/servizi/contatti"
 import { LOCALE, tr, type Lang } from "@/servizi/lingua"
@@ -65,6 +66,7 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
             <ul className="outings">
               {s.outings.map((o, i) => {
                 const full = o.spots !== null && o.spots <= 0
+                const dt = datiTecnici(o.name, o.date)
                 return (
                   <li key={i} className="outing" data-id={o.name}>
                     {o.photo && <FotoVicina src={o.photo} />}
@@ -74,8 +76,18 @@ export function Gruppi({ lang: l }: { lang: Lang }) {
                     </div>
                     <div className="o-main">
                       <h3>{o.name}</h3>
-                      <p className="o-meta">{[day(o.date), o.time, o.duration, o.level].filter(Boolean).join(" · ")}</p>
+                      <p className="o-meta">{(dt ? [day(o.date), dt.orario, tr(dt.zona, l)] : [day(o.date), o.time, o.duration, o.level]).filter(Boolean).join(" · ")}</p>
                       {o.text && <p>{o.text}</p>}
+                      {dt && (
+                        <dl className="o-dati">
+                          {[...dt.voci.slice(0, 2), { cosa: ui.difficulty, quanto: dt.difficolta }, ...dt.voci.slice(2)].map((v) => (
+                            <div key={v.cosa.it}>
+                              <dt>{tr(v.cosa, l)}</dt>
+                              <dd>{tr(v.quanto, l)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
                     </div>
                     <div className="o-side">
                       {o.price !== null && (

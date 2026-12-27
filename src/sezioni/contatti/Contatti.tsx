@@ -46,7 +46,7 @@ export function Contatti({ lang: l }: { lang: Lang }) {
               </a>
             </div>
           </div>
-          <RigaLegale lang={l} />
+          <RigaLegale lang={l} nota={ui.rilievo} />
         </div>
       </footer>
 

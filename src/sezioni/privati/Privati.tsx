@@ -102,7 +102,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
           onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
         />
       </div>
-      <p className="wrap pv-nota">{tr(gi.note, l)}</p>
     </section>
   )
 }

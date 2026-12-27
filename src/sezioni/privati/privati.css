@@ -12,7 +12,6 @@
 [data-vista="etna"] .pv-strato:last-child { transition-delay: .7s; }
 .pv-sfondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pv-carosello { padding-top: 14px; }
-.pv-nota { padding-top: 16px; font-size: 13px; color: #cbb3ab; }
 .pv .cf-arrow { color: var(--panna); box-shadow: inset 0 0 0 1.6px rgba(251, 243, 234, .7); }
 .pv .cf-arrow:hover { background: var(--panna); color: var(--vino); }
 .pv .cf-dots i { background: rgba(251, 243, 234, .3); }

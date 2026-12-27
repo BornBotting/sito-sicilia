@@ -11,6 +11,11 @@
 .o-main h3 { font-size: 22px; }
 .o-meta { color: var(--oro); font-size: 14px; }
 .o-main p:not(.o-meta) { color: #ecead6; font-size: 15px; }
+/* Dati tecnici: nome piccolo e valore, uno per casella */
+.o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
+.o-dati dt { font-size: 12px; line-height: 1.2; color: var(--oro); }
+.o-dati dd { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 600; }
 .o-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .o-price b { font-family: var(--serif); font-size: 24px; }
 .o-price span, .o-spots { font-size: 14px; color: #ecead6; }
@@ -26,6 +31,7 @@
   .o-main h3 { align-self: end; line-height: 1.2; }
   .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
   .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
+  .o-dati { grid-column: 1 / -1; margin-top: 12px; }
   .o-side { margin-top: 12px; }
 }
 @media (min-width: 760px) {

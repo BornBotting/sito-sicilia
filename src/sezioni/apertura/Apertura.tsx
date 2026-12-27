@@ -36,7 +36,6 @@ export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean })
           <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
           <span className="rise hero-oro" style={{ animationDelay: "400ms" }} aria-hidden="true">{t("heroLine2")}</span>
         </h1>
-        <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
         <p className="hero-frase rise" style={{ animationDelay: "680ms" }}>
           <span>{t("heroCon")}&nbsp;</span><FraseViva key={l} phrases={PHRASES[l]} reduced={reduced} />
         </p>

@@ -22,7 +22,7 @@ export const ui = {
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
-  heroTitle: { it: "Siamo Anna e Andre. Siciliani, fino in fondo.", en: "We're Anna and Andre. Sicilian to the core.", de: "Wir sind Anna und Andre. Sizilianer durch und durch." },
+  heroTitle: { it: "Siamo Anna e Andre. Siciliani innamorati della propria terra.", en: "We're Anna and Andre. Sicilians in love with our land.", de: "Wir sind Anna und Andre. Sizilianer, verliebt in unser Land." },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
@@ -37,14 +37,9 @@ export const ui = {
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   heroLine1: { it: "Siamo Anna\u00a0e\u00a0Andre.", en: "We're Anna\u00a0and\u00a0Andre.", de: "Wir sind Anna\u00a0und\u00a0Andre." },
-  heroLine2: { it: "Siciliani, fino in fondo.", en: "Sicilian to the core.", de: "Sizilianer durch und durch." },
+  heroLine2: { it: "Siciliani innamorati della propria terra.", en: "Sicilians in love with our land.", de: "Sizilianer, verliebt in unser Land." },
   /** Continua con le frasi che cambiano (PHRASES). */
   heroCon: { it: "Con noi la vivete", en: "With us you live it", de: "Mit uns erlebt ihr sie" },
-  heroText: {
-    it: "Amiamo la nostra terra e ogni momento libero lo passiamo in natura.",
-    en: "We love our island and spend every free moment out in nature.",
-    de: "Wir lieben unsere Insel und verbringen jede freie Minute in der Natur.",
-  },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
@@ -98,6 +93,7 @@ export const ui = {
     de: "Der Kalender konnte nicht geladen werden. Schreibt uns auf WhatsApp für die nächsten Termine.",
   },
   groupsSample: { it: "Uscite di esempio: collegate il Google Sheet per vedere quelle vere.", en: "Sample hikes: connect the Google Sheet to show the real ones.", de: "Beispieltermine: Google Sheet verbinden, um die echten anzuzeigen." },
+  difficulty: { it: "Difficoltà", en: "Difficulty", de: "Schwierigkeit" },
   spotsLeft: { it: "posti rimasti", en: "spots left", de: "Plätze frei" },
   soldOut: { it: "Completo", en: "Full", de: "Ausgebucht" },
   perPerson: { it: "a persona", en: "per person", de: "pro Person" },
@@ -140,6 +136,12 @@ export const ui = {
     it: "Avete un'idea, una data o una domanda? Rispondiamo di persona, in italiano, inglese o tedesco.",
     en: "Got an idea, a date or a question? We answer personally, in Italian, English or German.",
     de: "Ihr habt eine Idee, ein Datum oder eine Frage? Wir antworten persönlich, auf Italienisch, Englisch oder Deutsch.",
+  },
+  /** Lo chiede la licenza dei dati con cui è fatto il rilievo dell'Etna (EU-DEM): non va tolto finché c'è la scena. */
+  rilievo: {
+    it: "Rilievo dell'Etna: dati Copernicus EU-DEM, finanziati dall'Unione europea.",
+    en: "Etna relief: Copernicus EU-DEM data, funded by the European Union.",
+    de: "Ätna-Relief: Copernicus-Daten EU-DEM, finanziert von der Europäischen Union.",
   },
   vat: { it: "P. IVA", en: "VAT no.", de: "USt-IdNr." },
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
@@ -192,7 +194,6 @@ export const tv = {
     "alba-etna": { it: "Alba", en: "Sunrise", de: "Morgen" },
     "tramonto-etna": { it: "Tramonto", en: "Sunset", de: "Abend" },
     "picnic-boschi": { it: "Picnic", en: "Picnic", de: "Picknick" },
-    "avventura-acqua": { it: "SUP", en: "SUP", de: "SUP" },
     "tailor-made": { it: "Su misura", en: "Your idea", de: "Eure Idee" },
     kodak: { it: "Foto", en: "Photos", de: "Fotos" },
     vini: { it: "Vini", en: "Wines", de: "Weine" },
@@ -203,7 +204,11 @@ export const tv = {
 /** La giornata sull'Etna (src/sezioni/privati/giorno). */
 export const gi = {
   title: { it: "Tour privati", en: "Private tours", de: "Private Touren" },
-  text: { it: "Toccate l'Etna per viverla dall'alba alla notte, o scegliete un altro posto.", en: "Tap Etna to live it from sunrise to night, or pick another place.", de: "Tippt auf den Ätna und erlebt ihn von früh bis spät, oder wählt einen anderen Ort." },
+  text: {
+    it: "Organizziamo tour privati di mezza giornata o di una giornata intera: trekking naturalistici nei maggiori siti d'interesse e, su richiesta, anche in luoghi meno battuti.",
+    en: "We run private half-day and full-day tours: nature hikes in the best-known sites and, on request, in quieter places too.",
+    de: "Wir organisieren private Halbtages- und Tagestouren: Naturwanderungen zu den bekanntesten Orten und auf Wunsch auch zu weniger besuchten.",
+  },
   pick: { it: "Scegliete una tappa", en: "Pick a stop", de: "Wählt eine Station" },
   idea: { it: "Scriveteci", en: "Write to us", de: "Schreibt uns" },
   day: { it: "Un giorno sul vulcano", en: "A day on the volcano", de: "Ein Tag am Vulkan" },
@@ -211,7 +216,6 @@ export const gi = {
   play: { it: "Fate ripartire il giorno", en: "Resume the day", de: "Den Tag weiterlaufen lassen" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
   night: { it: "Tour su misura", en: "Tailor-made tour", de: "Tour nach Maß" },
-  note: { it: "Illustrazioni sul rilievo vero (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distanze, altezze e sentiero non sono in scala.", en: "Illustrations on real relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Distances, heights and trail are not to scale.", de: "Illustrationen auf echtem Relief (Terrain Tiles: SRTM, GMTED2010, ETOPO1). Entfernungen, Höhen und Weg sind nicht maßstäblich." },
 } satisfies Record<string, T>
 
 /** Il resto della Sicilia (src/sezioni/privati). I luoghi stanno in src/dati/luoghi.ts. */

@@ -211,6 +211,10 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 **Attenzione:** il messaggio di prenotazione dei gruppi è sempre in italiano, per scelta.
 
+**Dati tecnici:** percorso, dislivello e simili non sono nel calendario: stanno in `src/dati/dati-tecnici.ts`, una voce per uscita. Dove ci sono, orario, zona e difficoltà prendono il posto di quelli del calendario.
+
+{{codice: src/dati/dati-tecnici.ts}}
+
 {{codice: src/sezioni/gruppi/Gruppi.tsx src/sezioni/gruppi/uscite.ts src/sezioni/gruppi/gruppi.css}}
 
 ### Come si prenota
