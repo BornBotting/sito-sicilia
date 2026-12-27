@@ -4,8 +4,8 @@
 .hero::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(var(--vino-rgb) / .5), transparent); pointer-events: none; }
 .hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero-meta { position: absolute; inset: 0; overflow: hidden; }
-.hero-anna { background: linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
-.hero-andre { background: var(--mare); }
+.hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
+.hero-andre { background: var(--andre, var(--mare)); }
 .hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
 .hero-meta b { position: absolute; z-index: 1; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
 .hero-anna b { left: 0; }

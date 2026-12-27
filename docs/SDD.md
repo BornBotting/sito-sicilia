@@ -1347,8 +1347,8 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 .hero::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(var(--vino-rgb) / .5), transparent); pointer-events: none; }
 .hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero-meta { position: absolute; inset: 0; overflow: hidden; }
-.hero-anna { background: linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
-.hero-andre { background: var(--mare); }
+.hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
+.hero-andre { background: var(--andre, var(--mare)); }
 .hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
 .hero-meta b { position: absolute; z-index: 1; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
 .hero-anna b { left: 0; }
@@ -10650,63 +10650,126 @@ export const USCITE: SiteEvent[] = [
 **`src/anteprima/palette.ts`**
 
 ```ts
-// Solo nell'anteprima: un tasto per confrontare le due palette sullo stesso punto della pagina.
+// Solo nell'anteprima: un tasto per confrontare le palette sullo stesso punto della pagina.
+// Per aggiungerne una basta una voce in PALETTE: compare da sola nell'elenco.
 import "./palette.css"
 
-const NOMI = { fiesta: "Palette: Fiesta", tramonto: "Palette: Sunset" }
+type Palette = {
+  id: string
+  nome: string
+  /** Variabili di comuni/base.css da cambiare (senza i due trattini). Vuoto = quelle del sito. */
+  tinte: Record<string, string>
+}
+
+/** Dai colori principali alle variabili del sito: chi manca si ricava dal ruolo più vicino. */
+function tinte(c: {
+  vino: string; vino2: string; lava: string; oro: string; rosa: string; viola: string; azzurro: string; mare: string
+  panna?: string; panna2?: string; ulivo?: [string, string, string]; ink: string; mute: string; ombra: string
+  accento: string; accento2: string; tovaglia?: string; tappaMare: string; tappaTramonto: string
+  anna?: string; andre?: string
+}): Record<string, string> {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ")
+  const ulivo = c.ulivo ?? [c.azzurro, c.mare, c.vino]
+  const tovaglia = c.tovaglia ?? c.rosa
+  return {
+    vino: c.vino, "vino-2": c.vino2, lava: c.lava, oro: c.oro, rosa: c.rosa, viola: c.viola, azzurro: c.azzurro, mare: c.mare,
+    panna: c.panna ?? "#fffaf2", "panna-2": c.panna2 ?? "#f1ece4", ulivo: ulivo[0], "ulivo-2": ulivo[1], "ulivo-3": ulivo[2], ink: c.ink, mute: c.mute,
+    "vino-rgb": rgb(c.vino), "ombra-rgb": rgb(c.ombra), "mare-rgb": rgb(c.mare), accento: c.accento, "accento-2": c.accento2,
+    tovaglia, "tovaglia-rgb": rgb(tovaglia), "tappa-mare": c.tappaMare, "tappa-tramonto": c.tappaTramonto,
+    ...(c.anna && { anna: c.anna }), ...(c.andre && { andre: c.andre }),
+  }
+}
+
+const PALETTE: Palette[] = [
+  { id: "fiesta", nome: "Fiesta (attuale)", tinte: {} },
+  { id: "tramonto", nome: "Purple Sunset", tinte: tinte({
+    vino: "#220058", vino2: "#390099", lava: "#ff5400", oro: "#ffbd00", rosa: "#ff0054", viola: "#9e0059", azzurro: "#390099", mare: "#390099",
+    ink: "#16003b", mute: "#61507a", ombra: "#16003b", accento: "#9e0059", accento2: "#9e0059", tappaMare: "#390099", tappaTramonto: "#ff0054" }) },
+  // Quella del sito dal 19 al 27 dicembre
+  { id: "prima", nome: "La prima: vino e lava", tinte: tinte({
+    vino: "#3b1e2e", vino2: "#4d2a3c", lava: "#f2673a", oro: "#e9c46a", rosa: "#c4461f", viola: "#5f6a38", azzurro: "#7d8a4e", mare: "#3b1e2e",
+    panna: "#fbf3ea", panna2: "#f4e7d8", ulivo: ["#7d8a4e", "#5f6a38", "#434c26"], ink: "#2a1520", mute: "#6e5a63", ombra: "#2a1520",
+    accento: "#4d2a3c", accento2: "#a8431f", tovaglia: "#c8453a", tappaMare: "#3b7d86", tappaTramonto: "#c8453a", andre: "#343a1f" }) },
+  // Le tre proposte di design del 22 dicembre: qui ne tornano solo i colori
+  { id: "vulcano", nome: "Proposta: vulcano", tinte: tinte({
+    vino: "#1b1440", vino2: "#3a3478", lava: "#ff6a34", oro: "#ffd23f", rosa: "#e0506e", viola: "#5a3f8f", azzurro: "#4fb0f0", mare: "#27408c",
+    panna: "#fff9f2", panna2: "#e6e4f3", ink: "#1b1440", mute: "#5d5880", ombra: "#140e34", accento: "#5a3f8f", accento2: "#b23c12",
+    tappaMare: "#27408c", tappaTramonto: "#e0506e" }) },
+  { id: "tovaglia", nome: "Proposta: tovaglia", tinte: tinte({
+    vino: "#1a2466", vino2: "#24308a", lava: "#ffd84a", oro: "#ffd84a", rosa: "#d3202f", viola: "#1746c7", azzurro: "#1746c7", mare: "#b81b28",
+    panna: "#ffffff", panna2: "#dfe5f7", ulivo: ["#56702a", "#56702a", "#3f5320"], ink: "#1a2050", mute: "#565d86", ombra: "#10163f",
+    accento: "#1746c7", accento2: "#d3202f", tappaMare: "#1746c7", tappaTramonto: "#d3202f", andre: "#1746c7" }) },
+  { id: "duo", nome: "Proposta: Anna o Andre", tinte: tinte({
+    vino: "#08252d", vino2: "#0a3d4a", lava: "#ff7a2f", oro: "#bdf532", rosa: "#e65300", viola: "#1c7c86", azzurro: "#1c7c86", mare: "#0a3d4a",
+    panna: "#ffffff", panna2: "#dbe6e8", ulivo: ["#3f6a10", "#3f6a10", "#2c4a0b"], ink: "#08252d", mute: "#4c666d", ombra: "#051a20",
+    accento: "#1c7c86", accento2: "#b84200", tappaMare: "#1c7c86", tappaTramonto: "#e65300", anna: "#ff7a2f" }) },
+]
 
 export function mostraPalette() {
   if (document.querySelector(".cambia-palette")) return
-  const b = document.createElement("button")
-  b.type = "button"
-  b.className = "cambia-palette"
-  const metti = (quale: keyof typeof NOMI) => {
-    document.documentElement.dataset.palette = quale
-    b.replaceChildren(document.createElement("i"), NOMI[quale])
-    b.setAttribute("aria-label", NOMI[quale] + ". Tocca per cambiare")
-    try { localStorage.setItem("palette", quale) } catch { /* memoria negata: si riparte dalla prima */ }
+  const radice = document.documentElement
+  const tasto = document.createElement("button")
+  const elenco = document.createElement("div")
+  tasto.type = "button"
+  tasto.className = "cambia-palette"
+  tasto.setAttribute("aria-expanded", "false")
+  tasto.append(document.createElement("i"), "Palette")
+  elenco.className = "elenco-palette"
+  elenco.hidden = true
+
+  let messe: string[] = []
+  const metti = (p: Palette) => {
+    for (const nome of messe) radice.style.removeProperty("--" + nome)
+    messe = Object.keys(p.tinte)
+    for (const nome of messe) radice.style.setProperty("--" + nome, p.tinte[nome])
+    radice.dataset.palette = p.id
+    tasto.setAttribute("aria-label", "Palette: " + p.nome + ". Tocca per scegliere")
+    for (const b of elenco.children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === p.id))
+    try { localStorage.setItem("palette", p.id) } catch { /* memoria negata: si riparte dalla prima */ }
   }
+
+  for (const p of PALETTE) {
+    const voce = document.createElement("button")
+    voce.type = "button"
+    voce.dataset.id = p.id
+    const tondo = document.createElement("i")
+    for (const nome of ["oro", "lava", "rosa", "viola", "mare"]) if (p.tinte[nome]) tondo.style.setProperty("--" + nome, p.tinte[nome])
+    voce.append(tondo, p.nome)
+    voce.addEventListener("click", () => metti(p))
+    elenco.append(voce)
+  }
+  // Il tondo di ogni voce tiene i suoi colori anche quando ne è scelta un'altra.
+  const fissi = getComputedStyle(radice)
+  for (const nome of ["oro", "lava", "rosa", "viola", "mare"]) (elenco.firstElementChild!.firstElementChild as HTMLElement).style.setProperty("--" + nome, fissi.getPropertyValue("--" + nome))
+
+  const apri = (si: boolean) => { elenco.hidden = !si; tasto.setAttribute("aria-expanded", String(si)) }
+  tasto.addEventListener("click", () => apri(elenco.hidden))
+  addEventListener("pointerdown", (e) => { if (!elenco.contains(e.target as Node) && !tasto.contains(e.target as Node)) apri(false) })
+
   let prima: string | null = null
   try { prima = localStorage.getItem("palette") } catch { /* come sopra */ }
-  metti(prima === "tramonto" ? "tramonto" : "fiesta")
-  b.addEventListener("click", () => metti(document.documentElement.dataset.palette === "fiesta" ? "tramonto" : "fiesta"))
-  document.body.append(b)
+  document.body.append(elenco, tasto)
+  metti(PALETTE.find((p) => p.id === prima) ?? PALETTE[0])
 }
 ```
 
 **`src/anteprima/palette.css`**
 
 ```css
-/* Seconda palette da confrontare (andrea, 28/12): "Purple Sunset", #390099 #9E0059 #FF0054 #FF5400 #FFBD00. Solo nell'anteprima. */
-html[data-palette="tramonto"] {
-  --vino: #220058;
-  --vino-2: #390099;
-  --lava: #ff5400;
-  --oro: #ffbd00;
-  --rosa: #ff0054;
-  --viola: #9e0059;
-  --azzurro: #390099;
-  --mare: #390099;
-  --ulivo: #390099;
-  --ulivo-2: #390099;
-  --ulivo-3: #220058;
-  --ink: #16003b;
-  --mute: #61507a;
-  --vino-rgb: 34 0 88;
-  --ombra-rgb: 22 0 59;
-  --mare-rgb: 57 0 153;
-  --accento: #9e0059;
-  --accento-2: #9e0059;
-  --tovaglia: #ff0054;
-  --tovaglia-rgb: 255 0 84;
-  --tappa-mare: #390099;
-  --tappa-tramonto: #ff0054;
-}
-/* Il tasto per passare da una all'altra: a destra, sopra il tondo di WhatsApp */
-.cambia-palette { position: fixed; z-index: 80; right: 12px; bottom: 96px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 99px; background: #fff; color: #14121c; font: 600 13px/1 var(--sans); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .55); cursor: pointer; }
-.cambia-palette i { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(var(--oro) 20%, var(--lava) 0 40%, var(--rosa) 0 60%, var(--viola) 0 80%, var(--azzurro) 0); }
+/* Il tasto delle palette (solo anteprima): a destra, sopra il tondo di WhatsApp. Le tinte sono in palette.ts */
+.cambia-palette, .elenco-palette { position: fixed; z-index: 80; right: 12px; background: #fff; color: #14121c; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .55); }
+.cambia-palette { bottom: 96px; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 99px; font: 600 13px/1 var(--sans); cursor: pointer; }
+.cambia-palette i, .elenco-palette i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--oro) 20%, var(--lava) 0 40%, var(--rosa) 0 60%, var(--viola) 0 80%, var(--mare) 0); }
+.elenco-palette { bottom: 142px; display: grid; gap: 2px; padding: 6px; border-radius: 16px; max-height: calc(100svh - 170px); overflow-y: auto; }
+.elenco-palette[hidden] { display: none; }
+.elenco-palette button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 11px; background: transparent; color: inherit; font: 500 14px/1.2 var(--sans); text-align: left; cursor: pointer; }
+.elenco-palette button[aria-pressed="true"] { background: #14121c; color: #fff; }
 /* Sul telefono solo il tondo dei colori, in basso: il nome coprirebbe i testi */
-@media (max-width: 899px) { .cambia-palette { bottom: 14px; width: 40px; padding: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; } .cambia-palette i { width: 26px; height: 26px; } }
+@media (max-width: 899px) {
+  .cambia-palette { bottom: 14px; width: 40px; padding: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; }
+  .cambia-palette i { width: 26px; height: 26px; }
+  .elenco-palette { bottom: 60px; max-height: calc(100svh - 90px); }
+}
 ```
 
 - `src/anteprima/uscita-vischio.webp` (102 KB)
