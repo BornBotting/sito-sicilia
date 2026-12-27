@@ -7,7 +7,9 @@ export const LASER_PRENOTA = ".outings .o-side a"
 
 /** Il bersaglio del laser, se si vede. */
 export function bersaglio(q: string) {
-  const b = document.querySelector(q)?.getBoundingClientRect()
+  const el = document.querySelector(q)
+  // la mappa chiusa esiste già, ma non si vede
+  const b = el?.closest("[data-chiusa]") ? null : el?.getBoundingClientRect()
   return b && b.width && (telefono() ? b.top > 88 : b.bottom > 90) && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
 }
 

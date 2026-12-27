@@ -12,4 +12,6 @@
   .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
   .cs .cs-loro { gap: 40px; }
   .cs .cs-loro .bio { font-size: 16px; }
+  /* la vignetta resta grande come prima: 536 px */
+  .cs .guida .scene { width: 536px; margin: 0 auto; }
 }

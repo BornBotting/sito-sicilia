@@ -62,7 +62,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
   const orologio = useRef<HTMLElement>(null)
-  const { vicina, visibile } = useVicinanza(sezione)
+  const { visibile } = useVicinanza(sezione)
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
   /** Tappa scelta (indice in ORE), o null mentre la giornata scorre da sola. */
   const [ora, setOra] = useState<number | null>(null)
@@ -77,7 +77,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   if (!attiva) entrata.current = false
 
   useEffect(() => {
-    if (!vicina || !carica) return
+    if (!carica) return
     let vivo = true
     let spegni = () => {}
     const box = sezione.current!, c = tela.current!
@@ -192,7 +192,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       vivo = false
       spegni()
     }
-  }, [vicina, carica, reduced])
+  }, [carica, reduced])
 
   /** Il giorno si ferma a quest'ora. */
   const ferma = (i: number, p = i + FERMATA) => {

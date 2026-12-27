@@ -71,8 +71,9 @@ export function Scheda({
   }, [st])
 
   const small = vp.w < 860
-  const W = small ? vp.w - 20 : Math.min(1040, vp.w - 40)
-  const H = small ? vp.h - 20 : Math.min(660, vp.h - 48)
+  // Stretta anche su computer: foto in cima e testo sotto
+  const W = small ? vp.w - 20 : Math.min(540, vp.w - 40)
+  const H = small ? vp.h - 20 : Math.min(760, vp.h - 40)
   const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 30 } : { ...rect, borderRadius: 26 }
   const wa = linkWhatsApp(tr(ui.waHello, l) + " (" + tr(t.name, l) + ")")
 
@@ -81,7 +82,7 @@ export function Scheda({
       <div className="sh-veil" data-st={st} onClick={close} />
       <div className="sh" data-id={t.id} data-st={st} style={box} role="dialog" aria-modal="true" aria-label={tr(t.name, l)} lang={l}>
         <div className="sh-media">
-          <Foto src={t.img} sizes="(max-width: 859px) 100vw, 640px" alt="" style={{ objectPosition: t.focus }} />
+          <Foto src={t.img} sizes="(max-width: 859px) 100vw, 540px" alt="" style={{ objectPosition: t.focus }} />
           <div className="sh-cap">
             <h3>{tr(t.name, l)}</h3>
           </div>

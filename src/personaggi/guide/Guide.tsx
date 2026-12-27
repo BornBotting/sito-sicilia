@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Lang } from "@/servizi/lingua"
 import { Andre, Anna, type Cosa } from "@/personaggi/Figure"
-import { CIAO, durata, ETNA_CORTO, GAG, POI, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
+import { ATTESA_MAPPA, CIAO, durata, ETNA_CORTO, GAG, POI, PROVA_MAPPA, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
 import { bersaglio, LASER_ETNA, LASER_PRENOTA } from "./laser"
 import { INDICA, useMovimento, type Vai } from "./movimento"
 import { telefono } from "./palchi"
@@ -27,6 +27,9 @@ export default function Guide() {
   /** Anna ha già indicato l'Etna almeno una volta. */
   const [indicata, setIndicata] = useState(false)
   const indicataOra = useRef(false)
+  /** Accanto al carosello, dopo il saluto, chiedono se si è provata la mappa. Non più, una volta aperta. */
+  const [domanda, setDomanda] = useState(false)
+  const mappaVista = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
@@ -65,6 +68,7 @@ export default function Guide() {
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
+      if (document.querySelector(".pv-riquadro:not([data-chiusa])")) mappaVista.current = true
     }
     const id = setInterval(() => {
       if (document.hidden) return
@@ -137,6 +141,7 @@ export default function Guide() {
     }
     setSalto(true)
     setDetto(true)
+    if (scena === "carosello" && !mappaVista.current) setDomanda(true)
   }
 
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
@@ -144,7 +149,14 @@ export default function Guide() {
     setDetto(true)
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
-  }, [scena, cuore, indicata])
+  }, [scena, cuore, indicata, domanda])
+
+  useEffect(() => {
+    setDomanda(false)
+    if (scena !== "carosello") return
+    const poi = setTimeout(() => !mappaVista.current && setDomanda(true), ATTESA_MAPPA)
+    return () => clearTimeout(poi)
+  }, [scena])
 
   useEffect(() => {
     if (!salto) return
@@ -157,7 +169,7 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
+  const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
@@ -173,7 +185,7 @@ export default function Guide() {
     </svg>
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
-      {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
+      {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>

@@ -1724,6 +1724,8 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
   .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
   .cs .cs-loro { gap: 40px; }
   .cs .cs-loro .bio { font-size: 16px; }
+  /* la vignetta resta grande come prima: 536 px */
+  .cs .guida .scene { width: 536px; margin: 0 auto; }
 }
 ```
 
@@ -2448,7 +2450,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa è chiusa finché non si tocca il pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa si prepara già chiusa appena la pagina è caricata, e si mostra col pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
 
 
 **`src/sezioni/privati/Privati.tsx`**
@@ -2458,6 +2460,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 // Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
 // e la scheda al centro accende il suo posto.
 import { useCallback, useEffect, useRef, useState } from "react"
+import { Icona } from "@/comuni/Icona"
 import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
@@ -2466,7 +2469,6 @@ import { Carosello } from "./carosello/Carosello"
 import { DEBOLE } from "@/servizi/leggero"
 import { Giorno, TAPPE } from "./giorno/Giorno"
 import { Mappa } from "./mappa/Mappa"
-import { useVicinanza } from "./scena3d/scena"
 import "./privati.css"
 
 type Props = {
@@ -2484,10 +2486,23 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
-  /** La mappa si apre col pulsante; la prima volta si monta, poi resta. */
+  /** La mappa si apre col pulsante. Si prepara già chiusa, appena la pagina è caricata (montata), così aprirla e chiuderla non costa niente. */
   const [aperte, setAperte] = useState({ vista: false, montata: false })
+  const scorri = useRef(0)
+  useEffect(() => {
+    let attesa = 0
+    const monta = () => setAperte((a) => (a.montata ? a : { ...a, montata: true }))
+    // Prima l'apertura del sito, poi la mappa nel primo momento libero.
+    const via = () => (attesa = "requestIdleCallback" in window ? requestIdleCallback(monta, { timeout: 1500 }) : setTimeout(monta, 400) as unknown as number)
+    if (document.readyState === "complete") via()
+    else window.addEventListener("load", via, { once: true })
+    return () => {
+      window.removeEventListener("load", via)
+      if ("cancelIdleCallback" in window) cancelIdleCallback(attesa)
+      else clearTimeout(attesa)
+    }
+  }, [])
   const pulsante = useRef<HTMLButtonElement>(null)
-  const { visibile } = useVicinanza(riquadro)
   const [mostra, setMostra] = useState<{ id: string } | null>(null)
   const [tappa, setTappa] = useState<{ id: string } | null>(null)
 
@@ -2500,13 +2515,14 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const apriMappa = () => {
     const vista = !aperte.vista
     setAperte({ vista, montata: true })
+    clearTimeout(scorri.current)
     if (!vista) {
       setDentro(false)
       setScelto("etna")
       return
     }
     // Si scorre quando il riquadro ha cominciato ad aprirsi.
-    setTimeout(() => dove.current.allinea(), 120)
+    scorri.current = window.setTimeout(() => dove.current.allinea(), 120)
   }
   /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
   const scegli = (punto: string, el?: HTMLElement) => {
@@ -2563,6 +2579,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       </div>
       <div className="pv-apri">
         <button type="button" className="btn btn-lava" ref={pulsante} aria-expanded={aperte.vista} onClick={apriMappa}>
+          <Icona name="pin" />
           {tr(aperte.vista ? ui.mapHide : ui.mapShow, l)}
         </button>
       </div>
@@ -2577,7 +2594,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
               reduced={reduced}
               paused={paused || !aperte.vista}
               attiva={dentro}
-              carica={dentro || (mappaPronta && visibile && !DEBOLE)}
+              carica={dentro || (mappaPronta && !DEBOLE)}
               richiesta={tappa}
               onScelta={(id) => setMostra({ id })}
               onIndietro={esci}
@@ -2596,13 +2613,23 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 
 ```css
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
-.pv { --mappa: min(74svh, 640px); --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv { --mappa: 56svh; --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.4; color: #e6d3c6; max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
 .pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
 .pv-riquadro[data-chiusa] { height: 0; visibility: hidden; transition: height .5s cubic-bezier(.6, 0, .2, 1), visibility 0s .5s; }
-.pv-apri { display: grid; justify-items: center; padding: 18px 16px 14px; }
+.pv-apri { display: grid; justify-items: center; padding: 22px 16px 18px; }
+/* il pulsante della mappa è l'unico dorato, con un'onda che chiama: deve farsi toccare */
+.pv-apri .btn { position: relative; isolation: isolate; min-height: 58px; padding: 0 30px; gap: 10px; background: linear-gradient(105deg, var(--oro) 40%, #fff6d6 50%, var(--oro) 60%) 100% 0 / 260% 100%; color: var(--vino); font-size: 18px; box-shadow: 0 14px 34px -12px #e9c46acc; animation: pv-luce 3.200s ease-in-out infinite; }
+.pv-apri .btn svg { width: 24px; height: 24px; animation: pv-salta 1.600s ease-in-out infinite; }
+.pv-apri .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 2px var(--oro); animation: pv-onda 1.900s cubic-bezier(.2, .6, .3, 1) infinite; }
+.pv-apri .btn[aria-expanded="true"] { min-height: 48px; font-size: 16px; background: transparent; color: var(--oro); box-shadow: inset 0 0 0 1.600px var(--oro); animation: none; }
+.pv-apri .btn[aria-expanded="true"]::after, .pv-apri .btn[aria-expanded="true"] svg { animation: none; }
+.pv-apri .btn[aria-expanded="true"]::after { display: none; }
+@keyframes pv-luce { 0%, 45% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@keyframes pv-salta { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-5px); } 85% { transform: translateY(1px); } }
+@keyframes pv-onda { from { opacity: .9; transform: none; } 75%, to { opacity: 0; transform: scale(1.140, 1.450); } }
 .pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
 
 /* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
@@ -2616,7 +2643,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 .pv .cf-dots i { background: rgba(251, 243, 234, .3); }
 .pv .cf-dots i[data-on] { background: var(--lava); }
 @media (min-width: 900px) {
-  .pv { --mappa: min(84svh, 780px); padding-bottom: 56px; }
+  .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
   .pv-carosello { padding-top: 32px; }
 }
 
@@ -2626,6 +2653,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-riquadro, .pv-strato { transition-duration: 1ms; transition-delay: 0s; }
+  .pv-apri .btn, .pv-apri .btn svg, .pv-apri .btn::after { animation: none; }
 }
 ```
 
@@ -2652,7 +2680,11 @@ import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
 import "./mappa.css"
 
-const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI]
+/** A sud-est i posti veri sono troppo vicini per leggerli e toccarli: sulla mappa stanno un po' più larghi (lon, lat). */
+const LARGHI: Record<string, [number, number]> = {
+  pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.33, 37.05], vendicari: [15.1, 36.74],
+}
+const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI].map((p) => (LARGHI[p.id] ? { ...p, lon: LARGHI[p.id][0], lat: LARGHI[p.id][1] } : p))
 
 type Props = {
   lang: Lang
@@ -2680,7 +2712,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const spilli = useRef<Record<string, HTMLButtonElement | null>>({})
-  const { vicina, visibile } = useVicinanza(palco)
+  // Si prepara subito, anche se il riquadro è ancora chiuso: chi la apre la trova pronta.
+  const { visibile } = useVicinanza(palco)
   const [pronta, setPronta] = useState(false)
   const acceso = useRef(false)
   acceso.current = visibile && !paused
@@ -2709,7 +2742,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const inquadra = useRef<(subito?: boolean) => void>(() => {})
 
   useEffect(() => {
-    if (!vicina) return
     if (RISPARMIO) return avvisa.current()
     let vivo = true
     let spegni = () => {}
@@ -2720,8 +2752,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        // La Sicilia orientale, dove stanno tutti i posti: così a sud-est c'è spazio tra un nome e l'altro.
-        const tutta = isola.oriente()
+        const tutta = w < 700 ? isola.stretta() : isola.intera(0)
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
@@ -2840,7 +2871,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       vivo = false
       spegni()
     }
-  }, [vicina, reduced])
+  }, [reduced])
 
   useEffect(() => inquadra.current(), [scelto, dentro])
 
@@ -3166,12 +3197,12 @@ export class Isola {
     return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
   }
 
-  /** La Sicilia orientale, da Catania a Vendicari: dove ci sono i posti dei tour. */
-  oriente(): Mira {
+  /** Sullo schermo stretto l'isola intera sarebbe un francobollo: si inquadra la parte est, dove stanno i posti. */
+  stretta(): Mira {
     const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
-    const r = Math.max(3.1 / (2 * mezza * this.cam.aspect), 4.1 / (2 * mezza))
-    const c = this.punto(15.1, 37.27)
-    return { x: c.x, z: c.z, r, alto: 0.92 }
+    const r = Math.max(4.2 / (2 * mezza * this.cam.aspect), 3.9 / (2 * mezza))
+    const c = this.punto(15.0, 37.27)
+    return { x: c.x, z: c.z, r, alto: 0.9 }
   }
 
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */
@@ -3266,8 +3297,8 @@ export class Isola {
 @media (max-width: 899px) {
   .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; }
 }
-/* sul telefono in basso a sinistra ci sono Anna e Andre */
-@media (max-width: 899px) { .si-misura { left: auto; right: 16px; } }
+/* sul telefono in basso coprirebbe i posti: sta in alto a sinistra, sul mare */
+@media (max-width: 899px) { .si-misura { top: 18px; bottom: auto; } }
 @media (prefers-reduced-motion: reduce) {
   .si-punto i::after, .si-invito { animation: none !important; }
 }
@@ -3352,7 +3383,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
   const orologio = useRef<HTMLElement>(null)
-  const { vicina, visibile } = useVicinanza(sezione)
+  const { visibile } = useVicinanza(sezione)
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
   /** Tappa scelta (indice in ORE), o null mentre la giornata scorre da sola. */
   const [ora, setOra] = useState<number | null>(null)
@@ -3367,7 +3398,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
   if (!attiva) entrata.current = false
 
   useEffect(() => {
-    if (!vicina || !carica) return
+    if (!carica) return
     let vivo = true
     let spegni = () => {}
     const box = sezione.current!, c = tela.current!
@@ -3482,7 +3513,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, richiesta, on
       vivo = false
       spegni()
     }
-  }, [vicina, carica, reduced])
+  }, [carica, reduced])
 
   /** Il giorno si ferma a quest'ora. */
   const ferma = (i: number, p = i + FERMATA) => {
@@ -4584,34 +4615,19 @@ export class Scena {
 **`src/sezioni/privati/scena3d/scena.tsx`**
 
 ```tsx
-// Quando accendere una scena 3D: si scarica poco prima di comparire e si disegna solo mentre si vede.
+// Le scene 3D: si preparano appena la pagina è caricata e si disegnano solo mentre si vedono.
 import { useEffect, useState, type RefObject } from "react"
 import { DEBOLE } from "@/servizi/leggero"
 
-/** vicina = è ora di scaricare la scena; visibile = è ora di disegnarla. */
+/** Vero solo mentre l'elemento si vede: una scena 3D si disegna solo allora. */
 export function useVicinanza(el: RefObject<HTMLElement>) {
-  const [vicina, setVicina] = useState(false)
   const [visibile, setVisibile] = useState(false)
   useEffect(() => {
-    let vivo = true
-    const a = new IntersectionObserver((e) => {
-      if (!e.some((x) => x.isIntersecting)) return
-      a.disconnect()
-      // Prima l'apertura del sito: la scena si scarica quando la pagina è a posto e il telefono ha respiro.
-      const via = () => ("requestIdleCallback" in window ? requestIdleCallback(() => vivo && setVicina(true), { timeout: 2500 }) : setTimeout(() => vivo && setVicina(true), 300))
-      if (document.readyState === "complete") via()
-      else window.addEventListener("load", via, { once: true })
-    }, { rootMargin: "700px 0px" })
-    const b = new IntersectionObserver((e) => setVisibile(e[e.length - 1].isIntersecting))
-    a.observe(el.current!)
-    b.observe(el.current!)
-    return () => {
-      vivo = false
-      a.disconnect()
-      b.disconnect()
-    }
+    const occhio = new IntersectionObserver((e) => setVisibile(e[e.length - 1].isIntersecting))
+    occhio.observe(el.current!)
+    return () => occhio.disconnect()
   }, [el])
-  return { vicina, visibile }
+  return { visibile }
 }
 
 /** Una pausa breve, perché la pagina resti pronta al tocco mentre si costruisce una scena. */
@@ -6569,8 +6585,9 @@ export function Scheda({
   }, [st])
 
   const small = vp.w < 860
-  const W = small ? vp.w - 20 : Math.min(1040, vp.w - 40)
-  const H = small ? vp.h - 20 : Math.min(660, vp.h - 48)
+  // Stretta anche su computer: foto in cima e testo sotto
+  const W = small ? vp.w - 20 : Math.min(540, vp.w - 40)
+  const H = small ? vp.h - 20 : Math.min(760, vp.h - 40)
   const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 30 } : { ...rect, borderRadius: 26 }
   const wa = linkWhatsApp(tr(ui.waHello, l) + " (" + tr(t.name, l) + ")")
 
@@ -6579,7 +6596,7 @@ export function Scheda({
       <div className="sh-veil" data-st={st} onClick={close} />
       <div className="sh" data-id={t.id} data-st={st} style={box} role="dialog" aria-modal="true" aria-label={tr(t.name, l)} lang={l}>
         <div className="sh-media">
-          <Foto src={t.img} sizes="(max-width: 859px) 100vw, 640px" alt="" style={{ objectPosition: t.focus }} />
+          <Foto src={t.img} sizes="(max-width: 859px) 100vw, 540px" alt="" style={{ objectPosition: t.focus }} />
           <div className="sh-cap">
             <h3>{tr(t.name, l)}</h3>
           </div>
@@ -6665,8 +6682,9 @@ export function Scheda({
 .sh-veil { position: fixed; inset: 0; z-index: 90; background: rgba(42, 21, 32, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .55s; }
 .sh-veil[data-st="open"] { opacity: 1; }
 .sh { position: fixed; z-index: 91; overflow: hidden; background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); transition: left .7s cubic-bezier(.2, .8, .2, 1), top .7s cubic-bezier(.2, .8, .2, 1), width .7s cubic-bezier(.2, .8, .2, 1), height .7s cubic-bezier(.2, .8, .2, 1), border-radius .7s cubic-bezier(.2, .8, .2, 1); }
+.sh { --foto: min(32%, 250px); }
 .sh-media { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; overflow: hidden; transition: width .7s cubic-bezier(.2, .8, .2, 1), height .7s cubic-bezier(.2, .8, .2, 1); }
-.sh[data-st="open"] .sh-media { width: 46%; }
+.sh[data-st="open"] .sh-media { height: var(--foto); }
 .sh-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sh-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(59, 30, 46, .6)); }
 .sh-cap { position: absolute; left: 22px; right: 22px; bottom: 22px; z-index: 1; color: #fff; transition: opacity .45s; }
@@ -6679,9 +6697,9 @@ export function Scheda({
 .sh-x svg { width: 18px; height: 18px; }
 .sh-x:hover { transform: rotate(90deg); }
 .sh[data-st="from"] .sh-x, .sh[data-st="closing"] .sh-x { opacity: 0; }
-.sh-body { position: absolute; top: 0; right: 0; bottom: 0; width: 54%; padding: 44px 44px 32px; overflow: auto; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateX(30px); transition: opacity .3s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.sh-body { position: absolute; top: var(--foto); right: 0; bottom: 0; width: 100%; padding: 22px 32px 26px; overflow: auto; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateY(30px); transition: opacity .3s, transform .6s cubic-bezier(.2, .8, .2, 1); }
 .sh[data-st="open"] .sh-body { opacity: 1; transform: none; transition: opacity .5s .25s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s; }
-.sh-body h2 { font-size: clamp(32px, 3.6vw, 48px); }
+.sh-body h2 { font-size: clamp(30px, 3vw, 36px); }
 .sh-body .tag { align-self: flex-start; }
 .sh-body > p { color: var(--mute); font-size: 16px; }
 .sh-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
@@ -6703,9 +6721,10 @@ export function Scheda({
 .sh-extras em { font-style: normal; font-weight: 700; color: var(--lava); white-space: nowrap; }
 .sh-extras p { margin: 0; font-size: 13px; color: var(--mute); }
 .sh-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
+/* la foto ha già il nome sotto, grande: sopra non serve ripeterlo */
+.sh[data-st="open"] .sh-cap { opacity: 0; }
 @media (max-width: 859px) {
-  .sh[data-st="open"] .sh-media { width: 100%; height: 34%; }
-  .sh-body { top: 34%; width: 100%; padding: 22px 20px 20px; transform: translateY(30px); }
+  .sh-body { padding: 22px 20px 20px; }
   .sh-act .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7594,7 +7613,7 @@ export const tieniSpazio = () => document.documentElement.setAttribute("data-gui
 import { useEffect, useRef, useState } from "react"
 import type { Lang } from "@/servizi/lingua"
 import { Andre, Anna, type Cosa } from "@/personaggi/Figure"
-import { CIAO, durata, ETNA_CORTO, GAG, POI, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
+import { ATTESA_MAPPA, CIAO, durata, ETNA_CORTO, GAG, POI, PROVA_MAPPA, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
 import { bersaglio, LASER_ETNA, LASER_PRENOTA } from "./laser"
 import { INDICA, useMovimento, type Vai } from "./movimento"
 import { telefono } from "./palchi"
@@ -7617,6 +7636,9 @@ export default function Guide() {
   /** Anna ha già indicato l'Etna almeno una volta. */
   const [indicata, setIndicata] = useState(false)
   const indicataOra = useRef(false)
+  /** Accanto al carosello, dopo il saluto, chiedono se si è provata la mappa. Non più, una volta aperta. */
+  const [domanda, setDomanda] = useState(false)
+  const mappaVista = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
@@ -7655,6 +7677,7 @@ export default function Guide() {
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
+      if (document.querySelector(".pv-riquadro:not([data-chiusa])")) mappaVista.current = true
     }
     const id = setInterval(() => {
       if (document.hidden) return
@@ -7727,6 +7750,7 @@ export default function Guide() {
     }
     setSalto(true)
     setDetto(true)
+    if (scena === "carosello" && !mappaVista.current) setDomanda(true)
   }
 
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
@@ -7734,7 +7758,14 @@ export default function Guide() {
     setDetto(true)
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
-  }, [scena, cuore, indicata])
+  }, [scena, cuore, indicata, domanda])
+
+  useEffect(() => {
+    setDomanda(false)
+    if (scena !== "carosello") return
+    const poi = setTimeout(() => !mappaVista.current && setDomanda(true), ATTESA_MAPPA)
+    return () => clearTimeout(poi)
+  }, [scena])
 
   useEffect(() => {
     if (!salto) return
@@ -7747,7 +7778,7 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "scheda" || scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
+  const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : scena === "mappa" && largo < 900 ? ETNA_CORTO : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
   vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
@@ -7763,7 +7794,7 @@ export default function Guide() {
     </svg>
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
-      {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
+      {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
       {cuore && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>
@@ -7798,6 +7829,9 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 /** Sul telefono: una riga sola, così sta tra le teste e il laser. Il resto lo dice già il cartello dell'Etna. */
 export const ETNA_CORTO = { it: "Toccate l'Etna!", en: "Tap Etna!", de: "Ätna antippen!" }
 export const CIAO = { it: "Ciao!", en: "Hi!", de: "Hallo!" }
+/** Dopo il saluto accanto al carosello, o toccandoli, finché la mappa non è stata aperta. */
+export const PROVA_MAPPA = { it: "Avete provato la mappa interattiva?!", en: "Have you tried the interactive map?!", de: "Habt ihr die interaktive Karte schon probiert?!" }
+export const ATTESA_MAPPA = 5000
 /** dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp). */
 export const SCENE: Record<string, Scena> = {
   mappa: s("indica", 0, "Toccate l'Etna: parte l'animazione!", "Tap Etna to play the animation!", "Tippt auf den Ätna: Die Animation startet!", null, "mappa"),
@@ -7805,7 +7839,7 @@ export const SCENE: Record<string, Scena> = {
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
-  carosello: s("guarda", 1, "Scegliete un posto.", "Pick a place.", "Sucht euch einen Ort aus."),
+  carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   scheda: s("ferma", 0, "Ci portiamo noi da mangiare.", "We bring the food.", "Das Essen bringen wir mit.", null, "cesto"),
   cestino: s("ferma", 1, "Aprite il cestino.", "Open the basket.", "Öffnet den Korb.", null, "cesto"),
   cestinoAperto: s("festa", 1, "Tutto fatto da noi!", "All home-made!", "Alles selbst gemacht!"),
@@ -8619,7 +8653,9 @@ export const LASER_PRENOTA = ".outings .o-side a"
 
 /** Il bersaglio del laser, se si vede. */
 export function bersaglio(q: string) {
-  const b = document.querySelector(q)?.getBoundingClientRect()
+  const el = document.querySelector(q)
+  // la mappa chiusa esiste già, ma non si vede
+  const b = el?.closest("[data-chiusa]") ? null : el?.getBoundingClientRect()
   return b && b.width && (telefono() ? b.top > 88 : b.bottom > 90) && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
 }
 

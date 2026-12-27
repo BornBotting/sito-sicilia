@@ -10,7 +10,11 @@ import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
 import "./mappa.css"
 
-const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI]
+/** A sud-est i posti veri sono troppo vicini per leggerli e toccarli: sulla mappa stanno un po' più larghi (lon, lat). */
+const LARGHI: Record<string, [number, number]> = {
+  pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.33, 37.05], vendicari: [15.1, 36.74],
+}
+const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI].map((p) => (LARGHI[p.id] ? { ...p, lon: LARGHI[p.id][0], lat: LARGHI[p.id][1] } : p))
 
 type Props = {
   lang: Lang
@@ -38,7 +42,8 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const spilli = useRef<Record<string, HTMLButtonElement | null>>({})
-  const { vicina, visibile } = useVicinanza(palco)
+  // Si prepara subito, anche se il riquadro è ancora chiuso: chi la apre la trova pronta.
+  const { visibile } = useVicinanza(palco)
   const [pronta, setPronta] = useState(false)
   const acceso = useRef(false)
   acceso.current = visibile && !paused
@@ -67,7 +72,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const inquadra = useRef<(subito?: boolean) => void>(() => {})
 
   useEffect(() => {
-    if (!vicina) return
     if (RISPARMIO) return avvisa.current()
     let vivo = true
     let spegni = () => {}
@@ -78,8 +82,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        // La Sicilia orientale, dove stanno tutti i posti: così a sud-est c'è spazio tra un nome e l'altro.
-        const tutta = isola.oriente()
+        const tutta = w < 700 ? isola.stretta() : isola.intera(0)
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
@@ -198,7 +201,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       vivo = false
       spegni()
     }
-  }, [vicina, reduced])
+  }, [reduced])
 
   useEffect(() => inquadra.current(), [scelto, dentro])
 

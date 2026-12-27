@@ -1,11 +1,21 @@
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
-.pv { --mappa: min(74svh, 640px); --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv { --mappa: 56svh; --giorno: calc(100svh - 96px); background: var(--vino); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.4; color: #e6d3c6; max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
 .pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
 .pv-riquadro[data-chiusa] { height: 0; visibility: hidden; transition: height .5s cubic-bezier(.6, 0, .2, 1), visibility 0s .5s; }
-.pv-apri { display: grid; justify-items: center; padding: 18px 16px 14px; }
+.pv-apri { display: grid; justify-items: center; padding: 22px 16px 18px; }
+/* il pulsante della mappa è l'unico dorato, con un'onda che chiama: deve farsi toccare */
+.pv-apri .btn { position: relative; isolation: isolate; min-height: 58px; padding: 0 30px; gap: 10px; background: linear-gradient(105deg, var(--oro) 40%, #fff6d6 50%, var(--oro) 60%) 100% 0 / 260% 100%; color: var(--vino); font-size: 18px; box-shadow: 0 14px 34px -12px #e9c46acc; animation: pv-luce 3.200s ease-in-out infinite; }
+.pv-apri .btn svg { width: 24px; height: 24px; animation: pv-salta 1.600s ease-in-out infinite; }
+.pv-apri .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 2px var(--oro); animation: pv-onda 1.900s cubic-bezier(.2, .6, .3, 1) infinite; }
+.pv-apri .btn[aria-expanded="true"] { min-height: 48px; font-size: 16px; background: transparent; color: var(--oro); box-shadow: inset 0 0 0 1.600px var(--oro); animation: none; }
+.pv-apri .btn[aria-expanded="true"]::after, .pv-apri .btn[aria-expanded="true"] svg { animation: none; }
+.pv-apri .btn[aria-expanded="true"]::after { display: none; }
+@keyframes pv-luce { 0%, 45% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@keyframes pv-salta { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-5px); } 85% { transform: translateY(1px); } }
+@keyframes pv-onda { from { opacity: .9; transform: none; } 75%, to { opacity: 0; transform: scale(1.140, 1.450); } }
 .pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
 
 /* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
@@ -19,7 +29,7 @@
 .pv .cf-dots i { background: rgba(251, 243, 234, .3); }
 .pv .cf-dots i[data-on] { background: var(--lava); }
 @media (min-width: 900px) {
-  .pv { --mappa: min(84svh, 780px); padding-bottom: 56px; }
+  .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
   .pv-carosello { padding-top: 32px; }
 }
 
@@ -29,4 +39,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-riquadro, .pv-strato { transition-duration: 1ms; transition-delay: 0s; }
+  .pv-apri .btn, .pv-apri .btn svg, .pv-apri .btn::after { animation: none; }
 }

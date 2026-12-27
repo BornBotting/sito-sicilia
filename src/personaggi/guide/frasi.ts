@@ -11,6 +11,9 @@ const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: 
 /** Sul telefono: una riga sola, così sta tra le teste e il laser. Il resto lo dice già il cartello dell'Etna. */
 export const ETNA_CORTO = { it: "Toccate l'Etna!", en: "Tap Etna!", de: "Ätna antippen!" }
 export const CIAO = { it: "Ciao!", en: "Hi!", de: "Hallo!" }
+/** Dopo il saluto accanto al carosello, o toccandoli, finché la mappa non è stata aperta. */
+export const PROVA_MAPPA = { it: "Avete provato la mappa interattiva?!", en: "Have you tried the interactive map?!", de: "Habt ihr die interaktive Karte schon probiert?!" }
+export const ATTESA_MAPPA = 5000
 /** dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp). */
 export const SCENE: Record<string, Scena> = {
   mappa: s("indica", 0, "Toccate l'Etna: parte l'animazione!", "Tap Etna to play the animation!", "Tippt auf den Ätna: Die Animation startet!", null, "mappa"),
@@ -18,7 +21,7 @@ export const SCENE: Record<string, Scena> = {
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
-  carosello: s("guarda", 1, "Scegliete un posto.", "Pick a place.", "Sucht euch einen Ort aus."),
+  carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   scheda: s("ferma", 0, "Ci portiamo noi da mangiare.", "We bring the food.", "Das Essen bringen wir mit.", null, "cesto"),
   cestino: s("ferma", 1, "Aprite il cestino.", "Open the basket.", "Öffnet den Korb.", null, "cesto"),
   cestinoAperto: s("festa", 1, "Tutto fatto da noi!", "All home-made!", "Alles selbst gemacht!"),

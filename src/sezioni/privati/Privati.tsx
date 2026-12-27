@@ -2,6 +2,7 @@
 // Sotto c'è il carosello di tutte le esperienze, legato alla mappa nei due sensi: un posto toccato porta al centro la sua scheda,
 // e la scheda al centro accende il suo posto.
 import { useCallback, useEffect, useRef, useState } from "react"
+import { Icona } from "@/comuni/Icona"
 import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { puntoDi, SCHEDE, schedaDi } from "@/dati/luoghi"
@@ -10,7 +11,6 @@ import { Carosello } from "./carosello/Carosello"
 import { DEBOLE } from "@/servizi/leggero"
 import { Giorno, TAPPE } from "./giorno/Giorno"
 import { Mappa } from "./mappa/Mappa"
-import { useVicinanza } from "./scena3d/scena"
 import "./privati.css"
 
 type Props = {
@@ -28,10 +28,23 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
-  /** La mappa si apre col pulsante; la prima volta si monta, poi resta. */
+  /** La mappa si apre col pulsante. Si prepara già chiusa, appena la pagina è caricata (montata), così aprirla e chiuderla non costa niente. */
   const [aperte, setAperte] = useState({ vista: false, montata: false })
+  const scorri = useRef(0)
+  useEffect(() => {
+    let attesa = 0
+    const monta = () => setAperte((a) => (a.montata ? a : { ...a, montata: true }))
+    // Prima l'apertura del sito, poi la mappa nel primo momento libero.
+    const via = () => (attesa = "requestIdleCallback" in window ? requestIdleCallback(monta, { timeout: 1500 }) : setTimeout(monta, 400) as unknown as number)
+    if (document.readyState === "complete") via()
+    else window.addEventListener("load", via, { once: true })
+    return () => {
+      window.removeEventListener("load", via)
+      if ("cancelIdleCallback" in window) cancelIdleCallback(attesa)
+      else clearTimeout(attesa)
+    }
+  }, [])
   const pulsante = useRef<HTMLButtonElement>(null)
-  const { visibile } = useVicinanza(riquadro)
   const [mostra, setMostra] = useState<{ id: string } | null>(null)
   const [tappa, setTappa] = useState<{ id: string } | null>(null)
 
@@ -44,13 +57,14 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
   const apriMappa = () => {
     const vista = !aperte.vista
     setAperte({ vista, montata: true })
+    clearTimeout(scorri.current)
     if (!vista) {
       setDentro(false)
       setScelto("etna")
       return
     }
     // Si scorre quando il riquadro ha cominciato ad aprirsi.
-    setTimeout(() => dove.current.allinea(), 120)
+    scorri.current = window.setTimeout(() => dove.current.allinea(), 120)
   }
   /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
   const scegli = (punto: string, el?: HTMLElement) => {
@@ -107,6 +121,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       </div>
       <div className="pv-apri">
         <button type="button" className="btn btn-lava" ref={pulsante} aria-expanded={aperte.vista} onClick={apriMappa}>
+          <Icona name="pin" />
           {tr(aperte.vista ? ui.mapHide : ui.mapShow, l)}
         </button>
       </div>
@@ -121,7 +136,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
               reduced={reduced}
               paused={paused || !aperte.vista}
               attiva={dentro}
-              carica={dentro || (mappaPronta && visibile && !DEBOLE)}
+              carica={dentro || (mappaPronta && !DEBOLE)}
               richiesta={tappa}
               onScelta={(id) => setMostra({ id })}
               onIndietro={esci}

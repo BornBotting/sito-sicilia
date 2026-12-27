@@ -291,12 +291,12 @@ export class Isola {
     return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
   }
 
-  /** La Sicilia orientale, da Catania a Vendicari: dove ci sono i posti dei tour. */
-  oriente(): Mira {
+  /** Sullo schermo stretto l'isola intera sarebbe un francobollo: si inquadra la parte est, dove stanno i posti. */
+  stretta(): Mira {
     const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
-    const r = Math.max(3.1 / (2 * mezza * this.cam.aspect), 4.1 / (2 * mezza))
-    const c = this.punto(15.1, 37.27)
-    return { x: c.x, z: c.z, r, alto: 0.92 }
+    const r = Math.max(4.2 / (2 * mezza * this.cam.aspect), 3.9 / (2 * mezza))
+    const c = this.punto(15.0, 37.27)
+    return { x: c.x, z: c.z, r, alto: 0.9 }
   }
 
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */

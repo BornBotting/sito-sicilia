@@ -44,8 +44,8 @@
 @media (max-width: 899px) {
   .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; }
 }
-/* sul telefono in basso a sinistra ci sono Anna e Andre */
-@media (max-width: 899px) { .si-misura { left: auto; right: 16px; } }
+/* sul telefono in basso coprirebbe i posti: sta in alto a sinistra, sul mare */
+@media (max-width: 899px) { .si-misura { top: 18px; bottom: auto; } }
 @media (prefers-reduced-motion: reduce) {
   .si-punto i::after, .si-invito { animation: none !important; }
 }

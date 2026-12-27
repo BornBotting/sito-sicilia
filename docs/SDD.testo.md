@@ -168,7 +168,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa è chiusa finché non si tocca il pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa si prepara già chiusa appena la pagina è caricata, e si mostra col pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
 
 {{codice: src/sezioni/privati/Privati.tsx src/sezioni/privati/privati.css}}
 

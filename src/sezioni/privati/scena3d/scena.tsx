@@ -1,31 +1,16 @@
-// Quando accendere una scena 3D: si scarica poco prima di comparire e si disegna solo mentre si vede.
+// Le scene 3D: si preparano appena la pagina è caricata e si disegnano solo mentre si vedono.
 import { useEffect, useState, type RefObject } from "react"
 import { DEBOLE } from "@/servizi/leggero"
 
-/** vicina = è ora di scaricare la scena; visibile = è ora di disegnarla. */
+/** Vero solo mentre l'elemento si vede: una scena 3D si disegna solo allora. */
 export function useVicinanza(el: RefObject<HTMLElement>) {
-  const [vicina, setVicina] = useState(false)
   const [visibile, setVisibile] = useState(false)
   useEffect(() => {
-    let vivo = true
-    const a = new IntersectionObserver((e) => {
-      if (!e.some((x) => x.isIntersecting)) return
-      a.disconnect()
-      // Prima l'apertura del sito: la scena si scarica quando la pagina è a posto e il telefono ha respiro.
-      const via = () => ("requestIdleCallback" in window ? requestIdleCallback(() => vivo && setVicina(true), { timeout: 2500 }) : setTimeout(() => vivo && setVicina(true), 300))
-      if (document.readyState === "complete") via()
-      else window.addEventListener("load", via, { once: true })
-    }, { rootMargin: "700px 0px" })
-    const b = new IntersectionObserver((e) => setVisibile(e[e.length - 1].isIntersecting))
-    a.observe(el.current!)
-    b.observe(el.current!)
-    return () => {
-      vivo = false
-      a.disconnect()
-      b.disconnect()
-    }
+    const occhio = new IntersectionObserver((e) => setVisibile(e[e.length - 1].isIntersecting))
+    occhio.observe(el.current!)
+    return () => occhio.disconnect()
   }, [el])
-  return { vicina, visibile }
+  return { visibile }
 }
 
 /** Una pausa breve, perché la pagina resti pronta al tocco mentre si costruisce una scena. */
