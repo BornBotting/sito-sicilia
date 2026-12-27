@@ -3,7 +3,7 @@
 /* la riga piccola sopra il titolo */
 .pv-sopra { font-weight: 600; color: #c4004f; }
 
-/* Invito alla pagina della proposta, sotto i tour di coppia. */
+/* Le due idee: proposta di matrimonio e regalo per due. */
 .pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #eef3ff; text-decoration: none; transition: transform .25s; }
 .pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
@@ -12,8 +12,21 @@
 
 .couples { padding-bottom: clamp(48px, 7vw, 88px); }
 .couples .sec-head { margin-bottom: 26px; }
-.couples .pp-links { margin-top: 36px; }
+.couples .pp-links { margin-top: 0; }
+/* Anna e Andre raccontano del picnic: disegnati grandi, col loro fumetto */
+.pp-picnic { display: grid; justify-items: center; gap: 14px; margin-top: 34px; }
+.pp-dice { position: relative; max-width: 460px; padding: 18px 22px; border-radius: 24px; background: #fff; box-shadow: 0 18px 40px -24px rgba(14, 27, 61, .5); color: var(--mute); text-align: center; }
+.pp-dice b { display: block; margin-bottom: 6px; font: 650 22px/1.25 var(--serif); color: var(--vino); }
+.pp-dice::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 20px; height: 20px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
+.pp-loro { display: flex; align-items: flex-end; }
+.pp-loro .pg { width: 92px; height: 168px; }
+.pp-loro .pg + .pg { margin-left: -10px; }
+@media (min-width: 900px) {
+  .pp-picnic { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 28px; }
+  .pp-loro { order: -1; }
+  .pp-dice { text-align: left; }
+  .pp-dice::after { left: -9px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(45deg); }
+}
 @media (max-width: 699px) {
   .couples { padding-bottom: 32px; }
-  .couples .pp-links { margin-top: 24px; }
 }

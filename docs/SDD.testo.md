@@ -202,9 +202,9 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Coppie e tovaglia
 
-**Compito:** `Coppie.tsx` contiene la tovaglia e gli inviti a Proposta e Buono regalo. `Tovaglia.tsx` gestisce il cestino da comporre, `oggetti.tsx` i disegni.
+**Compito:** `Coppie.tsx` mostra i due pulsanti (Proposta e Regalo per due) e sotto Anna e Andre che raccontano del picnic. I pulsanti aprono `SchedaCoppia.tsx` (testi e prezzi di prova), con dentro il cestino: `Tovaglia.tsx` lo gestisce, `oggetti.tsx` sono i disegni.
 
-{{codice: src/sezioni/coppie/Coppie.tsx src/sezioni/coppie/coppie.css src/sezioni/coppie/tovaglia/Tovaglia.tsx src/sezioni/coppie/tovaglia/oggetti.tsx src/sezioni/coppie/tovaglia/tovaglia.css}}
+{{codice: src/sezioni/coppie/Coppie.tsx src/sezioni/coppie/coppie.css src/sezioni/coppie/tovaglia/Tovaglia.tsx src/sezioni/coppie/tovaglia/oggetti.tsx src/sezioni/coppie/tovaglia/tovaglia.css src/finestre/coppia/SchedaCoppia.tsx src/finestre/coppia/coppia.css}}
 {{elenco: src/sezioni/coppie/tovaglia/ombra-foglie.webp}}
 
 ### Uscite di gruppo

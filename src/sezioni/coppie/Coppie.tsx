@@ -1,47 +1,44 @@
-// Tour di coppia: la tovaglia col cestino e gli inviti alle due pagine ancora da curare (proposta e buono regalo).
+// Tour di coppia: prima le due idee (proposta e regalo), poi Anna e Andre che raccontano del picnic. Il cestino sta dentro le due schede.
 import { Icona } from "@/comuni/Icona"
 import { gf, pp, ui } from "@/dati/testi"
-import { tr, type Lang, type T } from "@/servizi/lingua"
-import { Tovaglia } from "./tovaglia/Tovaglia"
+import { tr, type Lang } from "@/servizi/lingua"
+import { Andre, Anna } from "@/personaggi/Figure"
+import "@/personaggi/guide/pose.css"
 import "./coppie.css"
 
-type Props = {
-  lang: Lang
-  onOpen: (id: string, el: HTMLElement, extras: string[]) => void
-  onBook: (id: string, extras: string[]) => void
-  /** Si è toccata una parte non ancora pronta: il suo titolo va nell'avviso. */
-  onLavori: (cosa: T) => void
-}
+/** Le due schede che si aprono da qui. */
+export type Idea = "proposta" | "regalo"
 
-export function Coppie({ lang: l, onOpen, onBook, onLavori }: Props) {
+export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) => void }) {
   const t = (k: keyof typeof ui) => tr(ui[k], l)
+  const idee = [["proposta", "proposta", pp], ["regalo", "buono regalo", gf]] as const
 
   return (
     <section className="band couples" id="coppie" aria-labelledby="couples-title">
       <div className="wrap">
         <div className="sec-head" data-rv="">
-          <p className="pv-sopra">{t("couplesTitle")}</p>
-          <h2 id="couples-title">{t("picnicTitle")}</h2>
-          <p>{t("couplesShort")}</p>
+          <h2 id="couples-title">{t("couplesTitle")}</h2>
         </div>
-      </div>
-      <Tovaglia lang={l} onOpen={onOpen} onBook={onBook} />
-      <div className="wrap">
         <div className="pp-links">
-          <button type="button" className="pp-link" data-id="proposta" onClick={() => onLavori(pp.linkTitle)}>
-            <span>
-              <b>{tr(pp.linkTitle, l)}</b>
-              {tr(pp.linkText, l)}
-            </span>
-            <Icona name="arrow" />
-          </button>
-          <button type="button" className="pp-link" data-id="buono regalo" onClick={() => onLavori(gf.linkTitle)}>
-            <span>
-              <b>{tr(gf.linkTitle, l)}</b>
-              {tr(gf.linkText, l)}
-            </span>
-            <Icona name="arrow" />
-          </button>
+          {idee.map(([idea, dato, testi]) => (
+            <button key={idea} type="button" className="pp-link" data-id={dato} onClick={() => onApri(idea)}>
+              <span>
+                <b>{tr(testi.linkTitle, l)}</b>
+                {tr(testi.linkText, l)}
+              </span>
+              <Icona name="arrow" />
+            </button>
+          ))}
+        </div>
+        <div className="pp-picnic" data-rv="">
+          <p className="pp-dice">
+            <b>{t("picnicTitle")}</b>
+            {t("couplesShort")}
+          </p>
+          <div className="pp-loro" data-posa="saluta" aria-hidden="true">
+            <Andre />
+            <Anna cosa="cesto" />
+          </div>
         </div>
       </div>
     </section>

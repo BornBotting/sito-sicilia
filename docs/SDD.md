@@ -173,7 +173,8 @@ import { Barra } from "@/sezioni/barra/Barra"
 import { ChiSiamo } from "@/sezioni/chi-siamo/ChiSiamo"
 import { ComeSiPrenota } from "@/sezioni/come-si-prenota/ComeSiPrenota"
 import { Contatti } from "@/sezioni/contatti/Contatti"
-import { Coppie } from "@/sezioni/coppie/Coppie"
+import { SchedaCoppia } from "@/finestre/coppia/SchedaCoppia"
+import { Coppie, type Idea } from "@/sezioni/coppie/Coppie"
 import { Gruppi } from "@/sezioni/gruppi/Gruppi"
 import { Privati } from "@/sezioni/privati/Privati"
 import { Recensioni } from "@/sezioni/recensioni/Recensioni"
@@ -198,6 +199,9 @@ export default function Home() {
   const [lavori, setLavori] = useState<T | null>(null)
   const chiudiLavori = useCallback(() => setLavori(null), [])
   const [scheda, setScheda] = useState<Aperta | null>(null)
+  /** La scheda di proposta o regalo, col cestino dentro. */
+  const [idea, setIdea] = useState<Idea | null>(null)
+  const chiudiIdea = useCallback(() => setIdea(null), [])
   /** La foto da cui è nata la scheda: chiudendosi ci ritorna. */
   const origine = useRef<HTMLElement | null>(null)
 
@@ -221,17 +225,12 @@ export default function Home() {
         <Privati
           lang={l}
           reduced={reduced}
-          paused={!!scheda || !!modulo}
+          paused={!!scheda || !!modulo || !!idea}
           aperta={scheda?.carta ? scheda.id : null}
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
-        <Coppie
-          lang={l}
-          onOpen={(id, el, extras) => apri(id, el, { extras })}
-          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
-          onLavori={setLavori}
-        />
+        <Coppie lang={l} onApri={setIdea} />
         <Gruppi lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />
@@ -239,6 +238,16 @@ export default function Home() {
 
       <Contatti lang={l} />
 
+      {idea && (
+        <SchedaCoppia
+          idea={idea}
+          lang={l}
+          coperta={!!scheda || !!modulo || !!lavori}
+          onClose={chiudiIdea}
+          onOpen={(id, el, extras) => apri(id, el, { extras })}
+          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
+        />
+      )}
       {scheda && (
         <Scheda
           tour={[...SCHEDE, ...COUPLE_TOURS].find((t) => t.id === scheda.id)!}
@@ -2513,7 +2522,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 
 ```css
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
-.pv { --mappa: 56svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.4; color: #dbe6fb; max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
@@ -2584,6 +2593,11 @@ import "./mappa.css"
 const LARGHI: Record<string, [number, number]> = {
   pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.33, 37.05], vendicari: [15.1, 36.74],
 }
+/** Sul telefono si vede tutta l'isola, piccola come in Prova B: perché i pallini restino distanti come servono al dito, i posti
+ * del sud-est si allargano di più, verso l'interno e verso il mare. */
+if (innerWidth < 700) Object.assign(LARGHI, {
+  pantalica: [14.55, 37.42], cavagrande: [14.6, 37.07], "noto-antica": [14.3, 36.8], plemmirio: [15.22, 37.12], vendicari: [14.95, 36.62],
+})
 const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI].map((p) => (LARGHI[p.id] ? { ...p, lon: LARGHI[p.id][0], lat: LARGHI[p.id][1] } : p))
 
 type Props = {
@@ -2652,7 +2666,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        const tutta = w < 700 ? isola.stretta() : isola.intera(0)
+        const tutta = isola.intera(0)
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
@@ -3095,14 +3109,6 @@ export class Isola {
     const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
     const r = Math.max(8.6 / (2 * mezza * this.cam.aspect * (1 - sposta)), 6.4 / (2 * mezza) / 1.05)
     return { x: 0.1 + (sposta * r * mezza * this.cam.aspect), z: 0.15, r, alto: 0.86 }
-  }
-
-  /** Sullo schermo stretto l'isola intera sarebbe un francobollo: si inquadra la parte est, dove stanno i posti. */
-  stretta(): Mira {
-    const mezza = Math.tan((this.cam.fov * Math.PI) / 360)
-    const r = Math.max(4.2 / (2 * mezza * this.cam.aspect), 3.9 / (2 * mezza))
-    const c = this.punto(15.0, 37.27)
-    return { x: c.x, z: c.z, r, alto: 0.9 }
   }
 
   /** Vola verso un'inquadratura; durata in secondi, 0 = subito. */
@@ -4981,56 +4987,53 @@ export function cardPose(d: number, gap1: number, gap2: number) {
 
 ### Coppie e tovaglia
 
-**Compito:** `Coppie.tsx` contiene la tovaglia e gli inviti a Proposta e Buono regalo. `Tovaglia.tsx` gestisce il cestino da comporre, `oggetti.tsx` i disegni.
+**Compito:** `Coppie.tsx` mostra i due pulsanti (Proposta e Regalo per due) e sotto Anna e Andre che raccontano del picnic. I pulsanti aprono `SchedaCoppia.tsx` (testi e prezzi di prova), con dentro il cestino: `Tovaglia.tsx` lo gestisce, `oggetti.tsx` sono i disegni.
 
 
 **`src/sezioni/coppie/Coppie.tsx`**
 
 ```tsx
-// Tour di coppia: la tovaglia col cestino e gli inviti alle due pagine ancora da curare (proposta e buono regalo).
+// Tour di coppia: prima le due idee (proposta e regalo), poi Anna e Andre che raccontano del picnic. Il cestino sta dentro le due schede.
 import { Icona } from "@/comuni/Icona"
 import { gf, pp, ui } from "@/dati/testi"
-import { tr, type Lang, type T } from "@/servizi/lingua"
-import { Tovaglia } from "./tovaglia/Tovaglia"
+import { tr, type Lang } from "@/servizi/lingua"
+import { Andre, Anna } from "@/personaggi/Figure"
+import "@/personaggi/guide/pose.css"
 import "./coppie.css"
 
-type Props = {
-  lang: Lang
-  onOpen: (id: string, el: HTMLElement, extras: string[]) => void
-  onBook: (id: string, extras: string[]) => void
-  /** Si è toccata una parte non ancora pronta: il suo titolo va nell'avviso. */
-  onLavori: (cosa: T) => void
-}
+/** Le due schede che si aprono da qui. */
+export type Idea = "proposta" | "regalo"
 
-export function Coppie({ lang: l, onOpen, onBook, onLavori }: Props) {
+export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) => void }) {
   const t = (k: keyof typeof ui) => tr(ui[k], l)
+  const idee = [["proposta", "proposta", pp], ["regalo", "buono regalo", gf]] as const
 
   return (
     <section className="band couples" id="coppie" aria-labelledby="couples-title">
       <div className="wrap">
         <div className="sec-head" data-rv="">
-          <p className="pv-sopra">{t("couplesTitle")}</p>
-          <h2 id="couples-title">{t("picnicTitle")}</h2>
-          <p>{t("couplesShort")}</p>
+          <h2 id="couples-title">{t("couplesTitle")}</h2>
         </div>
-      </div>
-      <Tovaglia lang={l} onOpen={onOpen} onBook={onBook} />
-      <div className="wrap">
         <div className="pp-links">
-          <button type="button" className="pp-link" data-id="proposta" onClick={() => onLavori(pp.linkTitle)}>
-            <span>
-              <b>{tr(pp.linkTitle, l)}</b>
-              {tr(pp.linkText, l)}
-            </span>
-            <Icona name="arrow" />
-          </button>
-          <button type="button" className="pp-link" data-id="buono regalo" onClick={() => onLavori(gf.linkTitle)}>
-            <span>
-              <b>{tr(gf.linkTitle, l)}</b>
-              {tr(gf.linkText, l)}
-            </span>
-            <Icona name="arrow" />
-          </button>
+          {idee.map(([idea, dato, testi]) => (
+            <button key={idea} type="button" className="pp-link" data-id={dato} onClick={() => onApri(idea)}>
+              <span>
+                <b>{tr(testi.linkTitle, l)}</b>
+                {tr(testi.linkText, l)}
+              </span>
+              <Icona name="arrow" />
+            </button>
+          ))}
+        </div>
+        <div className="pp-picnic" data-rv="">
+          <p className="pp-dice">
+            <b>{t("picnicTitle")}</b>
+            {t("couplesShort")}
+          </p>
+          <div className="pp-loro" data-posa="saluta" aria-hidden="true">
+            <Andre />
+            <Anna cosa="cesto" />
+          </div>
         </div>
       </div>
     </section>
@@ -5046,7 +5049,7 @@ export function Coppie({ lang: l, onOpen, onBook, onLavori }: Props) {
 /* la riga piccola sopra il titolo */
 .pv-sopra { font-weight: 600; color: #c4004f; }
 
-/* Invito alla pagina della proposta, sotto i tour di coppia. */
+/* Le due idee: proposta di matrimonio e regalo per due. */
 .pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #eef3ff; text-decoration: none; transition: transform .25s; }
 .pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
@@ -5055,10 +5058,23 @@ export function Coppie({ lang: l, onOpen, onBook, onLavori }: Props) {
 
 .couples { padding-bottom: clamp(48px, 7vw, 88px); }
 .couples .sec-head { margin-bottom: 26px; }
-.couples .pp-links { margin-top: 36px; }
+.couples .pp-links { margin-top: 0; }
+/* Anna e Andre raccontano del picnic: disegnati grandi, col loro fumetto */
+.pp-picnic { display: grid; justify-items: center; gap: 14px; margin-top: 34px; }
+.pp-dice { position: relative; max-width: 460px; padding: 18px 22px; border-radius: 24px; background: #fff; box-shadow: 0 18px 40px -24px rgba(14, 27, 61, .5); color: var(--mute); text-align: center; }
+.pp-dice b { display: block; margin-bottom: 6px; font: 650 22px/1.25 var(--serif); color: var(--vino); }
+.pp-dice::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 20px; height: 20px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
+.pp-loro { display: flex; align-items: flex-end; }
+.pp-loro .pg { width: 92px; height: 168px; }
+.pp-loro .pg + .pg { margin-left: -10px; }
+@media (min-width: 900px) {
+  .pp-picnic { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 28px; }
+  .pp-loro { order: -1; }
+  .pp-dice { text-align: left; }
+  .pp-dice::after { left: -9px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(45deg); }
+}
 @media (max-width: 699px) {
   .couples { padding-bottom: 32px; }
-  .couples .pp-links { margin-top: 24px; }
 }
 ```
 
@@ -5124,9 +5140,10 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
   }
   const chiudi = () => {
     setAperto(false)
-    // La tovaglia si accorcia: se l'inizio è uscito dallo schermo, lo si riporta in vista.
-    const alto = campo.current!.getBoundingClientRect().top
-    if (alto < 90) window.scrollTo({ top: alto + scrollY - 130, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
+    // La tovaglia si accorcia: se l'inizio è uscito dalla scheda che la contiene, lo si riporta in vista.
+    const scheda = campo.current!.closest<HTMLElement>("[data-scorre]")!
+    const alto = campo.current!.getBoundingClientRect().top - scheda.getBoundingClientRect().top
+    if (alto < 0) scheda.scrollBy({ top: alto - 20, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
     campo.current!.querySelector<HTMLElement>(".tv-apri")!.focus({ preventScroll: true })
   }
   const agire = useRef({ metti, togli })
@@ -5632,6 +5649,104 @@ export const Formica = () => (
 [data-fuori] .tv-foglie { visibility: hidden; }
 [data-debole] .tv-foglie { animation: none; }
 [data-debole] .tv-formiche span:nth-child(even) { display: none; }
+```
+
+**`src/finestre/coppia/SchedaCoppia.tsx`**
+
+```tsx
+// La scheda della proposta di matrimonio e del regalo per due. Testi e prezzi sono di PROVA, da riscrivere con quelli veri.
+// Dentro c'è il cestino da picnic da aprire.
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Foto } from "@/comuni/Foto"
+import { Icona } from "@/comuni/Icona"
+import { cp, gf, pp, ui } from "@/dati/testi"
+import { COUPLE_TOURS } from "@/dati/tour"
+import { useFinestra } from "@/finestre/useFinestra"
+import { linkWhatsApp } from "@/servizi/contatti"
+import { tr, type Lang } from "@/servizi/lingua"
+import { Tovaglia } from "@/sezioni/coppie/tovaglia/Tovaglia"
+import type { Idea } from "@/sezioni/coppie/Coppie"
+import "./coppia.css"
+
+const DATI = {
+  proposta: { titolo: pp.linkTitle, foto: "tramonto-etna", ...cp.proposta },
+  regalo: { titolo: gf.linkTitle, foto: "picnic-boschi", ...cp.regalo },
+}
+
+type Props = {
+  idea: Idea
+  lang: Lang
+  /** C'è un'altra finestra aperta sopra (scheda di un tour o modulo). */
+  coperta: boolean
+  onClose: () => void
+  onOpen: (id: string, foto: HTMLElement, extra: string[]) => void
+  onBook: (id: string, extra: string[]) => void
+}
+
+export function SchedaCoppia({ idea, lang: l, coperta, onClose, onOpen, onBook }: Props) {
+  const d = DATI[idea]
+  const foto = COUPLE_TOURS.find((t) => t.id === d.foto)!
+  const [aperta, setAperta] = useState(false)
+  const x = useRef<HTMLButtonElement>(null)
+  const chiudi = useCallback(() => onClose(), [onClose])
+  useFinestra(chiudi, !coperta)
+  useEffect(() => {
+    setAperta(true)
+    x.current?.focus({ preventScroll: true })
+  }, [])
+
+  return (
+    <div className="cp" data-aperta={aperta ? "" : undefined} lang={l}>
+      <div className="cp-velo" onClick={chiudi} />
+      <div className="cp-scheda" data-scorre="" role="dialog" aria-modal="true" aria-label={tr(d.titolo, l)}>
+        <button type="button" className="cp-x" ref={x} onClick={chiudi} aria-label={tr(ui.close, l)}>
+          <Icona name="close" />
+        </button>
+        <div className="cp-media">
+          <Foto src={foto.img} sizes="(max-width: 899px) 100vw, 900px" alt="" style={{ objectPosition: foto.focus }} />
+        </div>
+        <div className="cp-testo">
+          <span className="tag tag-gold">{tr(cp.prova, l)}</span>
+          <h2>{tr(d.titolo, l)}</h2>
+          <p>{tr(d.testo, l)}</p>
+          <ol>
+            {d.passi.map((p) => <li key={p.it}>{tr(p, l)}</li>)}
+          </ol>
+          <p className="cp-prezzo">{tr(ui.from, l)} <b>XX €</b> {tr(ui.perCouple, l)}</p>
+          <a className="btn btn-lava" href={linkWhatsApp(tr(ui.waHello, l) + " (" + tr(d.titolo, l) + ")")} target="_blank" rel="noopener">
+            <Icona name="whatsapp" />
+            {tr(ui.askQuestion, l)}
+          </a>
+          <h3>{tr(cp.cesto, l)}</h3>
+        </div>
+        <Tovaglia lang={l} onOpen={onOpen} onBook={onBook} />
+      </div>
+    </div>
+  )
+}
+```
+
+**`src/finestre/coppia/coppia.css`**
+
+```css
+/* Scheda di proposta e regalo: larga quanto serve alla tovaglia, scorre per intero. Sta sotto la scheda dei tour (90). */
+.cp { position: fixed; inset: 0; z-index: 86; display: grid; place-items: center; padding: 10px; }
+.cp-velo { position: absolute; inset: 0; background: rgba(8, 16, 40, .7); opacity: 0; transition: opacity .4s; }
+.cp-scheda { position: relative; width: min(940px, 100%); height: 100%; max-height: 900px; overflow: hidden auto; overscroll-behavior: contain; border-radius: 30px; background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); opacity: 0; translate: 0 40px; transition: opacity .35s, translate .55s cubic-bezier(.2, .8, .2, 1); }
+.cp[data-aperta] .cp-velo, .cp[data-aperta] .cp-scheda { opacity: 1; }
+.cp[data-aperta] .cp-scheda { translate: none; }
+.cp-x { position: sticky; float: right; top: 12px; z-index: 8; margin: 12px 12px -56px 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--panna); color: var(--vino); box-shadow: 0 6px 18px -6px rgba(8, 16, 40, .6); cursor: pointer; }
+.cp-x svg { width: 18px; height: 18px; }
+.cp-media { height: clamp(150px, 28svh, 260px); }
+.cp-media img { width: 100%; height: 100%; object-fit: cover; }
+.cp-testo { display: grid; gap: 12px; justify-items: start; max-width: 620px; margin: 0 auto; padding: 20px 20px 8px; }
+.cp-testo h2 { font-size: clamp(28px, 4vw, 36px); line-height: 1.12; }
+.cp-testo p { color: var(--mute); }
+.cp-testo ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.cp-testo li::marker { color: var(--rosa); font-weight: 700; }
+.cp-prezzo b { font: 650 24px var(--serif); color: var(--vino); }
+.cp-testo h3 { justify-self: center; margin-top: 14px; font-size: 22px; text-align: center; color: var(--vino); }
+@media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
 ```
 
 - `src/sezioni/coppie/tovaglia/ombra-foglie.webp` (29 KB)
@@ -7611,7 +7726,7 @@ export default function Guide() {
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   const dove = scena === "mare" && largo < 900 ? 0 : sc.dove
-  const fuori = scena === "prima"
+  const fuori = scena === "prima" || scena === "cestino"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
@@ -7720,8 +7835,8 @@ export const SCENE: Record<string, Scena> = {
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
-  cestino: s("ferma", 1, "Aprite il cestino.", "Open the basket.", "Öffnet den Korb.", null, "cesto"),
-  cestinoAperto: s("festa", 1, "Tutto fatto da noi!", "All home-made!", "Alles selbst gemacht!"),
+  // Ai tour di coppia Anna e Andre sono già disegnati nella pagina: quelli che camminano si fanno da parte.
+  cestino: s("ferma", 1, "", "", ""),
   gruppi: s("saluta", 0, "Venite con il gruppo?", "Joining a group?", "Kommt ihr mit der Gruppe?"),
   foto: s("festa", 1, "Ecco la banda!", "Here's the gang!", "Das ist unsere Truppe!"),
   regole: s("ferma", 1, "Se piove, si sposta.", "Rain? We move it.", "Regen? Wir verschieben."),
@@ -7760,10 +7875,10 @@ const TAPPE: Record<string, string> = { "alba-etna": "alba", "avventura-acqua": 
 
 /** Sul telefono la scena è quella del loro posto (palchi.ts), quando si vede; null = resta quella di prima. */
 export function scenaTelefono(posto: { nome: string; visto: boolean }): string | null {
-  if (document.querySelector(".bk, .sh")) return scenaOra()
+  if (document.querySelector(".bk, .sh, .cp")) return scenaOra()
   if (!posto.visto) return null
   if (posto.nome === "mappa" && document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
-  return posto.nome === "cestino" && document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : posto.nome
+  return posto.nome
 }
 const tappaOra = () => TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
 
@@ -7772,7 +7887,7 @@ export function scenaOra(): string | null {
   if (document.querySelector(".bk-done")) return "inviato"
   if (document.querySelector(".bk")) return "modulo"
   // Con una scheda aperta restano dov'erano, dietro il velo: portarli lì sopra confondeva.
-  if (document.querySelector(".sh")) return null
+  if (document.querySelector(".sh, .cp")) return null
   const meta = innerHeight / 2
   const qui = (q: string) => {
     const r = document.querySelector(q)?.getBoundingClientRect()
@@ -7788,7 +7903,7 @@ export function scenaOra(): string | null {
     const r = document.querySelector(".pv-riquadro")!
     return r.hasAttribute("data-chiusa") ? "carosello" : r.getBoundingClientRect().top > meta ? "prima" : "mappa"
   }
-  if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
+  if (qui("#coppie")) return "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
   if (qui(".about")) return "stelle"
@@ -7818,7 +7933,7 @@ const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
   ["carosello", ".pv", "bottom", -8, true, -170],
-  ["cestino", ".couples .pp-link", "top", 2, true, -170],
+  ["cestino", ".pp-picnic", "top", 2, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
   ["uscite", ".outing", "top", 2, true, -170],
   ["gruppi", "#gruppi", "bottom", -8, true, -170],
@@ -7849,6 +7964,8 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
     if (!el || el.hasAttribute("data-chiusa")) continue
+    // Con la mappa aperta il posto sotto il carosello sparisce: coincide con quello della mappa, e lì passeggiavano mentre si sceglieva
+    if (nome === "carosello" && document.querySelector(".pv-riquadro:not([data-chiusa])")) continue
     let y = el.getBoundingClientRect()[l] + g
     if (nome === "mappa" && el.getAttribute("data-vista") === "etna") {
       // Dentro l'Etna stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
@@ -8026,6 +8143,8 @@ import type { Riga } from "./posto"
 export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
   inviato: [".bk", "top"],
+  // Sulla mappa stanno sempre a sinistra, dove arrivano la prima volta: chi sta scegliendo non deve vederli girare.
+  mappa: [".pv-riquadro", "top"],
 }
 
 /** Altezza della riga sullo schermo (senza riga: il fondo); null se non si vede più bene. */
@@ -8039,7 +8158,10 @@ export function altezza(r: Riga | null): number | null {
 /** La riga obbligata di una scena, se ce l'ha. x = null: ci si mette dove dice la scena. */
 export function obbligata(scena: string): Riga | null {
   const el = FISSE[scena] && document.querySelector(FISSE[scena][0])
-  return el ? { el, lato: FISSE[scena][1], giu: 0, x: -1, da: -1, bolla: null } : null
+  if (!el) return null
+  // Sulla mappa i piedi poggiano sul mare, a due terzi d'altezza
+  const giu = scena === "mappa" ? Math.round(el.getBoundingClientRect().height * 0.66) : 0
+  return { el, lato: FISSE[scena][1], giu, x: -1, da: -1, bolla: null }
 }
 
 export const uguali = (a: Riga | null, b: Riga | null) => a?.el === b?.el && a?.lato === b?.lato && Math.abs((a?.giu ?? 0) - (b?.giu ?? 0)) < 4
@@ -8159,7 +8281,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       }
       const rigaPrima = riga
       // Dietro una scheda aperta non cercano posti nuovi e non passeggiano: si ritrovano dov'erano.
-      const coperti = !!document.querySelector(".sh")
+      const coperti = !!document.querySelector(".sh, .cp")
       // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
       let piedi: number | null = null
       if (tel) {
@@ -8708,7 +8830,6 @@ export function mira(due: NodeListOf<SVGSVGElement>, raggio: SVGSVGElement, q: s
 @media (max-width: 899px) {
   html[data-guide] #gruppi { padding-bottom: 104px; }
   html[data-guide] .pv { padding-bottom: 96px; }
-  html[data-guide] .couples .pp-links { margin-top: 94px; }
   html[data-guide] .outings { margin-top: 90px; }
   html[data-guide] #gruppi .polaroid, html[data-guide] .policy { margin-top: 64px; }
   html[data-guide] .how, html[data-guide] .about { padding-bottom: 104px; }
@@ -10076,9 +10197,9 @@ export const ui = {
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
   picnicTitle: { it: "Lo sapevate? Con un tour privato potete chiedere anche un picnic!", en: "Did you know? You can add a picnic to your private tour!", de: "Wusstet ihr schon? Zur privaten Tour gibt es auf Wunsch ein Picknick!" },
   couplesShort: {
-    it: "Aprite il cestino, scegliete il tour e metteteci quello che vi va. Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine.",
-    en: "Open the basket, choose your tour and add whatever you fancy. We make the food ourselves, vegetarian, vegan or gluten-free too.",
-    de: "Öffnet den Korb, wählt eure Tour und packt ein, was ihr mögt. Das Essen machen wir selbst, auch vegetarisch, vegan oder glutenfrei.",
+    it: "Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine. Il cestino è dentro la proposta e il regalo: apritelo.",
+    en: "We prepare the food, vegetarian, vegan or gluten-free too. The basket is inside the proposal and the gift: open it.",
+    de: "Das Essen bereiten wir zu, auch vegetarisch, vegan oder glutenfrei. Der Korb steckt im Antrag und im Geschenk: öffnet ihn.",
   },
   from: { it: "da", en: "from", de: "ab" },
   perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
@@ -10424,6 +10545,28 @@ export const bk = {
   msgGroup: { it: "Ciao! Vorrei prenotare un'uscita di gruppo.", en: "Hi! I'd like to book a group hike.", de: "Hallo! Ich möchte eine Gruppenwanderung buchen." },
   msgSubject: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
 } satisfies Record<string, T | T[]>
+
+/** Schede di proposta e regalo: testi di PROVA chiesti da andrea il 27/12, da sostituire con quelli veri prima di andare online. */
+export const cp = {
+  prova: { it: "Scheda di prova", en: "Sample page", de: "Beispielseite" },
+  cesto: { it: "Aprite il cestino e scegliete cosa metterci", en: "Open the basket and choose what goes in", de: "Öffnet den Korb und wählt, was hineinkommt" },
+  proposta: {
+    testo: { it: "Un punto panoramico sull'Etna, il sole che scende e il momento giusto per la domanda. Il resto lo prepariamo noi, senza farci scoprire.", en: "A viewpoint on Etna, the setting sun and the right moment for the question. We prepare the rest without giving it away.", de: "Ein Aussichtspunkt am Ätna, die sinkende Sonne und der richtige Moment für die Frage. Den Rest bereiten wir unbemerkt vor." },
+    passi: [
+      { it: "Ci scrivete e scegliamo insieme giorno e posto.", en: "Write to us and we pick day and place together.", de: "Schreibt uns, wir wählen gemeinsam Tag und Ort." },
+      { it: "Camminiamo fino al punto panoramico.", en: "We walk to the viewpoint.", de: "Wir wandern zum Aussichtspunkt." },
+      { it: "Al momento giusto, brindisi e picnic.", en: "At the right moment, a toast and a picnic.", de: "Im richtigen Moment Sekt und Picknick." },
+    ],
+  },
+  regalo: {
+    testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
+    passi: [
+      { it: "Scegliete il tour e cosa mettere nel cestino.", en: "Choose the tour and what goes in the basket.", de: "Wählt die Tour und den Inhalt des Korbs." },
+      { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
+      { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
+    ],
+  },
+}
 ```
 
 

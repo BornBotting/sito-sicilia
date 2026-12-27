@@ -120,7 +120,7 @@ export default function Guide() {
   const due = largo >= 900 ? 120 : 72
   // A destra resta libero il tondo di WhatsApp.
   const dove = scena === "mare" && largo < 900 ? 0 : sc.dove
-  const fuori = scena === "prima"
+  const fuori = scena === "prima" || scena === "cestino"
   const meta = fuori ? -130 : 12 + dove * Math.max(0, Math.min(largo, 1100) - due - 96)
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo

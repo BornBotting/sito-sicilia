@@ -4,10 +4,10 @@ const TAPPE: Record<string, string> = { "alba-etna": "alba", "avventura-acqua": 
 
 /** Sul telefono la scena è quella del loro posto (palchi.ts), quando si vede; null = resta quella di prima. */
 export function scenaTelefono(posto: { nome: string; visto: boolean }): string | null {
-  if (document.querySelector(".bk, .sh")) return scenaOra()
+  if (document.querySelector(".bk, .sh, .cp")) return scenaOra()
   if (!posto.visto) return null
   if (posto.nome === "mappa" && document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
-  return posto.nome === "cestino" && document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : posto.nome
+  return posto.nome
 }
 const tappaOra = () => TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
 
@@ -16,7 +16,7 @@ export function scenaOra(): string | null {
   if (document.querySelector(".bk-done")) return "inviato"
   if (document.querySelector(".bk")) return "modulo"
   // Con una scheda aperta restano dov'erano, dietro il velo: portarli lì sopra confondeva.
-  if (document.querySelector(".sh")) return null
+  if (document.querySelector(".sh, .cp")) return null
   const meta = innerHeight / 2
   const qui = (q: string) => {
     const r = document.querySelector(q)?.getBoundingClientRect()
@@ -32,7 +32,7 @@ export function scenaOra(): string | null {
     const r = document.querySelector(".pv-riquadro")!
     return r.hasAttribute("data-chiusa") ? "carosello" : r.getBoundingClientRect().top > meta ? "prima" : "mappa"
   }
-  if (qui("#coppie")) return document.querySelector(".tv[data-aperto]") ? "cestinoAperto" : "cestino"
+  if (qui("#coppie")) return "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
   if (qui(".about")) return "stelle"

@@ -1,5 +1,5 @@
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
-.pv { --mappa: 56svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
+.pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.4; color: #dbe6fb; max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }

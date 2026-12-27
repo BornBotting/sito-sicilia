@@ -14,6 +14,11 @@ import "./mappa.css"
 const LARGHI: Record<string, [number, number]> = {
   pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.33, 37.05], vendicari: [15.1, 36.74],
 }
+/** Sul telefono si vede tutta l'isola, piccola come in Prova B: perché i pallini restino distanti come servono al dito, i posti
+ * del sud-est si allargano di più, verso l'interno e verso il mare. */
+if (innerWidth < 700) Object.assign(LARGHI, {
+  pantalica: [14.55, 37.42], cavagrande: [14.6, 37.07], "noto-antica": [14.3, 36.8], plemmirio: [15.22, 37.12], vendicari: [14.95, 36.62],
+})
 const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI].map((p) => (LARGHI[p.id] ? { ...p, lon: LARGHI[p.id][0], lat: LARGHI[p.id][1] } : p))
 
 type Props = {
@@ -82,7 +87,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
       const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
-        const tutta = w < 700 ? isola.stretta() : isola.intera(0)
+        const tutta = isola.intera(0)
         if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.

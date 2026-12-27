@@ -45,9 +45,9 @@ export const ui = {
   couplesTitle: { it: "Tour di coppia", en: "Tours for couples", de: "Touren für Paare" },
   picnicTitle: { it: "Lo sapevate? Con un tour privato potete chiedere anche un picnic!", en: "Did you know? You can add a picnic to your private tour!", de: "Wusstet ihr schon? Zur privaten Tour gibt es auf Wunsch ein Picknick!" },
   couplesShort: {
-    it: "Aprite il cestino, scegliete il tour e metteteci quello che vi va. Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine.",
-    en: "Open the basket, choose your tour and add whatever you fancy. We make the food ourselves, vegetarian, vegan or gluten-free too.",
-    de: "Öffnet den Korb, wählt eure Tour und packt ein, was ihr mögt. Das Essen machen wir selbst, auch vegetarisch, vegan oder glutenfrei.",
+    it: "Il cibo lo prepariamo noi, anche vegetariano, vegano o senza glutine. Il cestino è dentro la proposta e il regalo: apritelo.",
+    en: "We prepare the food, vegetarian, vegan or gluten-free too. The basket is inside the proposal and the gift: open it.",
+    de: "Das Essen bereiten wir zu, auch vegetarisch, vegan oder glutenfrei. Der Korb steckt im Antrag und im Geschenk: öffnet ihn.",
   },
   from: { it: "da", en: "from", de: "ab" },
   perCouple: { it: "a coppia", en: "per couple", de: "pro Paar" },
@@ -393,3 +393,25 @@ export const bk = {
   msgGroup: { it: "Ciao! Vorrei prenotare un'uscita di gruppo.", en: "Hi! I'd like to book a group hike.", de: "Hallo! Ich möchte eine Gruppenwanderung buchen." },
   msgSubject: { it: "Richiesta di prenotazione", en: "Booking request", de: "Buchungsanfrage" },
 } satisfies Record<string, T | T[]>
+
+/** Schede di proposta e regalo: testi di PROVA chiesti da andrea il 27/12, da sostituire con quelli veri prima di andare online. */
+export const cp = {
+  prova: { it: "Scheda di prova", en: "Sample page", de: "Beispielseite" },
+  cesto: { it: "Aprite il cestino e scegliete cosa metterci", en: "Open the basket and choose what goes in", de: "Öffnet den Korb und wählt, was hineinkommt" },
+  proposta: {
+    testo: { it: "Un punto panoramico sull'Etna, il sole che scende e il momento giusto per la domanda. Il resto lo prepariamo noi, senza farci scoprire.", en: "A viewpoint on Etna, the setting sun and the right moment for the question. We prepare the rest without giving it away.", de: "Ein Aussichtspunkt am Ätna, die sinkende Sonne und der richtige Moment für die Frage. Den Rest bereiten wir unbemerkt vor." },
+    passi: [
+      { it: "Ci scrivete e scegliamo insieme giorno e posto.", en: "Write to us and we pick day and place together.", de: "Schreibt uns, wir wählen gemeinsam Tag und Ort." },
+      { it: "Camminiamo fino al punto panoramico.", en: "We walk to the viewpoint.", de: "Wir wandern zum Aussichtspunkt." },
+      { it: "Al momento giusto, brindisi e picnic.", en: "At the right moment, a toast and a picnic.", de: "Im richtigen Moment Sekt und Picknick." },
+    ],
+  },
+  regalo: {
+    testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
+    passi: [
+      { it: "Scegliete il tour e cosa mettere nel cestino.", en: "Choose the tour and what goes in the basket.", de: "Wählt die Tour und den Inhalt des Korbs." },
+      { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
+      { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
+    ],
+  },
+}

@@ -57,9 +57,10 @@ export function Tovaglia({ lang: l, onOpen, onBook }: { lang: Lang; onOpen: (id:
   }
   const chiudi = () => {
     setAperto(false)
-    // La tovaglia si accorcia: se l'inizio è uscito dallo schermo, lo si riporta in vista.
-    const alto = campo.current!.getBoundingClientRect().top
-    if (alto < 90) window.scrollTo({ top: alto + scrollY - 130, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
+    // La tovaglia si accorcia: se l'inizio è uscito dalla scheda che la contiene, lo si riporta in vista.
+    const scheda = campo.current!.closest<HTMLElement>("[data-scorre]")!
+    const alto = campo.current!.getBoundingClientRect().top - scheda.getBoundingClientRect().top
+    if (alto < 0) scheda.scrollBy({ top: alto - 20, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
     campo.current!.querySelector<HTMLElement>(".tv-apri")!.focus({ preventScroll: true })
   }
   const agire = useRef({ metti, togli })

@@ -14,7 +14,8 @@ import { Barra } from "@/sezioni/barra/Barra"
 import { ChiSiamo } from "@/sezioni/chi-siamo/ChiSiamo"
 import { ComeSiPrenota } from "@/sezioni/come-si-prenota/ComeSiPrenota"
 import { Contatti } from "@/sezioni/contatti/Contatti"
-import { Coppie } from "@/sezioni/coppie/Coppie"
+import { SchedaCoppia } from "@/finestre/coppia/SchedaCoppia"
+import { Coppie, type Idea } from "@/sezioni/coppie/Coppie"
 import { Gruppi } from "@/sezioni/gruppi/Gruppi"
 import { Privati } from "@/sezioni/privati/Privati"
 import { Recensioni } from "@/sezioni/recensioni/Recensioni"
@@ -39,6 +40,9 @@ export default function Home() {
   const [lavori, setLavori] = useState<T | null>(null)
   const chiudiLavori = useCallback(() => setLavori(null), [])
   const [scheda, setScheda] = useState<Aperta | null>(null)
+  /** La scheda di proposta o regalo, col cestino dentro. */
+  const [idea, setIdea] = useState<Idea | null>(null)
+  const chiudiIdea = useCallback(() => setIdea(null), [])
   /** La foto da cui è nata la scheda: chiudendosi ci ritorna. */
   const origine = useRef<HTMLElement | null>(null)
 
@@ -62,17 +66,12 @@ export default function Home() {
         <Privati
           lang={l}
           reduced={reduced}
-          paused={!!scheda || !!modulo}
+          paused={!!scheda || !!modulo || !!idea}
           aperta={scheda?.carta ? scheda.id : null}
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
-        <Coppie
-          lang={l}
-          onOpen={(id, el, extras) => apri(id, el, { extras })}
-          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
-          onLavori={setLavori}
-        />
+        <Coppie lang={l} onApri={setIdea} />
         <Gruppi lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />
@@ -80,6 +79,16 @@ export default function Home() {
 
       <Contatti lang={l} />
 
+      {idea && (
+        <SchedaCoppia
+          idea={idea}
+          lang={l}
+          coperta={!!scheda || !!modulo || !!lavori}
+          onClose={chiudiIdea}
+          onOpen={(id, el, extras) => apri(id, el, { extras })}
+          onBook={(id, extras) => setModulo({ kind: "couple", id, extras })}
+        />
+      )}
       {scheda && (
         <Scheda
           tour={[...SCHEDE, ...COUPLE_TOURS].find((t) => t.id === scheda.id)!}

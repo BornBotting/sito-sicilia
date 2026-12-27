@@ -109,7 +109,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       }
       const rigaPrima = riga
       // Dietro una scheda aperta non cercano posti nuovi e non passeggiano: si ritrovano dov'erano.
-      const coperti = !!document.querySelector(".sh")
+      const coperti = !!document.querySelector(".sh, .cp")
       // Dove poggiano i piedi, sul telefono: serve anche fuori dallo schermo, così sono già al loro posto quando ci si arriva.
       let piedi: number | null = null
       if (tel) {
