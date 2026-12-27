@@ -10066,6 +10066,8 @@ export type Luogo = {
   foto?: { autore: string; licenza: keyof typeof LICENZE; file: string; focus?: string }
   lon: number
   lat: number
+  /** Il cartellino giallo sulla scheda, come quello di stagione del SUP. */
+  badge?: T
   /** Prezzi in euro: a coppia con entrambe le guide, e a tour con una guida sola. null = su preventivo. */
   coppia: number | null
   privato: number | null
@@ -10084,6 +10086,7 @@ export const LUOGHI: Luogo[] = [
     id: "pantalica", lon: 15.028, lat: 37.141,
     foto: { autore: "DQSMAMA", licenza: "CC BY-SA 4.0", file: "Necropoli_di_Pantalica_landscape.jpg" },
     name: { it: "Pantalica", en: "Pantalica", de: "Pantalica" },
+    badge: { it: "La nostra riserva preferita!", en: "Our favourite reserve!", de: "Unser Lieblingsreservat!" },
     text: {
       it: "Una gola scavata da due fiumi e circa 5000 tombe antiche aperte nella roccia. Si cammina dentro tremila anni di storia.",
       en: "A gorge carved by two rivers, with some 5,000 ancient tombs cut into the rock. You walk through three thousand years of history.",
@@ -10143,6 +10146,7 @@ const comeScheda = (p: Luogo): CoupleTour => ({
   includes: { it: "Cibo preparato da noi", en: "Food made by us", de: "Essen von uns" },
   slug: { it: "", en: "", de: "" }, steps: [], custom: true,
   focus: p.foto?.focus,
+  badge: p.badge,
   credito: p.foto && { autore: p.foto.autore, licenza: p.foto.licenza, link: LICENZE[p.foto.licenza], fonte: "https://commons.wikimedia.org/wiki/File:" + p.foto.file },
 })
 
