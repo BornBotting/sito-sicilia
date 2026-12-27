@@ -10187,12 +10187,12 @@ export const ui = {
   followIg: { it: "Seguici su Instagram", en: "Follow us on Instagram", de: "Folgt uns auf Instagram" },
 
   howTitle: { it: "Come si prenota", en: "How booking works", de: "So bucht ihr" },
-  how1: { it: "Scegliete il tour e compilate il modulo: due minuti.", en: "Pick a tour and fill in the form: two minutes.", de: "Tour wählen und Formular ausfüllen: zwei Minuten." },
-  how2: { it: "Si apre WhatsApp con il messaggio già scritto: premete invia.", en: "WhatsApp opens with the message ready: just press send.", de: "WhatsApp öffnet sich mit fertiger Nachricht: nur noch senden." },
+  how1: { it: "Scegliete il tour e compilate il modulo.", en: "Pick a tour and fill in the form.", de: "Tour wählen und Formular ausfüllen." },
+  how2: { it: "Cliccate su WhatsApp: si aprirà con il messaggio già scritto.", en: "Tap WhatsApp: it opens with your message already written.", de: "Tippt auf WhatsApp: Es öffnet sich mit der fertigen Nachricht." },
   how3: {
-    it: "Vi rispondiamo con disponibilità, punto d'incontro e pagamento.",
-    en: "We reply with availability, meeting point and payment details.",
-    de: "Wir antworten mit Verfügbarkeit, Treffpunkt und Zahlungsdetails.",
+    it: "Vi risponderemo entro 24 ore: chiariremo ogni dubbio e organizzeremo i dettagli mancanti.",
+    en: "We'll reply within 24 hours, answer any questions and sort out the remaining details.",
+    de: "Wir antworten innerhalb von 24 Stunden, klären alle Fragen und organisieren die restlichen Details.",
   },
   policyTitle: { it: "Cancellazioni", en: "Cancellations", de: "Stornierung" },
   policyWeather: {
@@ -10469,9 +10469,9 @@ export const bk = {
   sendMail: { it: "Preferisco inviarla per email", en: "I'd rather send it by email", de: "Lieber per E-Mail senden" },
   total: { it: "Totale indicativo", en: "Estimated total", de: "Richtpreis gesamt" },
   done: {
-    it: "Abbiamo aperto l'app con il messaggio già scritto: premete invia lì per mandarcelo. Vi rispondiamo appena possibile.",
-    en: "We've opened the app with your message ready: press send there to reach us. We'll reply as soon as we can.",
-    de: "Die App ist mit eurer fertigen Nachricht geöffnet: Drückt dort auf Senden. Wir antworten so schnell wie möglich.",
+    it: "Abbiamo aperto l'app con il messaggio già scritto: premete invia lì per mandarcelo. Vi risponderemo entro 24 ore.",
+    en: "We've opened the app with your message ready: press send there to reach us. We'll reply within 24 hours.",
+    de: "Die App ist mit eurer fertigen Nachricht geöffnet: Drückt dort auf Senden. Wir antworten innerhalb von 24 Stunden.",
   },
   edit: { it: "Modifica", en: "Edit", de: "Bearbeiten" },
   ok: { it: "Fatto", en: "Done", de: "Fertig" },
