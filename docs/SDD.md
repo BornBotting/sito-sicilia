@@ -3260,6 +3260,15 @@ const inquadratura = (p: number) => {
   return j - 1 + x * x * (3 - 2 * x)
 }
 const momento = (p: number) => Math.min(FINE - 1, Math.floor(p))
+/** La prima volta il sentiero si disegna insieme alla giornata: fin dove è arrivato al punto p. Ogni tratto finisce nella sua tappa mentre
+ * la camera ci si ferma, e l'ultimo (dopo la notte) chiude il giro. */
+const traccia = (p: number, tappe: number[]) => {
+  const punti = [[0, 0], [0.6, tappe[0]], ...tappe.slice(1).flatMap((k, i) => [[i + 0.8, tappe[i]], [i + 1.3, k]]), [FINE - 0.5, tappe[FINE - 1]], [FINE - 0.1, 1]]
+  const i = punti.findIndex(([x]) => x >= p)
+  if (i < 1) return i ? 1 : 0
+  const [a, b] = [punti[i - 1], punti[i]]
+  return a[1] + ((b[1] - a[1]) * (p - a[0])) / (b[0] - a[0])
+}
 
 type Props = {
   lang: Lang
@@ -3291,6 +3300,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
   const acceso = useRef(false)
   acceso.current = visibile && attiva && !paused
   const entrata = useRef(false)
+  /** Quanto sentiero si è già scoperto. Arrivati in fondo una volta, le volte dopo si ridisegna tutto subito. */
+  const scoperto = useRef(0)
   if (!attiva) entrata.current = false
 
   useEffect(() => {
@@ -3323,7 +3334,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           p = m.dentro ? m.p : 0
           via = sosta = 0
         }
-        via = verso(via, 1, 2.6)
         if (m.dentro) {
           sosta = 0
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
@@ -3332,6 +3342,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
           else if ((sosta += dt) > BUIO) p = sosta = 0
         }
+        if (scena && scoperto.current < 1) scoperto.current = reduced ? 1 : Math.max(scoperto.current, traccia(p, scena.tappe))
+        via = verso(via, scoperto.current, 2.6)
         c.toggleAttribute("data-buio", sosta > 0)
         const cap = inquadratura(p), t = oraSolare(p)
         const adessoSono = new Date(alba + (tramonto - alba) * t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
@@ -4430,22 +4442,23 @@ export class Scena {
 .gi-sicilia:hover { background: var(--oro); }
 .gi-tappe button { position: absolute; z-index: 2; left: -24px; top: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; opacity: 0; transition: opacity .15s; -webkit-tap-highlight-color: transparent; }
 .gi-tappe button[data-su] { opacity: 1; }
-.gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--panna); box-shadow: 0 0 0 4px var(--lava), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
+/* Ogni escursione ha il suo colore, sul punto, sul nome e nel riquadro: così non si confondono. */
+.gi [data-id="alba-etna"] { --tinta: #ffd166; --sopra: var(--vino); }
+.gi [data-id="avventura-acqua"] { --tinta: #0b7285; --sopra: #fff; }
+.gi [data-id="tramonto-etna"] { --tinta: #c92a2a; --sopra: #fff; }
+.gi [data-id="tailor-made"] { --tinta: #5f3dc4; --sopra: #fff; }
+.gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 3px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
 .gi-tappe [data-su] i { scale: 1; }
 .gi-tappe button:not([data-su]) { pointer-events: none; }
-.gi-tappe [data-ora] i { background: var(--oro); }
-.gi-tappe [data-ora] span { background: var(--oro); color: var(--vino); }
-.gi-tappe [data-on] { z-index: 3; }
-.gi-tappe [data-on] i { background: var(--lava); box-shadow: 0 0 0 4px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); }
-.gi-tappe [data-on] span { background: var(--lava); color: var(--vino); }
+/* La tappa dell'ora in cui si è, o quella scelta: più grande, col bordo chiaro */
+.gi-tappe :is([data-ora], [data-on]) { z-index: 3; }
+.gi-tappe [data-su]:is([data-ora], [data-on]) i { scale: 1.35; }
+.gi-tappe :is([data-ora], [data-on]) span { box-shadow: 0 0 0 3px var(--panna), 0 6px 18px -4px rgba(0, 0, 0, .6); }
 @media (hover: hover) {
   .gi-tappe button:hover i { scale: 1.25; }
 }
-.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 16px/1 var(--serif); transition: background-color .25s; }
+.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
-@media (hover: hover) {
-  .gi-tappe button:hover span { background: var(--lava); color: var(--vino); }
-}
 .gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgba(59, 30, 46, .93); box-shadow: 0 24px 44px -20px rgba(20, 8, 14, .8); }
 .gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
@@ -4460,6 +4473,7 @@ export class Scena {
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
 .gi-mini:hover img { scale: 1.08; }
 .gi-scheda h3 { font-size: 22px; line-height: 1.15; }
+.gi-scheda h3::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna); }
 .gi-testo { display: none; }
 .gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
 .gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
@@ -8112,12 +8126,12 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
     let parlato = 0
     /** Sul computer: dove si è spostato il fumetto per non coprire il laser. Finché il laser è acceso resta lì, non saltella. */
     let spostata: Bolla | "zitti" | null = null
-    /** Sul pannello dell'Etna, sul telefono: la x che non copre i nomi delle tappe. */
+    /** Sul pannello dell'Etna: la x che non copre i nomi delle tappe. */
     let largoX: { scena: string; x: number; t: number } | null = null
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
     const libera = (voglio: number, y: number, t: number) => {
       const el = box.current!, scena = vai.current.scena
-      if (!telefono() || !["alba", "mare", "tramonto", "sera"].includes(scena)) return voglio
+      if (!["alba", "mare", "tramonto", "sera"].includes(scena)) return voglio
       const w = el.offsetWidth, h = el.offsetHeight
       if (largoX?.scena !== scena || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { scena, x: trovaX(w, h, y, voglio), t }
       else if (t - largoX.t > 500) largoX.t = t

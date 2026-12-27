@@ -10,22 +10,23 @@
 .gi-sicilia:hover { background: var(--oro); }
 .gi-tappe button { position: absolute; z-index: 2; left: -24px; top: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--panna); cursor: pointer; opacity: 0; transition: opacity .15s; -webkit-tap-highlight-color: transparent; }
 .gi-tappe button[data-su] { opacity: 1; }
-.gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--panna); box-shadow: 0 0 0 4px var(--lava), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
+/* Ogni escursione ha il suo colore, sul punto, sul nome e nel riquadro: così non si confondono. */
+.gi [data-id="alba-etna"] { --tinta: #ffd166; --sopra: var(--vino); }
+.gi [data-id="avventura-acqua"] { --tinta: #0b7285; --sopra: #fff; }
+.gi [data-id="tramonto-etna"] { --tinta: #c92a2a; --sopra: #fff; }
+.gi [data-id="tailor-made"] { --tinta: #5f3dc4; --sopra: #fff; }
+.gi-tappe i { position: absolute; inset: 15px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 3px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); scale: .2; transition: scale .5s cubic-bezier(.2, 1.4, .4, 1); }
 .gi-tappe [data-su] i { scale: 1; }
 .gi-tappe button:not([data-su]) { pointer-events: none; }
-.gi-tappe [data-ora] i { background: var(--oro); }
-.gi-tappe [data-ora] span { background: var(--oro); color: var(--vino); }
-.gi-tappe [data-on] { z-index: 3; }
-.gi-tappe [data-on] i { background: var(--lava); box-shadow: 0 0 0 4px var(--panna), 0 4px 14px rgba(0, 0, 0, .5); }
-.gi-tappe [data-on] span { background: var(--lava); color: var(--vino); }
+/* La tappa dell'ora in cui si è, o quella scelta: più grande, col bordo chiaro */
+.gi-tappe :is([data-ora], [data-on]) { z-index: 3; }
+.gi-tappe [data-su]:is([data-ora], [data-on]) i { scale: 1.35; }
+.gi-tappe :is([data-ora], [data-on]) span { box-shadow: 0 0 0 3px var(--panna), 0 6px 18px -4px rgba(0, 0, 0, .6); }
 @media (hover: hover) {
   .gi-tappe button:hover i { scale: 1.25; }
 }
-.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: rgba(59, 30, 46, .88); font: 600 16px/1 var(--serif); transition: background-color .25s; }
+.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
-@media (hover: hover) {
-  .gi-tappe button:hover span { background: var(--lava); color: var(--vino); }
-}
 .gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgba(59, 30, 46, .93); box-shadow: 0 24px 44px -20px rgba(20, 8, 14, .8); }
 .gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(251, 243, 234, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
@@ -40,6 +41,7 @@
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
 .gi-mini:hover img { scale: 1.08; }
 .gi-scheda h3 { font-size: 22px; line-height: 1.15; }
+.gi-scheda h3::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna); }
 .gi-testo { display: none; }
 .gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
 .gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }

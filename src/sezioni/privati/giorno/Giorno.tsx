@@ -38,6 +38,15 @@ const inquadratura = (p: number) => {
   return j - 1 + x * x * (3 - 2 * x)
 }
 const momento = (p: number) => Math.min(FINE - 1, Math.floor(p))
+/** La prima volta il sentiero si disegna insieme alla giornata: fin dove è arrivato al punto p. Ogni tratto finisce nella sua tappa mentre
+ * la camera ci si ferma, e l'ultimo (dopo la notte) chiude il giro. */
+const traccia = (p: number, tappe: number[]) => {
+  const punti = [[0, 0], [0.6, tappe[0]], ...tappe.slice(1).flatMap((k, i) => [[i + 0.8, tappe[i]], [i + 1.3, k]]), [FINE - 0.5, tappe[FINE - 1]], [FINE - 0.1, 1]]
+  const i = punti.findIndex(([x]) => x >= p)
+  if (i < 1) return i ? 1 : 0
+  const [a, b] = [punti[i - 1], punti[i]]
+  return a[1] + ((b[1] - a[1]) * (p - a[0])) / (b[0] - a[0])
+}
 
 type Props = {
   lang: Lang
@@ -69,6 +78,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
   const acceso = useRef(false)
   acceso.current = visibile && attiva && !paused
   const entrata = useRef(false)
+  /** Quanto sentiero si è già scoperto. Arrivati in fondo una volta, le volte dopo si ridisegna tutto subito. */
+  const scoperto = useRef(0)
   if (!attiva) entrata.current = false
 
   useEffect(() => {
@@ -101,7 +112,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           p = m.dentro ? m.p : 0
           via = sosta = 0
         }
-        via = verso(via, 1, 2.6)
         if (m.dentro) {
           sosta = 0
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
@@ -110,6 +120,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
           else if ((sosta += dt) > BUIO) p = sosta = 0
         }
+        if (scena && scoperto.current < 1) scoperto.current = reduced ? 1 : Math.max(scoperto.current, traccia(p, scena.tappe))
+        via = verso(via, scoperto.current, 2.6)
         c.toggleAttribute("data-buio", sosta > 0)
         const cap = inquadratura(p), t = oraSolare(p)
         const adessoSono = new Date(alba + (tramonto - alba) * t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
