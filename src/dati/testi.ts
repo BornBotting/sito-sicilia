@@ -69,9 +69,9 @@ export const ui = {
 
   groupsTitle: { it: "Prossime uscite di gruppo", en: "Upcoming group hikes", de: "Nächste Gruppenwanderungen" },
   groupsText: {
-    it: "Ci piace condividere la natura e mostrare le sue bellezze a chi vive sul territorio ma non le conosce. Per questo organizziamo le escursioni di gruppo.",
-    en: "We love sharing nature and showing its beauty to people who live here but don't know it yet. That's why we organise group hikes.",
-    de: "Wir teilen die Natur gern und zeigen ihre Schönheiten denen, die hier leben, sie aber nicht kennen. Deshalb organisieren wir Gruppenwanderungen.",
+    it: "Ci piace condividere la natura e mostrare le sue bellezze a chi vive sul territorio e vuole passare una giornata in natura in compagnia. Per questo organizziamo le escursioni di gruppo.",
+    en: "We love sharing nature and showing its beauty to people who live here and want to spend a day outdoors in good company. That's why we organise group hikes.",
+    de: "Wir teilen die Natur gern und zeigen ihre Schönheiten denen, die hier leben und einen Tag in der Natur in guter Gesellschaft verbringen möchten. Deshalb organisieren wir Gruppenwanderungen.",
   },
   groupsItalian: { it: "", en: "Group hikes are guided in Italian.", de: "Gruppenwanderungen finden auf Italienisch statt." },
   groupsLoading: { it: "Carico il calendario…", en: "Loading the calendar…", de: "Kalender wird geladen…" },
