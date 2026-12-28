@@ -1,11 +1,11 @@
-// Il benvenuto: Anna scontornata sul suo colore, Andre nella foto sul cratere con l'Etna dietro, e la linea ferma al centro.
+// Il benvenuto: Anna e Andre scontornati, ognuno sul colore della sua lineetta in "Chi siamo", e la linea ferma al centro.
 import { ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import anna from "./foto/anna.webp"
-import andre from "./foto/andre-etna.webp"
+import andre from "./foto/andre.webp"
 import "./apertura.css"
 
-/** Le foglie dietro Anna: un disegno fermo, appena accennato. */
+/** Le foglie dietro Anna e, specchiate, dietro Andre: un disegno fermo, appena accennato. */
 const Foglie = () => (
   <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     {[[60, 190, 20, 1.5], [250, 40, -30, 1.1], [30, 370, -50, 1.8], [180, 470, 15, 1.2], [90, 640, 70, 1.6], [170, 300, 60, 1.3]].map(([x, y, r, s]) => (
@@ -20,8 +20,9 @@ export function Apertura({ lang: l }: { lang: Lang }) {
     <div className="hero">
       <h1 className="hero-voce">{tr(ui.heroTitle, l)}</h1>
       <div className="hero-meta hero-andre">
-        <img src={andre} alt="Andre" width={576} height={1024} draggable={false} />
+        <Foglie />
         <b aria-hidden="true">Andre</b>
+        <img src={andre} alt="Andre" width={175} height={633} draggable={false} />
       </div>
       <div className="hero-meta hero-anna">
         <Foglie />

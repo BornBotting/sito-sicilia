@@ -40,6 +40,8 @@
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
+/* Sulla tovaglia e nella scheda i pulsanti sono scuri come "Chiudete": l'arancio sul rosa stonava (andrea, 28/12). */
+.tv .btn.tv-invito { background: var(--vino); color: var(--panna); box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 .tv-ogg {
   --dx: 0px; --dy: 0px;
   position: absolute; left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); width: min(calc(var(--tl) * 1%), 21svh, 180px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: grab; z-index: 2; border-radius: 24px;

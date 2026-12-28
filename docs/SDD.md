@@ -1300,14 +1300,14 @@ export const VOCI = [
 **`src/sezioni/apertura/Apertura.tsx`**
 
 ```tsx
-// Il benvenuto: Anna scontornata sul suo colore, Andre nella foto sul cratere con l'Etna dietro, e la linea ferma al centro.
+// Il benvenuto: Anna e Andre scontornati, ognuno sul colore della sua lineetta in "Chi siamo", e la linea ferma al centro.
 import { ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import anna from "./foto/anna.webp"
-import andre from "./foto/andre-etna.webp"
+import andre from "./foto/andre.webp"
 import "./apertura.css"
 
-/** Le foglie dietro Anna: un disegno fermo, appena accennato. */
+/** Le foglie dietro Anna e, specchiate, dietro Andre: un disegno fermo, appena accennato. */
 const Foglie = () => (
   <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     {[[60, 190, 20, 1.5], [250, 40, -30, 1.1], [30, 370, -50, 1.8], [180, 470, 15, 1.2], [90, 640, 70, 1.6], [170, 300, 60, 1.3]].map(([x, y, r, s]) => (
@@ -1322,8 +1322,9 @@ export function Apertura({ lang: l }: { lang: Lang }) {
     <div className="hero">
       <h1 className="hero-voce">{tr(ui.heroTitle, l)}</h1>
       <div className="hero-meta hero-andre">
-        <img src={andre} alt="Andre" width={576} height={1024} draggable={false} />
+        <Foglie />
         <b aria-hidden="true">Andre</b>
+        <img src={andre} alt="Andre" width={175} height={633} draggable={false} />
       </div>
       <div className="hero-meta hero-anna">
         <Foglie />
@@ -1348,15 +1349,17 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 .hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero-meta { position: absolute; inset: 0; overflow: hidden; }
 .hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
-.hero-andre { background: var(--andre, var(--mare)); }
+/* Andre sta sull'azzurro della sua lineetta in "Chi siamo", come Anna sul suo rosa: cambiando palette cambiano insieme. */
+.hero-andre { background: linear-gradient(195deg, var(--azzurro), color-mix(in srgb, var(--azzurro), var(--viola) 55%) 125%); }
+.hero-andre .hero-segni { scale: -1 1; }
 .hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
 .hero-meta b { position: absolute; z-index: 1; top: var(--nome-da, 108px); width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
 .hero-anna b { left: 0; }
 .hero-andre b { right: 0; color: var(--oro); }
 /* Il viso di Anna sta sempre sotto il suo nome, anche in una finestra larga e bassa: il nome è alto quanto il corpo del carattere. */
 .hero-anna img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
-/* La foto di Andre è intera, non scontornata: riempie la sua metà. A destra, dove Anna gli stava accanto, è già ritagliata. */
-.hero-andre img { position: absolute; top: 0; right: 0; width: calc(50% + var(--sbieco)); height: 100%; object-fit: cover; object-position: 100% 15%; }
+/* La foto di Andre è scontornata da quella sul cratere, dove Anna gli stava accanto: da quel lato è tagliata, e sta contro il bordo destro. */
+.hero-andre img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); right: -4px; height: 94%; width: auto; max-width: none; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
 .hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 14%; background: linear-gradient(transparent, rgb(var(--vino-rgb) / .55)); pointer-events: none; }
 .hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 22px 11px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 clamp(17px, 5vw, 24px)/1.15 var(--serif); width: max-content; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 14px 34px -12px rgb(var(--ombra-rgb) / .7); }
@@ -1365,11 +1368,12 @@ export function Apertura({ lang: l }: { lang: Lang }) {
   .hero { --sbieco: 4%; }
   .hero { --nome-da: 130px; }
   .hero-anna img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 120%; }
+  .hero-andre img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 112%; right: 0; }
 }
 ```
 
 
-- `src/sezioni/apertura/foto/andre-etna.webp` (67 KB)
+- `src/sezioni/apertura/foto/andre.webp` (20 KB)
 - `src/sezioni/apertura/foto/anna.webp` (42 KB)
 
 
@@ -5542,6 +5546,8 @@ export const Formica = () => (
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
+/* Sulla tovaglia e nella scheda i pulsanti sono scuri come "Chiudete": l'arancio sul rosa stonava (andrea, 28/12). */
+.tv .btn.tv-invito { background: var(--vino); color: var(--panna); box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 .tv-ogg {
   --dx: 0px; --dy: 0px;
   position: absolute; left: calc(var(--tx) * 1%); top: calc(var(--ty) * 1%); width: min(calc(var(--tl) * 1%), 21svh, 180px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: grab; z-index: 2; border-radius: 24px;
@@ -5710,6 +5716,7 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
 @media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
 /* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto */
 .cp-chiedi { display: flex; justify-content: center; padding: 18px 16px 26px; }
+.cp-chiedi .btn { background: var(--vino); color: var(--panna); box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 ```
 
 - `src/sezioni/coppie/tovaglia/ombra-foglie.webp` (29 KB)

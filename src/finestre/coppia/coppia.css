@@ -18,3 +18,4 @@
 @media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
 /* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto */
 .cp-chiedi { display: flex; justify-content: center; padding: 18px 16px 26px; }
+.cp-chiedi .btn { background: var(--vino); color: var(--panna); box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
