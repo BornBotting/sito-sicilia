@@ -140,7 +140,7 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Chi siamo
 
-**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, ognuno con due righe e tre vignette: affiancati su computer, uno sotto l'altro sul telefono. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, uno sotto l'altro, ognuno col suo viso, due righe e tre vignette: su computer testo a sinistra e vignette a destra. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 

@@ -1578,7 +1578,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 
 ### Chi siamo
 
-**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, ognuno con due righe e tre vignette: affiancati su computer, uno sotto l'altro sul telefono. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, uno sotto l'altro, ognuno col suo viso, due righe e tre vignette: su computer testo a sinistra e vignette a destra. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -1588,7 +1588,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 **`src/sezioni/chi-siamo/ChiSiamo.tsx`**
 
 ```tsx
-// Chi siamo: Anna e Andre, ognuno col suo nome, due righe e tre vignette animate da sfogliare.
+// Chi siamo: Anna e Andre, ognuno col suo viso, due righe e tre vignette animate da sfogliare.
 // Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
@@ -1610,10 +1610,13 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
   return (
     <article className={"guida cs-" + chi}>
       <header>
-        <h3>{nome}</h3>
-        <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
-        <p className="bio">{tr(cs[chi].testo, l)}</p>
+        <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={76} height={76} loading="lazy" />
+        <div>
+          <h3>{nome}</h3>
+          <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
+        </div>
       </header>
+      <p className="bio">{tr(cs[chi].testo, l)}</p>
       <Vignette scene={scene} nome={nome} lang={l} />
     </article>
   )
@@ -1855,20 +1858,19 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 .cs .quadro { box-shadow: 0 26px 60px -30px rgb(var(--vino-rgb) / .45), 0 0 0 1px rgb(var(--vino-rgb) / .08); }
 /* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
 .cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
-.cs .guida header { border-top: 4px solid var(--rosa); padding-top: 10px; margin-bottom: 18px; }
-.cs .cs-andre header { border-color: var(--azzurro); }
-.cs .guida h3 { margin: 0; font: 650 26px/1.2 var(--serif); }
-.cs .ruolo { margin: 2px 0 8px; font-size: 14.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
-.cs .bio { margin: 0; font-size: 16px; line-height: 1.45; color: var(--mute); }
-/* Su computer Anna e Andre stanno affiancati: le righe sono in comune, così i due disegni partono alla stessa altezza. */
+.cs .guida header { display: flex; align-items: center; gap: 14px; }
+.cs .guida header img { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--oro); }
+.cs .guida h3 { margin: 0; font: 650 30px/1.1 var(--serif); }
+.cs .ruolo { margin: 4px 0 0; font-size: 14.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
+.cs .bio { margin: 12px 0 16px; font-size: 16px; line-height: 1.5; color: var(--mute); }
+/* Su computer: a sinistra viso e testo, a destra le vignette, per tutti e due (andrea, 28/12). */
 @media (min-width: 900px) and (min-height: 521px) {
-  .cs .cs-dentro { max-width: 1176px; padding: 48px 32px 72px; }
-  .cs .cs-due { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 40px; }
-  .cs .guida { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-  /* e i due riquadri sono alti uguali, anche se un testo è più lungo */
-  .cs :is(.scene, .quadro) { display: flex; flex-direction: column; }
-  .cs .quadro, .cs .pista { flex: 1; }
-  .cs .quadro { min-width: 0; }
+  .cs .cs-dentro { max-width: 1040px; padding: 48px 32px 72px; }
+  .cs .cs-due { gap: 64px; }
+  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 44px; }
+  .cs .guida header { grid-row: 2; }
+  .cs .guida .bio { grid-row: 3; font-size: 18px; margin-bottom: 0; }
+  .cs .guida .scene { grid-column: 2; grid-row: 1 / 5; }
 }
 /* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
 @media (orientation: landscape) and (max-height: 520px) {

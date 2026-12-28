@@ -1,4 +1,4 @@
-// Chi siamo: Anna e Andre, ognuno col suo nome, due righe e tre vignette animate da sfogliare.
+// Chi siamo: Anna e Andre, ognuno col suo viso, due righe e tre vignette animate da sfogliare.
 // Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
@@ -20,10 +20,13 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
   return (
     <article className={"guida cs-" + chi}>
       <header>
-        <h3>{nome}</h3>
-        <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
-        <p className="bio">{tr(cs[chi].testo, l)}</p>
+        <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={76} height={76} loading="lazy" />
+        <div>
+          <h3>{nome}</h3>
+          <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
+        </div>
       </header>
+      <p className="bio">{tr(cs[chi].testo, l)}</p>
       <Vignette scene={scene} nome={nome} lang={l} />
     </article>
   )
