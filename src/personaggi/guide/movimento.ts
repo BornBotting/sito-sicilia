@@ -81,13 +81,14 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
     /** Sul computer: dove si è spostato il fumetto per non coprire il laser. Finché il laser è acceso resta lì, non saltella. */
     let spostata: Bolla | "zitti" | null = null
     /** Sul pannello dell'Etna: la x che non copre i nomi delle tappe. */
-    let largoX: { scena: string; x: number; t: number } | null = null
+    let largoX: { x: number; t: number } | null = null
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
     const libera = (voglio: number, y: number, t: number) => {
       const el = box.current!, scena = vai.current.scena
       if (!["alba", "mare", "tramonto", "sera"].includes(scena)) return voglio
       const w = el.offsetWidth, h = el.offsetHeight
-      if (largoX?.scena !== scena || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { scena, x: trovaX(w, h, y, voglio), t }
+      // Passando da un'ora all'altra restano dove sono: si spostano (il meno possibile) solo se lì finisce il nome di una tappa.
+      if (!largoX || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { x: trovaX(w, h, y, largoX?.x ?? voglio), t }
       else if (t - largoX.t > 500) largoX.t = t
       return largoX.x
     }

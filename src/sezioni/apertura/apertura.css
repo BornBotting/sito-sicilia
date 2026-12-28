@@ -7,10 +7,11 @@
 .hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
 .hero-andre { background: var(--andre, var(--mare)); }
 .hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
-.hero-meta b { position: absolute; z-index: 1; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
+.hero-meta b { position: absolute; z-index: 1; top: var(--nome-da, 108px); width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
 .hero-anna b { left: 0; }
 .hero-andre b { right: 0; color: var(--oro); }
-.hero-anna img { position: absolute; top: max(172px, 25%); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
+/* Il viso di Anna sta sempre sotto il suo nome, anche in una finestra larga e bassa: il nome è alto quanto il corpo del carattere. */
+.hero-anna img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
 /* La foto di Andre è intera, non scontornata: riempie la sua metà. A destra, dove Anna gli stava accanto, è già ritagliata. */
 .hero-andre img { position: absolute; top: 0; right: 0; width: calc(50% + var(--sbieco)); height: 100%; object-fit: cover; object-position: 100% 15%; }
 .hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
@@ -19,6 +20,6 @@
 .hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
 @media (min-width: 900px) {
   .hero { --sbieco: 4%; }
-  .hero-meta b { top: 130px; }
-  .hero-anna img { top: 30%; height: 120%; }
+  .hero { --nome-da: 130px; }
+  .hero-anna img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 120%; }
 }

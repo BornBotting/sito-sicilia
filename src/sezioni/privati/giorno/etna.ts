@@ -143,7 +143,7 @@ const LUCI: Luce[] = [
 /** La colata della notte: dalla bocca segue la discesa, come farebbe davvero. Punti in uColata. */
 const PASSI = 14
 /** I rami: da che punto della colata si staccano, da che lato, e di quanti pezzi sono fatti. */
-const RAMI = [[2, 1], [5, -1], [7, 1], [9, -1]]
+const RAMI = [[5, -1], [7, 1]]
 const PEZZI = 4
 const COLATA_GLSL = `
   uniform vec2 uColata[${PASSI}];
@@ -161,7 +161,7 @@ const COLATA_GLSL = `
       vec2 a = uRami[i].xy, e = uRami[i].zw - a;
       float t = clamp(dot(p - a, e) / max(dot(e, e), 1e-5), 0.0, 1.0), d = length(p - a - e * t);
       // Ogni ramo si assottiglia verso la punta
-      float giu = mod(float(i), ${PEZZI}.0) + t, largo = .8 * (1.0 - giu / ${PEZZI + 2}.0);
+      float giu = mod(float(i), ${PEZZI}.0) + t, largo = .68 * (1.0 - giu / ${PEZZI + 1}.0);
       if (d / largo < m.x / m.z) m = vec3(d, min(uRamoDa[i] + t / ${(PASSI-1)}.0, .96), largo);
     }
     return m;
@@ -472,7 +472,7 @@ export class Scena {
         c = aria(c, vP);
         if (uLava > .01){
           vec3 l = colata(vP.xz + (vec2(rumore(vP.zx * 9.0), rumore(vP.xz * 9.0)) - .5) * .09);
-          float largo = mix(.085, .17, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7) * l.z;
+          float largo = mix(.075, .145, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7) * l.z;
           float fronte = 1.0 - smoothstep(uLava * 1.1 - .12, uLava * 1.1, l.y);
           float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y) * fronte;
           float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
@@ -481,7 +481,7 @@ export class Scena {
           float crosta = smoothstep(.52, .68, rumore(vP.xz * 21.0 - vec2(uT * .07, uT * .22))) * (1.0 - bocca);
           float vene = pow(1.0 - abs(rumore(vP.xz * 11.0 - vec2(uT * .04, uT * .13) + 7.0) - .5) * 2.0, 8.0);
           vec3 fuoco = mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore);
-          fuoco = mix(fuoco, vec3(.34, .05, .03), crosta * .75) + vec3(.9, .5, .1) * vene * (1.0 - crosta) * .5;
+          fuoco = mix(fuoco, vec3(.34, .05, .03), crosta * .4) + vec3(.9, .5, .1) * vene * (1.0 - crosta) * .25;
           c = mix(c, fuoco, max(viva, bocca) * uLava);
           c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 * fronte + exp(-r * 2.2) * .4) * uLava * (.92 + .08 * sin(uT * 1.3));
         }

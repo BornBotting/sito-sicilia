@@ -290,8 +290,8 @@ export const tp = {
 export const gf = {
   metaTitle: { it: "Buono regalo · Anna e Andre", en: "Gift voucher · Anna e Andre", de: "Gutschein · Anna e Andre" },
   metaDesc: { it: "Regala un tour di coppia in Sicilia con Anna e Andre: Etna, boschi o mare, con il cibo preparato da loro.", en: "Give a tour for two in Sicily with Anna and Andre: Etna, woods or sea, with food they make themselves.", de: "Verschenke eine Tour für zwei auf Sizilien mit Anna und Andre: Ätna, Wald oder Meer, mit selbst zubereitetem Essen." },
-  linkTitle: { it: "Un regalo per due?", en: "A gift for two?", de: "Ein Geschenk für zwei?" },
-  linkText: { it: "Regala uno dei nostri tour, con la tua dedica.", en: "Give one of our tours, with your own message.", de: "Verschenke eine unserer Touren, mit deiner Widmung." },
+  linkTitle: { it: "Un regalo per voi due?", en: "A gift for the two of you?", de: "Ein Geschenk für euch zwei?" },
+  linkText: { it: "Un'escursione di coppia, solo per voi, con Anna e Andre.", en: "A hike for two, just for you, with Anna and Andre.", de: "Eine Wanderung zu zweit, nur für euch, mit Anna und Andre." },
   title1: { it: "Regala un'avventura", en: "Give an adventure", de: "Verschenke ein Abenteuer" },
   title2: { it: "da ricordare.", en: "to remember.", de: "zum Erinnern." },
   lead: { it: "Scegli il tour e scrivi la dedica: il buono prende forma mentre scrivi. La data la decidono loro, insieme a noi.", en: "Pick the tour and write your message: the voucher takes shape as you type. They choose the date later, with us.", de: "Wähle die Tour und schreib deine Widmung: Der Gutschein entsteht beim Tippen. Den Termin suchen die beiden später mit uns aus." },
@@ -409,18 +409,18 @@ export const cp = {
     ],
   },
   regalo: {
-    testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
+    testo: { it: "Un'escursione solo per voi due: camminare insieme, con calma, e fermarsi nel posto giusto per un picnic. Al resto pensiamo noi.", en: "A hike just for the two of you: walk together at your own pace and stop at the right spot for a picnic. We take care of the rest.", de: "Eine Wanderung nur für euch zwei: in Ruhe gemeinsam gehen und am richtigen Ort zum Picknick rasten. Den Rest übernehmen wir." },
     passi: [
-      { it: "Scegliete cosa mettere nel cestino.", en: "Choose what goes in the basket.", de: "Wählt den Inhalt des Korbs." },
-      { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
-      { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
+      { it: "Ci scrivete e scegliamo insieme giorno e percorso.", en: "Write to us and we pick day and route together.", de: "Schreibt uns, wir wählen gemeinsam Tag und Route." },
+      { it: "Camminate con noi, tra natura e racconti.", en: "You walk with us, through nature and stories.", de: "Ihr wandert mit uns, durch Natur und Geschichten." },
+      { it: "Vi godete il picnic con quello che avete scelto.", en: "You enjoy a picnic with what you chose.", de: "Ihr genießt das Picknick mit dem, was ihr gewählt habt." },
     ],
   },
 }
 
 /** Lo dicono Anna e Andre sotto proposta e regalo. */
 export const PICNIC = {
-  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per due.",
-  en: "You can add a picnic to any private tour! Find the basket in the gift for two.",
-  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für zwei.",
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per voi due.",
+  en: "You can add a picnic to any private tour! Find the basket in the gift for the two of you.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für euch zwei.",
 }

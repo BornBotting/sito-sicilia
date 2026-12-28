@@ -80,6 +80,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
   const entrata = useRef(false)
   /** Quanto sentiero si è già scoperto. Arrivati in fondo una volta, le volte dopo si ridisegna tutto subito. */
   const scoperto = useRef(0)
+  /** Si è vista l'eruzione fino in fondo: da allora le tappe si mostrano tutte. Prima si scoprono una alla volta, seguendo l'ora. */
+  const finita = useRef(false)
   if (!attiva) entrata.current = false
 
   useEffect(() => {
@@ -120,6 +122,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
           else if ((sosta += dt) > BUIO) p = sosta = 0
         }
+        // Conta solo la giornata che scorre: trascinare il sole in fondo non basta.
+        if (reduced || (!m.dentro && p >= FINE)) finita.current = true
         if (scena && scoperto.current < 1) scoperto.current = reduced ? 1 : Math.max(scoperto.current, traccia(p, scena.tappe))
         via = verso(via, scoperto.current, 2.6)
         c.toggleAttribute("data-buio", sosta > 0)
@@ -129,7 +133,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
         // Durante l'eruzione restano i punti e solo il nome dell'ultima tappa: lo spettacolo è suo.
-        box.toggleAttribute("data-eruzione", p > FINE - 1.45)
+        box.toggleAttribute("data-eruzione", p > FINE - 1.45 && p < FINE)
         if (sole.current) {
           if (document.activeElement !== sole.current) sole.current.value = String(p)
           sole.current.setAttribute("aria-valuetext", orologio.current?.textContent ?? "")
@@ -151,9 +155,10 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           // L'ultima tappa sta a destra del cratere, quindi il suo nome va verso destra come gli altri: a sinistra coprirebbe l'eruzione.
           const sinistra = p[0] + 26 + larghezze[i] > innerWidth
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
+          // Due nomi vicini possono sfiorarsi di qualche pixel: meglio che far sparire una tappa
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
-          const libera = via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1])
+          const libera = (finita.current || i <= corrente) && via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] - 8 && q[3] > o[1] + 8)
           if (libera) viste.push(q)
           nomi.current[i]?.toggleAttribute("data-su", libera)
         })

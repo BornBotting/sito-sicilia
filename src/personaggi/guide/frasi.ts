@@ -19,7 +19,7 @@ export const SCENE: Record<string, Scena> = {
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
-  sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
+  sera: s("festa", 0.5, "Organizziamo insieme la vostra giornata!", "Let's plan your day together!", "Planen wir euren Tag zusammen!"),
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
   cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },

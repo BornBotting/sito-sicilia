@@ -1349,10 +1349,11 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 .hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
 .hero-andre { background: var(--andre, var(--mare)); }
 .hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
-.hero-meta b { position: absolute; z-index: 1; top: 108px; width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
+.hero-meta b { position: absolute; z-index: 1; top: var(--nome-da, 108px); width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
 .hero-anna b { left: 0; }
 .hero-andre b { right: 0; color: var(--oro); }
-.hero-anna img { position: absolute; top: max(172px, 25%); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
+/* Il viso di Anna sta sempre sotto il suo nome, anche in una finestra larga e bassa: il nome è alto quanto il corpo del carattere. */
+.hero-anna img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
 /* La foto di Andre è intera, non scontornata: riempie la sua metà. A destra, dove Anna gli stava accanto, è già ritagliata. */
 .hero-andre img { position: absolute; top: 0; right: 0; width: calc(50% + var(--sbieco)); height: 100%; object-fit: cover; object-position: 100% 15%; }
 .hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
@@ -1361,8 +1362,8 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 .hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
 @media (min-width: 900px) {
   .hero { --sbieco: 4%; }
-  .hero-meta b { top: 130px; }
-  .hero-anna img { top: 30%; height: 120%; }
+  .hero { --nome-da: 130px; }
+  .hero-anna img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 120%; }
 }
 ```
 
@@ -3311,6 +3312,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
   const entrata = useRef(false)
   /** Quanto sentiero si è già scoperto. Arrivati in fondo una volta, le volte dopo si ridisegna tutto subito. */
   const scoperto = useRef(0)
+  /** Si è vista l'eruzione fino in fondo: da allora le tappe si mostrano tutte. Prima si scoprono una alla volta, seguendo l'ora. */
+  const finita = useRef(false)
   if (!attiva) entrata.current = false
 
   useEffect(() => {
@@ -3351,6 +3354,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
           else if ((sosta += dt) > BUIO) p = sosta = 0
         }
+        // Conta solo la giornata che scorre: trascinare il sole in fondo non basta.
+        if (reduced || (!m.dentro && p >= FINE)) finita.current = true
         if (scena && scoperto.current < 1) scoperto.current = reduced ? 1 : Math.max(scoperto.current, traccia(p, scena.tappe))
         via = verso(via, scoperto.current, 2.6)
         c.toggleAttribute("data-buio", sosta > 0)
@@ -3360,7 +3365,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
         // Durante l'eruzione restano i punti e solo il nome dell'ultima tappa: lo spettacolo è suo.
-        box.toggleAttribute("data-eruzione", p > FINE - 1.45)
+        box.toggleAttribute("data-eruzione", p > FINE - 1.45 && p < FINE)
         if (sole.current) {
           if (document.activeElement !== sole.current) sole.current.value = String(p)
           sole.current.setAttribute("aria-valuetext", orologio.current?.textContent ?? "")
@@ -3382,9 +3387,10 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           // L'ultima tappa sta a destra del cratere, quindi il suo nome va verso destra come gli altri: a sinistra coprirebbe l'eruzione.
           const sinistra = p[0] + 26 + larghezze[i] > innerWidth
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
+          // Due nomi vicini possono sfiorarsi di qualche pixel: meglio che far sparire una tappa
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
-          const libera = via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1])
+          const libera = (finita.current || i <= corrente) && via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] - 8 && q[3] > o[1] + 8)
           if (libera) viste.push(q)
           nomi.current[i]?.toggleAttribute("data-su", libera)
         })
@@ -3655,7 +3661,7 @@ const LUCI: Luce[] = [
 /** La colata della notte: dalla bocca segue la discesa, come farebbe davvero. Punti in uColata. */
 const PASSI = 14
 /** I rami: da che punto della colata si staccano, da che lato, e di quanti pezzi sono fatti. */
-const RAMI = [[2, 1], [5, -1], [7, 1], [9, -1]]
+const RAMI = [[5, -1], [7, 1]]
 const PEZZI = 4
 const COLATA_GLSL = `
   uniform vec2 uColata[${PASSI}];
@@ -3673,7 +3679,7 @@ const COLATA_GLSL = `
       vec2 a = uRami[i].xy, e = uRami[i].zw - a;
       float t = clamp(dot(p - a, e) / max(dot(e, e), 1e-5), 0.0, 1.0), d = length(p - a - e * t);
       // Ogni ramo si assottiglia verso la punta
-      float giu = mod(float(i), ${PEZZI}.0) + t, largo = .8 * (1.0 - giu / ${PEZZI + 2}.0);
+      float giu = mod(float(i), ${PEZZI}.0) + t, largo = .68 * (1.0 - giu / ${PEZZI + 1}.0);
       if (d / largo < m.x / m.z) m = vec3(d, min(uRamoDa[i] + t / ${(PASSI-1)}.0, .96), largo);
     }
     return m;
@@ -3984,7 +3990,7 @@ export class Scena {
         c = aria(c, vP);
         if (uLava > .01){
           vec3 l = colata(vP.xz + (vec2(rumore(vP.zx * 9.0), rumore(vP.xz * 9.0)) - .5) * .09);
-          float largo = mix(.085, .17, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7) * l.z;
+          float largo = mix(.075, .145, l.y) * (1.0 - smoothstep(.86, 1.0, l.y) * .7) * l.z;
           float fronte = 1.0 - smoothstep(uLava * 1.1 - .12, uLava * 1.1, l.y);
           float viva = (1.0 - smoothstep(largo * .8, largo, l.x)) * smoothstep(.0, .02, 1.0 - l.y) * fronte;
           float cuore = 1.0 - smoothstep(largo * .3, largo * .55, l.x + (rumore(vP.xz * 16.0 - vec2(uT * .05, uT * .16)) - .5) * .05);
@@ -3993,7 +3999,7 @@ export class Scena {
           float crosta = smoothstep(.52, .68, rumore(vP.xz * 21.0 - vec2(uT * .07, uT * .22))) * (1.0 - bocca);
           float vene = pow(1.0 - abs(rumore(vP.xz * 11.0 - vec2(uT * .04, uT * .13) + 7.0) - .5) * 2.0, 8.0);
           vec3 fuoco = mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore);
-          fuoco = mix(fuoco, vec3(.34, .05, .03), crosta * .75) + vec3(.9, .5, .1) * vene * (1.0 - crosta) * .5;
+          fuoco = mix(fuoco, vec3(.34, .05, .03), crosta * .4) + vec3(.9, .5, .1) * vene * (1.0 - crosta) * .25;
           c = mix(c, fuoco, max(viva, bocca) * uLava);
           c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 * fronte + exp(-r * 2.2) * .4) * uLava * (.92 + .08 * sin(uT * 1.3));
         }
@@ -5526,8 +5532,11 @@ export const Formica = () => (
 .tv:not([data-aperto]) .tv-ogg { opacity: 0; scale: .2; visibility: hidden; }
 .tv[data-aperto] .tv-ogg { animation: tv-spunta .7s cubic-bezier(.25, 1.15, .45, 1) calc(var(--i) * 55ms + 120ms) backwards; }
 @keyframes tv-spunta { from { left: 50%; top: calc(100% - var(--alza) - var(--largo) * .4); scale: .2; opacity: 0; } 35% { opacity: 1; } }
-.tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 7px 8px 8px; border-radius: 18px; background: var(--vino); color: var(--panna); font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 6px 14px -6px rgb(var(--vino-rgb) / .55); transition: opacity .3s .35s; }
-.tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); color: var(--oro); }
+.tv-cartellino { position: absolute; left: 50%; top: 74%; translate: -50% 0; width: max(100%, 208px); padding: 9px 10px 10px; font-size: 13px; line-height: 1.3; text-align: center; transition: opacity .3s .35s; }
+.tv-cartellino b { display: block; font: 650 16px/1.2 var(--serif); }
+/* Le informazioni (non si toccano) sono etichette di stoffa cucite: angoli dritti, punti a vista, nessuna ombra. Le scelte invece sono
+ * adesivi chiari e tondi, e di pieno e scuro resta solo il pulsante "Chiudete". */
+.tv-cartellino, .tv-piede p, .tv-menu legend span { background: var(--lino); color: var(--vino); border-radius: 5px; outline: 1.5px dashed rgb(var(--vino-rgb) / .5); outline-offset: -4px; }
 .tv:not([data-aperto]) .tv-cartellino { opacity: 0; visibility: hidden; transition: none; }
 .tv-invito { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 .tv[data-aperto] .tv-invito { opacity: 0; visibility: hidden; }
@@ -5541,8 +5550,8 @@ export const Formica = () => (
 .tv-ombra * { fill: rgba(80, 4, 44, .36); stroke: rgba(80, 4, 44, .36); stroke-width: 12; stroke-linejoin: round; opacity: 1; }
 .tv-ombra { opacity: .5; transition: translate .2s; }
 .tv-bordo * { fill: #fff; stroke: #fff; stroke-width: 15; stroke-linejoin: round; stroke-dasharray: none; opacity: 1; }
-.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: pre; text-align: center; background: var(--vino); color: var(--panna); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; transition: opacity .2s; }
-.tv-extra > span { background: var(--vino); color: var(--panna); font-size: 14px; }
+.tv-ogg > span { position: absolute; left: 50%; top: 93%; translate: -50% 0; rotate: calc(var(--rot) * -1); white-space: pre; text-align: center; background: var(--panna); color: var(--vino); font: 650 15px/1 var(--serif); padding: 5px 11px 6px; border-radius: 20px; box-shadow: 0 5px 12px -5px rgb(var(--vino-rgb) / .7); transition: opacity .2s; }
+.tv-extra > span { font-size: 14px; }
 .tv-preso { z-index: 6; cursor: grabbing; transition: none; }
 .tv-preso svg { scale: 1.1; }
 .tv-preso .tv-ombra { translate: 10px 16px; }
@@ -5554,16 +5563,16 @@ export const Formica = () => (
   .tv-ogg:not(.tv-preso):hover svg { scale: 1.06; }
 }
 .tv-piede { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
-.tv-piede p { padding: 6px 14px 7px; border-radius: 99px; background: var(--vino); color: var(--oro); font-size: 14px; line-height: 1.3; }
+.tv-piede p { padding: 8px 14px 9px; font-size: 14px; line-height: 1.3; }
 .tv-chiudi { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 22px 0 16px; border: 0; border-radius: 99px; background: var(--vino); color: var(--panna); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 .tv-chiudi:hover { background: var(--oro); color: var(--vino); }
 /* La scelta del menù: tre adesivi posati sulla tovaglia, come gli oggetti. Niente riquadri. */
 .tv-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px 4px; border: 0; margin: 0 0 4px; padding: 0 6px; min-width: 0; }
 .tv-menu legend { float: left; width: 100%; padding: 0; text-align: center; }
-.tv-menu legend span { display: inline-block; padding: 6px 16px 7px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 650 16px/1.2 var(--serif); }
+.tv-menu legend span { display: inline-block; padding: 9px 18px 10px; font: 650 16px/1.2 var(--serif); }
 .tv-menu button { display: flex; flex-direction: column; align-items: center; width: 114px; padding: 3px 0 4px; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tv-menu svg { width: 74px; height: 74px; overflow: visible; rotate: -5deg; transition: scale .35s cubic-bezier(.2, 1.5, .4, 1), rotate .35s, translate .35s; }
-.tv-menu button span { margin-top: -6px; position: relative; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: var(--vino); color: var(--panna); font: 650 13px/1.1 var(--serif); box-shadow: 0 6px 14px -8px rgb(var(--vino-rgb) / .8); }
+.tv-menu button span { margin-top: -6px; position: relative; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 650 13px/1.1 var(--serif); box-shadow: 0 6px 14px -8px rgb(var(--vino-rgb) / .8); }
 .tv-menu button[aria-pressed="true"] svg { scale: 1.18; rotate: 7deg; translate: 0 -6px; }
 .tv-menu button[aria-pressed="true"] span { background: var(--oro); color: var(--vino); box-shadow: 0 0 0 3px var(--vino); }
 .tv-menu button[aria-pressed="true"] span::before { content: "✓ "; }
@@ -5573,7 +5582,7 @@ export const Formica = () => (
   .tv-menu { gap: 4px 2px; padding: 0 4px; }
   .tv-menu button { width: 106px; }
   .tv-menu button span { padding: 5px 7px 6px; font-size: 12.5px; }
-  .tv-menu button[aria-pressed="true"] span::before { content: none; }
+  .tv-menu button[aria-pressed="true"] span { padding-inline: 5px; font-size: 12px; }
   .tv-extra > span { padding: 4px 9px 5px; border-radius: 13px; font-size: 13px; line-height: 1.15; }
 }
 @media (min-width: 760px) {
@@ -7788,7 +7797,7 @@ export const SCENE: Record<string, Scena> = {
   alba: s("guarda", 0, "Sveglia presto, ne vale la pena.", "Early start, worth it.", "Früh raus, es lohnt sich.", "frontale", "frontale"),
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
-  sera: s("festa", 0.5, "L'Etna si fa sentire!", "Etna says hello!", "Der Ätna meldet sich!"),
+  sera: s("festa", 0.5, "Organizziamo insieme la vostra giornata!", "Let's plan your day together!", "Planen wir euren Tag zusammen!"),
   carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
   // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
   cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },
@@ -8211,13 +8220,14 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
     /** Sul computer: dove si è spostato il fumetto per non coprire il laser. Finché il laser è acceso resta lì, non saltella. */
     let spostata: Bolla | "zitti" | null = null
     /** Sul pannello dell'Etna: la x che non copre i nomi delle tappe. */
-    let largoX: { scena: string; x: number; t: number } | null = null
+    let largoX: { x: number; t: number } | null = null
     const calmi = matchMedia("(prefers-reduced-motion: reduce)").matches
     const libera = (voglio: number, y: number, t: number) => {
       const el = box.current!, scena = vai.current.scena
       if (!["alba", "mare", "tramonto", "sera"].includes(scena)) return voglio
       const w = el.offsetWidth, h = el.offsetHeight
-      if (largoX?.scena !== scena || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { scena, x: trovaX(w, h, y, voglio), t }
+      // Passando da un'ora all'altra restano dove sono: si spostano (il meno possibile) solo se lì finisce il nome di una tappa.
+      if (!largoX || (t - largoX.t > 500 && !ancoraLibero(w, h, largoX.x, y))) largoX = { x: trovaX(w, h, y, largoX?.x ?? voglio), t }
       else if (t - largoX.t > 500) largoX.t = t
       return largoX.x
     }
@@ -8838,6 +8848,7 @@ import "./riquadri.css"
   --mare: #0b4596; /* l'azzurro scurito, per il testo chiaro: tour privati */
   --panna: #fffaf2;
   --panna-2: #f1ece4;
+  --lino: #f4e3c3; /* la stoffa delle etichette cucite sulla tovaglia */
   --ulivo: #3a86ff;
   --ulivo-2: #1552c4;
   --ulivo-3: #0f3f9c;
@@ -10420,8 +10431,8 @@ export const tp = {
 export const gf = {
   metaTitle: { it: "Buono regalo · Anna e Andre", en: "Gift voucher · Anna e Andre", de: "Gutschein · Anna e Andre" },
   metaDesc: { it: "Regala un tour di coppia in Sicilia con Anna e Andre: Etna, boschi o mare, con il cibo preparato da loro.", en: "Give a tour for two in Sicily with Anna and Andre: Etna, woods or sea, with food they make themselves.", de: "Verschenke eine Tour für zwei auf Sizilien mit Anna und Andre: Ätna, Wald oder Meer, mit selbst zubereitetem Essen." },
-  linkTitle: { it: "Un regalo per due?", en: "A gift for two?", de: "Ein Geschenk für zwei?" },
-  linkText: { it: "Regala uno dei nostri tour, con la tua dedica.", en: "Give one of our tours, with your own message.", de: "Verschenke eine unserer Touren, mit deiner Widmung." },
+  linkTitle: { it: "Un regalo per voi due?", en: "A gift for the two of you?", de: "Ein Geschenk für euch zwei?" },
+  linkText: { it: "Un'escursione di coppia, solo per voi, con Anna e Andre.", en: "A hike for two, just for you, with Anna and Andre.", de: "Eine Wanderung zu zweit, nur für euch, mit Anna und Andre." },
   title1: { it: "Regala un'avventura", en: "Give an adventure", de: "Verschenke ein Abenteuer" },
   title2: { it: "da ricordare.", en: "to remember.", de: "zum Erinnern." },
   lead: { it: "Scegli il tour e scrivi la dedica: il buono prende forma mentre scrivi. La data la decidono loro, insieme a noi.", en: "Pick the tour and write your message: the voucher takes shape as you type. They choose the date later, with us.", de: "Wähle die Tour und schreib deine Widmung: Der Gutschein entsteht beim Tippen. Den Termin suchen die beiden später mit uns aus." },
@@ -10539,20 +10550,20 @@ export const cp = {
     ],
   },
   regalo: {
-    testo: { it: "Un buono per due da regalare a chi volete: scegliete l'esperienza, scrivete la dedica e al resto pensiamo noi.", en: "A voucher for two for whoever you like: choose the experience, write your message and leave the rest to us.", de: "Ein Gutschein für zwei für wen ihr wollt: Erlebnis wählen, Widmung schreiben, den Rest übernehmen wir." },
+    testo: { it: "Un'escursione solo per voi due: camminare insieme, con calma, e fermarsi nel posto giusto per un picnic. Al resto pensiamo noi.", en: "A hike just for the two of you: walk together at your own pace and stop at the right spot for a picnic. We take care of the rest.", de: "Eine Wanderung nur für euch zwei: in Ruhe gemeinsam gehen und am richtigen Ort zum Picknick rasten. Den Rest übernehmen wir." },
     passi: [
-      { it: "Scegliete cosa mettere nel cestino.", en: "Choose what goes in the basket.", de: "Wählt den Inhalt des Korbs." },
-      { it: "Ci mandate la vostra dedica.", en: "Send us your message.", de: "Schickt uns eure Widmung." },
-      { it: "Ricevete il buono da consegnare.", en: "You get the voucher to hand over.", de: "Ihr bekommt den Gutschein zum Überreichen." },
+      { it: "Ci scrivete e scegliamo insieme giorno e percorso.", en: "Write to us and we pick day and route together.", de: "Schreibt uns, wir wählen gemeinsam Tag und Route." },
+      { it: "Camminate con noi, tra natura e racconti.", en: "You walk with us, through nature and stories.", de: "Ihr wandert mit uns, durch Natur und Geschichten." },
+      { it: "Vi godete il picnic con quello che avete scelto.", en: "You enjoy a picnic with what you chose.", de: "Ihr genießt das Picknick mit dem, was ihr gewählt habt." },
     ],
   },
 }
 
 /** Lo dicono Anna e Andre sotto proposta e regalo. */
 export const PICNIC = {
-  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per due.",
-  en: "You can add a picnic to any private tour! Find the basket in the gift for two.",
-  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für zwei.",
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per voi due.",
+  en: "You can add a picnic to any private tour! Find the basket in the gift for the two of you.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für euch zwei.",
 }
 ```
 
