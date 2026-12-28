@@ -11570,7 +11570,7 @@ export const Sentiero = () => (
     <path d={`M0 ${y + 4}q80-10 160-4t160 0v80H0z`} fill="#8fa045" />
     <path d={`M0 ${y + 24}q50-14 116-14L40 240H0zM320 ${y + 22}q-50-12-114-12l72 60h42z`} fill="#6f8a3c" />
     {/* il sentiero, con i bordi in ombra e i sassi di lava */}
-    <path d={`M151 ${y}h18L276 240H44z`} fill="#8a5c3c" /><path d={`M153 ${y}h14L262 240H58z`} fill="#d9aa70" /><path d={`M158 ${y}h5L196 240h-60z`} fill="#e8c088" />
+    <path d={`M151 ${y}h18L276 240H44z`} fill="#8a5c3c" /><path d={`M153 ${y}h14L262 240H58z`} fill="#d9aa70" />
   </Fondale>
 )
 
