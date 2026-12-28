@@ -176,7 +176,7 @@ export function Tovaglia({ lang: l, scelto, onScelto }: { lang: Lang; scelto: Ce
           </button>
           <p className="tv-cartellino">
             <b>{tr(tv.included, l)}</b>
-            {tr(tv.food, l) + ", " + tr(tv.rest, l)}
+            {tr(tv.rest, l)}
           </p>
         </div>
         <button type="button" className="btn btn-lava tv-invito" onClick={apri}>{tr(tv.open, l)}</button>

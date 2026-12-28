@@ -5353,7 +5353,7 @@ export function Tovaglia({ lang: l, scelto, onScelto }: { lang: Lang; scelto: Ce
           </button>
           <p className="tv-cartellino">
             <b>{tr(tv.included, l)}</b>
-            {tr(tv.food, l) + ", " + tr(tv.rest, l)}
+            {tr(tv.rest, l)}
           </p>
         </div>
         <button type="button" className="btn btn-lava tv-invito" onClick={apri}>{tr(tv.open, l)}</button>
@@ -10367,8 +10367,7 @@ export const tv = {
   open: { it: "Aprite il cestino", en: "Open the basket", de: "Öffnet den Korb" },
   close: { it: "Chiudete il cestino", en: "Close the basket", de: "Den Korb schließen" },
   included: { it: "Già inclusi", en: "Already included", de: "Schon dabei" },
-  food: { it: "cibo fatto da noi", en: "food made by us", de: "Essen von uns" },
-  rest: { it: "due guide, menù veg o senza glutine, tovaglia, cestino da picnic, piattini, posate e bicchieri", en: "two guides, veggie or gluten-free menu, tablecloth, picnic basket, plates, cutlery and glasses", de: "zwei Guides, Menü nach Wunsch, Tischdecke, Picknickkorb, Teller, Besteck und Gläser" },
+  rest: { it: "telo da picnic, cestino, piattini, posate e bicchieri", en: "picnic blanket, basket, plates, cutlery and glasses", de: "Picknickdecke, Korb, Teller, Besteck und Gläser" },
   shut: { it: "Chiudete", en: "Close", de: "Schließen" },
   empty: { it: "Toccate o trascinate", en: "Tap or drag", de: "Antippen oder ziehen" },
   how: { it: "Come si svolge", en: "How it goes", de: "So läuft es ab" },
