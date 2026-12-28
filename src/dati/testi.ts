@@ -41,7 +41,6 @@ export const ui = {
   dietIncluded: { it: "Menù vegetariano, vegano o senza glutine inclusi", en: "Vegetarian, vegan or gluten-free menus included", de: "Vegetarische, vegane oder glutenfreie Menüs inklusive" },
   askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
-  photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
   mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },

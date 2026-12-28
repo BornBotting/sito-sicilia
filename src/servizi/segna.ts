@@ -52,7 +52,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
   [".tv-menu button", (el) => "menù " + (el.textContent ?? "")], [".cp-chiedi a", "domanda su proposta o regalo"],
-  [".hero-dots button", "pallini delle foto"], [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
+  [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
   [".sh-body .btn-lava", (el) => "prenota " + id(el)], [".sh-passi", (el) => "in sviluppo: pagina del tour " + id(el)], ["button.sh-full", (el) => "con una guida " + id(el)], [".pp-link", (el) => "in sviluppo: " + id(el)], [".wip .btn-lava", "ho capito"], [".sh-credito a", "autore della foto"],
   [".bk-done .btn-ghost", "modifica il messaggio"], [".bk-done .btn", "fine"], [".pp-places button", "scegli il posto"], ["button.btn-lava", "prenota"],
   [".stepper button", "numero di persone"], [".chip", "scelta"], [".check", "extra"],
@@ -124,7 +124,7 @@ function ascolta() {
     else if (!getSelection()?.toString()) segna("vuoto", nome)
 
     // Chi insiste nello stesso punto si aspettava qualcosa. Frecce, numeri e oggetti si toccano più volte apposta.
-    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .hero-dots, .tv-ogg, input, select, textarea")) return void (tocchi = [])
+    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
     tocchi = [...tocchi.filter((t) => ora - t.ora < 1500 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 30), { x: e.clientX, y: e.clientY, ora }]
     if (tocchi.length === 3) {
       segna("insiste", nome)

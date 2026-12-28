@@ -134,7 +134,7 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Apertura
 
-**Compito:** le foto di Anna e Andre insieme che scorrono (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
+**Compito:** la foto di Anna e Andre insieme, ferma (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
 
 {{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/FotoApertura.tsx src/sezioni/apertura/FraseViva.tsx src/sezioni/apertura/useUnaRiga.ts src/sezioni/apertura/useParallasse.ts src/sezioni/apertura/apertura.css src/sezioni/apertura/frase-viva.css}}
 

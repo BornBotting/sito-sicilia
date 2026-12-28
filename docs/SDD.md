@@ -1293,13 +1293,13 @@ export const VOCI = [
 
 ### Apertura
 
-**Compito:** le foto di Anna e Andre insieme che scorrono (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
+**Compito:** la foto di Anna e Andre insieme, ferma (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
 
 
 **`src/sezioni/apertura/Apertura.tsx`**
 
 ```tsx
-// L'apertura: le foto di Anna e Andre insieme che scorrono, il titolo con la frase che cambia e due righe su chi sono.
+// L'apertura: la foto di Anna e Andre insieme, il titolo con la frase che cambia e due righe su chi sono.
 import { useRef } from "react"
 import { PHRASES, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
@@ -1309,18 +1309,8 @@ import { useParallasse } from "./useParallasse"
 import { useUnaRiga } from "./useUnaRiga"
 import "./apertura.css"
 
-const FOTO = import.meta.env.BASE_URL + "foto/"
-
-/**
- * Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro.
- * Usare solo foto grandi (meglio se almeno 2000 px di larghezza): su computer vengono mostrate a tutta larghezza.
- */
-const HERO_SLIDES = [
-  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%", destra: true },
-  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%", tall: true },
-  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%", destra: true },
-  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
-]
+/** Una foto sola, ferma (andrea, 28/12): cambia soltanto la frase. */
+const FOTO = import.meta.env.BASE_URL + "foto/cratere-coppia.jpg"
 
 export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
   const foto = useRef<HTMLDivElement>(null)
@@ -1331,7 +1321,7 @@ export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean })
 
   return (
     <section className="hero">
-      <FotoApertura ref={foto} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
+      <FotoApertura ref={foto} src={FOTO} alt="Anna e Andre al cratere dell'Etna" focus="40% 26%" />
       <div className="wrap hero-in">
         <h1 ref={titolo} aria-label={t("heroTitle")}>
           <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
@@ -1348,77 +1338,21 @@ export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean })
 **`src/sezioni/apertura/FotoApertura.tsx`**
 
 ```tsx
-// Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
-import { forwardRef, useEffect, useState } from "react"
-import { RISPARMIO } from "@/servizi/leggero"
+// La foto di copertina, ferma. Su computer, dove è più stretta dello schermo, i lati li riempie la stessa foto sfocata.
+import { forwardRef, useState } from "react"
 import { Foto } from "@/comuni/Foto"
 
-/** Su computer: tall = foto verticale, si mostra intera con la stessa foto sfocata ai lati; destra = foto larga accostata a destra, così il titolo non copre i visi. */
-type Slide = { src: string; alt: string; focus?: string; tall?: boolean; destra?: boolean }
-
-const EVERY = 5200
-
-export const FotoApertura = forwardRef<HTMLDivElement, { slides: Slide[]; reduced: boolean; label: string }>(function FotoApertura(
-  { slides, reduced, label },
-  ref,
-) {
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
-  /** La prima foto è arrivata: da qui sfuma dal viola invece di comparire di colpo. */
+export const FotoApertura = forwardRef<HTMLDivElement, { src: string; alt: string; focus: string }>(function FotoApertura({ src, alt, focus }, ref) {
+  /** La foto è arrivata: da qui sfuma dal colore di fondo invece di comparire di colpo. */
   const [arrivata, setArrivata] = useState(false)
-  // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
-  const [ready, setReady] = useState(0)
-  useEffect(() => {
-    if (RISPARMIO) return
-    const id = window.setTimeout(() => setReady((r) => Math.max(r, i + 1)), 1500)
-    return () => window.clearTimeout(id)
-  }, [i])
-
-  useEffect(() => {
-    if (paused || RISPARMIO || slides.length < 2) return
-    const id = window.setInterval(() => {
-      if (!document.hidden) setI((n) => (n + 1) % slides.length)
-    }, reduced ? EVERY * 1.6 : EVERY)
-    return () => window.clearInterval(id)
-  }, [paused, reduced, slides.length])
-
+  const pronta = () => setArrivata(true)
   return (
     <div className="hero-media">
       <div className="hero-pan" ref={ref} data-arrivata={arrivata ? "" : undefined}>
-        {slides.map((s, k) => (
-          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} data-destra={s.destra ? "" : undefined} aria-hidden={k === i ? undefined : true}>
-            {k <= Math.max(ready, i) && (s.tall || s.destra) && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
-            {k <= Math.max(ready, i) && <Foto
-              className="hero-img"
-              src={s.src}
-              sizes={s.tall ? "(max-width: 899px) 110vw, 60vw" : "(max-width: 899px) 190vw, 100vw"}
-              alt={k === i ? s.alt : ""}
-              style={{ objectPosition: s.focus }}
-              onLoad={k === 0 ? () => setArrivata(true) : undefined}
-              onError={k === 0 ? () => setArrivata(true) : undefined}
-              fetchPriority={k === 0 ? "high" : undefined}
-              decoding="async"
-            />}
-          </div>
-        ))}
+        <Foto className="hero-fill" src={src} sizes="200px" alt="" loading="lazy" decoding="async" />
+        <Foto className="hero-img" src={src} sizes="(max-width: 899px) 110vw, 60vw" alt={alt} style={{ objectPosition: focus }} onLoad={pronta} onError={pronta} fetchPriority="high" decoding="async" />
       </div>
       <div className="hero-shade" />
-      {slides.length > 1 && (
-        <div className="hero-dots" role="group" aria-label={label}>
-          {slides.map((s, k) => (
-            <button
-              key={s.src}
-              type="button"
-              aria-label={String(k + 1)}
-              aria-current={k === i ? "true" : undefined}
-              onClick={() => {
-                setI(k)
-                setPaused(true)
-              }}
-            />
-          ))}
-        </div>
-      )}
     </div>
   )
 })
@@ -1567,27 +1501,13 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 **`src/sezioni/apertura/apertura.css`**
 
 ```css
-@media (max-width: 979px) {
-  .hero .hero-dots { top: 104px; }
-}
-
-/* Apertura. In basso la foto sfuma nel colore di "Tour privati", che viene subito dopo: tra le due non c'è stacco. */
-.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--mare); overflow: hidden; overflow: clip; }
+/* Apertura. In basso la foto sfuma nel colore scuro della barra: "Tour privati", subito dopo, è più chiaro e si vede dove comincia (andrea, 28/12). */
+.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--vino); overflow: hidden; overflow: clip; }
 .hero-media { inset: 0; overflow: hidden; overflow: clip; }
 .hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
 .hero-pan:not([data-arrivata]) { opacity: 0; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
-.hero-slide[data-on] { opacity: 1; }
 .hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
-@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
 .hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide[data-on] .hero-img { animation: none; }
-}
-.hero-dots { position: absolute; display: flex; gap: 6px; z-index: 1; }
-.hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 250, 242, .55); cursor: pointer; transition: width .3s, background .3s; }
-.hero-dots button[aria-current] { width: 22px; background: var(--oro); }
 .hero-shade { position: absolute; inset: 0; }
 .hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
 .hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
@@ -1598,8 +1518,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
    La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
 .hero { display: block; min-height: 0; }
 .hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
-.hero-dots { top: 88px; bottom: auto; right: 16px; }
-.hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 62%, var(--mare) 97%); }
+.hero-shade { background: linear-gradient(180deg, rgb(var(--vino-rgb) / 0) 62%, var(--vino) 97%); }
 .hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
 .hero-end { bottom: 40px; }
 
@@ -1608,8 +1527,8 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 
 /* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
 @media (max-width: 899px) {
-  .hero { box-shadow: 0 1px 0 var(--mare); }
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--mare); }
+  .hero { box-shadow: 0 1px 0 var(--vino); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--vino); }
   .hero-in { z-index: 1; }
 }
 
@@ -1617,13 +1536,10 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 @media (min-width: 900px) {
   .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
   .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
-  .hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 50%, rgb(var(--mare-rgb) / .7) 78%, var(--mare) 100%); }
-  .hero-dots { top: auto; bottom: 34px; right: 104px; }
-  /* Foto verticali: intere verso destra, coi bordi che sfumano nella stessa foto sfocata. */
-  .hero-slide[data-tall] .hero-fill { display: block; }
-  .hero-slide[data-tall] .hero-img { left: auto; right: 7vw; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
-  .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
-  .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
+  .hero-shade { background: linear-gradient(180deg, rgb(var(--vino-rgb) / 0) 50%, rgb(var(--vino-rgb) / .7) 78%, var(--vino) 100%); }
+  /* La foto è verticale: intera verso destra, coi bordi che sfumano nella stessa foto sfocata. */
+  .hero-fill { display: block; }
+  .hero-img { left: auto; right: 7vw; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
   .hero h1 { font-size: clamp(38px, 5vw, 78px); }
   .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
   .hero-end { bottom: 80px; }
@@ -1631,7 +1547,6 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 @media (max-width: 699px) {
   .hero-in { padding-bottom: 20px; }
 }
-[data-debole] .hero-slide[data-on] .hero-img { animation: none; }
 
 /* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
 .hero-in { grid-template-columns: minmax(0, 1fr); }
@@ -9877,7 +9792,7 @@ const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
   [".tv-menu button", (el) => "menù " + (el.textContent ?? "")], [".cp-chiedi a", "domanda su proposta o regalo"],
-  [".hero-dots button", "pallini delle foto"], [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
+  [".langs button", (el) => "lingua " + el.getAttribute("lang")], [".nv-menu", "menu"], [".brand", "logo"],
   [".sh-body .btn-lava", (el) => "prenota " + id(el)], [".sh-passi", (el) => "in sviluppo: pagina del tour " + id(el)], ["button.sh-full", (el) => "con una guida " + id(el)], [".pp-link", (el) => "in sviluppo: " + id(el)], [".wip .btn-lava", "ho capito"], [".sh-credito a", "autore della foto"],
   [".bk-done .btn-ghost", "modifica il messaggio"], [".bk-done .btn", "fine"], [".pp-places button", "scegli il posto"], ["button.btn-lava", "prenota"],
   [".stepper button", "numero di persone"], [".chip", "scelta"], [".check", "extra"],
@@ -9949,7 +9864,7 @@ function ascolta() {
     else if (!getSelection()?.toString()) segna("vuoto", nome)
 
     // Chi insiste nello stesso punto si aspettava qualcosa. Frecce, numeri e oggetti si toccano più volte apposta.
-    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .hero-dots, .tv-ogg, input, select, textarea")) return void (tocchi = [])
+    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
     tocchi = [...tocchi.filter((t) => ora - t.ora < 1500 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 30), { x: e.clientX, y: e.clientY, ora }]
     if (tocchi.length === 3) {
       segna("insiste", nome)
@@ -10496,7 +10411,6 @@ export const ui = {
   dietIncluded: { it: "Menù vegetariano, vegano o senza glutine inclusi", en: "Vegetarian, vegan or gluten-free menus included", de: "Vegetarische, vegane oder glutenfreie Menüs inklusive" },
   askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
-  photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
   mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
   mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
