@@ -15,10 +15,10 @@
 .pp-kit li { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .pp-kit li div { display: grid; }
 .pp-kit li span { font-size: 15px; color: var(--mute); }
-.pp-kit em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.pp-kit em { flex: none; font-style: normal; font-weight: 700; white-space: nowrap; }
 .pp-places { background: var(--panna-2); }
 .pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
-.pp-list li { background: var(--panna); border-radius: 24px; overflow: hidden; }
+.pp-list li { background: var(--panna); border-radius: var(--r-m); overflow: hidden; }
 .pp-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .pp-place { padding: 20px 22px 24px; display: grid; gap: 8px; justify-items: start; }
 .pp-place .price { margin-bottom: 6px; }

@@ -1,10 +1,13 @@
 .price { font-size: 15px; color: var(--mute); }
-.price b { font-family: var(--serif); font-size: 30px; color: var(--vino); font-weight: 700; }
+.price b { font-family: var(--serif); font-size: 24px; color: var(--vino); font-weight: 650; }
 .how-in { display: grid; gap: 32px; }
 .steps { margin: 24px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
 .steps li { counter-increment: s; display: flex; gap: 14px; align-items: center; font-size: 18px; }
-.steps li::before { content: counter(s); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--vino); color: var(--panna); font-family: var(--serif); font-weight: 700; font-size: 20px; }
-.policy { background: var(--panna); border-radius: 24px; padding: 26px; }
+.steps li::before { content: counter(s); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--vino); color: var(--panna); font-family: var(--serif); font-weight: 650; font-size: 20px; }
+/* Le informazioni stanno su --panna-2; dove il fondo è già colorato, su --panna. Il bianco puro è solo delle caselle da compilare. */
+.policy { background: var(--panna-2); border-radius: var(--r-m); padding: 24px; }
+:is(.how, .pp-places) .policy { background: var(--panna); }
+.policy li::marker { color: var(--lava); }
 .policy ul { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 10px; color: var(--mute); }
 @media (min-width: 900px) {
   .how-in { grid-template-columns: 1.2fr 1fr; align-items: center; }

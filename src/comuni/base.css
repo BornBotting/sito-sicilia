@@ -31,6 +31,11 @@
   --tappa-mare: #1a6ae0; /* le tappe dell'Etna: alba = --oro, su misura = --viola */
   --tappa-tramonto: #e00060;
   --wa: #1fa855;
+  /* Tre soli angoli: riquadri piccoli e caselle, schede, finestre. I pulsanti con una scritta sono sempre a pillola. */
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 26px;
+  --velo: rgb(var(--ombra-rgb) / .7); /* dietro ogni finestra aperta */
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -57,14 +62,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(20px, 4vw); }
 .band { padding-block: clamp(56px, 8vw, 104px); }
 .sec-head { max-width: 720px; display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 48px); }
-.sec-head p { font-size: 18px; color: var(--mute); }
+.sec-head p { font-size: 18px; line-height: 1.5; color: var(--mute); }
 .note { color: var(--mute); }
 .small { font-size: 14px; margin-top: 14px; }
 .row-links { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #eef3ff; }
+.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: var(--panna); }
 
 /* Comparse */
 .rise { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }

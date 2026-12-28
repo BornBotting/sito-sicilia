@@ -10,7 +10,7 @@
 @keyframes cs-dondola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 .cs .cartellino { position: absolute; left: 5%; top: 7%; max-width: 52%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.3; box-shadow: 0 8px 20px -10px rgb(var(--ombra-rgb) / 0.60); opacity: 0; animation: cs-turno 12.500s ease-in-out infinite backwards; }
 @keyframes cs-turno { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-6px); } }
-.cs .cartellino b { display: block; font: 600 14px var(--serif); color: var(--ulivo-2); }
+.cs .cartellino b { display: block; font: 650 14px var(--serif); color: var(--ulivo-2); }
 .cs .farfalla { animation: cs-farfalla 7s ease-in-out infinite; }
 @keyframes cs-farfalla { 0%, 100% { transform: none; } 25% { transform: translate(14px, -10px); } 50% { transform: translate(26px, 4px); } 75% { transform: translate(10px, 9px); } }
 .cs .ali { animation: cs-ali .22s ease-in-out infinite alternate; }

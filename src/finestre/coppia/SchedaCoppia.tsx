@@ -55,7 +55,7 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
           <span className="tag tag-gold">{tr(cp.prova, l)}</span>
           <h2>{tr(d.titolo, l)}</h2>
           <p>{tr(d.testo, l)}</p>
-          <ol>
+          <ol className="steps">
             {d.passi.map((p) => <li key={p.it}>{tr(p, l)}</li>)}
           </ol>
           <p className="cp-prezzo">{tr(ui.from, l)} <b>XX €</b> {tr(ui.perCouple, l)}</p>
@@ -63,7 +63,7 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
         </div>
         <Tovaglia lang={l} scelto={cesto} onScelto={setCesto} />
         <div className="cp-chiedi">
-          <a className="btn btn-lava" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
+          <a className="btn" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
             <Icona name="whatsapp" />
             {tr(ui.askQuestion, l)}
           </a>

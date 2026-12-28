@@ -1,5 +1,5 @@
 /* Scheda del tour */
-.sh-veil { position: fixed; inset: 0; z-index: 90; background: rgb(var(--ombra-rgb) / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .55s; }
+.sh-veil { position: fixed; inset: 0; z-index: 90; background: var(--velo); opacity: 0; transition: opacity .55s; }
 .sh-veil[data-st="open"] { opacity: 1; }
 .sh { position: fixed; z-index: 91; overflow: hidden; background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); transition: left .7s cubic-bezier(.2, .8, .2, 1), top .7s cubic-bezier(.2, .8, .2, 1), width .7s cubic-bezier(.2, .8, .2, 1), height .7s cubic-bezier(.2, .8, .2, 1), border-radius .7s cubic-bezier(.2, .8, .2, 1); }
 .sh { --foto: min(32%, 250px); }
@@ -13,9 +13,7 @@
 .sh-credito a { color: inherit; }
 .sh[data-st="from"] .sh-credito, .sh[data-st="closing"] .sh-credito { opacity: 0; }
 .sh[data-st="from"] .sh-cap, .sh[data-st="closing"] .sh-cap { opacity: 0; }
-.sh-x { position: absolute; top: 16px; right: 16px; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .9); color: var(--vino); display: grid; place-items: center; cursor: pointer; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-.sh-x svg { width: 18px; height: 18px; }
-.sh-x:hover { transform: rotate(90deg); }
+.sh-x { position: absolute; top: 16px; right: 16px; z-index: 3; }
 .sh[data-st="from"] .sh-x, .sh[data-st="closing"] .sh-x { opacity: 0; }
 .sh-body { position: absolute; top: var(--foto); right: 0; bottom: 0; width: 100%; padding: 22px 32px 26px; overflow: auto; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateY(30px); transition: opacity .3s, transform .6s cubic-bezier(.2, .8, .2, 1); }
 .sh[data-st="open"] .sh-body { opacity: 1; transform: none; transition: opacity .5s .25s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s; }
@@ -23,35 +21,35 @@
 .sh-body .tag { align-self: flex-start; }
 .sh-body > p { color: var(--mute); font-size: 16px; }
 .sh-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
-.sh-meta div { background: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; }
+.sh-meta div { background: var(--panna-2); border-radius: var(--r-s); padding: 12px 14px; display: grid; gap: 2px; }
+/* Se sono dispari l'ultima prende tutta la riga: niente buchi */
+.sh-meta div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .sh-meta span { font-size: 12px; color: var(--mute); }
-.sh-meta b { font-family: var(--serif); font-size: 22px; color: var(--vino); line-height: 1.15; }
+.sh-meta b { font-family: var(--serif); font-size: 22px; font-weight: 650; color: var(--vino); line-height: 1.15; }
 .sh-meta small { font-size: 12px; color: var(--mute); }
 .sh-list { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 .sh-list li::marker { color: var(--lava); }
 
 /* Extra, solo nei tour di coppia. */
 .sh-extras { display: grid; gap: 8px; margin-top: 6px; }
-.sh-extras h4 { margin: 0; font-family: var(--serif); font-size: 20px; color: var(--vino); }
+.sh-extras h4 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 650; color: var(--vino); }
 .sh-extras ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sh-extras li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 14px; padding: 10px 14px; }
+.sh-extras li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--panna-2); border-radius: var(--r-s); padding: 10px 14px; }
 .sh-extras li div { display: grid; gap: 1px; }
 .sh-extras li b { font-size: 15px; }
 .sh-extras li span { font-size: 13px; color: var(--mute); }
-.sh-extras em { font-style: normal; font-weight: 700; color: var(--lava); white-space: nowrap; }
+.sh-extras em { flex: none; font-style: normal; font-weight: 700; color: var(--vino); white-space: nowrap; }
 .sh-extras p { margin: 0; font-size: 13px; color: var(--mute); }
 .sh-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
 /* la foto ha già il nome sotto, grande: sopra non serve ripeterlo */
 .sh[data-st="open"] .sh-cap { opacity: 0; }
 @media (max-width: 859px) {
   .sh-body { padding: 22px 20px 20px; }
-  .sh-act .btn { flex: 1; }
+  /* Una scritta non va mai a capo dentro il pulsante: se non ci stanno, uno sotto l'altro */
+  .sh-act .btn { flex: 1 0 auto; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sh, .sh-media, .sh-body, .sh-veil { transition-duration: 1ms !important; }
 }
 .sh-full { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
 .sh-full svg { width: 18px; height: 18px; }
-@media (pointer: coarse) {
-  .sh-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--ombra-rgb) / .72); }
-}

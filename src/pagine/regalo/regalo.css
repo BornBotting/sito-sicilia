@@ -5,13 +5,14 @@
   .gf-side { position: sticky; top: 24px; }
 }
 .gf-form, .gf-side, .gf-foot { display: grid; gap: 16px; }
-.gf-card { position: relative; background: var(--oro); color: var(--vino); border-radius: 22px; padding: 28px; display: grid; gap: 8px; overflow: hidden; }
+.gf-card { position: relative; background: var(--oro); color: var(--vino); border-radius: var(--r-m); padding: 28px; display: grid; gap: 8px; overflow: hidden; }
 
 /* I due tagli ai lati, come un biglietto da staccare. */
 .gf-card::before, .gf-card::after { content: ""; position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; background: var(--panna); }
 .gf-card::before { left: -14px; }
 .gf-card::after { right: -14px; }
 .gf-card img { position: absolute; right: 24px; top: 22px; height: 84px; width: auto; }
+.gf-kind, .gf-kind ~ p:not(.gf-names) { padding-right: 76px; }
 .gf-kind, .gf-valid { font-weight: 600; }
 .gf-valid { margin-top: 6px; font-size: 15px; }
 .gf-card h2 { font-size: clamp(24px, 4vw, 38px); padding-right: 76px; overflow-wrap: anywhere; hyphens: auto; }

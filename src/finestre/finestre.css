@@ -1,2 +1,5 @@
-.bk-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--panna-2); display: grid; place-items: center; cursor: pointer; }
-.bk-x svg { width: 18px; height: 18px; }
+/* Il tasto di chiusura è lo stesso in ogni finestra */
+:is(.bk-x, .cp-x, .sh-x) { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--panna-2); color: var(--vino); cursor: pointer; transition: background-color .2s, rotate .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+:is(.bk-x, .cp-x, .sh-x) svg { width: 18px; height: 18px; }
+@media (hover: hover) { :is(.bk-x, .cp-x, .sh-x):hover { background: var(--oro); rotate: 90deg; } }
+@media (prefers-reduced-motion: reduce) { :is(.bk-x, .cp-x, .sh-x) { transition: none; } }

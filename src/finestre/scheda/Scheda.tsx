@@ -74,7 +74,7 @@ export function Scheda({
   // Stretta anche su computer: foto in cima e testo sotto
   const W = small ? vp.w - 20 : Math.min(540, vp.w - 40)
   const H = small ? vp.h - 20 : Math.min(760, vp.h - 40)
-  const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 30 } : { ...rect, borderRadius: 26 }
+  const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 26 } : { ...rect, borderRadius: 26 }
   const wa = linkWhatsApp(tr(ui.waHello, l) + " (" + tr(t.name, l) + ")")
 
   return (

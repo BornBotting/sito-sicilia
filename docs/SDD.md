@@ -206,10 +206,6 @@ export default function Home() {
   const origine = useRef<HTMLElement | null>(null)
 
   useComparsa()
-  useEffect(() => {
-    // Anteprima privata e versioni di prova (mai il sito vero): il tasto per cambiare palette
-    if (import.meta.env.VITE_ANTEPRIMA) void import("@/anteprima/palette").then((m) => m.mostraPalette())
-  }, [])
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */
@@ -347,10 +343,10 @@ export function Chiusura({ lang: l, title, text, children }: { lang: Lang; title
 .pp-kit li { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .pp-kit li div { display: grid; }
 .pp-kit li span { font-size: 15px; color: var(--mute); }
-.pp-kit em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.pp-kit em { flex: none; font-style: normal; font-weight: 700; white-space: nowrap; }
 .pp-places { background: var(--panna-2); }
 .pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
-.pp-list li { background: var(--panna); border-radius: 24px; overflow: hidden; }
+.pp-list li { background: var(--panna); border-radius: var(--r-m); overflow: hidden; }
 .pp-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .pp-place { padding: 20px 22px 24px; display: grid; gap: 8px; justify-items: start; }
 .pp-place .price { margin-bottom: 6px; }
@@ -738,13 +734,14 @@ export default function Regalo() {
   .gf-side { position: sticky; top: 24px; }
 }
 .gf-form, .gf-side, .gf-foot { display: grid; gap: 16px; }
-.gf-card { position: relative; background: var(--oro); color: var(--vino); border-radius: 22px; padding: 28px; display: grid; gap: 8px; overflow: hidden; }
+.gf-card { position: relative; background: var(--oro); color: var(--vino); border-radius: var(--r-m); padding: 28px; display: grid; gap: 8px; overflow: hidden; }
 
 /* I due tagli ai lati, come un biglietto da staccare. */
 .gf-card::before, .gf-card::after { content: ""; position: absolute; top: 50%; width: 28px; height: 28px; border-radius: 50%; background: var(--panna); }
 .gf-card::before { left: -14px; }
 .gf-card::after { right: -14px; }
 .gf-card img { position: absolute; right: 24px; top: 22px; height: 84px; width: auto; }
+.gf-kind, .gf-kind ~ p:not(.gf-names) { padding-right: 76px; }
 .gf-kind, .gf-valid { font-weight: 600; }
 .gf-valid { margin-top: 6px; font-size: 15px; }
 .gf-card h2 { font-size: clamp(24px, 4vw, 38px); padding-right: 76px; overflow-wrap: anywhere; hyphens: auto; }
@@ -971,7 +968,7 @@ export default function Tour({ tour: t, lang: l }: { tour: CoupleTour; lang: Lan
 
 ```css
 .tp-facts { color: var(--oro); font-weight: 600; margin-bottom: 26px; }
-.tp-photo { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7); }
+.tp-photo { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--r-m); box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7); }
 .tp-in { display: grid; gap: 40px; }
 @media (min-width: 900px) {
   .tp-in { grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: start; }
@@ -990,7 +987,7 @@ export default function Tour({ tour: t, lang: l }: { tour: CoupleTour; lang: Lan
   .tp-others { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .tp-others a { display: grid; gap: 10px; text-decoration: none; font-weight: 600; }
-.tp-others img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+.tp-others img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-s); }
 ```
 
 
@@ -1362,7 +1359,7 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 .hero-andre img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); right: -4px; height: 94%; width: auto; max-width: none; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
 .hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 14%; background: linear-gradient(transparent, rgb(var(--vino-rgb) / .55)); pointer-events: none; }
-.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 22px 11px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 clamp(17px, 5vw, 24px)/1.15 var(--serif); width: max-content; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 14px 34px -12px rgb(var(--ombra-rgb) / .7); }
+.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 22px 11px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 650 clamp(17px, 5vw, 24px)/1.15 var(--serif); width: max-content; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 14px 34px -12px rgb(var(--ombra-rgb) / .7); }
 .hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
 @media (min-width: 900px) {
   .hero { --sbieco: 4%; }
@@ -1644,15 +1641,15 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 ```css
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
 .cs { background: var(--panna); color: var(--vino); }
-.cs .guida { max-width: 640px; margin: 0 auto; padding: 26px 16px 44px; }
+.cs .guida { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
 .cs .quadro { box-shadow: 0 26px 60px -30px rgb(var(--vino-rgb) / .45), 0 0 0 1px rgb(var(--vino-rgb) / .08); }
-.cs .guida h2 { margin: 0 0 14px; text-align: center; font: 600 36px/1.1 var(--serif); }
+.cs .guida h2 { margin: 0 0 20px; }
 /* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
 .cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
 .cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .cs .cs-loro > div { border-top: 4px solid var(--rosa); padding-top: 10px; }
 .cs .cs-loro > .cs-andre { border-color: var(--azzurro); }
-.cs .cs-loro h3 { margin: 0; font: 600 21px/1.2 var(--serif); }
+.cs .cs-loro h3 { margin: 0; font: 650 22px/1.2 var(--serif); }
 .cs .cs-loro .ruolo { margin: 2px 0 8px; font-size: 13.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
 .cs .cs-loro .bio { margin: 0; font-size: 14.500px; line-height: 1.45; color: var(--mute); }
 @media (min-width: 900px) {
@@ -1684,20 +1681,20 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 .cs .mosso { will-change: transform; }
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
 .cs .pista figcaption small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
-.cs .pista figcaption b { display: block; font: 600 19px var(--serif); margin-bottom: 2px; }
-.cs .quadro { overflow: hidden; border-radius: 24px; background: var(--panna); }
+.cs .pista figcaption b { display: block; font: 650 20px var(--serif); margin-bottom: 2px; }
+.cs .quadro { overflow: hidden; border-radius: var(--r-m); background: var(--panna); }
 .cs .comandi { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; padding: 0 12px 12px; }
 .cs .palco { cursor: pointer; }
 .cs .pista figure { -webkit-user-select: none; user-select: none; }
 
 /* Le frecce hanno una riga loro sotto il testo: non coprono mai il disegno. */
-.cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgb(var(--ombra-rgb) / 0.15); border-radius: 50%; background: none; color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs .freccia { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.6px var(--vino); color: var(--vino); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs .freccia:active { background: var(--oro); }
 .cs .freccia svg { width: 22px; height: 22px; }
 .cs .freccia:disabled { visibility: hidden; }
-.cs .freccia.dopo { justify-self: end; width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 20px; border: 0; border-radius: 22px; background: var(--vino); color: #fff; font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.cs .freccia.dopo { justify-self: end; width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 0 20px; border: 0; border-radius: 22px; box-shadow: none; background: var(--vino); color: var(--panna); font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .cs .freccia.dopo svg { width: 18px; height: 18px; flex: none; }
-.cs .freccia.dopo[data-fine] { background: none; color: var(--vino); box-shadow: inset 0 0 0 1.5px var(--vino); }
+.cs .freccia.dopo[data-fine] { background: none; color: var(--vino); box-shadow: inset 0 0 0 1.6px var(--vino); }
 .cs .freccia.dopo:active { background: var(--oro); color: var(--vino); }
 .cs .conta { text-align: center; white-space: nowrap; font-size: 15px; color: var(--mute); }
 .cs .conta b { color: var(--vino); }
@@ -1989,7 +1986,7 @@ export const fiori: Scena = {
 @keyframes cs-dondola { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 .cs .cartellino { position: absolute; left: 5%; top: 7%; max-width: 52%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 1.3; box-shadow: 0 8px 20px -10px rgb(var(--ombra-rgb) / 0.60); opacity: 0; animation: cs-turno 12.500s ease-in-out infinite backwards; }
 @keyframes cs-turno { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-6px); } }
-.cs .cartellino b { display: block; font: 600 14px var(--serif); color: var(--ulivo-2); }
+.cs .cartellino b { display: block; font: 650 14px var(--serif); color: var(--ulivo-2); }
 .cs .farfalla { animation: cs-farfalla 7s ease-in-out infinite; }
 @keyframes cs-farfalla { 0%, 100% { transform: none; } 25% { transform: translate(14px, -10px); } 50% { transform: translate(26px, 4px); } 75% { transform: translate(10px, 9px); } }
 .cs .ali { animation: cs-ali .22s ease-in-out infinite alternate; }
@@ -2532,7 +2529,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 /* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
 .pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
-.pv-testa p { font-size: 18px; line-height: 1.4; color: #dbe6fb; max-width: 46ch; }
+.pv-testa p { font-size: 18px; line-height: 1.5; color: var(--panna); max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
 .pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
 .pv-riquadro[data-chiusa] { height: 0; visibility: hidden; transition: height .5s cubic-bezier(.6, 0, .2, 1), visibility 0s .5s; }
@@ -3182,7 +3179,7 @@ export class Isola {
 .si-punto[data-on] i { background: var(--lava); scale: 1.3; }
 .si-punto[data-on] i::after, .si-punto[data-invito] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
 @keyframes si-onda { to { scale: 3.6; opacity: 0; } }
-.si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 600 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+.si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 650 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
 .si-punto em { position: absolute; left: 22px; top: 21px; height: 2px; transform-origin: 0 50%; background: var(--vino); pointer-events: none; }
 .si-punto i { z-index: 1; }
 .si-punto:not([data-nome]) :is(span, em) { opacity: 0; }
@@ -3191,7 +3188,8 @@ export class Isola {
 .si-punto[data-invito] i { background: var(--rosa); }
 
 /* Su misura non ha un posto sulla mappa: sta in basso, a portata di dito. */
-.si-misura { position: absolute; z-index: 5; left: 16px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 16px/1 var(--serif); box-shadow: 0 8px 20px -8px rgb(var(--ombra-rgb) / .8); cursor: pointer; }
+.si-misura { position: absolute; z-index: 5; left: 12px; bottom: 26px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px 0 7px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font: 600 15px/1 var(--sans); box-shadow: 0 8px 20px -8px rgb(var(--ombra-rgb) / .8); cursor: pointer; }
+.si-misura:hover { background: var(--oro); }
 .si-misura b { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--vino); color: var(--panna); font: 600 19px/1 var(--sans); }
 
 /* L'invito: triangolo di play, titolo e che cosa succede. Compare con uno scatto quando Anna lo indica.
@@ -3200,10 +3198,10 @@ export class Isola {
 @keyframes si-brace { 50% { box-shadow: 0 0 0 2.500px var(--oro), 0 0 26px 8px rgba(255, 196, 90, .75); } }
 @keyframes si-invito { from { scale: .6; opacity: 0; } }
 .si-invito svg { grid-row: 1 / 3; width: 36px; height: 36px; padding: 6px; border-radius: 50%; background: var(--oro); color: var(--vino); }
-.si-invito b { align-self: end; font: 600 16px/1 var(--serif); }
+.si-invito b { align-self: end; font: 650 16px/1 var(--serif); }
 .si-invito small { align-self: start; font: 500 12.500px/1.1 var(--sans); }
 .si-entra { position: absolute; z-index: 2; left: 50%; bottom: 18%; translate: -50% 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--panna); white-space: nowrap; cursor: pointer; }
-.si-entra > span:not(.si-invito) { padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 600 13.500px/1 var(--serif); }
+.si-entra > span:not(.si-invito) { padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 650 13.500px/1 var(--serif); }
 @media (min-width: 900px) {
   .si-punto span { font-size: 17px; padding: 7px 12px 8px; }
   .si-punto .si-invito, .si-entra .si-invito { padding: 9px 20px 10px 9px; column-gap: 12px; }
@@ -3215,7 +3213,7 @@ export class Isola {
   .si-entra { left: auto; right: 26%; bottom: auto; top: 26%; translate: none; }
 }
 /* sul telefono in basso coprirebbe i posti: sta in alto a sinistra, sul mare */
-@media (max-width: 899px) { .si-misura { top: 18px; bottom: auto; } }
+@media (max-width: 899px) { .si-misura { top: 12px; bottom: auto; } }
 @media (prefers-reduced-motion: reduce) {
   .si-punto i::after, .si-invito { animation: none !important; }
 }
@@ -4531,11 +4529,11 @@ export class Scena {
 @media (hover: hover) {
   .gi-tappe button:hover i { scale: 1.25; }
 }
-.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
+.gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 650 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
 .gi[data-eruzione] .gi-tappe button:not([data-on], [data-ora]) span { opacity: 0; }
-.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgb(var(--vino-rgb) / .93); box-shadow: 0 24px 44px -20px rgb(var(--ombra-rgb) / .8); }
-.gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .14); color: var(--panna); cursor: pointer; }
+.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: var(--r-l); background: rgb(var(--vino-rgb) / .93); box-shadow: 0 24px 44px -20px rgb(var(--ombra-rgb) / .8); }
+.gi-pausa { position: absolute; z-index: 1; right: 9px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
 
 /* Senza 3D: le foto, una per ora */
@@ -4544,24 +4542,24 @@ export class Scena {
 .gi-schede { display: grid; align-items: end; }
 .gi-scheda { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
 .gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
-.gi-mini { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; }
+.gi-mini { width: 60px; height: 60px; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; cursor: pointer; }
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
 .gi-mini:hover img { scale: 1.08; }
 .gi-scheda h3 { font-size: 22px; line-height: 1.15; }
 .gi-scheda h3::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna); }
 .gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
-.gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
-.gi-scheda p { font-size: 16px; line-height: 1.45; color: #eef3ff; max-width: 44ch; }
+.gi-scheda .btn { padding: 0 17px; min-height: 44px; font-size: 15px; white-space: nowrap; }
+.gi-scheda p { font-size: 16px; line-height: 1.45; color: var(--panna); max-width: 44ch; }
 .gi-prezzo { margin-top: 3px; }
 .gi-prezzo span { white-space: nowrap; }
 .gi-prezzo b { font: 650 20px/1 var(--serif); color: var(--oro); }
 .gi-prezzo em { font-style: normal; font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--oro); color: var(--vino); white-space: nowrap; }
 .gi .btn-ghost { color: var(--panna); }
 .gi-ore { display: flex; align-items: center; gap: 12px; padding-right: 56px; }
-.gi-ore b { flex: none; width: 2.9em; font: 600 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
+.gi-ore b { flex: none; width: 2.9em; font: 650 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
 .gi-ore input { flex: 1; max-width: 520px; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
-.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
-.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--viola), var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, var(--viola)); }
+.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--viola), var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, var(--viola)); }
 .gi-ore input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 .gi-ore input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 @media (min-width: 900px) {
@@ -4569,7 +4567,7 @@ export class Scena {
   .gi-tappe span { font-size: 20px; padding: 9px 16px 10px; }
   .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 28px; width: 430px; padding: 12px 20px 20px; }
   .gi-scheda h3 { font-size: 27px; }
-  .gi-mini { width: 76px; height: 76px; border-radius: 20px; }
+  .gi-mini { width: 76px; height: 76px; }
   .gi-scheda .row-links { padding-right: 0; }
 }
 @media (max-width: 420px) {
@@ -4986,11 +4984,11 @@ export function cardPose(d: number, gap1: number, gap2: number) {
 ```css
 /* Carosello 3D dei tour */
 .cf { position: relative; perspective: 1600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
-.cf:focus-visible { outline: 3px solid var(--oro); outline-offset: 8px; border-radius: 30px; }
+.cf:focus-visible { outline: 3px solid var(--oro); outline-offset: 8px; border-radius: var(--r-l); }
 .cf[data-drag] { cursor: grabbing; }
 .cf-card {
-  position: absolute; left: 50%; top: 50%; width: 372px; height: 500px; margin: -250px 0 0 -186px; border-radius: 28px; overflow: hidden;
-  background: var(--vino); color: #fff; transform-origin: 50% 50%; will-change: transform; box-shadow: 0 26px 50px -24px rgb(var(--ombra-rgb) / .6); -webkit-tap-highlight-color: transparent;
+  position: absolute; left: 50%; top: 50%; width: 372px; height: 500px; margin: -250px 0 0 -186px; border-radius: var(--r-l); overflow: hidden;
+  background: var(--vino); color: var(--panna); transform-origin: 50% 50%; will-change: transform; box-shadow: 0 26px 50px -24px rgb(var(--ombra-rgb) / .6); -webkit-tap-highlight-color: transparent;
 }
 .cf-card[data-center] { box-shadow: 0 44px 70px -26px rgb(var(--ombra-rgb) / .65); }
 .cf-card[data-hide] { visibility: hidden; }
@@ -5007,7 +5005,7 @@ export function cardPose(d: number, gap1: number, gap2: number) {
 .cf-body p { margin: 10px 12px 0; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .85); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 12px 16px; }
 .cf-chips span { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
-.cf-explore { height: 56px; border: 0; border-radius: 18px; background: var(--panna); color: var(--vino); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: gap .4s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+.cf-explore { height: 54px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: gap .4s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
 .cf-explore svg { width: 0; height: 18px; opacity: 0; transition: width .4s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
 .cf-card[data-center] .cf-explore { background: var(--lava); }
 .cf-card[data-center]:hover .cf-img { transform: scale(1.06); }
@@ -5108,10 +5106,10 @@ export function Coppie({ lang: l, onApri }: { lang: Lang; onApri: (idea: Idea) =
 .pv-sopra { font-weight: 600; color: var(--accento-2); }
 
 /* Le due idee: proposta di matrimonio e regalo per due. */
-.pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: 20px; background: var(--vino); color: #eef3ff; text-decoration: none; transition: transform .25s; }
+.pp-link { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 24px; border-radius: var(--r-m); background: var(--vino); color: var(--panna); text-decoration: none; transition: transform .25s; }
 .pp-links { display: grid; gap: 14px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .pp-link:hover { transform: translateY(-2px); }
-.pp-link b { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.25; color: var(--oro); }
+.pp-link b { display: block; font-family: var(--serif); font-size: 22px; font-weight: 650; line-height: 1.25; color: var(--oro); }
 .pp-link svg { width: 24px; height: 24px; flex: none; }
 
 .couples { padding-bottom: clamp(48px, 7vw, 88px); }
@@ -5684,7 +5682,7 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
           <span className="tag tag-gold">{tr(cp.prova, l)}</span>
           <h2>{tr(d.titolo, l)}</h2>
           <p>{tr(d.testo, l)}</p>
-          <ol>
+          <ol className="steps">
             {d.passi.map((p) => <li key={p.it}>{tr(p, l)}</li>)}
           </ol>
           <p className="cp-prezzo">{tr(ui.from, l)} <b>XX €</b> {tr(ui.perCouple, l)}</p>
@@ -5692,7 +5690,7 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
         </div>
         <Tovaglia lang={l} scelto={cesto} onScelto={setCesto} />
         <div className="cp-chiedi">
-          <a className="btn btn-lava" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
+          <a className="btn" href={linkWhatsApp(messaggio)} target="_blank" rel="noopener">
             <Icona name="whatsapp" />
             {tr(ui.askQuestion, l)}
           </a>
@@ -5708,25 +5706,25 @@ export function SchedaCoppia({ idea, lang: l, coperta, onClose }: Props) {
 ```css
 /* Scheda di proposta e regalo: larga quanto serve alla tovaglia, scorre per intero. Sta sotto la scheda dei tour (90). */
 .cp { position: fixed; inset: 0; z-index: 86; display: grid; place-items: center; padding: 10px; }
-.cp-velo { position: absolute; inset: 0; background: rgb(var(--ombra-rgb) / .7); opacity: 0; transition: opacity .4s; }
-.cp-scheda { position: relative; width: min(940px, 100%); height: 100%; max-height: 900px; overflow: hidden auto; overscroll-behavior: contain; border-radius: 30px; background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); opacity: 0; translate: 0 40px; transition: opacity .35s, translate .55s cubic-bezier(.2, .8, .2, 1); }
+.cp-velo { position: absolute; inset: 0; background: var(--velo); opacity: 0; transition: opacity .4s; }
+.cp-scheda { position: relative; width: min(940px, 100%); height: 100%; max-height: 900px; overflow: hidden auto; overscroll-behavior: contain; border-radius: var(--r-l); background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); opacity: 0; translate: 0 40px; transition: opacity .35s, translate .55s cubic-bezier(.2, .8, .2, 1); }
 .cp[data-aperta] .cp-velo, .cp[data-aperta] .cp-scheda { opacity: 1; }
 .cp[data-aperta] .cp-scheda { translate: none; }
-.cp-x { position: sticky; float: right; top: 12px; z-index: 8; margin: 12px 12px -56px 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--panna); color: var(--vino); box-shadow: 0 6px 18px -6px rgb(var(--ombra-rgb) / .6); cursor: pointer; }
-.cp-x svg { width: 18px; height: 18px; }
+.cp-x { position: sticky; float: right; top: 12px; z-index: 8; margin: 12px 12px -56px 0; }
 .cp-media { height: clamp(150px, 28svh, 260px); }
 .cp-media img { width: 100%; height: 100%; object-fit: cover; }
 .cp-testo { display: grid; gap: 12px; justify-items: start; max-width: 620px; margin: 0 auto; padding: 20px 20px 8px; }
-.cp-testo h2 { font-size: clamp(28px, 4vw, 36px); line-height: 1.12; }
+.cp-testo h2 { font-size: clamp(30px, 3vw, 36px); line-height: 1.12; }
 .cp-testo p { color: var(--mute); }
-.cp-testo ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
-.cp-testo li::marker { color: var(--rosa); font-weight: 700; }
+/* I passi come in "Come si prenota", un po' più piccoli */
+.cp-testo .steps { margin: 4px 0; gap: 10px; }
+.cp-testo .steps li { font-size: 16px; line-height: 1.4; gap: 12px; }
+.cp-testo .steps li::before { width: 32px; height: 32px; font-size: 17px; }
 .cp-prezzo b { font: 650 24px var(--serif); color: var(--vino); }
 .cp-testo h3 { justify-self: center; margin-top: 14px; font-size: 22px; text-align: center; color: var(--vino); }
 @media (prefers-reduced-motion: reduce) { .cp-velo, .cp-scheda { transition-duration: 1ms; } }
-/* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto */
+/* Sotto il cestino: la domanda parte su WhatsApp con dentro quello che si è scelto. Pulsante scuro, non arancio (andrea, 28/12) */
 .cp-chiedi { display: flex; justify-content: center; padding: 18px 16px 26px; }
-.cp-chiedi .btn { background: var(--vino); color: var(--panna); box-shadow: 0 8px 18px -10px rgb(var(--vino-rgb) / .7); }
 ```
 
 - `src/sezioni/coppie/tovaglia/ombra-foglie.webp` (29 KB)
@@ -6099,13 +6097,13 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
 
 ```css
 /* Uscite di gruppo */
-.groups { background: var(--viola); color: #fff; }
-.groups .sec-head p, .groups .note { color: #fff; }
+.groups { background: var(--viola); color: var(--panna); }
+.groups .sec-head p, .groups .note { color: var(--panna); }
 .outings { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 12px; }
-.outing { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px 18px; background: var(--panna); color: var(--vino); box-shadow: 0 24px 50px -28px rgb(var(--ombra-rgb) / .7); border-radius: 20px; padding: 18px; align-items: start; }
-.outing > img { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px; }
-.o-date { background: var(--oro); color: var(--vino); border-radius: 14px; text-align: center; padding: 8px 4px; line-height: 1.1; }
-.o-date b { display: block; font-family: var(--serif); font-size: 28px; }
+.outing { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px 18px; background: var(--panna); color: var(--vino); box-shadow: 0 24px 50px -28px rgb(var(--ombra-rgb) / .7); border-radius: var(--r-m); padding: 18px; align-items: start; }
+.outing > img { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--r-s); }
+.o-date { background: var(--oro); color: var(--vino); border-radius: var(--r-s); text-align: center; padding: 8px 4px; line-height: 1.1; }
+.o-date b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 650; }
 .o-date span { font-size: 13px; font-weight: 600; text-transform: capitalize; }
 .o-main { display: grid; gap: 6px; }
 .o-main h3 { font-size: 22px; }
@@ -6114,14 +6112,14 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
 /* Dati tecnici: nome piccolo e valore, uno per casella */
 .o-apri { display: none; }
 .o-dati { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
-.o-dati div { padding: 6px 12px 7px; border-radius: 12px; background: var(--panna-2); }
+.o-dati div { padding: 6px 12px 7px; border-radius: var(--r-s); background: var(--panna-2); }
 .o-dati dt { font-size: 12px; line-height: 1.2; color: var(--accento); }
 .o-dati dd { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 600; }
 .o-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.o-price b { font-family: var(--serif); font-size: 24px; }
+.o-price b { font-family: var(--serif); font-size: 24px; font-weight: 650; }
 .o-price span, .o-spots { font-size: 14px; color: var(--mute); }
 .o-side .btn, .o-side .tag { margin-left: auto; }
-.groups .btn-ghost { color: #fff; }
+.groups .btn-ghost { color: var(--panna); }
 .outing .btn-ghost { color: var(--vino); }
 
 /* Accanto alla data solo titolo e ora: il racconto prende tutta la larghezza. */
@@ -6134,7 +6132,7 @@ export async function caricaUscite(): Promise<{ outings: Outing[]; sample: boole
   .o-meta { align-self: start; padding-top: 3px; line-height: 1.35; }
   .o-main p:not(.o-meta) { grid-column: 1 / -1; margin-top: 12px; line-height: 1.5; }
   .o-specifiche { grid-column: 1 / -1; margin-top: 12px; }
-  .o-apri { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--panna-2); color: var(--vino); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .o-apri { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-s); background: var(--panna-2); color: var(--vino); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .o-apri svg { color: var(--viola); transition: rotate .25s; }
   .o-apri[aria-expanded="true"] svg { rotate: 180deg; }
   /* La tenda si apre da zero alla sua altezza; chiusa, non la raggiunge nemmeno chi usa la tastiera o il lettore di schermo. */
@@ -6281,23 +6279,23 @@ export function Recensioni({ lang: l }: { lang: Lang }) {
 ```css
 .about { background: var(--panna); }
 .trust { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.trust li { display: flex; gap: 12px; align-items: center; background: var(--panna-2); border-radius: 16px; padding: 16px; font-weight: 500; font-size: 15px; }
+.trust li { display: flex; gap: 12px; align-items: center; background: var(--panna-2); border-radius: var(--r-s); padding: 16px; font-weight: 500; font-size: 15px; }
 .trust svg { width: 26px; height: 26px; flex: none; color: var(--lava); }
 .trust .fes { width: 44px; height: 44px; flex: none; margin: -6px 0; }
 .trust a { text-underline-offset: 3px; }
 
 /* Riepilogo recensioni Google e recensioni scelte. */
-.rating { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 22px; border-radius: 20px; background: var(--vino); color: var(--panna); text-decoration: none; max-width: 560px; transition: transform .25s; }
+.rating { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 22px; border-radius: var(--r-m); background: var(--vino); color: var(--panna); text-decoration: none; max-width: 560px; transition: transform .25s; }
 .rating:hover { transform: translateY(-2px); }
-.rating-num { font-family: var(--serif); font-size: 52px; line-height: 1; font-weight: 600; color: var(--oro); }
+.rating-num { font-family: var(--serif); font-size: 52px; line-height: 1; font-weight: 650; color: var(--oro); }
 .rating-body { display: grid; gap: 4px; font-size: 15px; line-height: 1.35; flex: 1; }
 .rating-body b { color: var(--oro); }
 .stars { color: var(--oro); letter-spacing: 2px; font-size: 18px; }
 .rating-g { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--panna); color: var(--vino); font-weight: 700; font-size: 18px; }
 .reviews { margin-top: 36px; display: grid; gap: 18px; justify-items: start; }
-.reviews h3 { font-size: 26px; }
+.reviews h3 { font-size: 24px; }
 .reviews ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-.reviews li { background: var(--panna-2); border-radius: 18px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.reviews li { background: var(--panna-2); border-radius: var(--r-m); padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
 .reviews .stars { color: var(--lava); }
 .reviews blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
 .reviews li p { margin: 0; font-size: 14px; opacity: .75; }
@@ -6385,7 +6383,7 @@ export function Contatti({ lang: l }: { lang: Lang }) {
   .foot-logo { width: 190px; }
 }
 .foot h2 { margin-bottom: 12px; }
-.foot p { color: #dbe6fb; max-width: 56ch; margin-bottom: 22px; }
+.foot p { color: var(--panna); max-width: 56ch; margin-bottom: 22px; }
 .foot .btn { text-transform: none; }
 .legal { font-size: 14px; margin: 0 !important; }
 
@@ -6476,8 +6474,11 @@ export function useIndietro(onClose: () => void) {
 **`src/finestre/finestre.css`**
 
 ```css
-.bk-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--panna-2); display: grid; place-items: center; cursor: pointer; }
-.bk-x svg { width: 18px; height: 18px; }
+/* Il tasto di chiusura è lo stesso in ogni finestra */
+:is(.bk-x, .cp-x, .sh-x) { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--panna-2); color: var(--vino); cursor: pointer; transition: background-color .2s, rotate .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+:is(.bk-x, .cp-x, .sh-x) svg { width: 18px; height: 18px; }
+@media (hover: hover) { :is(.bk-x, .cp-x, .sh-x):hover { background: var(--oro); rotate: 90deg; } }
+@media (prefers-reduced-motion: reduce) { :is(.bk-x, .cp-x, .sh-x) { transition: none; } }
 ```
 
 
@@ -6565,7 +6566,7 @@ export function Scheda({
   // Stretta anche su computer: foto in cima e testo sotto
   const W = small ? vp.w - 20 : Math.min(540, vp.w - 40)
   const H = small ? vp.h - 20 : Math.min(760, vp.h - 40)
-  const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 30 } : { ...rect, borderRadius: 26 }
+  const box: CSSProperties = st === "open" ? { left: (vp.w - W) / 2, top: (vp.h - H) / 2, width: W, height: H, borderRadius: 26 } : { ...rect, borderRadius: 26 }
   const wa = linkWhatsApp(tr(ui.waHello, l) + " (" + tr(t.name, l) + ")")
 
   return (
@@ -6656,7 +6657,7 @@ export function Scheda({
 
 ```css
 /* Scheda del tour */
-.sh-veil { position: fixed; inset: 0; z-index: 90; background: rgb(var(--ombra-rgb) / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .55s; }
+.sh-veil { position: fixed; inset: 0; z-index: 90; background: var(--velo); opacity: 0; transition: opacity .55s; }
 .sh-veil[data-st="open"] { opacity: 1; }
 .sh { position: fixed; z-index: 91; overflow: hidden; background: var(--panna); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .6); transition: left .7s cubic-bezier(.2, .8, .2, 1), top .7s cubic-bezier(.2, .8, .2, 1), width .7s cubic-bezier(.2, .8, .2, 1), height .7s cubic-bezier(.2, .8, .2, 1), border-radius .7s cubic-bezier(.2, .8, .2, 1); }
 .sh { --foto: min(32%, 250px); }
@@ -6670,9 +6671,7 @@ export function Scheda({
 .sh-credito a { color: inherit; }
 .sh[data-st="from"] .sh-credito, .sh[data-st="closing"] .sh-credito { opacity: 0; }
 .sh[data-st="from"] .sh-cap, .sh[data-st="closing"] .sh-cap { opacity: 0; }
-.sh-x { position: absolute; top: 16px; right: 16px; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .9); color: var(--vino); display: grid; place-items: center; cursor: pointer; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-.sh-x svg { width: 18px; height: 18px; }
-.sh-x:hover { transform: rotate(90deg); }
+.sh-x { position: absolute; top: 16px; right: 16px; z-index: 3; }
 .sh[data-st="from"] .sh-x, .sh[data-st="closing"] .sh-x { opacity: 0; }
 .sh-body { position: absolute; top: var(--foto); right: 0; bottom: 0; width: 100%; padding: 22px 32px 26px; overflow: auto; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateY(30px); transition: opacity .3s, transform .6s cubic-bezier(.2, .8, .2, 1); }
 .sh[data-st="open"] .sh-body { opacity: 1; transform: none; transition: opacity .5s .25s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s; }
@@ -6680,38 +6679,38 @@ export function Scheda({
 .sh-body .tag { align-self: flex-start; }
 .sh-body > p { color: var(--mute); font-size: 16px; }
 .sh-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
-.sh-meta div { background: #fff; border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; }
+.sh-meta div { background: var(--panna-2); border-radius: var(--r-s); padding: 12px 14px; display: grid; gap: 2px; }
+/* Se sono dispari l'ultima prende tutta la riga: niente buchi */
+.sh-meta div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .sh-meta span { font-size: 12px; color: var(--mute); }
-.sh-meta b { font-family: var(--serif); font-size: 22px; color: var(--vino); line-height: 1.15; }
+.sh-meta b { font-family: var(--serif); font-size: 22px; font-weight: 650; color: var(--vino); line-height: 1.15; }
 .sh-meta small { font-size: 12px; color: var(--mute); }
 .sh-list { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 .sh-list li::marker { color: var(--lava); }
 
 /* Extra, solo nei tour di coppia. */
 .sh-extras { display: grid; gap: 8px; margin-top: 6px; }
-.sh-extras h4 { margin: 0; font-family: var(--serif); font-size: 20px; color: var(--vino); }
+.sh-extras h4 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 650; color: var(--vino); }
 .sh-extras ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sh-extras li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 14px; padding: 10px 14px; }
+.sh-extras li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--panna-2); border-radius: var(--r-s); padding: 10px 14px; }
 .sh-extras li div { display: grid; gap: 1px; }
 .sh-extras li b { font-size: 15px; }
 .sh-extras li span { font-size: 13px; color: var(--mute); }
-.sh-extras em { font-style: normal; font-weight: 700; color: var(--lava); white-space: nowrap; }
+.sh-extras em { flex: none; font-style: normal; font-weight: 700; color: var(--vino); white-space: nowrap; }
 .sh-extras p { margin: 0; font-size: 13px; color: var(--mute); }
 .sh-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
 /* la foto ha già il nome sotto, grande: sopra non serve ripeterlo */
 .sh[data-st="open"] .sh-cap { opacity: 0; }
 @media (max-width: 859px) {
   .sh-body { padding: 22px 20px 20px; }
-  .sh-act .btn { flex: 1; }
+  /* Una scritta non va mai a capo dentro il pulsante: se non ci stanno, uno sotto l'altro */
+  .sh-act .btn { flex: 1 0 auto; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sh, .sh-media, .sh-body, .sh-veil { transition-duration: 1ms !important; }
 }
 .sh-full { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
 .sh-full svg { width: 18px; height: 18px; }
-@media (pointer: coarse) {
-  .sh-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(var(--ombra-rgb) / .72); }
-}
 ```
 
 
@@ -7142,16 +7141,16 @@ export function usePassi() {
 
 ```css
 /* Modulo di prenotazione */
-.bk-veil { position: fixed; inset: 0; z-index: 100; background: rgb(var(--ombra-rgb) / .55); }
+.bk-veil { position: fixed; inset: 0; z-index: 100; background: var(--velo); }
 .bk {
   position: fixed; z-index: 101; left: 50%; bottom: 0; transform: translateX(-50%);
   width: min(620px, 100%); max-height: 94svh; display: flex; flex-direction: column;
-  background: var(--panna); color: var(--ink); border-radius: 26px 26px 0 0; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .5);
+  background: var(--panna); color: var(--ink); border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .5);
   animation: bk-up .35s cubic-bezier(.2, .8, .2, 1) both;
 }
 @keyframes bk-up { from { transform: translate(-50%, 100%); } }
 @media (min-width: 680px) {
-  .bk { top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: 26px; max-height: min(92svh, 860px); animation-name: bk-pop; }
+  .bk { top: 50%; bottom: auto; transform: translate(-50%, -50%); border-radius: var(--r-l); max-height: min(92svh, 860px); animation-name: bk-pop; }
 }
 @keyframes bk-pop { from { opacity: 0; transform: translate(-50%, -47%); } }
 @media (prefers-reduced-motion: reduce) {
@@ -7169,10 +7168,10 @@ export function usePassi() {
 .bk-row .btn { flex: 1; }
 
 /* Ora di alba o tramonto nel modulo. */
-.bk-sun { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(100deg, var(--vino), var(--mare)); color: var(--panna); }
+.bk-sun { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 16px; border-radius: var(--r-s); background: linear-gradient(100deg, var(--vino), var(--mare)); color: var(--panna); }
 .bk-sun p { display: grid; font-size: 14px; }
-.bk-sun b { font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--oro); }
-.bk-sun small { grid-column: 1 / -1; font-size: 13px; color: #eef3ff; }
+.bk-sun b { font-family: var(--serif); font-size: 26px; font-weight: 650; line-height: 1.2; color: var(--oro); }
+.bk-sun small { grid-column: 1 / -1; font-size: 13px; color: var(--panna); }
 ```
 
 
@@ -7228,16 +7227,16 @@ export function InSviluppo({ cosa, lang: l, onClose }: { cosa: string; lang: Lan
 
 ```css
 /* Avviso "in via di sviluppo" (InSviluppo.tsx): sta sopra anche alla scheda del tour. */
-.wip { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: rgb(var(--ombra-rgb) / .66); animation: wip-velo .25s both; }
+.wip { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px; background: var(--velo); animation: wip-velo .25s both; }
 @keyframes wip-velo { from { opacity: 0; } }
-.wip-carta { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 30px 24px 24px; border-radius: 26px; background: var(--panna); color: var(--ink); text-align: center; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .6); animation: wip-su .4s cubic-bezier(.2, .8, .2, 1) both; }
+.wip-carta { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 30px 24px 24px; border-radius: var(--r-l); background: var(--panna); color: var(--ink); text-align: center; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .6); animation: wip-su .4s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes wip-su { from { opacity: 0; transform: translateY(18px) scale(.97); } }
 .wip-carta .bk-x { position: absolute; top: 12px; right: 12px; }
 .wip-visi { display: flex; justify-content: center; }
 .wip-visi img { border-radius: 50%; border: 3px solid var(--panna); background: var(--oro); }
 .wip-visi img + img { margin-left: -14px; }
 .wip-cosa { margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--mute); }
-.wip h2 { margin: 4px 0 8px; font-size: 27px; line-height: 1.15; }
+.wip h2 { margin: 4px 0 8px; font-size: 26px; line-height: 1.15; }
 .wip-azioni { display: grid; gap: 10px; margin-top: 20px; }
 .wip-azioni .btn { justify-content: center; }
 @media (prefers-reduced-motion: reduce) {
@@ -8846,6 +8845,9 @@ import "./base.css"
 import "./pulsanti.css"
 import "./moduli.css"
 import "./riquadri.css"
+
+// Anteprima privata e versioni di prova (mai il sito vero): il tasto delle palette, in ogni pagina, così passando dalla home a un tour i colori restano quelli scelti.
+if (import.meta.env.VITE_ANTEPRIMA) void import("@/anteprima/palette").then((m) => m.mostraPalette())
 ```
 
 **`src/comuni/base.css`**
@@ -8884,6 +8886,11 @@ import "./riquadri.css"
   --tappa-mare: #1a6ae0; /* le tappe dell'Etna: alba = --oro, su misura = --viola */
   --tappa-tramonto: #e00060;
   --wa: #1fa855;
+  /* Tre soli angoli: riquadri piccoli e caselle, schede, finestre. I pulsanti con una scritta sono sempre a pillola. */
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 26px;
+  --velo: rgb(var(--ombra-rgb) / .7); /* dietro ogni finestra aperta */
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -8910,14 +8917,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-inline: max(20px, 4vw); }
 .band { padding-block: clamp(56px, 8vw, 104px); }
 .sec-head { max-width: 720px; display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 48px); }
-.sec-head p { font-size: 18px; color: var(--mute); }
+.sec-head p { font-size: 18px; line-height: 1.5; color: var(--mute); }
 .note { color: var(--mute); }
 .small { font-size: 14px; margin-top: 14px; }
 .row-links { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: #eef3ff; }
+.lead { font-size: clamp(17px, 2vw, 20px); max-width: 58ch; color: var(--panna); }
 
 /* Comparse */
 .rise { animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; }
@@ -8977,7 +8984,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fld > span, .fld > legend { font-size: 14px; font-weight: 600; color: var(--vino); padding: 0; margin-bottom: 2px; }
 .fld em { font-style: normal; font-weight: 400; color: var(--mute); }
 .fld input, .fld select, .fld textarea {
-  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--panna-2);
+  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: var(--r-s); border: 1.5px solid var(--panna-2);
   background: #fff; font-size: 16px; -webkit-appearance: none; appearance: none;
 }
 .fld select { background-image: linear-gradient(45deg, transparent 50%, var(--vino) 50%), linear-gradient(135deg, var(--vino) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
@@ -8991,19 +8998,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip input:checked + span { background: var(--vino); color: var(--panna); border-color: var(--vino); }
 .chip input:focus-visible + span, .check:has(input:focus-visible) { outline: 3px solid var(--oro); outline-offset: 2px; }
 .checks { display: grid; gap: 8px; }
-.check { position: relative; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--panna-2); cursor: pointer; font-size: 15px; }
+.check { position: relative; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 10px 14px; border-radius: var(--r-s); background: #fff; border: 1.5px solid var(--panna-2); cursor: pointer; font-size: 15px; }
 .check::before { content: ""; width: 22px; height: 22px; flex: none; border-radius: 6px; border: 1.5px solid var(--mute); }
 .check:has(input:checked) { border-color: var(--vino); }
 .check:has(input:checked)::before { background: var(--vino) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 16px no-repeat; border-color: var(--vino); }
 .check b { margin-left: auto; color: var(--vino); white-space: nowrap; }
-.stepper { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 3px; border-radius: 14px; background: #fff; border: 1.5px solid var(--panna-2); }
+.stepper { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 3px; border-radius: var(--r-s); background: #fff; border: 1.5px solid var(--panna-2); }
 .stepper button { width: 44px; height: 42px; border: 0; border-radius: 10px; background: var(--panna-2); font-size: 22px; cursor: pointer; }
 .stepper button:disabled { opacity: .35; cursor: default; }
 .stepper output { font-weight: 600; font-size: 18px; }
 .hint { font-size: 14px; color: var(--ulivo-2); font-weight: 500; }
 .err { font-size: 14px; color: #b3261e; font-weight: 500; }
 .bk-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--mute); }
-.bk-total b { font-family: var(--serif); font-size: 24px; color: var(--vino); }
+.bk-total b { font-family: var(--serif); font-size: 24px; font-weight: 650; color: var(--vino); }
 .bk-mail { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; text-underline-offset: 3px; }
 .bk-mail svg { width: 18px; height: 18px; }
 ```
@@ -9012,12 +9019,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 ```css
 .price { font-size: 15px; color: var(--mute); }
-.price b { font-family: var(--serif); font-size: 30px; color: var(--vino); font-weight: 700; }
+.price b { font-family: var(--serif); font-size: 24px; color: var(--vino); font-weight: 650; }
 .how-in { display: grid; gap: 32px; }
 .steps { margin: 24px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
 .steps li { counter-increment: s; display: flex; gap: 14px; align-items: center; font-size: 18px; }
-.steps li::before { content: counter(s); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--vino); color: var(--panna); font-family: var(--serif); font-weight: 700; font-size: 20px; }
-.policy { background: var(--panna); border-radius: 24px; padding: 26px; }
+.steps li::before { content: counter(s); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--vino); color: var(--panna); font-family: var(--serif); font-weight: 650; font-size: 20px; }
+/* Le informazioni stanno su --panna-2; dove il fondo è già colorato, su --panna. Il bianco puro è solo delle caselle da compilare. */
+.policy { background: var(--panna-2); border-radius: var(--r-m); padding: 24px; }
+:is(.how, .pp-places) .policy { background: var(--panna); }
+.policy li::marker { color: var(--lava); }
 .policy ul { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 10px; color: var(--mute); }
 @media (min-width: 900px) {
   .how-in { grid-template-columns: 1.2fr 1fr; align-items: center; }
