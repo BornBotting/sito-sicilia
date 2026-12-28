@@ -10219,9 +10219,9 @@ export const ui = {
 
   groupsTitle: { it: "Prossime uscite di gruppo", en: "Upcoming group hikes", de: "Nächste Gruppenwanderungen" },
   groupsText: {
-    it: `Ogni mese organizziamo escursioni di gruppo, da 20 € a persona. Il punto d'incontro ve lo mandiamo su WhatsApp quando prenotate.`,
-    en: `Every month we run group hikes, from 20 € per person. We send you the meeting point on WhatsApp when you book.`,
-    de: `Jeden Monat organisieren wir Gruppenwanderungen ab 20 € pro Person. Den Treffpunkt schicken wir euch bei der Buchung per WhatsApp.`,
+    it: "Ci piace condividere la natura e mostrare le sue bellezze a chi vive sul territorio ma non le conosce. Per questo organizziamo le escursioni di gruppo.",
+    en: "We love sharing nature and showing its beauty to people who live here but don't know it yet. That's why we organise group hikes.",
+    de: "Wir teilen die Natur gern und zeigen ihre Schönheiten denen, die hier leben, sie aber nicht kennen. Deshalb organisieren wir Gruppenwanderungen.",
   },
   groupsItalian: { it: "", en: "Group hikes are guided in Italian.", de: "Gruppenwanderungen finden auf Italienisch statt." },
   groupsLoading: { it: "Carico il calendario…", en: "Loading the calendar…", de: "Kalender wird geladen…" },
