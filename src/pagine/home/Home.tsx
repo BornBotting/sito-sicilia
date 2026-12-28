@@ -48,7 +48,8 @@ export default function Home() {
 
   useComparsa()
   useEffect(() => {
-    if (import.meta.env.VITE_ANTEPRIMA === "1") void import("@/anteprima/palette").then((m) => m.mostraPalette())
+    // Anteprima privata e versioni di prova (mai il sito vero): il tasto per cambiare palette
+    if (import.meta.env.VITE_ANTEPRIMA) void import("@/anteprima/palette").then((m) => m.mostraPalette())
   }, [])
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 

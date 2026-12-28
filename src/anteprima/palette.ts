@@ -1,4 +1,4 @@
-// Solo nell'anteprima: un tasto per confrontare le palette sullo stesso punto della pagina.
+// Solo nell'anteprima e nelle versioni di prova: un tasto per confrontare le palette sullo stesso punto della pagina.
 // Per aggiungerne una basta una voce in PALETTE: compare da sola nell'elenco.
 import "./palette.css"
 
@@ -97,5 +97,7 @@ export function mostraPalette() {
   let prima: string | null = null
   try { prima = localStorage.getItem("palette") } catch { /* come sopra */ }
   document.body.append(elenco, tasto)
-  metti(PALETTE.find((p) => p.id === prima) ?? PALETTE[0])
+  // Chi non ha ancora scelto: online si parte dalla viola, quella con cui Prova C è andata online; nell'anteprima da quella del codice.
+  const partenza = import.meta.env.VITE_ANTEPRIMA === "online" ? "tramonto" : "fiesta"
+  metti(PALETTE.find((p) => p.id === prima) ?? PALETTE.find((p) => p.id === partenza)!)
 }
