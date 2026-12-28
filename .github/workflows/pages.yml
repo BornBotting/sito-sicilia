@@ -31,7 +31,7 @@ jobs:
           PROVE: |
             prova 677a27b866eb06306ee8c8ed4bc5bfffb79d0501
             prova-b e5500669cd0b35a1c5a07a62d19e32a2efcf2b23
-            prova-c 8242529dc3331e794db717717ba949ea2f23c645
+            prova-c 19a3bc1b2aa24ca04271748ccd3aa11d2f9f1dd9
         run: |
           echo "$PROVE" | while read -r cartella commit; do
             [ -n "$cartella" ] || continue
