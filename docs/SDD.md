@@ -8836,35 +8836,34 @@ import "./riquadri.css"
 @import "@fontsource-variable/fraunces/opsz.css";
 @import "@fontsource-variable/outfit/index.css";
 :root {
-  /* Prova C: la palette "Purple Sunset", quella che andrea stava guardando il 28/12. */
   /* La palette "Vibrant Color Fiesta" (andrea, 27/12): ambra, arancio, rosa, viola e azzurro sopra un blu notte e un bianco caldo.
    * I nomi --vino, --lava, --oro e --ulivo sono quelli di prima: ora dicono il ruolo del colore, non la tinta. */
-  --vino: #220058; /* superfici scure e testo sul chiaro: blu notte */
-  --vino-2: #390099;
-  --lava: #ff5400; /* azione */
-  --oro: #ffbd00;
-  --rosa: #ff0054;
-  --viola: #9e0059;
-  --azzurro: #390099;
-  --mare: #390099; /* l'azzurro scurito, per il testo chiaro: tour privati */
+  --vino: #0e1b3d; /* superfici scure e testo sul chiaro: blu notte */
+  --vino-2: #1a2d5e;
+  --lava: #fb5607; /* azione */
+  --oro: #ffbe0b;
+  --rosa: #ff006e;
+  --viola: #8338ec;
+  --azzurro: #3a86ff;
+  --mare: #0b4596; /* l'azzurro scurito, per il testo chiaro: tour privati */
   --panna: #fffaf2;
   --panna-2: #f1ece4;
   --lino: #f4e3c3; /* la stoffa delle etichette cucite sulla tovaglia */
-  --ulivo: #390099;
-  --ulivo-2: #390099;
-  --ulivo-3: #220058;
-  --ink: #16003b;
-  --mute: #61507a;
+  --ulivo: #3a86ff;
+  --ulivo-2: #1552c4;
+  --ulivo-3: #0f3f9c;
+  --ink: #0b1430;
+  --mute: #535d78;
   /* Le stesse tinte scomposte, per le ombre e le sfumature trasparenti */
-  --vino-rgb: 34 0 88;
-  --ombra-rgb: 22 0 59;
-  --mare-rgb: 57 0 153;
-  --accento: #9e0059; /* scritte colorate sul chiaro */
-  --accento-2: #9e0059;
-  --tovaglia: #ff0054;
-  --tovaglia-rgb: 255 0 84;
-  --tappa-mare: #390099; /* le tappe dell'Etna: alba = --oro, su misura = --viola */
-  --tappa-tramonto: #ff0054;
+  --vino-rgb: 14 27 61;
+  --ombra-rgb: 8 16 40;
+  --mare-rgb: 11 69 150;
+  --accento: #6a22d6; /* scritte colorate sul chiaro */
+  --accento-2: #c4004f;
+  --tovaglia: #f20a6b;
+  --tovaglia-rgb: 242 10 107;
+  --tappa-mare: #1a6ae0; /* le tappe dell'Etna: alba = --oro, su misura = --viola */
+  --tappa-tramonto: #e00060;
   --wa: #1fa855;
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -8874,7 +8873,7 @@ import "./riquadri.css"
 
 /* Il colore della tela: si intravede quando si scorre così in fretta che la pagina non è ancora disegnata. */
 @media (pointer: coarse) {
-  html { background: #220058; }
+  html { background: #0e1b3d; }
 }
 html { scrollbar-gutter: stable; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 
