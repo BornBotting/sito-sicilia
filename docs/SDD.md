@@ -1578,7 +1578,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 
 ### Chi siamo
 
-**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, uno sotto l'altro, ognuno col suo viso, due righe e tre vignette: su computer testo a sinistra e vignette a destra. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, uno sotto l'altro, ognuno col suo viso, due righe e tre vignette: su computer il testo è accanto alle vignette, che Anna ha a destra e Andre a sinistra. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -1612,7 +1612,7 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
       <header>
         <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={76} height={76} loading="lazy" />
         <div>
-          <h3>{nome}</h3>
+          <h2>{nome}</h2>
           <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
         </div>
       </header>
@@ -1625,12 +1625,9 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
 export function ChiSiamo({ lang }: { lang: Lang }) {
   return (
     <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, lang)}>
-      <div className="cs-dentro">
-        <h2>{tr(ui.navAbout, lang)}</h2>
-        <div className="cs-due">
-          <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
-          <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
-        </div>
+      <div className="cs-due">
+        <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
+        <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
       </div>
     </section>
   )
@@ -1851,26 +1848,25 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 
 ```css
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
-.cs { background: var(--panna); color: var(--vino); }
-.cs .cs-dentro { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
-.cs h2 { margin: 0 0 20px; }
-.cs .cs-due { display: grid; gap: 44px; }
-.cs .quadro { box-shadow: 0 26px 60px -30px rgb(var(--vino-rgb) / .45), 0 0 0 1px rgb(var(--vino-rgb) / .08); }
+.cs { background: var(--vino); color: var(--panna); }
+.cs .cs-due { display: grid; gap: 44px; max-width: 640px; margin: 0 auto; padding: 44px 20px 48px; }
 /* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
 .cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
 .cs .guida header { display: flex; align-items: center; gap: 14px; }
-.cs .guida header img { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--oro); }
-.cs .guida h3 { margin: 0; font: 650 30px/1.1 var(--serif); }
-.cs .ruolo { margin: 4px 0 0; font-size: 14.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
-.cs .bio { margin: 12px 0 16px; font-size: 16px; line-height: 1.5; color: var(--mute); }
-/* Su computer: a sinistra viso e testo, a destra le vignette, per tutti e due (andrea, 28/12). */
+.cs .guida header img { flex: none; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--oro); }
+.cs .guida h2 { margin: 0; font: 650 30px/1.1 var(--serif); color: inherit; }
+.cs .ruolo { margin: 4px 0 0; font-size: 14.500px; line-height: 1.35; color: var(--oro); }
+.cs .bio { margin: 12px 0 16px; font-size: 16px; line-height: 1.5; }
+/* Su computer il testo sta in alto accanto alle vignette: Anna le ha a destra, Andre a sinistra (andrea, 28/12, "era così prima"). */
 @media (min-width: 900px) and (min-height: 521px) {
-  .cs .cs-dentro { max-width: 1040px; padding: 48px 32px 72px; }
-  .cs .cs-due { gap: 64px; }
-  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 44px; }
-  .cs .guida header { grid-row: 2; }
-  .cs .guida .bio { grid-row: 3; font-size: 18px; margin-bottom: 0; }
-  .cs .guida .scene { grid-column: 2; grid-row: 1 / 5; }
+  .cs .cs-due { gap: 72px; max-width: 1040px; padding: 72px 32px 80px; }
+  .cs .guida { display: grid; grid-template-columns: 1fr 1.350fr; grid-template-rows: auto 1fr; column-gap: 44px; }
+  .cs .guida .scene { grid-column: 2; grid-row: 1 / 3; }
+  .cs .cs-andre { grid-template-columns: 1.350fr 1fr; }
+  .cs .cs-andre .scene { grid-column: 1; }
+  .cs .cs-andre :is(header, .bio) { grid-column: 2; }
+  .cs .cs-andre header { grid-row: 1; }
+  .cs .cs-andre .bio { grid-row: 2; }
 }
 /* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
 @media (orientation: landscape) and (max-height: 520px) {

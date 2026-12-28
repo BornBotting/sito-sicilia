@@ -22,7 +22,7 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
       <header>
         <img src={`${import.meta.env.BASE_URL}foto/viso-${chi}.webp`} alt={nome} width={76} height={76} loading="lazy" />
         <div>
-          <h3>{nome}</h3>
+          <h2>{nome}</h2>
           <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
         </div>
       </header>
@@ -35,12 +35,9 @@ function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: str
 export function ChiSiamo({ lang }: { lang: Lang }) {
   return (
     <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, lang)}>
-      <div className="cs-dentro">
-        <h2>{tr(ui.navAbout, lang)}</h2>
-        <div className="cs-due">
-          <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
-          <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
-        </div>
+      <div className="cs-due">
+        <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
+        <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
       </div>
     </section>
   )
