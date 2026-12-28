@@ -1,6 +1,6 @@
-// Anna e Andre camminano insieme verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
+// Andre cammina verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
 import { useRef, type ReactNode } from "react"
-import { Andre, Anna } from "@/personaggi/Figure"
+import { Andre } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { ORIZZONTE } from "../misure"
 import type { Scena } from "../scena"
@@ -29,14 +29,11 @@ const PASSATI = [
 ] as const
 
 /** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero scorre via dietro di lui. */
-function Camminata({ chi }: { chi: "anna" | "andre" }) {
+function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
-    // Anna ha due strati per busto e testa (i capelli dietro e il resto): si muovono insieme.
     const uno = (q: string) => el.querySelector<SVGGElement>(q)!
-    const tutti = (q: string, f: (g: SVGGElement) => void) => el.querySelectorAll<SVGGElement>(q).forEach(f)
-    // Anna fa il passo un attimo dopo Andre.
-    const giro = (t / 1100 + (chi === "anna" ? 0.36 : 0)) % 1, onda = Math.sin(giro * 2 * Math.PI)
+    const giro = (t / 1100) % 1, onda = Math.sin(giro * 2 * Math.PI)
     ;([["sx", 1], ["dx", -1]] as const).forEach(([lato, v]) => {
       // La gamba che avanza si stacca da terra e il piede, più vicino, si vede più grande.
       const su = Math.max(0, v * onda)
@@ -46,11 +43,9 @@ function Camminata({ chi }: { chi: "anna" | "andre" }) {
       uno(".pg-br.pg-" + lato).style.transform = `rotate(${(v * (3 + 2 * Math.abs(onda))).toFixed(2)}deg) scaleY(${(1 - 0.09 * v * onda).toFixed(3)})`
     })
     const molla = Math.abs(Math.cos(giro * 2 * Math.PI))
-    tutti(".pg-su", (g) => (g.style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`))
-    tutti(".pg-testa", (g) => (g.style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`))
+    uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
+    uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
 
-    // Il paesaggio lo muove uno solo dei due.
-    if (chi !== "andre") return
     // Il paesaggio: lo guardiamo in faccia, quindi ogni cosa entra grande dal bordo, accanto a noi, e a passo costante rimpicciolisce fino
     // all'orizzonte. Al contrario (dall'orizzonte verso di noi) sembrerebbe che cammini all'indietro.
     const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".passato")
@@ -70,8 +65,8 @@ function Camminata({ chi }: { chi: "anna" | "andre" }) {
     if (messe.some(([, g], i) => cose[i] !== g)) messe.forEach(([, g]) => g.parentNode!.appendChild(g))
   })
   return (
-    <div className={"chi cammina-" + chi} ref={box}>
-      {chi === "anna" ? <Anna /> : <Andre />}
+    <div className="chi cammina-andre" ref={box}>
+      <Andre />
     </div>
   )
 }
@@ -108,11 +103,10 @@ const Cosetta = ({ tipo }: { tipo: (typeof PASSATI)[number][2] }) =>
     <path d="M-10 0l-4-13 6 7 1-14 5 12 4-17 3 16 6-10-1 11 6-5-4 13z" fill="#c3cf62" />
   )
 
-export const insieme: Scena = {
+export const fuori: Scena = {
   id: "outdoor",
-  chi: "Anna e Andre",
   titolo: { it: "Sempre fuori", en: "Always outdoors", de: "Immer draußen" },
-  testo: { it: "Se abbiamo un'ora libera, la passiamo all'aperto.", en: "If we have a free hour, we spend it outside.", de: "Haben wir eine Stunde frei, sind wir draußen." },
+  testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
   disegno: () => (
     <>
       <Bosco>
@@ -120,8 +114,7 @@ export const insieme: Scena = {
           <g key={k} data-k={k} className="passato"><Cosetta tipo={tipo} /></g>
         ))}
       </Bosco>
-      <Camminata chi="andre" />
-      <Camminata chi="anna" />
+      <Camminata />
     </>
   ),
 }

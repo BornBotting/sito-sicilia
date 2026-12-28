@@ -140,7 +140,7 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Chi siamo
 
-**Compito:** sta dopo le uscite di gruppo. Due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, ognuno con due righe e tre vignette: affiancati su computer, uno sotto l'altro sul telefono. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -150,7 +150,7 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 #### Vignette di Anna
 
-{{codice: src/sezioni/chi-siamo/scene/Animali.tsx src/sezioni/chi-siamo/scene/animali.css src/sezioni/chi-siamo/scene/Fiori.tsx src/sezioni/chi-siamo/scene/fiori.css}}
+{{codice: src/sezioni/chi-siamo/scene/Animali.tsx src/sezioni/chi-siamo/scene/animali.css src/sezioni/chi-siamo/scene/Sole.tsx src/sezioni/chi-siamo/scene/sole.css src/sezioni/chi-siamo/scene/Fiori.tsx src/sezioni/chi-siamo/scene/fiori.css}}
 
 #### Vignette di Andre
 

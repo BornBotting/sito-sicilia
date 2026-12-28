@@ -1,20 +1,25 @@
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
 .cs { background: var(--panna); color: var(--vino); }
-.cs .guida { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
+.cs .cs-dentro { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
+.cs h2 { margin: 0 0 20px; }
+.cs .cs-due { display: grid; gap: 44px; }
 .cs .quadro { box-shadow: 0 26px 60px -30px rgb(var(--vino-rgb) / .45), 0 0 0 1px rgb(var(--vino-rgb) / .08); }
-.cs .guida h2 { margin: 0 0 20px; }
 /* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
 .cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
-.cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-.cs .cs-loro > div { border-top: 4px solid var(--rosa); padding-top: 10px; }
-.cs .cs-loro > .cs-andre { border-color: var(--azzurro); }
-.cs .cs-loro h3 { margin: 0; font: 650 22px/1.2 var(--serif); }
-.cs .cs-loro .ruolo { margin: 2px 0 8px; font-size: 13.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
-.cs .cs-loro .bio { margin: 0; font-size: 14.500px; line-height: 1.45; color: var(--mute); }
-@media (min-width: 900px) {
-  .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
-  .cs .cs-loro { gap: 40px; }
-  .cs .cs-loro .bio { font-size: 16px; }
+.cs .guida header { border-top: 4px solid var(--rosa); padding-top: 10px; margin-bottom: 18px; }
+.cs .cs-andre header { border-color: var(--azzurro); }
+.cs .guida h3 { margin: 0; font: 650 26px/1.2 var(--serif); }
+.cs .ruolo { margin: 2px 0 8px; font-size: 14.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
+.cs .bio { margin: 0; font-size: 16px; line-height: 1.45; color: var(--mute); }
+/* Su computer Anna e Andre stanno affiancati: le righe sono in comune, così i due disegni partono alla stessa altezza. */
+@media (min-width: 900px) and (min-height: 521px) {
+  .cs .cs-dentro { max-width: 1176px; padding: 48px 32px 72px; }
+  .cs .cs-due { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 40px; }
+  .cs .guida { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  /* e i due riquadri sono alti uguali, anche se un testo è più lungo */
+  .cs :is(.scene, .quadro) { display: flex; flex-direction: column; }
+  .cs .quadro, .cs .pista { flex: 1; }
+  .cs .quadro { min-width: 0; }
 }
 /* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
 @media (orientation: landscape) and (max-height: 520px) {

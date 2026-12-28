@@ -9,7 +9,6 @@
 /* Quello che si muove sta su un foglio suo: lo sfondo sotto non si ridipinge mai. */
 .cs .mosso { will-change: transform; }
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
-.cs .pista figcaption small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .cs .pista figcaption b { display: block; font: 650 20px var(--serif); margin-bottom: 2px; }
 .cs .quadro { overflow: hidden; border-radius: var(--r-m); background: var(--panna); }
 .cs .comandi { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; padding: 0 12px 12px; }

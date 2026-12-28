@@ -104,7 +104,6 @@ export function Vignette({ scene, nome, lang: l }: { scene: Scena[]; nome: strin
             <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
               <div className="palco">{x.disegno(l)}</div>
               <figcaption>
-                <small>{x.chi}</small>
                 <b>{tr(x.titolo, l)}</b>
                 {tr(x.testo, l)}
               </figcaption>

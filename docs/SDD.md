@@ -1578,7 +1578,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 
 ### Chi siamo
 
-**Compito:** sta dopo le uscite di gruppo. Due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Anna e Andre separati, ognuno con due righe e tre vignette: affiancati su computer, uno sotto l'altro sul telefono. `ChiSiamo.tsx` mette in fila le scene, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -1588,7 +1588,7 @@ export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean)
 **`src/sezioni/chi-siamo/ChiSiamo.tsx`**
 
 ```tsx
-// Chi siamo: due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
+// Chi siamo: Anna e Andre, ognuno col suo nome, due righe e tre vignette animate da sfogliare.
 // Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
@@ -1596,30 +1596,39 @@ import type { Scena } from "./scena"
 import { animali } from "./scene/Animali"
 import { codice } from "./scene/Codice"
 import { fiori } from "./scene/Fiori"
-import { insieme } from "./scene/Sentiero"
+import { fuori } from "./scene/Sentiero"
 import { snowboard } from "./scene/Snowboard"
+import { sole } from "./scene/Sole"
 import { Vignette } from "./Vignette"
 import "./chi-siamo.css"
 
-/** L'ordine delle vignette: prima insieme, poi una a testa. */
-const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
+/** L'ordine delle vignette. */
+const ANNA = [animali, sole, fiori]
+const ANDRE = [fuori, snowboard, codice]
 
-export function ChiSiamo({ lang: l }: { lang: Lang }) {
+function Guida({ chi, nome, scene, lang: l }: { chi: "anna" | "andre"; nome: string; scene: Scena[]; lang: Lang }) {
   return (
-    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
-      <article className="guida cs-duo">
-        <h2>{tr(ui.navAbout, l)}</h2>
-        <div className="cs-loro">
-          {(["anna", "andre"] as const).map((chi) => (
-            <div key={chi} className={"cs-" + chi}>
-              <h3>{chi === "anna" ? "Anna" : "Andre"}</h3>
-              <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
-              <p className="bio">{tr(cs[chi].testo, l)}</p>
-            </div>
-          ))}
+    <article className={"guida cs-" + chi}>
+      <header>
+        <h3>{nome}</h3>
+        <p className="ruolo">{tr(cs[chi].ruolo, l)}</p>
+        <p className="bio">{tr(cs[chi].testo, l)}</p>
+      </header>
+      <Vignette scene={scene} nome={nome} lang={l} />
+    </article>
+  )
+}
+
+export function ChiSiamo({ lang }: { lang: Lang }) {
+  return (
+    <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, lang)}>
+      <div className="cs-dentro">
+        <h2>{tr(ui.navAbout, lang)}</h2>
+        <div className="cs-due">
+          <Guida chi="anna" nome="Anna" scene={ANNA} lang={lang} />
+          <Guida chi="andre" nome="Andre" scene={ANDRE} lang={lang} />
         </div>
-        <Vignette scene={SCENE} nome="Anna e Andre" lang={l} />
-      </article>
+      </div>
     </section>
   )
 }
@@ -1734,7 +1743,6 @@ export function Vignette({ scene, nome, lang: l }: { scene: Scena[]; nome: strin
             <figure key={x.id} data-on={k === ora || undefined} data-scena={x.id}>
               <div className="palco">{x.disegno(l)}</div>
               <figcaption>
-                <small>{x.chi}</small>
                 <b>{tr(x.titolo, l)}</b>
                 {tr(x.testo, l)}
               </figcaption>
@@ -1789,7 +1797,7 @@ import type { ReactNode } from "react"
 import type { Lang, T } from "@/servizi/lingua"
 
 /** dura = quanto resta in vista prima di passare da sola alla prossima (ms). */
-export type Scena = { id: string; /** di chi è la vignetta: si legge accanto al titolo */ chi: "Anna" | "Andre" | "Anna e Andre"; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
+export type Scena = { id: string; titolo: T; testo: T; disegno: (l: Lang) => ReactNode; dura?: number }
 ```
 
 **`src/sezioni/chi-siamo/misure.ts`**
@@ -1841,21 +1849,26 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 ```css
 /* Chi siamo: tutto sotto .cs, per non toccare il resto del sito. */
 .cs { background: var(--panna); color: var(--vino); }
-.cs .guida { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
+.cs .cs-dentro { max-width: 640px; margin: 0 auto; padding: 40px 20px 44px; }
+.cs h2 { margin: 0 0 20px; }
+.cs .cs-due { display: grid; gap: 44px; }
 .cs .quadro { box-shadow: 0 26px 60px -30px rgb(var(--vino-rgb) / .45), 0 0 0 1px rgb(var(--vino-rgb) / .08); }
-.cs .guida h2 { margin: 0 0 20px; }
 /* La vignetta sta intera nello schermo: su una finestra bassa si rimpicciolisce (sotto ha il testo e le frecce). Su computer al massimo 536 px. */
 .cs .guida .scene { width: min(100%, 536px, max(260px, (100svh - 270px) * 4 / 3)); margin: 0 auto; }
-.cs .cs-loro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-.cs .cs-loro > div { border-top: 4px solid var(--rosa); padding-top: 10px; }
-.cs .cs-loro > .cs-andre { border-color: var(--azzurro); }
-.cs .cs-loro h3 { margin: 0; font: 650 22px/1.2 var(--serif); }
-.cs .cs-loro .ruolo { margin: 2px 0 8px; font-size: 13.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
-.cs .cs-loro .bio { margin: 0; font-size: 14.500px; line-height: 1.45; color: var(--mute); }
-@media (min-width: 900px) {
-  .cs .guida { max-width: 760px; padding: 48px 32px 72px; }
-  .cs .cs-loro { gap: 40px; }
-  .cs .cs-loro .bio { font-size: 16px; }
+.cs .guida header { border-top: 4px solid var(--rosa); padding-top: 10px; margin-bottom: 18px; }
+.cs .cs-andre header { border-color: var(--azzurro); }
+.cs .guida h3 { margin: 0; font: 650 26px/1.2 var(--serif); }
+.cs .ruolo { margin: 2px 0 8px; font-size: 14.500px; line-height: 1.35; font-weight: 600; color: var(--accento); }
+.cs .bio { margin: 0; font-size: 16px; line-height: 1.45; color: var(--mute); }
+/* Su computer Anna e Andre stanno affiancati: le righe sono in comune, così i due disegni partono alla stessa altezza. */
+@media (min-width: 900px) and (min-height: 521px) {
+  .cs .cs-dentro { max-width: 1176px; padding: 48px 32px 72px; }
+  .cs .cs-due { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 40px; }
+  .cs .guida { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  /* e i due riquadri sono alti uguali, anche se un testo è più lungo */
+  .cs :is(.scene, .quadro) { display: flex; flex-direction: column; }
+  .cs .quadro, .cs .pista { flex: 1; }
+  .cs .quadro { min-width: 0; }
 }
 /* Telefono girato: disegno a sinistra e testo a fianco, così la vignetta sta tutta sotto la barra. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1880,7 +1893,6 @@ export function useFotogrammi(box: { current: Element | null }, disegna: (t: num
 /* Quello che si muove sta su un foglio suo: lo sfondo sotto non si ridipinge mai. */
 .cs .mosso { will-change: transform; }
 .cs .pista figcaption { padding: 12px 16px 8px; font-size: 15px; line-height: 1.4; min-height: 66px; }
-.cs .pista figcaption small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .cs .pista figcaption b { display: block; font: 650 20px var(--serif); margin-bottom: 2px; }
 .cs .quadro { overflow: hidden; border-radius: var(--r-m); background: var(--panna); }
 .cs .comandi { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; padding: 0 12px 12px; }
@@ -1986,7 +1998,6 @@ const Volpe = () => (
 
 export const animali: Scena = {
   id: "animali",
-  chi: "Anna",
   titolo: { it: "Amica degli animali", en: "Friend of all animals", de: "Freundin aller Tiere" },
   testo: { it: "Pianto la tenda e gli animali vengono a salutarmi.", en: "I pitch my tent and the animals come to say hello.", de: "Kaum steht mein Zelt, kommen die Tiere und sagen Hallo." },
   disegno: () => (
@@ -2024,6 +2035,95 @@ export const animali: Scena = {
 @keyframes cs-stella { from { opacity: .25; } }
 .cs .lucciola { animation: cs-lucciola 4.2s ease-in-out infinite; }
 @keyframes cs-lucciola { 0%, 100% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: .3; transform: translate(9px, -12px); } }
+```
+
+**`src/sezioni/chi-siamo/scene/Sole.tsx`**
+
+```tsx
+// Anna prende il sole ad Aci Trezza, davanti ai faraglioni: i raggi la caricano e lei restituisce ossigeno.
+import { Anna } from "@/personaggi/Figure"
+import { tr } from "@/servizi/lingua"
+import { Fermo, Mosso } from "../Fondo"
+import type { Scena } from "../scena"
+import faraglioni from "../sfondi/faraglioni.svg"
+import "./sole.css"
+
+/** Il mare coi faraglioni e la palma nana. Il sole gira coi suoi raggi. */
+const Faraglioni = () => (
+  <>
+    <Fermo src={faraglioni} />
+    <Mosso>
+      <circle className="alone" cx="248" cy="56" r="44" fill="#fff6cf" />
+      <g className="raggi" stroke="#fff6cf" strokeWidth="4" strokeLinecap="round">
+        {Array.from({ length: 12 }, (_, k) => <path key={k} d="M248 4v14" transform={`rotate(${k * 30} 248 56)`} />)}
+        <circle cx="248" cy="56" r="30" fill="#ffd84d" stroke="none" />
+      </g>
+      <g className="onde" fill="none" strokeLinecap="round">
+        <path d="M212 166h66M224 173h48M206 181h60M232 189h36" stroke="#ffe08a" strokeWidth="3" />
+        <path d="M10 176q8 4 16 0t16 0 16 0M68 178q8 4 16 0t16 0" stroke="#d8f1ff" strokeWidth="2" />
+      </g>
+      {/* una barca da pesca, coi colori di qui */}
+      <g className="barca"><path d="M262 190h44q-4 13-11 14h-24q-7-2-9-14z" fill="#e8f0f4" /><path d="M262 190h44l-1.500 5h-41z" fill="#e0402f" /><path d="M264 196h40l-1.800 4h-36z" fill="#f7c52e" /><path d="M284 190v-24l15 21z" fill="#fff" /></g>
+      {/* tre raggi che scendono su di lei */}
+      {[0, 1, 2].map((k) => (
+        <path key={k} className="raggio-lungo" d={`M${228 - k * 6} ${74 + k * 12}L${168 - k * 4} ${108 + k * 22}`} stroke="#fff3a8" strokeWidth="5" strokeLinecap="round" style={{ animationDelay: `${k * 0.3}s` }} />
+      ))}
+    </Mosso>
+  </>
+)
+
+export const sole: Scena = {
+  id: "sole",
+  titolo: { it: "Faccio la fotosintesi", en: "I run on photosynthesis", de: "Ich betreibe Photosynthese" },
+  testo: { it: "Il sole mi riempie di energie.", en: "The sun fills me with energy.", de: "Die Sonne gibt mir Energie." },
+  dura: 5600,
+  disegno: (l) => (
+    <>
+      <Faraglioni />
+      <div className="chi prende-sole"><Anna /></div>
+      {[0, 1, 2, 3].map((k) => (
+        <span key={k} className={"bolla b" + k} aria-hidden="true">O₂</span>
+      ))}
+      <span className="carica" aria-hidden="true">
+        <b>{tr({ it: "Energia", en: "Energy", de: "Energie" }, l)}</b>
+        <i><u /></i>
+      </span>
+    </>
+  ),
+}
+```
+
+**`src/sezioni/chi-siamo/scene/sole.css`**
+
+```css
+/* Fotosintesi: braccia aperte, viso al sole, i raggi le arrivano addosso, l'energia sale e lei restituisce ossigeno. */
+.cs .prende-sole { left: 32%; }
+.cs .prende-sole .pg-br.pg-sx { animation: cs-apre-sx 2.800s ease-in-out infinite alternate; }
+@keyframes cs-apre-sx { from { transform: rotate(46deg); } to { transform: rotate(108deg); } }
+.cs .prende-sole .pg-br.pg-dx { animation: cs-apre-dx 2.800s ease-in-out infinite alternate; }
+@keyframes cs-apre-dx { from { transform: rotate(-46deg); } to { transform: rotate(-108deg); } }
+.cs .prende-sole .pg-testa { transform-origin: 35px 42px; transform: rotate(10deg) translateY(-1px); }
+.cs .alone { opacity: .4; transform-origin: 248px 56px; animation: cs-pulsa 2.800s ease-in-out infinite alternate; }
+@keyframes cs-pulsa { to { transform: scale(1.350); opacity: .15; } }
+.cs .raggi { transform-origin: 248px 56px; animation: cs-gira 16s linear infinite; }
+@keyframes cs-gira { to { transform: rotate(360deg); } }
+.cs .raggio-lungo { stroke-dasharray: 14 16; opacity: .85; animation: cs-scende 1.200s linear infinite; }
+@keyframes cs-scende { to { stroke-dashoffset: -30; } }
+.cs .onde { animation: cs-onde 3s ease-in-out infinite alternate; }
+@keyframes cs-onde { to { transform: translateX(8px); } }
+.cs .bolla { position: absolute; bottom: 36%; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e8fbffcc; border: 1.500px solid #fff; color: #2c6e7a; font: 700 11px var(--sans); opacity: 0; animation: cs-ossigeno 4s ease-out infinite; }
+@keyframes cs-ossigeno { 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -90px) scale(1.150); } }
+.cs .bolla.b0 { left: 22%; }
+.cs .bolla.b1 { left: 62%; animation-delay: 1s; }
+.cs .bolla.b2 { left: 14%; animation-delay: 2s; }
+.cs .bolla.b3 { left: 70%; animation-delay: 3s; }
+.cs .carica { position: absolute; left: 5%; top: 7%; width: 34%; padding: 8px 12px 10px; border-radius: var(--r-s); background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px #2a152099; }
+.cs .carica b { display: block; margin-bottom: 4px; font: 650 14px var(--serif); }
+.cs .carica i { display: block; height: 10px; border-radius: 99px; background: #e8ddd0; overflow: hidden; }
+.cs .carica u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--oro), #8fc24a); transform-origin: 0 50%; animation: cs-riempie 5.600s ease-in-out infinite; }
+@keyframes cs-riempie { 0% { transform: scaleX(.08); } 80%, 100% { transform: scaleX(1); } }
+.cs .barca { animation: cs-barca 3s ease-in-out infinite alternate; transform-origin: 284px 200px; }
+@keyframes cs-barca { from { transform: rotate(-2.5deg); } to { transform: translateY(2px) rotate(2.5deg); } }
 ```
 
 **`src/sezioni/chi-siamo/scene/Fiori.tsx`**
@@ -2153,7 +2253,6 @@ const Cartellino = ({ nome, uso, k }: { nome: string; uso: string; k: number }) 
 
 export const fiori: Scena = {
   id: "fiori",
-  chi: "Anna",
   titolo: { it: "Agronomo dei fiori spontanei", en: "Agronomist of wild flowers", de: "Agronomin der Wildblumen" },
   dura: 12500,
   testo: { it: "Sono agronomo: di ogni fiore selvatico voglio sapere il nome, ogni curiosità e ogni utilizzo.", en: "I'm an agronomist: I want to know every wild flower's name, stories and uses.", de: "Ich bin Agronomin: Von jeder Wildblume will ich Namen, Geschichten und Nutzen kennen." },
@@ -2202,9 +2301,9 @@ La vignetta della programmazione è il modello di stile: non va cambiata.
 **`src/sezioni/chi-siamo/scene/Sentiero.tsx`**
 
 ```tsx
-// Anna e Andre camminano insieme verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
+// Andre cammina verso chi guarda, nel bosco d'autunno: quello che ha superato resta indietro e si allontana.
 import { useRef, type ReactNode } from "react"
-import { Andre, Anna } from "@/personaggi/Figure"
+import { Andre } from "@/personaggi/Figure"
 import { Fermo, Fumo, Mosso } from "../Fondo"
 import { ORIZZONTE } from "../misure"
 import type { Scena } from "../scena"
@@ -2233,14 +2332,11 @@ const PASSATI = [
 ] as const
 
 /** Cammina verso chi guarda: le gambe si alzano a turno, il peso passa da una all'altra, il sentiero scorre via dietro di lui. */
-function Camminata({ chi }: { chi: "anna" | "andre" }) {
+function Camminata() {
   const box = useRef<HTMLDivElement>(null)
   useFotogrammi(box, (t, el) => {
-    // Anna ha due strati per busto e testa (i capelli dietro e il resto): si muovono insieme.
     const uno = (q: string) => el.querySelector<SVGGElement>(q)!
-    const tutti = (q: string, f: (g: SVGGElement) => void) => el.querySelectorAll<SVGGElement>(q).forEach(f)
-    // Anna fa il passo un attimo dopo Andre.
-    const giro = (t / 1100 + (chi === "anna" ? 0.36 : 0)) % 1, onda = Math.sin(giro * 2 * Math.PI)
+    const giro = (t / 1100) % 1, onda = Math.sin(giro * 2 * Math.PI)
     ;([["sx", 1], ["dx", -1]] as const).forEach(([lato, v]) => {
       // La gamba che avanza si stacca da terra e il piede, più vicino, si vede più grande.
       const su = Math.max(0, v * onda)
@@ -2250,11 +2346,9 @@ function Camminata({ chi }: { chi: "anna" | "andre" }) {
       uno(".pg-br.pg-" + lato).style.transform = `rotate(${(v * (3 + 2 * Math.abs(onda))).toFixed(2)}deg) scaleY(${(1 - 0.09 * v * onda).toFixed(3)})`
     })
     const molla = Math.abs(Math.cos(giro * 2 * Math.PI))
-    tutti(".pg-su", (g) => (g.style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`))
-    tutti(".pg-testa", (g) => (g.style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`))
+    uno(".pg-su").style.transform = `translateY(${(1.8 * molla - 1.6).toFixed(2)}px) rotate(${(-2.2 * onda).toFixed(2)}deg)`
+    uno(".pg-testa").style.transform = `rotate(${(1.6 * onda).toFixed(2)}deg)`
 
-    // Il paesaggio lo muove uno solo dei due.
-    if (chi !== "andre") return
     // Il paesaggio: lo guardiamo in faccia, quindi ogni cosa entra grande dal bordo, accanto a noi, e a passo costante rimpicciolisce fino
     // all'orizzonte. Al contrario (dall'orizzonte verso di noi) sembrerebbe che cammini all'indietro.
     const cose = el.closest("figure")!.querySelectorAll<SVGGElement>(".passato")
@@ -2274,8 +2368,8 @@ function Camminata({ chi }: { chi: "anna" | "andre" }) {
     if (messe.some(([, g], i) => cose[i] !== g)) messe.forEach(([, g]) => g.parentNode!.appendChild(g))
   })
   return (
-    <div className={"chi cammina-" + chi} ref={box}>
-      {chi === "anna" ? <Anna /> : <Andre />}
+    <div className="chi cammina-andre" ref={box}>
+      <Andre />
     </div>
   )
 }
@@ -2312,11 +2406,10 @@ const Cosetta = ({ tipo }: { tipo: (typeof PASSATI)[number][2] }) =>
     <path d="M-10 0l-4-13 6 7 1-14 5 12 4-17 3 16 6-10-1 11 6-5-4 13z" fill="#c3cf62" />
   )
 
-export const insieme: Scena = {
+export const fuori: Scena = {
   id: "outdoor",
-  chi: "Anna e Andre",
   titolo: { it: "Sempre fuori", en: "Always outdoors", de: "Immer draußen" },
-  testo: { it: "Se abbiamo un'ora libera, la passiamo all'aperto.", en: "If we have a free hour, we spend it outside.", de: "Haben wir eine Stunde frei, sind wir draußen." },
+  testo: { it: "Se ho un'ora libera, la passo all'aperto.", en: "If I have a free hour, I spend it outside.", de: "Habe ich eine Stunde frei, bin ich draußen." },
   disegno: () => (
     <>
       <Bosco>
@@ -2324,8 +2417,7 @@ export const insieme: Scena = {
           <g key={k} data-k={k} className="passato"><Cosetta tipo={tipo} /></g>
         ))}
       </Bosco>
-      <Camminata chi="andre" />
-      <Camminata chi="anna" />
+      <Camminata />
     </>
   ),
 }
@@ -2335,9 +2427,8 @@ export const insieme: Scena = {
 
 ```css
 /* Piccolo quanto basta perché gli alberi alla sua altezza lo sovrastino. */
-.cs .chi.cammina-andre { left: 29%; bottom: 8%; height: 50%; }
-.cs .chi.cammina-anna { left: 51%; bottom: 8%; height: 48%; }
-.cs :is(.cammina-andre, .cammina-anna) :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
+.cs .chi.cammina-andre { left: 39.800%; bottom: 8%; height: 50%; }
+.cs .cammina-andre :is(.pg-br, .pg-gamba, .pg-piede, .pg-su, .pg-testa) { transform-box: view-box; transition: none; }
 .cs .falchi { animation: cs-falchi 9s ease-in-out infinite alternate; }
 @keyframes cs-falchi { to { transform: translate(-46px, -14px); } }
 ```
@@ -2430,7 +2521,6 @@ function Discesa() {
 
 export const snowboard: Scena = {
   id: "snowboard",
-  chi: "Andre",
   titolo: { it: "Snowboard", en: "Snowboard", de: "Snowboard" },
   testo: { it: "D'inverno mi trovate sulla neve, con la tavola.", en: "In winter you will find me on the snow, on my board.", de: "Im Winter findet ihr mich im Schnee, auf dem Board." },
   dura: 6000,
@@ -2524,7 +2614,6 @@ function Editor({ lang }: { lang: Lang }) {
 
 export const codice: Scena = {
   id: "codice",
-  chi: "Andre",
   titolo: { it: "Programmatore", en: "Programmer", de: "Programmierer" },
   testo: { it: "E quando piove programmo: questo sito l'ho fatto io.", en: "And when it rains I code: I built this website.", de: "Und wenn es regnet, programmiere ich: Diese Website ist von mir." },
   dura: 13000,
@@ -2579,6 +2668,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 - `src/sezioni/chi-siamo/sfondi/cratere-davanti.svg` (2 KB)
 - `src/sezioni/chi-siamo/sfondi/cratere.svg` (2 KB)
+- `src/sezioni/chi-siamo/sfondi/faraglioni.svg` (12 KB)
 - `src/sezioni/chi-siamo/sfondi/prato.svg` (14 KB)
 - `src/sezioni/chi-siamo/sfondi/sentiero.svg` (5 KB)
 - `src/sezioni/chi-siamo/sfondi/stanza.svg` (563 B)
@@ -11333,7 +11423,7 @@ import { createServer } from "vite"
 
 const server = await createServer({ configFile: false, appType: "custom", server: { middlewareMode: true }, logLevel: "error", optimizeDeps: { noDiscovery: true } })
 const fermi = await server.ssrLoadModule("/scripts/vignette/Fermi.tsx")
-const nomi = { Tenda: "tenda", Prato: "prato", Sentiero: "sentiero", Cratere: "cratere", CratereDavanti: "cratere-davanti", Stanza: "stanza" }
+const nomi = { Tenda: "tenda", Faraglioni: "faraglioni", Prato: "prato", Sentiero: "sentiero", Cratere: "cratere", CratereDavanti: "cratere-davanti", Stanza: "stanza" }
 for (const [pezzo, nome] of Object.entries(nomi))
   await writeFile(new URL(`../src/sezioni/chi-siamo/sfondi/${nome}.svg`, import.meta.url), renderToStaticMarkup(createElement(fermi[pezzo])).replace(/(\d\.\d\d)\d+/g, "$1") + "\n")
 await server.close()
@@ -11394,6 +11484,33 @@ export const Tenda = () => (
   </Fondale>
 )
 
+
+/** Palma nana, l'unica palma spontanea in Sicilia, tra gli scogli di lava. */
+const PalmaNana = ({ x, y, k = 1, v = 1 }: { x: number; y: number; k?: number; v?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${k * v} ${k})`}>
+    <path d="M-34 4q4-18 18-20l12 5 14-7q18 4 24 22z" fill="#54324a" /><path d="M10-18q18 4 24 22H8q6-10 2-22z" fill="#3d2338" />
+    {[[-3, -16, -62, 0.8], [2, -16, 58, 0.85], [-2, -18, -30, 1], [3, -18, 26, 1.05], [0, -20, -3, 1.15]].map(([px, py, r, g], j) => (
+      <g key={j} transform={`translate(${px} ${py}) rotate(${r}) scale(${g})`}>
+        <path d="M0 0V-20" stroke="#5f7a3c" strokeWidth="2" />
+        {[-80, -60, -40, -20, 0, 20, 40, 60, 80].map((a, n) => <path key={a} d="M-2.200 0Q-1.800-13 0-22Q1.800-13 2.200 0z" fill={(n + j) % 2 ? "#3c9159" : "#2b7348"} transform={`translate(0 -19) rotate(${a})`} />)}
+      </g>
+    ))}
+  </g>
+)
+
+/** Sole: Aci Trezza, i faraglioni e la palma nana. */
+export const Faraglioni = () => (
+  <Fondale id="mare" tinte={["#f0646e", "#ff9a5e", "#ffd27a", "#fff0b8"]}>
+    <path d="M0 160h320v80H0z" fill="#2467ad" />
+    <path d="M0 172q40-5 80 0t80 0 80 0 80 0v68H0z" fill="#2f86c4" />
+    <path d="M12 170l8-38 9-16 8 10 6-4 10 22 7 26z" fill="#6b3f52" /><path d="M29 116l8 10 6-4 10 22 7 26H40q2-30-11-54z" fill="#472a40" />
+    <path d="M70 172l6-30 7-10 8 14 6 26z" fill="#6b3f52" /><path d="M83 132l8 14 6 26H86q3-20-3-40z" fill="#472a40" />
+    <path d="M100 173l4-14 5-4 6 18z" fill="#54324a" />
+    <path d="M0 214q60-16 130-8t190-4v38H0z" fill="#e8a95a" />
+    <path d="M0 226q90-12 170-2t150-6v22H0z" fill="#cf8544" />
+    <PalmaNana x={26} y={236} k={0.95} /><PalmaNana x={300} y={242} k={0.72} v={-1} />
+  </Fondale>
+)
 
 /** Roverella: chioma larga e tonda. */
 const Roverella = ({ x, y, k }: { x: number; y: number; k: number }) => (

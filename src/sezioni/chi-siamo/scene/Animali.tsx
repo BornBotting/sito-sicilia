@@ -45,7 +45,6 @@ const Volpe = () => (
 
 export const animali: Scena = {
   id: "animali",
-  chi: "Anna",
   titolo: { it: "Amica degli animali", en: "Friend of all animals", de: "Freundin aller Tiere" },
   testo: { it: "Pianto la tenda e gli animali vengono a salutarmi.", en: "I pitch my tent and the animals come to say hello.", de: "Kaum steht mein Zelt, kommen die Tiere und sagen Hallo." },
   disegno: () => (

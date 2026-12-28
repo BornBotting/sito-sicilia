@@ -83,7 +83,6 @@ function Discesa() {
 
 export const snowboard: Scena = {
   id: "snowboard",
-  chi: "Andre",
   titolo: { it: "Snowboard", en: "Snowboard", de: "Snowboard" },
   testo: { it: "D'inverno mi trovate sulla neve, con la tavola.", en: "In winter you will find me on the snow, on my board.", de: "Im Winter findet ihr mich im Schnee, auf dem Board." },
   dura: 6000,
