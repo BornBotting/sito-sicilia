@@ -72,6 +72,7 @@ export default function Home() {
           paused={!!scheda || !!modulo || !!idea}
           aperta={scheda?.carta ? scheda.id : null}
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
+          onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
         <Coppie lang={l} onApri={setIdea} />
         <Gruppi lang={l} />

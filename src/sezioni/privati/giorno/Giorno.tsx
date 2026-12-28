@@ -1,13 +1,13 @@
 // "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba alla notte, quando l'Etna erutta, e ricomincia.
-// Niente didascalie sulla scena: in cielo c'è l'arco del sole, che è anche il comando del giorno (si trascina), e in basso una barra
-// piccola con il tour dell'ora in cui si è. Prezzo, descrizione e "Prenota" stanno in "Come si svolge".
-// Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora.
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+// Il riquadro mostra sempre il tour dell'ora in cui si è: ora, sole da trascinare, nome, prezzo e pulsanti. La descrizione sta in "Come si svolge".
+// Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
+import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, TAPPE_CORTE, tv } from "@/dati/testi"
+import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
+import { euro } from "@/servizi/prezzi"
 import { Foto } from "@/comuni/Foto"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
@@ -58,14 +58,14 @@ type Props = {
   carica: boolean
   onIndietro: () => void
   onOpen: (id: string, foto: HTMLElement) => void
+  onBook: (id: string) => void
 }
 
-export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen }: Props) {
+export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen, onBook }: Props) {
   const sezione = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
   const orologio = useRef<HTMLElement>(null)
-  const cielo = useRef<HTMLDivElement>(null)
   const { visibile } = useVicinanza(sezione)
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
   /** Tappa scelta (indice in ORE), o null mentre la giornata scorre da sola. */
@@ -128,9 +128,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         if (orologio.current && orologio.current.textContent !== adessoSono) orologio.current.textContent = adessoSono
         const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
-        // Il sole sull'arco segue la giornata; fuori dall'alba-tramonto diventa la luna.
-        cielo.current?.style.setProperty("--x", (p / FINE).toFixed(4))
-        cielo.current?.toggleAttribute("data-luna", t < -0.03 || t > 1.03)
         // Durante l'eruzione restano i punti e solo il nome dell'ultima tappa: lo spettacolo è suo.
         box.toggleAttribute("data-eruzione", p > FINE - 1.45)
         if (sole.current) {
@@ -151,8 +148,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           const p = scena.punto(k)
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
-          // L'ultima tappa sta accanto al cratere: il nome va a sinistra, per non coprire l'eruzione.
-          const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE - 1 && p[0] - 32 - larghezze[i] > 0)
+          // L'ultima tappa sta a destra del cratere, quindi il suo nome va verso destra come gli altri: a sinistra coprirebbe l'eruzione.
+          const sinistra = p[0] + 26 + larghezze[i] > innerWidth
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
@@ -242,38 +239,34 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           ))}
         </div>
       )}
-      <div className="gi-cielo" ref={cielo}>
-        <div className="gi-arco">
-          <svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 58Q50 -18 100 58" fill="none" vectorEffect="non-scaling-stroke" /></svg>
-          {ORE.map(({ id }, i) => (
-            <i key={id} className="gi-segno" data-id={id} style={{ "--x": (i + FERMATA) / FINE } as CSSProperties} aria-hidden="true" />
-          ))}
-          <div className="gi-astro" aria-hidden="true">
-            <span />
-            <b ref={orologio as never} />
-          </div>
-          <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
-            const v = +e.currentTarget.value
-            e.currentTarget.parentElement!.parentElement!.style.setProperty("--x", String(v / FINE))
-            ferma(momento(v), v)
-          }} onPointerUp={(e) => e.currentTarget.blur()} />
-        </div>
-      </div>
       <div className="gi-pannello">
         <button type="button" className="gi-pausa" onClick={() => (ora === null ? ferma(corrente) : riparti())} aria-label={tr(ora === null ? gi.stop : gi.play, l)}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={ora === null ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l11 7-11 7z"} /></svg>
         </button>
+        <div className="gi-ore">
+          <b ref={orologio as never} aria-hidden="true" />
+          <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
+            const v = +e.currentTarget.value
+            ferma(momento(v), v)
+          }} onPointerUp={(e) => e.currentTarget.blur()} />
+        </div>
         <div className="gi-schede">
           {ORE.map(({ id, tour: t }, i) => (
             <article key={id} data-id={id} className="gi-scheda" data-on={i === corrente ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== corrente)}>
-              <button type="button" className="btn-ghost gi-apri" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget.querySelector<HTMLElement>(".gi-mini")!) }}>
-                <span className="gi-mini"><Foto src={t.img} sizes="96px" alt="" style={{ objectPosition: t.focus }} loading="lazy" /></span>
-                <span className="gi-nome">
-                  <b>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</b>
-                  <small>{tr(tv.how, l)}</small>
-                </span>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              <button type="button" className="gi-mini" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget) }} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+                <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
               </button>
+              <div className="gi-nome">
+              <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
+              <p className="gi-prezzo">
+                {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
+                {t.badge && <em>{tr(t.badge, l)}</em>}
+              </p>
+              </div>
+              <div className="row-links">
+                <button type="button" className="btn btn-lava" onClick={() => { ferma(i); onBook(id) }}>{t.custom ? tr(gi.idea, l) : tr(ui.navBook, l)}</button>
+                <button type="button" className="btn btn-ghost" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!) }}>{tr(tv.how, l)}</button>
+              </div>
             </article>
           ))}
         </div>

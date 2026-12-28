@@ -203,7 +203,7 @@ const VISTE: Vista[] = [
   { ang: 119, r: 12.8, y: 3.4, mira: [1.5, 1, 1] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
   { ang: 25, r: 12, y: 1.9, mira: [2.3, 0.85, 0.9] }, // Aci Trezza e i faraglioni, con l'Etna intera
   { ang: 26, r: 12.6, y: 1.8, mira: [1.3, 1.15, 0.7] }, // tramonto: il sole scende dietro il fianco
-  { ang: 25, r: 12.6, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
+  { ang: 25, r: 13.6, y: 2.3, mira: [1.1, 1.6, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
 ]
 
 /** Su uno schermo stretto il sole dell'alba resterebbe dietro la montagna: si guarda più da est, e sorge dal mare lì accanto. */
@@ -216,10 +216,12 @@ const VERSANTE = 27
  * Alba e tramonto stanno così perché il primo tratto, dall'alba ad Aci Trezza, nasce tutto sul fianco che la camera dell'alba guarda
  * (da sud): al contrario la montagna lo nascondeva. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
  */
-const CAMMINO = [[1.15, 2.05], [2.2, 2.0], [3.0, 1.6], [3.8, 1.55], [4.5, 0.95], [5.2, 0.7], [5.75, -0.1], [5.0, -0.6], [4.3, -0.95], [3.6, -0.9], [3.0, -1.2], [2.45, -1.25], [2.0, -0.95], [1.5, -0.6], [1.05, -0.1], [0.75, 0.45]]
+const CAMMINO = [[1.15, 2.05], [2.2, 2.0], [3.0, 1.6], [3.8, 1.55], [4.5, 0.95], [5.2, 0.7], [5.75, -0.1], [5.0, -0.6], [4.3, -0.95], [3.6, -0.9], [3.0, -1.2], [2.45, -1.25], [2.0, -0.95], [1.55, -0.95], [1.15, -0.85], [0.8, -0.65]]
 /** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, Aci Trezza, tramonto, notte. */
 const SOSTE = [0, 6, 12, 15]
 const PUNTI = 260
+/** Ogni quanti secondi il vulcano fa un botto. */
+const BOTTO = 2.4
 
 export class Scena {
   private r: THREE.WebGLRenderer
@@ -443,6 +445,9 @@ export class Scena {
           float bocca = smoothstep(.5, .7, dati.a);
           c = mix(c, mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore), max(viva, bocca) * uLava);
           c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 * fronte + exp(-r * 2.2) * .4) * uLava * (.92 + .08 * sin(uT * 1.3));
+          // Ondate chiare che scendono lungo la colata, e a ogni botto i fianchi si accendono
+          c += vec3(1.0, .72, .25) * viva * pow(.5 + .5 * sin(l.y * 34.0 - uT * 5.0), 6.0) * .7 * uLava;
+          c += vec3(1.0, .34, .08) * exp(-r * 1.15) * exp(-fract(uT / ${BOTTO.toFixed(1)}) * 5.0) * .38 * uLava;
         }
         ${FINE}
       }`.replace("for (int i = 0; i < 1; i++) t *=", "t *="),
@@ -658,44 +663,147 @@ export class Scena {
     this.s.add(f)
   }
 
-  /** L'eruzione di fine giornata: una fontana di lava dal cratere di Sud-Est, a sbuffi, con l'alone sul cielo. */
+  /**
+   * L'eruzione di fine giornata. Tutto si muove nella scheda grafica (il processore non fa nulla) ed esiste solo di notte:
+   * una fontana di lava a botti, le bombe con la scia che ricadono sui fianchi, la nube di cenere illuminata da sotto,
+   * i fulmini dentro la nube, l'onda d'urto e l'alone sul cielo. Il ritmo dei botti è BOTTO, lo stesso che scuote la camera.
+   */
   private creaEruzione() {
-    const n = 520, [x, z] = CRATERI[3], y = this.quota(x, z)
+    const [x, z] = CRATERI[3], y = this.quota(x, z)
     const bocca = `vec3(${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`
-    const g = new THREE.BufferGeometry()
-    g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3))
-    g.setAttribute("aK", new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => caso(i, 71)), 4))
-    const lapilli = this.mat(
-      `attribute vec4 aK; uniform vec2 uSchermo; varying float vE, vA;
-      void main(){
-        float giro = uT * (.42 + aK.y * .16) + aK.x, v = fract(giro), t = v * 2.3;
-        // Ogni lancio ha la sua forza: la fontana pulsa
-        float forza = (.55 + .45 * rumore(vec2(floor(giro) * 3.7 + aK.x * 2.0, uT * .5))) * (.6 + aK.z * .6) * smoothstep(.15, 1.0, uLava);
-        float a = aK.w * 6.283, largo = (.05 + aK.y * aK.y * .5) * forza;
-        vec3 p = ${bocca} + vec3(cos(a) * largo * t, 2.35 * forza * t - 1.0 * t * t, sin(a) * largo * t);
-        vE = v; vA = smoothstep(.1, .4, uLava) * (1.0 - smoothstep(.7, 1.0, v));
-        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-        gl_PointSize = uSchermo.y * mix(.034, .02, v) * (.6 + aK.z * .8) * 2.4 / gl_Position.w;
-      }`,
-      `varying float vE, vA;
+    const botta = `exp(-fract(uT / ${BOTTO.toFixed(1)}) * 5.0)`
+    const punti = (n: number, seme: number) => {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3))
+      g.setAttribute("aK", new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => caso(i, seme)), 4))
+      return g
+    }
+    const luce = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+    const tondo = `
+      varying float vE, vA;
       void main(){
         float d = length(gl_PointCoord - .5) * 2.0;
-        vec3 c = mix(vec3(1.0, .62, .18), vec3(1.0, .17, .03), smoothstep(.0, .5, vE));
-        gl_FragColor = vec4(c, (1.0 - smoothstep(.35, 1.0, d)) * vA * .75);
+        vec3 c = mix(vec3(1.0, .80, .36), vec3(1.0, .17, .03), smoothstep(.0, .55, vE)) + vec3(.5) * (1.0 - smoothstep(.0, .35, d)) * (1.0 - vE);
+        gl_FragColor = vec4(c, (1.0 - smoothstep(.35, 1.0, d)) * vA);
+        #include <colorspace_fragment>
+      }`
+    const fontana = this.mat(
+      `attribute vec4 aK; uniform vec2 uSchermo; varying float vE, vA;
+      void main(){
+        float giro = uT * (.55 + aK.y * .2) + aK.x, v = fract(giro), t = v * 2.3;
+        float forza = (.5 + .5 * rumore(vec2(floor(giro) * 3.7 + aK.x * 2.0, uT * .5))) * (.55 + aK.z * .65) * (1.0 + .45 * ${botta}) * smoothstep(.15, 1.0, uLava);
+        float a = aK.w * 6.283, largo = (.04 + aK.y * aK.y * .62) * forza;
+        vec3 p = ${bocca} + vec3(cos(a) * largo * t, 2.6 * forza * t - 1.1 * t * t, sin(a) * largo * t);
+        vE = v; vA = smoothstep(.1, .4, uLava) * (1.0 - smoothstep(.7, 1.0, v)) * .68;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_PointSize = uSchermo.y * mix(.038, .018, v) * (.55 + aK.z * .9) * 2.4 / gl_Position.w;
+      }`,
+      tondo, luce,
+    )
+    // Le bombe: 44 massi, ognuno seguito dalla sua scia (gli stessi semi, un attimo dopo)
+    const n = DEBOLE ? 26 : 44, code = 9
+    const semi = new Float32Array(n * code * 4), ritardo = new Float32Array(n * code)
+    for (let i = 0; i < n * code; i++) {
+      for (let k = 0; k < 4; k++) semi[i * 4 + k] = caso(Math.floor(i / code) * 4 + k, 77)
+      ritardo[i] = (i % code) / code
+    }
+    const sassi = new THREE.BufferGeometry()
+    sassi.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * code * 3), 3))
+    sassi.setAttribute("aK", new THREE.BufferAttribute(semi, 4))
+    sassi.setAttribute("aCoda", new THREE.BufferAttribute(ritardo, 1))
+    const bombe = this.mat(
+      `attribute vec4 aK; attribute float aCoda; uniform vec2 uSchermo; varying float vE, vA;
+      void main(){
+        float v = fract(uT * (.24 + aK.y * .12) + aK.x - aCoda * .045), t = v * 2.6;
+        float a = aK.w * 6.283, largo = (.45 + aK.z * .75) * smoothstep(.3, 1.0, uLava);
+        vec3 p = ${bocca} + vec3(cos(a) * largo * t, (1.5 + aK.y * 1.2) * t - 1.0 * t * t, sin(a) * largo * t);
+        vE = aCoda * .8 + v * .2; vA = smoothstep(.3, .7, uLava) * (1.0 - smoothstep(.82, 1.0, v)) * (1.0 - aCoda * .85) * step(aCoda * .045, v + .02);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_PointSize = uSchermo.y * .042 * (1.0 - aCoda * .65) * (.7 + aK.z * .6) * 2.4 / gl_Position.w;
+      }`,
+      tondo, luce,
+    )
+    // La nube di cenere: sale, si allarga a fungo, rossa sotto, e si accende a ogni fulmine
+    const nube = DEBOLE ? 20 : 34
+    const g = new THREE.InstancedBufferGeometry()
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3))
+    g.setIndex([0, 1, 2, 0, 2, 3])
+    g.setAttribute("aK", new THREE.InstancedBufferAttribute(Float32Array.from({ length: nube * 3 }, (_, i) => (i % 3 ? caso(i, 91) : i / 3 / nube)), 3))
+    g.instanceCount = nube
+    const lampo = `(step(fract(uT * .83), .09) * step(.35, fract(uT * 23.0)) + step(fract(uT * .47 + .5), .06))`
+    const cenere = this.mat(
+      `attribute vec3 aK; varying vec2 vU; varying float vA, vV; varying vec2 vK;
+      void main(){
+        float v = fract(aK.x + uT * .07), fungo = smoothstep(.55, 1.0, v);
+        float a = aK.y * 6.283 + uT * .12;
+        vec3 c = ${bocca} + vec3(cos(a), 0.0, sin(a)) * (.08 + fungo * (.3 + aK.z * .9)) + vec3(v * .6, .3 + pow(v, .7) * 1.75, 0.0);
+        vU = position.xy; vK = aK.yz; vV = v;
+        vA = smoothstep(.0, .12, v) * (1.0 - smoothstep(.75, 1.0, v)) * smoothstep(.35, .9, uLava);
+        vec4 e = viewMatrix * vec4(c, 1.0); e.xy += position.xy * (.2 + v * .7 + fungo * .3);
+        gl_Position = projectionMatrix * e;
+      }`,
+      `varying vec2 vU; varying float vA, vV; varying vec2 vK;
+      void main(){
+        float f = rumore(vU * 2.2 + vK * 40.0 - vec2(0.0, uT * .25)) * .65 + rumore(vU * 5.0 + vK.yx * 30.0) * .35;
+        float a = smoothstep(1.0, .15, length(vU) + (f - .5) * 1.1) * vA * .9;
+        vec3 c = mix(vec3(.10, .06, .12), vec3(.26, .17, .25), f);
+        c += vec3(1.0, .30, .07) * (1.0 - smoothstep(.0, .55, vV)) * (1.0 - vU.y * .7) * .62;
+        c += vec3(.62, .58, .95) * ${lampo} * smoothstep(.4, .9, f) * smoothstep(.3, .8, vV);
+        gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
-      { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending },
+      { transparent: true, depthWrite: false },
     )
+    // I fulmini: tre zig zag dalla nube al cratere, nuovi a ogni lampo
+    const PEZZI = 11, fili: number[] = [], indici: number[] = []
+    for (let b = 0; b < 3; b++)
+      for (let i = 0; i <= PEZZI; i++) {
+        fili.push(b, i / PEZZI, -1, b, i / PEZZI, 1)
+        const k = b * (PEZZI + 1) * 2 + i * 2
+        if (i < PEZZI) indici.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
+      }
+    const zig = new THREE.BufferGeometry()
+    zig.setAttribute("position", new THREE.Float32BufferAttribute(fili, 3))
+    zig.setIndex(indici)
+    const fulmini = this.mat(
+      `varying float vA, vL;
+      void main(){
+        float b = position.x, k = position.y, ritmo = uT * .83 + b * .31, quale = floor(ritmo);
+        float acceso = step(fract(ritmo), .11) * step(.3, fract(uT * 19.0 + b));
+        float a = rumore(vec2(quale * 7.3 + b * 3.1, 2.0)) * 6.283, raggio = .45 + .6 * rumore(vec2(quale * 1.7, b * 9.0));
+        vec3 da = ${bocca} + vec3(cos(a) * raggio + .35, 2.0, sin(a) * raggio), fino = ${bocca} + vec3(cos(a) * .2, .35 + b * .5, sin(a) * .2);
+        float storto = (rumore(vec2(k * 9.0 + quale * 13.0, b * 5.0)) - .5) * 1.1 * sin(k * 3.14159);
+        vec4 e = viewMatrix * vec4(mix(da, fino, k), 1.0);
+        e.x += storto + position.z * .028;
+        vA = acceso * smoothstep(.5, 1.0, uLava); vL = position.z;
+        gl_Position = projectionMatrix * e;
+      }`,
+      `varying float vA, vL;
+      void main(){
+        gl_FragColor = vec4(mix(vec3(.55, .45, 1.0), vec3(1.0), 1.0 - abs(vL)), (1.0 - abs(vL) * .7) * vA);
+        #include <colorspace_fragment>
+      }`,
+      { ...luce, side: THREE.DoubleSide },
+    )
+    // Un solo quadrato davanti al cratere: l'alone che pulsa e l'onda d'urto che si allarga a ogni botto
     const alone = this.mat(
-      `varying vec2 vU; void main(){ vU = position.xy; vec4 e = viewMatrix * vec4(${bocca} + vec3(0.0, .45, 0.0), 1.0); e.xy += position.xy * vec2(2.8, 2.6); gl_Position = projectionMatrix * e; }`,
+      `varying vec2 vU; void main(){ vU = position.xy; vec4 e = viewMatrix * vec4(${bocca} + vec3(0.0, .5, 0.0), 1.0); e.xy += position.xy * 3.8; gl_Position = projectionMatrix * e; }`,
       `varying vec2 vU; void main(){
-        float d = length(vU), battito = .82 + .18 * rumore(vec2(uT * 1.7, 3.0));
-        gl_FragColor = vec4(vec3(1.0, .30, .08) * exp(-d * 3.0) * pow(max(1.0 - d, 0.0), 1.6) * .8 * uLava * battito, 1.0);
+        float d = length(vU), f = fract(uT / ${BOTTO.toFixed(1)}), b = ${botta};
+        float onda = exp(-pow((d - .06 - f * .9) * 28.0, 2.0)) * pow(1.0 - f, 2.0);
+        vec3 c = vec3(1.0, .30, .08) * exp(-d * 4.0) * (.65 + .65 * b) + vec3(1.0, .86, .6) * exp(-d * 17.0) * (.1 + .35 * b) + vec3(1.0, .68, .45) * onda * .55;
+        c += vec3(.35, .3, .6) * exp(-d * 2.2) * ${lampo} * .5;
+        gl_FragColor = vec4(c * pow(max(1.0 - d, 0.0), 1.3) * uLava, 1.0);
         #include <colorspace_fragment>
       }`,
-      { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending },
+      { ...luce, depthTest: false },
     )
-    for (const [o, ordine] of [[new THREE.Mesh(new THREE.PlaneGeometry(2, 2), alone), 3], [new THREE.Points(g, lapilli), 4]] as const) {
+    const quadro = new THREE.PlaneGeometry(2, 2)
+    const pezzi = [
+      [new THREE.Mesh(quadro, alone), 3], [new THREE.Mesh(g, cenere), 4], [new THREE.Mesh(zig, fulmini), 5],
+      [new THREE.Points(punti(DEBOLE ? 550 : 1000, 71), fontana), 6], [new THREE.Points(sassi, bombe), 7],
+    ] as const
+    for (const [o, ordine] of pezzi) {
       o.frustumCulled = false
       o.renderOrder = ordine
       this.s.add(o)
@@ -912,10 +1020,14 @@ export class Scena {
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)
     // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
+    // Il botto dell'eruzione si sente: la camera trema un istante
+    const scossa = u.uLava.value * Math.exp(-((tempo / BOTTO) % 1) * 7)
+    this.cam.position.x += Math.sin(tempo * 61) * 0.035 * scossa
+    this.cam.position.y += Math.sin(tempo * 47) * 0.045 * scossa
     this.cam.lookAt(v.mira[0], v.mira[1] - (alto ? 0 : 0.14), v.mira[2])
     this.cam.fov = alto ? 46 : 34
-    // Sul telefono la montagna sta poco sopra il centro: in alto c'è il cielo col sole, sotto la barra.
-    this.cam.setViewOffset(this.largo, this.alto, 0, alto ? this.alto * 0.04 : 0, this.largo, this.alto)
+    // La scena sta un po' più in alto (o a destra), per lasciare posto al riquadro.
+    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07, alto ? this.alto * 0.13 : 0, this.largo, this.alto)
     this.cam.updateProjectionMatrix()
     this.r.render(this.s, this.cam)
   }

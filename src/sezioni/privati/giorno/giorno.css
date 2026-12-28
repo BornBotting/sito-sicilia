@@ -27,47 +27,48 @@
 }
 .gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
-/* Il cielo è il comando: un arco sottile col sole che si trascina, i quattro momenti segnati sopra e l'ora sotto il sole. */
-.gi-cielo { --x: 0; position: absolute; z-index: 3; top: 62px; left: 8px; right: 8px; height: 84px; pointer-events: none; }
-.gi-arco { position: absolute; inset: 0 24px; }
-.gi-arco > svg { display: block; width: 100%; height: 100%; overflow: visible; stroke: var(--panna); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgb(var(--ombra-rgb) / .7)); }
-.gi-segno, .gi-astro { position: absolute; left: calc(var(--x) * 100%); top: calc(58px - 152px * var(--x) * (1 - var(--x))); }
-.gi-segno { width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna), 0 2px 6px rgb(var(--ombra-rgb) / .6); }
-.gi-astro { width: 0; height: 0; }
-.gi-astro span { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 6px rgba(255, 190, 11, .25), 0 0 26px rgba(255, 190, 11, .75); transition: background .4s, box-shadow .4s; }
-.gi-cielo[data-luna] .gi-astro span { background: radial-gradient(circle at 68% 36%, rgb(var(--vino-rgb)) 38%, #eef3ff 40%); box-shadow: 0 0 0 6px rgba(238, 243, 255, .18), 0 0 22px rgba(238, 243, 255, .55); }
-.gi-astro b { position: absolute; left: 0; top: 21px; translate: -50% 0; padding: 3px 9px 4px; border-radius: 99px; background: rgb(var(--vino-rgb) / .86); color: var(--oro); font: 600 15px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
-.gi-arco input { position: absolute; left: -22px; width: calc(100% + 44px); top: 0; height: 100%; margin: 0; opacity: 0; pointer-events: auto; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
-.gi-arco input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 84px; }
-.gi-arco input::-moz-range-thumb { width: 44px; height: 84px; border: 0; }
-.gi-arco:has(input:focus-visible) .gi-astro span { outline: 3px solid var(--panna); outline-offset: 5px; }
 .gi[data-eruzione] .gi-tappe button:not([data-on], [data-ora]) span { opacity: 0; }
-/* In basso solo la barra: ferma il giorno, e il tour dell'ora con "Come si svolge". */
-.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 8px; }
-.gi-pausa { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--vino-rgb) / .92); color: var(--panna); cursor: pointer; box-shadow: 0 12px 24px -12px rgb(var(--ombra-rgb) / .9); }
+.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgb(var(--vino-rgb) / .93); box-shadow: 0 24px 44px -20px rgb(var(--ombra-rgb) / .8); }
+.gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
 
 /* Senza 3D: le foto, una per ora */
 .gi-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .gi-foto[data-on] { opacity: 1; }
-.gi-schede { display: grid; min-width: 0; flex: 0 1 330px; }
-.gi-scheda { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
+.gi-schede { display: grid; align-items: end; }
+.gi-scheda { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
 .gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
-.gi-apri { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 6px 14px 6px 6px; border: 0; border-radius: 99px; background: rgb(var(--vino-rgb) / .92); color: var(--panna); text-align: left; cursor: pointer; box-shadow: 0 14px 28px -14px rgb(var(--ombra-rgb) / .9); }
-.gi-apri > svg { flex: none; }
-.gi-mini { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--tinta); }
+.gi-mini { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; }
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
-.gi-apri:hover .gi-mini img { scale: 1.1; }
-.gi-nome { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.gi-nome b { font: 650 17px/1.15 var(--serif); }
-.gi-nome small { font: 600 13px/1.2 var(--sans); color: var(--oro); }
+.gi-mini:hover img { scale: 1.08; }
+.gi-scheda h3 { font-size: 22px; line-height: 1.15; }
+.gi-scheda h3::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna); }
+.gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
+.gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
+.gi-scheda p { font-size: 16px; line-height: 1.45; color: #eef3ff; max-width: 44ch; }
+.gi-prezzo { margin-top: 3px; }
+.gi-prezzo span { white-space: nowrap; }
+.gi-prezzo b { font: 650 20px/1 var(--serif); color: var(--oro); }
+.gi-prezzo em { font-style: normal; font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--oro); color: var(--vino); white-space: nowrap; }
+.gi .btn-ghost { color: var(--panna); }
+.gi-ore { display: flex; align-items: center; gap: 12px; padding-right: 56px; }
+.gi-ore b { flex: none; width: 2.9em; font: 600 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
+.gi-ore input { flex: 1; max-width: 520px; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
+.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
+.gi-ore input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 @media (min-width: 900px) {
   .gi-sicilia { left: max(24px, calc(50vw - 600px)); top: 24px; }
   .gi-tappe span { font-size: 20px; padding: 9px 16px 10px; }
-  .gi-cielo { top: 20px; left: 50%; right: auto; width: min(520px, calc(100% - 470px)); translate: -50% 0; }
-  .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 24px; }
-  .gi-schede { flex-basis: auto; width: 360px; }
-  .gi-nome b { font-size: 19px; }
+  .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 28px; width: 430px; padding: 12px 20px 20px; }
+  .gi-scheda h3 { font-size: 27px; }
+  .gi-mini { width: 76px; height: 76px; border-radius: 20px; }
+  .gi-scheda .row-links { padding-right: 0; }
+}
+@media (max-width: 420px) {
+  .gi-scheda .gi-prezzo { font-size: 14.5px; }
+  .gi-prezzo em { margin-left: 3px; padding: 2px 7px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }

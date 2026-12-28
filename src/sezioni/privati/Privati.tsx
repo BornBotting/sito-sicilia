@@ -19,9 +19,10 @@ type Props = {
   /** Scheda aperta a tutto schermo: la sua nel carosello si nasconde. */
   aperta: string | null
   onOpen: (id: string, el: HTMLElement, carta: boolean) => void
+  onBook: (id: string) => void
 }
 
-export function Privati({ lang: l, reduced, paused, aperta, onOpen }: Props) {
+export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Props) {
   const riquadro = useRef<HTMLDivElement>(null)
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
@@ -117,6 +118,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen }: Props) {
               carica={dentro || (mappaPronta && !DEBOLE)}
               onIndietro={esci}
               onOpen={(id, el) => onOpen(id, el, false)}
+              onBook={onBook}
             />
           )}
         </div>

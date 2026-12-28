@@ -11,6 +11,6 @@
   .cambia-palette { bottom: 14px; width: 40px; padding: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; }
   .cambia-palette i { width: 26px; height: 26px; }
   /* Dentro l'Etna in basso c'è la barra del tour: il tondo sale sopra */
-  body:has(.pv-riquadro[data-vista="etna"]:not([data-chiusa])) .cambia-palette { bottom: 86px; }
+  body:has(.pv-riquadro[data-vista="etna"]:not([data-chiusa])) .cambia-palette { bottom: 210px; }
   .elenco-palette { bottom: 60px; max-height: calc(100svh - 90px); }
 }

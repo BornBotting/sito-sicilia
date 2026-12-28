@@ -41,6 +41,8 @@ export default function Guide() {
   const palco = useRef({ nome: "", visto: false })
   /** Quando si sono fermati al posto di adesso. */
   const arrivo = useRef(0)
+  /** Hanno già salutato altrove (di solito accanto al carosello, dove c'è il pulsante della mappa). */
+  const salutato = useRef(false)
   const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
   const [bolla, setBolla] = useState<Bolla | "zitti" | null>("sx")
@@ -125,7 +127,7 @@ export default function Guide() {
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
    * che la scena è cominciata, e il saluto deve esserci lo stesso. */
-  const saluto = scena === "mappa" && !indicata && !cuore
+  const saluto = scena === "mappa" && !indicata && !cuore && !salutato.current
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
   // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
   const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || (palco.current.nome === "gruppi" && document.querySelector("#gruppi")!.getBoundingClientRect().bottom < innerHeight + 4))
@@ -172,7 +174,8 @@ export default function Guide() {
   const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
-  vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
+  if (parla && scena !== "mappa" && sc.posa === "saluta") salutato.current = true
+  vai.current = { salutato: salutato.current, scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
   return (
     <>

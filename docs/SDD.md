@@ -231,6 +231,7 @@ export default function Home() {
           paused={!!scheda || !!modulo || !!idea}
           aperta={scheda?.carta ? scheda.id : null}
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
+          onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
         <Coppie lang={l} onApri={setIdea} />
         <Gruppi lang={l} />
@@ -2409,9 +2410,10 @@ type Props = {
   /** Scheda aperta a tutto schermo: la sua nel carosello si nasconde. */
   aperta: string | null
   onOpen: (id: string, el: HTMLElement, carta: boolean) => void
+  onBook: (id: string) => void
 }
 
-export function Privati({ lang: l, reduced, paused, aperta, onOpen }: Props) {
+export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Props) {
   const riquadro = useRef<HTMLDivElement>(null)
   const [dentro, setDentro] = useState(false)
   const [scelto, setScelto] = useState<string | null>("etna")
@@ -2507,6 +2509,7 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen }: Props) {
               carica={dentro || (mappaPronta && !DEBOLE)}
               onIndietro={esci}
               onOpen={(id, el) => onOpen(id, el, false)}
+              onBook={onBook}
             />
           )}
         </div>
@@ -3226,15 +3229,15 @@ export class Isola {
 
 ```tsx
 // "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba alla notte, quando l'Etna erutta, e ricomincia.
-// Niente didascalie sulla scena: in cielo c'è l'arco del sole, che è anche il comando del giorno (si trascina), e in basso una barra
-// piccola con il tour dell'ora in cui si è. Prezzo, descrizione e "Prenota" stanno in "Come si svolge".
-// Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora.
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+// Il riquadro mostra sempre il tour dell'ora in cui si è: ora, sole da trascinare, nome, prezzo e pulsanti. La descrizione sta in "Come si svolge".
+// Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
+import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, TAPPE_CORTE, tv } from "@/dati/testi"
+import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
+import { euro } from "@/servizi/prezzi"
 import { Foto } from "@/comuni/Foto"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
@@ -3285,14 +3288,14 @@ type Props = {
   carica: boolean
   onIndietro: () => void
   onOpen: (id: string, foto: HTMLElement) => void
+  onBook: (id: string) => void
 }
 
-export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen }: Props) {
+export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, onOpen, onBook }: Props) {
   const sezione = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const sole = useRef<HTMLInputElement>(null)
   const orologio = useRef<HTMLElement>(null)
-  const cielo = useRef<HTMLDivElement>(null)
   const { visibile } = useVicinanza(sezione)
   const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
   /** Tappa scelta (indice in ORE), o null mentre la giornata scorre da sola. */
@@ -3355,9 +3358,6 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         if (orologio.current && orologio.current.textContent !== adessoSono) orologio.current.textContent = adessoSono
         const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
-        // Il sole sull'arco segue la giornata; fuori dall'alba-tramonto diventa la luna.
-        cielo.current?.style.setProperty("--x", (p / FINE).toFixed(4))
-        cielo.current?.toggleAttribute("data-luna", t < -0.03 || t > 1.03)
         // Durante l'eruzione restano i punti e solo il nome dell'ultima tappa: lo spettacolo è suo.
         box.toggleAttribute("data-eruzione", p > FINE - 1.45)
         if (sole.current) {
@@ -3378,8 +3378,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           const p = scena.punto(k)
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
-          // L'ultima tappa sta accanto al cratere: il nome va a sinistra, per non coprire l'eruzione.
-          const sinistra = p[0] + 26 + larghezze[i] > innerWidth || (i === FINE - 1 && p[0] - 32 - larghezze[i] > 0)
+          // L'ultima tappa sta a destra del cratere, quindi il suo nome va verso destra come gli altri: a sinistra coprirebbe l'eruzione.
+          const sinistra = p[0] + 26 + larghezze[i] > innerWidth
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
@@ -3469,38 +3469,34 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           ))}
         </div>
       )}
-      <div className="gi-cielo" ref={cielo}>
-        <div className="gi-arco">
-          <svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 58Q50 -18 100 58" fill="none" vectorEffect="non-scaling-stroke" /></svg>
-          {ORE.map(({ id }, i) => (
-            <i key={id} className="gi-segno" data-id={id} style={{ "--x": (i + FERMATA) / FINE } as CSSProperties} aria-hidden="true" />
-          ))}
-          <div className="gi-astro" aria-hidden="true">
-            <span />
-            <b ref={orologio as never} />
-          </div>
-          <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
-            const v = +e.currentTarget.value
-            e.currentTarget.parentElement!.parentElement!.style.setProperty("--x", String(v / FINE))
-            ferma(momento(v), v)
-          }} onPointerUp={(e) => e.currentTarget.blur()} />
-        </div>
-      </div>
       <div className="gi-pannello">
         <button type="button" className="gi-pausa" onClick={() => (ora === null ? ferma(corrente) : riparti())} aria-label={tr(ora === null ? gi.stop : gi.play, l)}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={ora === null ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l11 7-11 7z"} /></svg>
         </button>
+        <div className="gi-ore">
+          <b ref={orologio as never} aria-hidden="true" />
+          <input ref={sole} id="gi-sole" type="range" min={0} max={FINE} step={0.01} defaultValue={0} aria-label={tr(gi.sun, l)} onInput={(e) => {
+            const v = +e.currentTarget.value
+            ferma(momento(v), v)
+          }} onPointerUp={(e) => e.currentTarget.blur()} />
+        </div>
         <div className="gi-schede">
           {ORE.map(({ id, tour: t }, i) => (
             <article key={id} data-id={id} className="gi-scheda" data-on={i === corrente ? "" : undefined} ref={(el) => el?.toggleAttribute("inert", i !== corrente)}>
-              <button type="button" className="btn-ghost gi-apri" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget.querySelector<HTMLElement>(".gi-mini")!) }}>
-                <span className="gi-mini"><Foto src={t.img} sizes="96px" alt="" style={{ objectPosition: t.focus }} loading="lazy" /></span>
-                <span className="gi-nome">
-                  <b>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</b>
-                  <small>{tr(tv.how, l)}</small>
-                </span>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              <button type="button" className="gi-mini" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget) }} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+                <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} loading="lazy" />
               </button>
+              <div className="gi-nome">
+              <h3>{t.custom ? tr(gi.night, l) : tr(t.name, l)}</h3>
+              <p className="gi-prezzo">
+                {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
+                {t.badge && <em>{tr(t.badge, l)}</em>}
+              </p>
+              </div>
+              <div className="row-links">
+                <button type="button" className="btn btn-lava" onClick={() => { ferma(i); onBook(id) }}>{t.custom ? tr(gi.idea, l) : tr(ui.navBook, l)}</button>
+                <button type="button" className="btn btn-ghost" onClick={(e) => { ferma(i); onOpen(id, e.currentTarget.closest("article")!.querySelector<HTMLElement>(".gi-mini")!) }}>{tr(tv.how, l)}</button>
+              </div>
             </article>
           ))}
         </div>
@@ -3718,7 +3714,7 @@ const VISTE: Vista[] = [
   { ang: 119, r: 12.8, y: 3.4, mira: [1.5, 1, 1] }, // alba: da sud, il sole sorge dal mare accanto alla montagna
   { ang: 25, r: 12, y: 1.9, mira: [2.3, 0.85, 0.9] }, // Aci Trezza e i faraglioni, con l'Etna intera
   { ang: 26, r: 12.6, y: 1.8, mira: [1.3, 1.15, 0.7] }, // tramonto: il sole scende dietro il fianco
-  { ang: 25, r: 12.6, y: 2.3, mira: [1.1, 1.15, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
+  { ang: 25, r: 13.6, y: 2.3, mira: [1.1, 1.6, 0.5] }, // notte: l'eruzione e la colata nella Valle del Bove, con la luna
 ]
 
 /** Su uno schermo stretto il sole dell'alba resterebbe dietro la montagna: si guarda più da est, e sorge dal mare lì accanto. */
@@ -3731,10 +3727,12 @@ const VERSANTE = 27
  * Alba e tramonto stanno così perché il primo tratto, dall'alba ad Aci Trezza, nasce tutto sul fianco che la camera dell'alba guarda
  * (da sud): al contrario la montagna lo nascondeva. Distanza dalla cima e scarto di lato (+ = sud-ovest). NON è una traccia vera.
  */
-const CAMMINO = [[1.15, 2.05], [2.2, 2.0], [3.0, 1.6], [3.8, 1.55], [4.5, 0.95], [5.2, 0.7], [5.75, -0.1], [5.0, -0.6], [4.3, -0.95], [3.6, -0.9], [3.0, -1.2], [2.45, -1.25], [2.0, -0.95], [1.5, -0.6], [1.05, -0.1], [0.75, 0.45]]
+const CAMMINO = [[1.15, 2.05], [2.2, 2.0], [3.0, 1.6], [3.8, 1.55], [4.5, 0.95], [5.2, 0.7], [5.75, -0.1], [5.0, -0.6], [4.3, -0.95], [3.6, -0.9], [3.0, -1.2], [2.45, -1.25], [2.0, -0.95], [1.55, -0.95], [1.15, -0.85], [0.8, -0.65]]
 /** Punti di CAMMINO dove stanno le tappe, nell'ordine delle ore: alba, Aci Trezza, tramonto, notte. */
 const SOSTE = [0, 6, 12, 15]
 const PUNTI = 260
+/** Ogni quanti secondi il vulcano fa un botto. */
+const BOTTO = 2.4
 
 export class Scena {
   private r: THREE.WebGLRenderer
@@ -3958,6 +3956,9 @@ export class Scena {
           float bocca = smoothstep(.5, .7, dati.a);
           c = mix(c, mix(vec3(.95, .17, .04), vec3(1.0, .66, .20), cuore), max(viva, bocca) * uLava);
           c += vec3(1.0, .22, .06) * (exp(-l.x * 7.0) * .30 * fronte + exp(-r * 2.2) * .4) * uLava * (.92 + .08 * sin(uT * 1.3));
+          // Ondate chiare che scendono lungo la colata, e a ogni botto i fianchi si accendono
+          c += vec3(1.0, .72, .25) * viva * pow(.5 + .5 * sin(l.y * 34.0 - uT * 5.0), 6.0) * .7 * uLava;
+          c += vec3(1.0, .34, .08) * exp(-r * 1.15) * exp(-fract(uT / ${BOTTO.toFixed(1)}) * 5.0) * .38 * uLava;
         }
         ${FINE}
       }`.replace("for (int i = 0; i < 1; i++) t *=", "t *="),
@@ -4173,44 +4174,147 @@ export class Scena {
     this.s.add(f)
   }
 
-  /** L'eruzione di fine giornata: una fontana di lava dal cratere di Sud-Est, a sbuffi, con l'alone sul cielo. */
+  /**
+   * L'eruzione di fine giornata. Tutto si muove nella scheda grafica (il processore non fa nulla) ed esiste solo di notte:
+   * una fontana di lava a botti, le bombe con la scia che ricadono sui fianchi, la nube di cenere illuminata da sotto,
+   * i fulmini dentro la nube, l'onda d'urto e l'alone sul cielo. Il ritmo dei botti è BOTTO, lo stesso che scuote la camera.
+   */
   private creaEruzione() {
-    const n = 520, [x, z] = CRATERI[3], y = this.quota(x, z)
+    const [x, z] = CRATERI[3], y = this.quota(x, z)
     const bocca = `vec3(${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`
-    const g = new THREE.BufferGeometry()
-    g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3))
-    g.setAttribute("aK", new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => caso(i, 71)), 4))
-    const lapilli = this.mat(
-      `attribute vec4 aK; uniform vec2 uSchermo; varying float vE, vA;
-      void main(){
-        float giro = uT * (.42 + aK.y * .16) + aK.x, v = fract(giro), t = v * 2.3;
-        // Ogni lancio ha la sua forza: la fontana pulsa
-        float forza = (.55 + .45 * rumore(vec2(floor(giro) * 3.7 + aK.x * 2.0, uT * .5))) * (.6 + aK.z * .6) * smoothstep(.15, 1.0, uLava);
-        float a = aK.w * 6.283, largo = (.05 + aK.y * aK.y * .5) * forza;
-        vec3 p = ${bocca} + vec3(cos(a) * largo * t, 2.35 * forza * t - 1.0 * t * t, sin(a) * largo * t);
-        vE = v; vA = smoothstep(.1, .4, uLava) * (1.0 - smoothstep(.7, 1.0, v));
-        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-        gl_PointSize = uSchermo.y * mix(.034, .02, v) * (.6 + aK.z * .8) * 2.4 / gl_Position.w;
-      }`,
-      `varying float vE, vA;
+    const botta = `exp(-fract(uT / ${BOTTO.toFixed(1)}) * 5.0)`
+    const punti = (n: number, seme: number) => {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3))
+      g.setAttribute("aK", new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => caso(i, seme)), 4))
+      return g
+    }
+    const luce = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+    const tondo = `
+      varying float vE, vA;
       void main(){
         float d = length(gl_PointCoord - .5) * 2.0;
-        vec3 c = mix(vec3(1.0, .62, .18), vec3(1.0, .17, .03), smoothstep(.0, .5, vE));
-        gl_FragColor = vec4(c, (1.0 - smoothstep(.35, 1.0, d)) * vA * .75);
+        vec3 c = mix(vec3(1.0, .80, .36), vec3(1.0, .17, .03), smoothstep(.0, .55, vE)) + vec3(.5) * (1.0 - smoothstep(.0, .35, d)) * (1.0 - vE);
+        gl_FragColor = vec4(c, (1.0 - smoothstep(.35, 1.0, d)) * vA);
+        #include <colorspace_fragment>
+      }`
+    const fontana = this.mat(
+      `attribute vec4 aK; uniform vec2 uSchermo; varying float vE, vA;
+      void main(){
+        float giro = uT * (.55 + aK.y * .2) + aK.x, v = fract(giro), t = v * 2.3;
+        float forza = (.5 + .5 * rumore(vec2(floor(giro) * 3.7 + aK.x * 2.0, uT * .5))) * (.55 + aK.z * .65) * (1.0 + .45 * ${botta}) * smoothstep(.15, 1.0, uLava);
+        float a = aK.w * 6.283, largo = (.04 + aK.y * aK.y * .62) * forza;
+        vec3 p = ${bocca} + vec3(cos(a) * largo * t, 2.6 * forza * t - 1.1 * t * t, sin(a) * largo * t);
+        vE = v; vA = smoothstep(.1, .4, uLava) * (1.0 - smoothstep(.7, 1.0, v)) * .68;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_PointSize = uSchermo.y * mix(.038, .018, v) * (.55 + aK.z * .9) * 2.4 / gl_Position.w;
+      }`,
+      tondo, luce,
+    )
+    // Le bombe: 44 massi, ognuno seguito dalla sua scia (gli stessi semi, un attimo dopo)
+    const n = DEBOLE ? 26 : 44, code = 9
+    const semi = new Float32Array(n * code * 4), ritardo = new Float32Array(n * code)
+    for (let i = 0; i < n * code; i++) {
+      for (let k = 0; k < 4; k++) semi[i * 4 + k] = caso(Math.floor(i / code) * 4 + k, 77)
+      ritardo[i] = (i % code) / code
+    }
+    const sassi = new THREE.BufferGeometry()
+    sassi.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * code * 3), 3))
+    sassi.setAttribute("aK", new THREE.BufferAttribute(semi, 4))
+    sassi.setAttribute("aCoda", new THREE.BufferAttribute(ritardo, 1))
+    const bombe = this.mat(
+      `attribute vec4 aK; attribute float aCoda; uniform vec2 uSchermo; varying float vE, vA;
+      void main(){
+        float v = fract(uT * (.24 + aK.y * .12) + aK.x - aCoda * .045), t = v * 2.6;
+        float a = aK.w * 6.283, largo = (.45 + aK.z * .75) * smoothstep(.3, 1.0, uLava);
+        vec3 p = ${bocca} + vec3(cos(a) * largo * t, (1.5 + aK.y * 1.2) * t - 1.0 * t * t, sin(a) * largo * t);
+        vE = aCoda * .8 + v * .2; vA = smoothstep(.3, .7, uLava) * (1.0 - smoothstep(.82, 1.0, v)) * (1.0 - aCoda * .85) * step(aCoda * .045, v + .02);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        gl_PointSize = uSchermo.y * .042 * (1.0 - aCoda * .65) * (.7 + aK.z * .6) * 2.4 / gl_Position.w;
+      }`,
+      tondo, luce,
+    )
+    // La nube di cenere: sale, si allarga a fungo, rossa sotto, e si accende a ogni fulmine
+    const nube = DEBOLE ? 20 : 34
+    const g = new THREE.InstancedBufferGeometry()
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3))
+    g.setIndex([0, 1, 2, 0, 2, 3])
+    g.setAttribute("aK", new THREE.InstancedBufferAttribute(Float32Array.from({ length: nube * 3 }, (_, i) => (i % 3 ? caso(i, 91) : i / 3 / nube)), 3))
+    g.instanceCount = nube
+    const lampo = `(step(fract(uT * .83), .09) * step(.35, fract(uT * 23.0)) + step(fract(uT * .47 + .5), .06))`
+    const cenere = this.mat(
+      `attribute vec3 aK; varying vec2 vU; varying float vA, vV; varying vec2 vK;
+      void main(){
+        float v = fract(aK.x + uT * .07), fungo = smoothstep(.55, 1.0, v);
+        float a = aK.y * 6.283 + uT * .12;
+        vec3 c = ${bocca} + vec3(cos(a), 0.0, sin(a)) * (.08 + fungo * (.3 + aK.z * .9)) + vec3(v * .6, .3 + pow(v, .7) * 1.75, 0.0);
+        vU = position.xy; vK = aK.yz; vV = v;
+        vA = smoothstep(.0, .12, v) * (1.0 - smoothstep(.75, 1.0, v)) * smoothstep(.35, .9, uLava);
+        vec4 e = viewMatrix * vec4(c, 1.0); e.xy += position.xy * (.2 + v * .7 + fungo * .3);
+        gl_Position = projectionMatrix * e;
+      }`,
+      `varying vec2 vU; varying float vA, vV; varying vec2 vK;
+      void main(){
+        float f = rumore(vU * 2.2 + vK * 40.0 - vec2(0.0, uT * .25)) * .65 + rumore(vU * 5.0 + vK.yx * 30.0) * .35;
+        float a = smoothstep(1.0, .15, length(vU) + (f - .5) * 1.1) * vA * .9;
+        vec3 c = mix(vec3(.10, .06, .12), vec3(.26, .17, .25), f);
+        c += vec3(1.0, .30, .07) * (1.0 - smoothstep(.0, .55, vV)) * (1.0 - vU.y * .7) * .62;
+        c += vec3(.62, .58, .95) * ${lampo} * smoothstep(.4, .9, f) * smoothstep(.3, .8, vV);
+        gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
-      { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending },
+      { transparent: true, depthWrite: false },
     )
+    // I fulmini: tre zig zag dalla nube al cratere, nuovi a ogni lampo
+    const PEZZI = 11, fili: number[] = [], indici: number[] = []
+    for (let b = 0; b < 3; b++)
+      for (let i = 0; i <= PEZZI; i++) {
+        fili.push(b, i / PEZZI, -1, b, i / PEZZI, 1)
+        const k = b * (PEZZI + 1) * 2 + i * 2
+        if (i < PEZZI) indici.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
+      }
+    const zig = new THREE.BufferGeometry()
+    zig.setAttribute("position", new THREE.Float32BufferAttribute(fili, 3))
+    zig.setIndex(indici)
+    const fulmini = this.mat(
+      `varying float vA, vL;
+      void main(){
+        float b = position.x, k = position.y, ritmo = uT * .83 + b * .31, quale = floor(ritmo);
+        float acceso = step(fract(ritmo), .11) * step(.3, fract(uT * 19.0 + b));
+        float a = rumore(vec2(quale * 7.3 + b * 3.1, 2.0)) * 6.283, raggio = .45 + .6 * rumore(vec2(quale * 1.7, b * 9.0));
+        vec3 da = ${bocca} + vec3(cos(a) * raggio + .35, 2.0, sin(a) * raggio), fino = ${bocca} + vec3(cos(a) * .2, .35 + b * .5, sin(a) * .2);
+        float storto = (rumore(vec2(k * 9.0 + quale * 13.0, b * 5.0)) - .5) * 1.1 * sin(k * 3.14159);
+        vec4 e = viewMatrix * vec4(mix(da, fino, k), 1.0);
+        e.x += storto + position.z * .028;
+        vA = acceso * smoothstep(.5, 1.0, uLava); vL = position.z;
+        gl_Position = projectionMatrix * e;
+      }`,
+      `varying float vA, vL;
+      void main(){
+        gl_FragColor = vec4(mix(vec3(.55, .45, 1.0), vec3(1.0), 1.0 - abs(vL)), (1.0 - abs(vL) * .7) * vA);
+        #include <colorspace_fragment>
+      }`,
+      { ...luce, side: THREE.DoubleSide },
+    )
+    // Un solo quadrato davanti al cratere: l'alone che pulsa e l'onda d'urto che si allarga a ogni botto
     const alone = this.mat(
-      `varying vec2 vU; void main(){ vU = position.xy; vec4 e = viewMatrix * vec4(${bocca} + vec3(0.0, .45, 0.0), 1.0); e.xy += position.xy * vec2(2.8, 2.6); gl_Position = projectionMatrix * e; }`,
+      `varying vec2 vU; void main(){ vU = position.xy; vec4 e = viewMatrix * vec4(${bocca} + vec3(0.0, .5, 0.0), 1.0); e.xy += position.xy * 3.8; gl_Position = projectionMatrix * e; }`,
       `varying vec2 vU; void main(){
-        float d = length(vU), battito = .82 + .18 * rumore(vec2(uT * 1.7, 3.0));
-        gl_FragColor = vec4(vec3(1.0, .30, .08) * exp(-d * 3.0) * pow(max(1.0 - d, 0.0), 1.6) * .8 * uLava * battito, 1.0);
+        float d = length(vU), f = fract(uT / ${BOTTO.toFixed(1)}), b = ${botta};
+        float onda = exp(-pow((d - .06 - f * .9) * 28.0, 2.0)) * pow(1.0 - f, 2.0);
+        vec3 c = vec3(1.0, .30, .08) * exp(-d * 4.0) * (.65 + .65 * b) + vec3(1.0, .86, .6) * exp(-d * 17.0) * (.1 + .35 * b) + vec3(1.0, .68, .45) * onda * .55;
+        c += vec3(.35, .3, .6) * exp(-d * 2.2) * ${lampo} * .5;
+        gl_FragColor = vec4(c * pow(max(1.0 - d, 0.0), 1.3) * uLava, 1.0);
         #include <colorspace_fragment>
       }`,
-      { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending },
+      { ...luce, depthTest: false },
     )
-    for (const [o, ordine] of [[new THREE.Mesh(new THREE.PlaneGeometry(2, 2), alone), 3], [new THREE.Points(g, lapilli), 4]] as const) {
+    const quadro = new THREE.PlaneGeometry(2, 2)
+    const pezzi = [
+      [new THREE.Mesh(quadro, alone), 3], [new THREE.Mesh(g, cenere), 4], [new THREE.Mesh(zig, fulmini), 5],
+      [new THREE.Points(punti(DEBOLE ? 550 : 1000, 71), fontana), 6], [new THREE.Points(sassi, bombe), 7],
+    ] as const
+    for (const [o, ordine] of pezzi) {
       o.frustumCulled = false
       o.renderOrder = ordine
       this.s.add(o)
@@ -4427,10 +4531,14 @@ export class Scena {
     const x = Math.cos(g) * r, z = Math.sin(g) * r
     this.cam.position.set(x, Math.max(v.y, this.quota(x, z) + 0.35), z)
     // Sugli schermi larghi la vista d'insieme sta più indietro, per tenere dentro i faraglioni
+    // Il botto dell'eruzione si sente: la camera trema un istante
+    const scossa = u.uLava.value * Math.exp(-((tempo / BOTTO) % 1) * 7)
+    this.cam.position.x += Math.sin(tempo * 61) * 0.035 * scossa
+    this.cam.position.y += Math.sin(tempo * 47) * 0.045 * scossa
     this.cam.lookAt(v.mira[0], v.mira[1] - (alto ? 0 : 0.14), v.mira[2])
     this.cam.fov = alto ? 46 : 34
-    // Sul telefono la montagna sta poco sopra il centro: in alto c'è il cielo col sole, sotto la barra.
-    this.cam.setViewOffset(this.largo, this.alto, 0, alto ? this.alto * 0.04 : 0, this.largo, this.alto)
+    // La scena sta un po' più in alto (o a destra), per lasciare posto al riquadro.
+    this.cam.setViewOffset(this.largo, this.alto, alto ? 0 : -this.largo * 0.07, alto ? this.alto * 0.13 : 0, this.largo, this.alto)
     this.cam.updateProjectionMatrix()
     this.r.render(this.s, this.cam)
   }
@@ -4473,47 +4581,48 @@ export class Scena {
 }
 .gi-tappe span { position: absolute; top: 50%; left: 45px; translate: 0 -50%; white-space: nowrap; padding: 8px 12px 9px; border-radius: 99px; background: var(--tinta); color: var(--sopra); font: 600 16px/1 var(--serif); transition: box-shadow .25s; }
 .gi-tappe [data-sinistra] span { left: auto; right: 45px; }
-/* Il cielo è il comando: un arco sottile col sole che si trascina, i quattro momenti segnati sopra e l'ora sotto il sole. */
-.gi-cielo { --x: 0; position: absolute; z-index: 3; top: 62px; left: 8px; right: 8px; height: 84px; pointer-events: none; }
-.gi-arco { position: absolute; inset: 0 24px; }
-.gi-arco > svg { display: block; width: 100%; height: 100%; overflow: visible; stroke: var(--panna); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgb(var(--ombra-rgb) / .7)); }
-.gi-segno, .gi-astro { position: absolute; left: calc(var(--x) * 100%); top: calc(58px - 152px * var(--x) * (1 - var(--x))); }
-.gi-segno { width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna), 0 2px 6px rgb(var(--ombra-rgb) / .6); }
-.gi-astro { width: 0; height: 0; }
-.gi-astro span { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 6px rgba(255, 190, 11, .25), 0 0 26px rgba(255, 190, 11, .75); transition: background .4s, box-shadow .4s; }
-.gi-cielo[data-luna] .gi-astro span { background: radial-gradient(circle at 68% 36%, rgb(var(--vino-rgb)) 38%, #eef3ff 40%); box-shadow: 0 0 0 6px rgba(238, 243, 255, .18), 0 0 22px rgba(238, 243, 255, .55); }
-.gi-astro b { position: absolute; left: 0; top: 21px; translate: -50% 0; padding: 3px 9px 4px; border-radius: 99px; background: rgb(var(--vino-rgb) / .86); color: var(--oro); font: 600 15px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
-.gi-arco input { position: absolute; left: -22px; width: calc(100% + 44px); top: 0; height: 100%; margin: 0; opacity: 0; pointer-events: auto; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
-.gi-arco input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 84px; }
-.gi-arco input::-moz-range-thumb { width: 44px; height: 84px; border: 0; }
-.gi-arco:has(input:focus-visible) .gi-astro span { outline: 3px solid var(--panna); outline-offset: 5px; }
 .gi[data-eruzione] .gi-tappe button:not([data-on], [data-ora]) span { opacity: 0; }
-/* In basso solo la barra: ferma il giorno, e il tour dell'ora con "Come si svolge". */
-.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 8px; }
-.gi-pausa { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--vino-rgb) / .92); color: var(--panna); cursor: pointer; box-shadow: 0 12px 24px -12px rgb(var(--ombra-rgb) / .9); }
+.gi-pannello { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 8px 14px 14px; border-radius: 26px; background: rgb(var(--vino-rgb) / .93); box-shadow: 0 24px 44px -20px rgb(var(--ombra-rgb) / .8); }
+.gi-pausa { position: absolute; z-index: 1; right: 8px; top: 9px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 242, .14); color: var(--panna); cursor: pointer; }
 .gi-pausa:hover { background: var(--panna); color: var(--vino); }
 
 /* Senza 3D: le foto, una per ora */
 .gi-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
 .gi-foto[data-on] { opacity: 1; }
-.gi-schede { display: grid; min-width: 0; flex: 0 1 330px; }
-.gi-scheda { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
+.gi-schede { display: grid; align-items: end; }
+.gi-scheda { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
 .gi-scheda[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity .5s .2s, transform .7s cubic-bezier(.2, .8, .2, 1) .2s, visibility 0s; }
-.gi-apri { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 6px 14px 6px 6px; border: 0; border-radius: 99px; background: rgb(var(--vino-rgb) / .92); color: var(--panna); text-align: left; cursor: pointer; box-shadow: 0 14px 28px -14px rgb(var(--ombra-rgb) / .9); }
-.gi-apri > svg { flex: none; }
-.gi-mini { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--tinta); }
+.gi-mini { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; }
 .gi-mini img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
-.gi-apri:hover .gi-mini img { scale: 1.1; }
-.gi-nome { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.gi-nome b { font: 650 17px/1.15 var(--serif); }
-.gi-nome small { font: 600 13px/1.2 var(--sans); color: var(--oro); }
+.gi-mini:hover img { scale: 1.08; }
+.gi-scheda h3 { font-size: 22px; line-height: 1.15; }
+.gi-scheda h3::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 2px var(--panna); }
+.gi-scheda .row-links { grid-column: 1 / -1; flex-wrap: nowrap; gap: 8px; }
+.gi-scheda .btn { padding: 0 17px; min-height: 46px; font-size: 15px; white-space: nowrap; }
+.gi-scheda p { font-size: 16px; line-height: 1.45; color: #eef3ff; max-width: 44ch; }
+.gi-prezzo { margin-top: 3px; }
+.gi-prezzo span { white-space: nowrap; }
+.gi-prezzo b { font: 650 20px/1 var(--serif); color: var(--oro); }
+.gi-prezzo em { font-style: normal; font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--oro); color: var(--vino); white-space: nowrap; }
+.gi .btn-ghost { color: var(--panna); }
+.gi-ore { display: flex; align-items: center; gap: 12px; padding-right: 56px; }
+.gi-ore b { flex: none; width: 2.9em; font: 600 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--oro); }
+.gi-ore input { flex: 1; max-width: 520px; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: none; }
+.gi-ore input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #a03f45, var(--oro) 22%, var(--panna) 45%, var(--oro) 66%, var(--lava) 80%, #7a4a60); }
+.gi-ore input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
+.gi-ore input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--oro); border: 0; box-shadow: 0 0 0 6px rgba(255, 190, 11, .22), 0 0 26px rgba(255, 190, 11, .6); }
 @media (min-width: 900px) {
   .gi-sicilia { left: max(24px, calc(50vw - 600px)); top: 24px; }
   .gi-tappe span { font-size: 20px; padding: 9px 16px 10px; }
-  .gi-cielo { top: 20px; left: 50%; right: auto; width: min(520px, calc(100% - 470px)); translate: -50% 0; }
-  .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 24px; }
-  .gi-schede { flex-basis: auto; width: 360px; }
-  .gi-nome b { font-size: 19px; }
+  .gi-pannello { left: max(24px, calc(50vw - 600px)); right: auto; bottom: 28px; width: 430px; padding: 12px 20px 20px; }
+  .gi-scheda h3 { font-size: 27px; }
+  .gi-mini { width: 76px; height: 76px; border-radius: 20px; }
+  .gi-scheda .row-links { padding-right: 0; }
+}
+@media (max-width: 420px) {
+  .gi-scheda .gi-prezzo { font-size: 14.5px; }
+  .gi-prezzo em { margin-left: 3px; padding: 2px 7px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gi-scheda, .gi-scheda[data-on] { transition-duration: 1ms; transition-delay: 0s; }
@@ -7559,6 +7668,8 @@ export default function Guide() {
   const palco = useRef({ nome: "", visto: false })
   /** Quando si sono fermati al posto di adesso. */
   const arrivo = useRef(0)
+  /** Hanno già salutato altrove (di solito accanto al carosello, dove c'è il pulsante della mappa). */
+  const salutato = useRef(false)
   const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
   const [bolla, setBolla] = useState<Bolla | "zitti" | null>("sx")
@@ -7643,7 +7754,7 @@ export default function Guide() {
   const cammina = moto !== ""
   /** Alla mappa, finché Anna non ha indicato l'Etna la prima volta. Non scade col fumetto: chi scorre piano li vede cadere molto dopo
    * che la scena è cominciata, e il saluto deve esserci lo stesso. */
-  const saluto = scena === "mappa" && !indicata && !cuore
+  const saluto = scena === "mappa" && !indicata && !cuore && !salutato.current
   tornato.current = () => setGag((g) => (g === "scappa" ? POI.scappa : g))
   // Sul telefono la gag si fa solo sul suo palco: altrove non c'è posto per correre.
   const pronti = () => !!bersaglio(LASER_PRENOTA) && (!telefono() || (palco.current.nome === "gruppi" && document.querySelector("#gruppi")!.getBoundingClientRect().bottom < innerHeight + 4))
@@ -7690,7 +7801,8 @@ export default function Guide() {
   const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
   const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
-  vai.current = { scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
+  if (parla && scena !== "mappa" && sc.posa === "saluta") salutato.current = true
+  vai.current = { salutato: salutato.current, scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
   return (
     <>
@@ -8114,7 +8226,7 @@ export const INDICA = 5000
 const SALUTO = 2600
 
 /** Dove devono andare e cosa indicare. laser = il bersaglio, vuoto se non c'è. */
-export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean }
+export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean; salutato?: boolean }
 type Ref<X> = MutableRefObject<X>
 /** Tutto quello che il ciclo condivide con il componente (Guide.tsx). */
 type Legami = {
@@ -8432,7 +8544,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       if (laser && due.length > 1) {
         // Sul telefono il laser torna a intervalli finché si guarda la mappa, non solo appena arrivati.
         // Sul computer una volta sola, contata da quando arrivano e non da quando si vede la mappa.
-        const da = t - arrivati - (giaIndicata ? 0 : SALUTO)
+        const da = t - arrivati - (giaIndicata || v.salutato ? 0 : SALUTO)
         const mostra = v.laser !== LASER_ETNA || (da >= 0 && (tel ? palco.current.nome === "mappa" && da % 9000 < 6500 : da < INDICA))
         const punta = mostra ? v.laser : ""
         const q = nuovo || via ? "" : punta
@@ -10696,7 +10808,7 @@ export function mostraPalette() {
   .cambia-palette { bottom: 14px; width: 40px; padding: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; }
   .cambia-palette i { width: 26px; height: 26px; }
   /* Dentro l'Etna in basso c'è la barra del tour: il tondo sale sopra */
-  body:has(.pv-riquadro[data-vista="etna"]:not([data-chiusa])) .cambia-palette { bottom: 86px; }
+  body:has(.pv-riquadro[data-vista="etna"]:not([data-chiusa])) .cambia-palette { bottom: 210px; }
   .elenco-palette { bottom: 60px; max-height: calc(100svh - 90px); }
 }
 ```

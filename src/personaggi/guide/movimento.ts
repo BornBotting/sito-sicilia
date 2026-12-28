@@ -26,7 +26,7 @@ export const INDICA = 5000
 const SALUTO = 2600
 
 /** Dove devono andare e cosa indicare. laser = il bersaglio, vuoto se non c'è. */
-export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean }
+export type Vai = { scena: string; x: number; fuori: boolean; laser: string; gag: Gag | null; parla: boolean; salutato?: boolean }
 type Ref<X> = MutableRefObject<X>
 /** Tutto quello che il ciclo condivide con il componente (Guide.tsx). */
 type Legami = {
@@ -344,7 +344,7 @@ export function useMovimento({ box, raggio, vai, palco, arrivo, indicataOra, gua
       if (laser && due.length > 1) {
         // Sul telefono il laser torna a intervalli finché si guarda la mappa, non solo appena arrivati.
         // Sul computer una volta sola, contata da quando arrivano e non da quando si vede la mappa.
-        const da = t - arrivati - (giaIndicata ? 0 : SALUTO)
+        const da = t - arrivati - (giaIndicata || v.salutato ? 0 : SALUTO)
         const mostra = v.laser !== LASER_ETNA || (da >= 0 && (tel ? palco.current.nome === "mappa" && da % 9000 < 6500 : da < INDICA))
         const punta = mostra ? v.laser : ""
         const q = nuovo || via ? "" : punta
