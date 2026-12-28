@@ -10,6 +10,7 @@ import { Scheda, type Rect } from "@/finestre/scheda/Scheda"
 import { fermaFuori } from "@/servizi/leggero"
 import { tr, useLingua, type T } from "@/servizi/lingua"
 import { useMenoMoto } from "@/servizi/moto"
+import { Apertura } from "@/sezioni/apertura/Apertura"
 import { Barra } from "@/sezioni/barra/Barra"
 import { ChiSiamo } from "@/sezioni/chi-siamo/ChiSiamo"
 import { ComeSiPrenota } from "@/sezioni/come-si-prenota/ComeSiPrenota"
@@ -62,7 +63,7 @@ export default function Home() {
       <Barra lang={l} setLang={setL} reduced={reduced} />
 
       <main id="inizio">
-        <ChiSiamo lang={l} />
+        <Apertura lang={l} reduced={reduced} />
         <Privati
           lang={l}
           reduced={reduced}
@@ -74,6 +75,7 @@ export default function Home() {
         {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}
         <Coppie lang={l} onApri={(i) => (i === "proposta" ? setLavori(pp.linkTitle) : setIdea(i))} />
         <Gruppi lang={l} />
+        <ChiSiamo lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />
       </main>

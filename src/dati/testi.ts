@@ -1,7 +1,7 @@
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
 
-import type { T } from "@/servizi/lingua"
+import type { Lang, T } from "@/servizi/lingua"
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -22,7 +22,14 @@ export const ui = {
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
-  heroTitle: { it: "Siamo Anna e Andre. Siciliani innamorati della propria terra.", en: "We're Anna and Andre. Sicilians in love with our land.", de: "Wir sind Anna und Andre. Sizilianer, verliebt in unser Land." },
+  heroTitle: { it: "La Sicilia con noi, solo per voi due", en: "Sicily with us, just for the two of you", de: "Sizilien mit uns, nur für euch zwei" },
+  /** Continua con le frasi che cambiano (PHRASES). */
+  heroLine1: { it: "La Sicilia con noi,", en: "Sicily with us,", de: "Sizilien mit uns," },
+  heroText: {
+    it: "Siamo Anna e Andre: guide professioniste, sempre col sorriso. Vi portiamo sull'Etna, nei boschi o in acqua, e il cibo lo prepariamo noi.",
+    en: "We're Anna and Andre: professional guides who never stop smiling. We take you up Etna, into the woods or onto the water, and we cook for you.",
+    de: "Wir sind Anna und Andre: professionelle Guides mit einem Lächeln. Wir bringen euch auf den Ätna, in den Wald oder aufs Wasser und kochen für euch.",
+  },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
@@ -36,7 +43,6 @@ export const ui = {
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  welcome: { it: "Benvenuti sul nostro sito!", en: "Welcome to our website!", de: "Willkommen auf unserer Website!" },
   mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
   mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
@@ -141,6 +147,13 @@ export const ui = {
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
 } satisfies Record<string, T>
 
+/** Frasi che si alternano nel titolo dell'apertura, corte perché stiano su una riga anche sul telefono. */
+export const PHRASES: Record<Lang, string[]> = {
+  it: ["per voi due.", "sull'Etna.", "nei boschi.", "in acqua."],
+  en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
+  de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
+}
+
 /** Chi siamo (src/sezioni/chi-siamo): i testi delle vignette stanno accanto ai disegni, in scene/. */
 export const cs = {
   prima: { it: "Torna indietro", en: "Go back", de: "Zurück" },
@@ -148,11 +161,11 @@ export const cs = {
   daCapo: { it: "Da capo", en: "Start again", de: "Von vorn" },
   di: { it: "di", en: "of", de: "von" },
   anna: {
-    ruolo: { it: "Agronomo e guida naturalistica", en: "Agronomist and nature guide", de: "Agronomin und Naturführerin" },
+    ruolo: { it: "Guida naturalistica e agronomo", en: "Nature guide and agronomist", de: "Naturführerin und Agronomin" },
     testo: { it: "Fiori, animali e sole: sono le tre cose che mi fanno uscire di casa.", en: "Flowers, animals and sun: the three things that get me out of the house.", de: "Blumen, Tiere und Sonne: Diese drei Dinge locken mich aus dem Haus." },
   },
   andre: {
-    ruolo: { it: "Guida, snowboarder, programmatore", en: "Guide, snowboarder, programmer", de: "Guide, Snowboarder, Programmierer" },
+    ruolo: { it: "Guida naturalistica e programmatore", en: "Nature guide and programmer", de: "Naturführer und Programmierer" },
     testo: { it: "Vivo la natura in movimento: a piedi, in acqua o sulla neve.", en: "I live nature on the move: on foot, on the water or on snow.", de: "Ich erlebe die Natur in Bewegung: zu Fuß, auf dem Wasser oder im Schnee." },
   },
 }

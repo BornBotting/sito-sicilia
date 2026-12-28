@@ -169,6 +169,7 @@ import { Scheda, type Rect } from "@/finestre/scheda/Scheda"
 import { fermaFuori } from "@/servizi/leggero"
 import { tr, useLingua, type T } from "@/servizi/lingua"
 import { useMenoMoto } from "@/servizi/moto"
+import { Apertura } from "@/sezioni/apertura/Apertura"
 import { Barra } from "@/sezioni/barra/Barra"
 import { ChiSiamo } from "@/sezioni/chi-siamo/ChiSiamo"
 import { ComeSiPrenota } from "@/sezioni/come-si-prenota/ComeSiPrenota"
@@ -221,7 +222,7 @@ export default function Home() {
       <Barra lang={l} setLang={setL} reduced={reduced} />
 
       <main id="inizio">
-        <ChiSiamo lang={l} />
+        <Apertura lang={l} reduced={reduced} />
         <Privati
           lang={l}
           reduced={reduced}
@@ -233,6 +234,7 @@ export default function Home() {
         {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}
         <Coppie lang={l} onApri={(i) => (i === "proposta" ? setLavori(pp.linkTitle) : setIdea(i))} />
         <Gruppi lang={l} />
+        <ChiSiamo lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />
       </main>
@@ -1204,10 +1206,10 @@ export function useSezione() {
 import { ui } from "@/dati/testi"
 
 export const VOCI = [
-  { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
   { id: "privati", label: ui.navPrivate, short: ui.navPrivateShort },
   { id: "coppie", label: ui.navCouples, short: ui.navCouplesShort },
   { id: "gruppi", label: ui.navGroups, short: ui.navGroupsShort },
+  { id: "chi-siamo", label: ui.navAbout, short: ui.navAboutShort },
 ]
 ```
 
@@ -1291,92 +1293,377 @@ export const VOCI = [
 
 ### Apertura
 
-**Compito:** il benvenuto. A sinistra Anna scontornata sul suo colore, a destra Andre nella foto sul cratere, con l'Etna dietro (foto in `foto/`), con la linea ferma al centro. Sta dentro la sezione Chi siamo.
+**Compito:** le foto di Anna e Andre insieme che scorrono (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
 
 
 **`src/sezioni/apertura/Apertura.tsx`**
 
 ```tsx
-// Il benvenuto: Anna e Andre scontornati, ognuno sul colore della sua lineetta in "Chi siamo", e la linea ferma al centro.
-import { ui } from "@/dati/testi"
+// L'apertura: le foto di Anna e Andre insieme che scorrono, il titolo con la frase che cambia e due righe su chi sono.
+import { useRef } from "react"
+import { PHRASES, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import anna from "./foto/anna.webp"
-import andre from "./foto/andre.webp"
+import { FotoApertura } from "./FotoApertura"
+import { FraseViva } from "./FraseViva"
+import { useParallasse } from "./useParallasse"
+import { useUnaRiga } from "./useUnaRiga"
 import "./apertura.css"
 
-/** Le foglie dietro Anna e, specchiate, dietro Andre: un disegno fermo, appena accennato. */
-const Foglie = () => (
-  <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    {[[60, 190, 20, 1.5], [250, 40, -30, 1.1], [30, 370, -50, 1.8], [180, 470, 15, 1.2], [90, 640, 70, 1.6], [170, 300, 60, 1.3]].map(([x, y, r, s]) => (
-      <g key={y} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-        <path d="M0 48C-34 26-30-16 0-46c30 30 34 72 0 94z" />
-      </g>
-    ))}
-  </svg>
-)
-export function Apertura({ lang: l }: { lang: Lang }) {
+const FOTO = import.meta.env.BASE_URL + "foto/"
+
+/**
+ * Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro.
+ * Usare solo foto grandi (meglio se almeno 2000 px di larghezza): su computer vengono mostrate a tutta larghezza.
+ */
+const HERO_SLIDES = [
+  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%", destra: true },
+  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%", tall: true },
+  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%", destra: true },
+  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
+]
+
+export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
+  const foto = useRef<HTMLDivElement>(null)
+  const titolo = useRef<HTMLHeadingElement>(null)
+  const t = (k: keyof typeof ui) => tr(ui[k], l)
+  useUnaRiga(titolo, l)
+  useParallasse(foto, reduced)
+
   return (
-    <div className="hero">
-      <h1 className="hero-voce">{tr(ui.heroTitle, l)}</h1>
-      <div className="hero-meta hero-andre">
-        <Foglie />
-        <b aria-hidden="true">Andre</b>
-        <img src={andre} alt="Andre" width={175} height={633} draggable={false} />
+    <section className="hero">
+      <FotoApertura ref={foto} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
+      <div className="wrap hero-in">
+        <h1 ref={titolo} aria-label={t("heroTitle")}>
+          <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
+          <span className="rise" style={{ animationDelay: "400ms" }} aria-hidden="true"><FraseViva key={l} phrases={PHRASES[l]} reduced={reduced} /></span>
+        </h1>
+        <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
       </div>
-      <div className="hero-meta hero-anna">
-        <Foglie />
-        <b aria-hidden="true">Anna</b>
-        <img src={anna} alt="Anna" width={296} height={865} draggable={false} />
-      </div>
-      <span className="hero-linea" aria-hidden="true" />
-      <p className="hero-ciao">{tr(ui.welcome, l)}</p>
       <div className="hero-end" aria-hidden="true" />
+    </section>
+  )
+}
+```
+
+**`src/sezioni/apertura/FotoApertura.tsx`**
+
+```tsx
+// Foto di copertina che si alternano in apertura (dissolvenza + leggero zoom).
+import { forwardRef, useEffect, useState } from "react"
+import { RISPARMIO } from "@/servizi/leggero"
+import { Foto } from "@/comuni/Foto"
+
+/** Su computer: tall = foto verticale, si mostra intera con la stessa foto sfocata ai lati; destra = foto larga accostata a destra, così il titolo non copre i visi. */
+type Slide = { src: string; alt: string; focus?: string; tall?: boolean; destra?: boolean }
+
+const EVERY = 5200
+
+export const FotoApertura = forwardRef<HTMLDivElement, { slides: Slide[]; reduced: boolean; label: string }>(function FotoApertura(
+  { slides, reduced, label },
+  ref,
+) {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  /** La prima foto è arrivata: da qui sfuma dal viola invece di comparire di colpo. */
+  const [arrivata, setArrivata] = useState(false)
+  // Ogni foto si carica poco prima del suo turno, non tutte all'apertura del sito.
+  const [ready, setReady] = useState(0)
+  useEffect(() => {
+    if (RISPARMIO) return
+    const id = window.setTimeout(() => setReady((r) => Math.max(r, i + 1)), 1500)
+    return () => window.clearTimeout(id)
+  }, [i])
+
+  useEffect(() => {
+    if (paused || RISPARMIO || slides.length < 2) return
+    const id = window.setInterval(() => {
+      if (!document.hidden) setI((n) => (n + 1) % slides.length)
+    }, reduced ? EVERY * 1.6 : EVERY)
+    return () => window.clearInterval(id)
+  }, [paused, reduced, slides.length])
+
+  return (
+    <div className="hero-media">
+      <div className="hero-pan" ref={ref} data-arrivata={arrivata ? "" : undefined}>
+        {slides.map((s, k) => (
+          <div key={s.src} className="hero-slide" data-on={k === i ? "" : undefined} data-tall={s.tall ? "" : undefined} data-destra={s.destra ? "" : undefined} aria-hidden={k === i ? undefined : true}>
+            {k <= Math.max(ready, i) && (s.tall || s.destra) && <Foto className="hero-fill" src={s.src} sizes="200px" alt="" loading="lazy" decoding="async" />}
+            {k <= Math.max(ready, i) && <Foto
+              className="hero-img"
+              src={s.src}
+              sizes={s.tall ? "(max-width: 899px) 110vw, 60vw" : "(max-width: 899px) 190vw, 100vw"}
+              alt={k === i ? s.alt : ""}
+              style={{ objectPosition: s.focus }}
+              onLoad={k === 0 ? () => setArrivata(true) : undefined}
+              onError={k === 0 ? () => setArrivata(true) : undefined}
+              fetchPriority={k === 0 ? "high" : undefined}
+              decoding="async"
+            />}
+          </div>
+        ))}
+      </div>
+      <div className="hero-shade" />
+      {slides.length > 1 && (
+        <div className="hero-dots" role="group" aria-label={label}>
+          {slides.map((s, k) => (
+            <button
+              key={s.src}
+              type="button"
+              aria-label={String(k + 1)}
+              aria-current={k === i ? "true" : undefined}
+              onClick={() => {
+                setI(k)
+                setPaused(true)
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
+})
+```
+
+**`src/sezioni/apertura/FraseViva.tsx`**
+
+```tsx
+// Parte del titolo che cambia da sola: la larghezza scivola, le lettere vecchie sfumano via e le nuove si posano.
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import "./frase-viva.css"
+
+export function FraseViva({ phrases, reduced }: { phrases: string[]; reduced: boolean }) {
+  const [i, setI] = useState(0)
+  const [prev, setPrev] = useState(-1)
+  const [widths, setWidths] = useState<number[]>([])
+  const wrap = useRef<HTMLSpanElement>(null)
+  const measure = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    const m = measure.current
+    if (!m) return
+    const read = () => setWidths(Array.from(m.children).map((c) => (c as HTMLElement).getBoundingClientRect().width))
+    // Cambia con lo schermo, con i caratteri scaricati e con la misura decisa da useUnaRiga
+    const ro = new ResizeObserver(read)
+    ro.observe(m)
+    return () => ro.disconnect()
+  }, [phrases])
+
+  useEffect(() => {
+    if (reduced || phrases.length < 2) return
+    let visible = true
+    const io = new IntersectionObserver((es) => (visible = es[0]?.isIntersecting ?? true))
+    if (wrap.current) io.observe(wrap.current)
+    const t = window.setInterval(() => {
+      if (!visible || document.hidden) return
+      setI((c) => {
+        setPrev(c)
+        return (c + 1) % phrases.length
+      })
+    }, 3200)
+    return () => {
+      window.clearInterval(t)
+      io.disconnect()
+    }
+  }, [reduced, phrases.length])
+
+  const letters = (s: string, out: boolean) =>
+    s.split("").map((ch, k) => (
+      <span key={k} className="mp-ch" style={{ animationDelay: (out ? k * 12 : 400 + k * 30) + "ms" }}>
+        {ch}
+      </span>
+    ))
+
+  return (
+    <span className="mp" ref={wrap} style={widths[i] ? { width: widths[i] } : undefined}>
+      <span className="mp-measure" ref={measure} aria-hidden="true">
+        {phrases.map((p) => (
+          <span key={p}>{p}</span>
+        ))}
+      </span>
+      {prev >= 0 && prev !== i && (
+        <span key={"o" + prev + "-" + i} data-out="" aria-hidden="true">
+          {letters(phrases[prev], true)}
+        </span>
+      )}
+      <span key={"i" + i} data-in={prev >= 0 ? "" : undefined}>
+        {prev >= 0 ? letters(phrases[i], false) : phrases[i]}
+      </span>
+    </span>
+  )
+}
+```
+
+**`src/sezioni/apertura/useUnaRiga.ts`**
+
+```ts
+import { useLayoutEffect, type RefObject } from "react"
+
+/**
+ * Ogni riga del titolo resta una riga sola: se non ci sta, i caratteri si stringono quanto basta (--riga in apertura.css).
+ * Si misura sullo schermo, perché chi ingrandisce i caratteri del telefono ha meno posto di quanto dica la larghezza.
+ */
+export function useUnaRiga(titolo: RefObject<HTMLElement>, lang: string) {
+  useLayoutEffect(() => {
+    const el = titolo.current
+    if (!el) return
+    const largo = (n: Node) => {
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      return r.getBoundingClientRect().width
+    }
+    const misura = () => {
+      el.style.setProperty("--riga", "1")
+      let k = 1
+      // Due giri: rimpicciolendo, le lettere di Fraunces si allargano un po' e il primo conto non basta.
+      for (let i = 0; i < 2; i++) {
+        // La frase cambia: conta la più lunga, così la misura dei caratteri non salta.
+        const lunga = Math.max(largo(el.firstElementChild!), ...[...el.querySelectorAll(".mp-measure > span")].map(largo))
+        k = Math.min(1, (k * (el.clientWidth - 2)) / lunga)
+        el.style.setProperty("--riga", k.toFixed(3))
+      }
+    }
+    misura()
+    document.fonts?.ready.then(misura)
+    window.addEventListener("resize", misura)
+    return () => window.removeEventListener("resize", misura)
+  }, [titolo, lang])
+}
+```
+
+**`src/sezioni/apertura/useParallasse.ts`**
+
+```ts
+import { useEffect, type RefObject } from "react"
+
+/** Scorrendo, la foto dell'apertura scende più piano della pagina e si ingrandisce appena. */
+export function useParallasse(foto: RefObject<HTMLDivElement>, reduced: boolean) {
+  useEffect(() => {
+    let raf = 0, primaY = -1
+    const frame = () => {
+      raf = 0
+      const img = foto.current
+      if (img && !reduced) {
+        const r = (img.closest(".hero") as HTMLElement).getBoundingClientRect()
+        const y = Math.min(Math.max(-r.top, 0), r.height)
+        if (y !== primaY) img.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0) scale(" + (1 + y / r.height / 12).toFixed(4) + ")"
+        primaY = y
+      }
+    }
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(frame)
+    }
+    frame()
+    window.addEventListener("scroll", on, { passive: true })
+    window.addEventListener("resize", on)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", on)
+      window.removeEventListener("resize", on)
+    }
+  }, [foto, reduced])
 }
 ```
 
 **`src/sezioni/apertura/apertura.css`**
 
 ```css
-/* Il benvenuto. La linea sta al centro esatto, un poco di sbieco; Anna è il foglio di sopra. */
-.hero { --sbieco: 6%; position: relative; height: clamp(540px, 90svh, 860px); overflow: hidden; }
-/* In alto un velo blu, perché il menu si legga anche sul cielo chiaro */
-.hero::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(var(--vino-rgb) / .5), transparent); pointer-events: none; }
-.hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero-meta { position: absolute; inset: 0; overflow: hidden; }
-.hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
-/* Andre sta sull'azzurro della sua lineetta in "Chi siamo", come Anna sul suo rosa: cambiando palette cambiano insieme. */
-.hero-andre { background: linear-gradient(195deg, var(--azzurro), color-mix(in srgb, var(--azzurro), var(--viola) 55%) 125%); }
-.hero-andre .hero-segni { scale: -1 1; }
-.hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
-.hero-meta b { position: absolute; z-index: 1; top: var(--nome-da, 108px); width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
-.hero-anna b { left: 0; }
-.hero-andre b { right: 0; color: var(--oro); }
-/* Il viso di Anna sta sempre sotto il suo nome, anche in una finestra larga e bassa: il nome è alto quanto il corpo del carattere. */
-.hero-anna img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
-/* La foto di Andre è scontornata da quella sul cratere, dove Anna gli stava accanto: da quel lato è tagliata, e sta contro il bordo destro. */
-.hero-andre img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); right: -4px; height: 94%; width: auto; max-width: none; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
-.hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 14%; background: linear-gradient(transparent, rgb(var(--vino-rgb) / .55)); pointer-events: none; }
-.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 22px 11px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 650 clamp(17px, 5vw, 24px)/1.15 var(--serif); width: max-content; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 14px 34px -12px rgb(var(--ombra-rgb) / .7); }
-.hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
+@media (max-width: 979px) {
+  .hero .hero-dots { top: 104px; }
+}
+
+/* Apertura. In basso la foto sfuma nel colore di "Tour privati", che viene subito dopo: tra le due non c'è stacco. */
+.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--mare); overflow: hidden; overflow: clip; }
+.hero-media { inset: 0; overflow: hidden; overflow: clip; }
+.hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
+.hero-pan:not([data-arrivata]) { opacity: 0; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.hero-slide[data-on] { opacity: 1; }
+.hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+.hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide[data-on] .hero-img { animation: none; }
+}
+.hero-dots { position: absolute; display: flex; gap: 6px; z-index: 1; }
+.hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 250, 242, .55); cursor: pointer; transition: width .3s, background .3s; }
+.hero-dots button[aria-current] { width: 22px; background: var(--oro); }
+.hero-shade { position: absolute; inset: 0; }
+.hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
+.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
+.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
+.hero-end { position: absolute; left: 0; right: 0; height: 1px; }
+
+/* Foto in alto (con le vostre facce) e parte colorata in basso con il testo, su telefono e computer.
+   La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
+.hero { display: block; min-height: 0; }
+.hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
+.hero-dots { top: 88px; bottom: auto; right: 16px; }
+.hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 62%, var(--mare) 97%); }
+.hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
+.hero-end { bottom: 40px; }
+
+/* In alto un velo scuro, perché il menu si legga anche sulle nuvole chiare */
+.hero-shade::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgb(var(--ombra-rgb) / .78), rgb(var(--ombra-rgb) / .5) 45%, transparent); }
+
+/* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
+@media (max-width: 899px) {
+  .hero { box-shadow: 0 1px 0 var(--mare); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--mare); }
+  .hero-in { z-index: 1; }
+}
+
+/* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il colore sfuma solo in basso, dietro al testo. */
 @media (min-width: 900px) {
-  .hero { --sbieco: 4%; }
-  .hero { --nome-da: 130px; }
-  .hero-anna img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 120%; }
-  .hero-andre img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 112%; right: 0; }
+  .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
+  .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
+  .hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 50%, rgb(var(--mare-rgb) / .7) 78%, var(--mare) 100%); }
+  .hero-dots { top: auto; bottom: 34px; right: 104px; }
+  /* Foto verticali: intere verso destra, coi bordi che sfumano nella stessa foto sfocata. */
+  .hero-slide[data-tall] .hero-fill { display: block; }
+  .hero-slide[data-tall] .hero-img { left: auto; right: 7vw; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
+  .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
+  .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
+  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
+  .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
+  .hero-end { bottom: 80px; }
+}
+@media (max-width: 699px) {
+  .hero-in { padding-bottom: 20px; }
+}
+[data-debole] .hero-slide[data-on] .hero-img { animation: none; }
+
+/* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
+.hero-in { grid-template-columns: minmax(0, 1fr); }
+.hero h1 { white-space: nowrap; }
+```
+
+**`src/sezioni/apertura/frase-viva.css`**
+
+```css
+/* Titolo che cambia */
+.mp { position: relative; display: inline-block; vertical-align: top; white-space: nowrap; color: var(--oro); font-style: italic; transition: width .75s cubic-bezier(.2, .8, .2, 1); }
+.mp > span { display: inline-block; }
+.mp > span[data-out] { position: absolute; left: 0; top: 0; }
+.mp-ch { display: inline-block; white-space: pre; }
+.mp > span[data-in] .mp-ch { animation: mp-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } }
+.mp > span[data-out] .mp-ch { animation: mp-out .32s cubic-bezier(.5, 0, .75, 0) both; }
+@keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); filter: blur(8px); } }
+.mp-measure { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mp-ch { animation: none !important; }
+}
+@media (max-width: 979px) {
+  @keyframes mp-in { from { opacity: 0; transform: translateY(.45em) rotate(6deg); } }
+  @keyframes mp-out { to { opacity: 0; transform: translateY(-.4em) rotate(-5deg); } }
 }
 ```
 
 
-- `src/sezioni/apertura/foto/andre.webp` (20 KB)
-- `src/sezioni/apertura/foto/anna.webp` (42 KB)
-
-
 ### Chi siamo
 
-**Compito:** benvenuto, due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
@@ -1386,11 +1673,10 @@ export function Apertura({ lang: l }: { lang: Lang }) {
 **`src/sezioni/chi-siamo/ChiSiamo.tsx`**
 
 ```tsx
-// Chi siamo: il benvenuto con le foto, due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
+// Chi siamo: due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
 // Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Apertura } from "@/sezioni/apertura/Apertura"
 import type { Scena } from "./scena"
 import { animali } from "./scene/Animali"
 import { codice } from "./scene/Codice"
@@ -1406,7 +1692,6 @@ const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
 export function ChiSiamo({ lang: l }: { lang: Lang }) {
   return (
     <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
-      <Apertura lang={l} />
       <article className="guida cs-duo">
         <h2>{tr(ui.navAbout, l)}</h2>
         <div className="cs-loro">
@@ -10171,7 +10456,7 @@ export const schedaDi = (punto: string) => SCHEDE.find((t) => puntoDi(t.id) === 
 // Testi del sito in italiano, inglese e tedesco.
 // Ogni testo ha le tre lingue insieme, così una traduzione mancante si vede subito.
 
-import type { T } from "@/servizi/lingua"
+import type { Lang, T } from "@/servizi/lingua"
 
 export const ui = {
   metaTitle: { it: "Anna e Andre · Guide naturalistiche in Sicilia", en: "Anna e Andre · Nature guides in Sicily", de: "Anna e Andre · Naturführer auf Sizilien" },
@@ -10192,7 +10477,14 @@ export const ui = {
   navBook: { it: "Prenota", en: "Book", de: "Buchen" },
   langLabel: { it: "Lingua", en: "Language", de: "Sprache" },
 
-  heroTitle: { it: "Siamo Anna e Andre. Siciliani innamorati della propria terra.", en: "We're Anna and Andre. Sicilians in love with our land.", de: "Wir sind Anna und Andre. Sizilianer, verliebt in unser Land." },
+  heroTitle: { it: "La Sicilia con noi, solo per voi due", en: "Sicily with us, just for the two of you", de: "Sizilien mit uns, nur für euch zwei" },
+  /** Continua con le frasi che cambiano (PHRASES). */
+  heroLine1: { it: "La Sicilia con noi,", en: "Sicily with us,", de: "Sizilien mit uns," },
+  heroText: {
+    it: "Siamo Anna e Andre: guide professioniste, sempre col sorriso. Vi portiamo sull'Etna, nei boschi o in acqua, e il cibo lo prepariamo noi.",
+    en: "We're Anna and Andre: professional guides who never stop smiling. We take you up Etna, into the woods or onto the water, and we cook for you.",
+    de: "Wir sind Anna und Andre: professionelle Guides mit einem Lächeln. Wir bringen euch auf den Ätna, in den Wald oder aufs Wasser und kochen für euch.",
+  },
   discover: { it: "Scopri", en: "Discover", de: "Entdecken" },
   prev: { it: "Tour precedente", en: "Previous tour", de: "Vorherige Tour" },
   next: { it: "Tour successivo", en: "Next tour", de: "Nächste Tour" },
@@ -10206,7 +10498,6 @@ export const ui = {
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   photos: { it: "Foto", en: "Photos", de: "Fotos" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  welcome: { it: "Benvenuti sul nostro sito!", en: "Welcome to our website!", de: "Willkommen auf unserer Website!" },
   mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
   mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
@@ -10311,6 +10602,13 @@ export const ui = {
   waHello: { it: "Ciao Anna e Andre! Vorrei qualche informazione sui vostri tour.", en: "Hi Anna and Andre! I'd like some information about your tours.", de: "Hallo Anna und Andre! Ich hätte gern Infos zu euren Touren." },
 } satisfies Record<string, T>
 
+/** Frasi che si alternano nel titolo dell'apertura, corte perché stiano su una riga anche sul telefono. */
+export const PHRASES: Record<Lang, string[]> = {
+  it: ["per voi due.", "sull'Etna.", "nei boschi.", "in acqua."],
+  en: ["for you two.", "on Etna.", "in the woods.", "on the water."],
+  de: ["für euch zwei.", "am Ätna.", "im Wald.", "am Wasser."],
+}
+
 /** Chi siamo (src/sezioni/chi-siamo): i testi delle vignette stanno accanto ai disegni, in scene/. */
 export const cs = {
   prima: { it: "Torna indietro", en: "Go back", de: "Zurück" },
@@ -10318,11 +10616,11 @@ export const cs = {
   daCapo: { it: "Da capo", en: "Start again", de: "Von vorn" },
   di: { it: "di", en: "of", de: "von" },
   anna: {
-    ruolo: { it: "Agronomo e guida naturalistica", en: "Agronomist and nature guide", de: "Agronomin und Naturführerin" },
+    ruolo: { it: "Guida naturalistica e agronomo", en: "Nature guide and agronomist", de: "Naturführerin und Agronomin" },
     testo: { it: "Fiori, animali e sole: sono le tre cose che mi fanno uscire di casa.", en: "Flowers, animals and sun: the three things that get me out of the house.", de: "Blumen, Tiere und Sonne: Diese drei Dinge locken mich aus dem Haus." },
   },
   andre: {
-    ruolo: { it: "Guida, snowboarder, programmatore", en: "Guide, snowboarder, programmer", de: "Guide, Snowboarder, Programmierer" },
+    ruolo: { it: "Guida naturalistica e programmatore", en: "Nature guide and programmer", de: "Naturführer und Programmierer" },
     testo: { it: "Vivo la natura in movimento: a piedi, in acqua o sulla neve.", en: "I live nature on the move: on foot, on the water or on snow.", de: "Ich erlebe die Natur in Bewegung: zu Fuß, auf dem Wasser oder im Schnee." },
   },
 }
@@ -10677,7 +10975,6 @@ function tinte(c: {
   vino: string; vino2: string; lava: string; oro: string; rosa: string; viola: string; azzurro: string; mare: string
   panna?: string; panna2?: string; ulivo?: [string, string, string]; ink: string; mute: string; ombra: string
   accento: string; accento2: string; tovaglia?: string; tappaMare: string; tappaTramonto: string
-  anna?: string; andre?: string
 }): Record<string, string> {
   const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ")
   const ulivo = c.ulivo ?? [c.azzurro, c.mare, c.vino]
@@ -10687,7 +10984,6 @@ function tinte(c: {
     panna: c.panna ?? "#fffaf2", "panna-2": c.panna2 ?? "#f1ece4", ulivo: ulivo[0], "ulivo-2": ulivo[1], "ulivo-3": ulivo[2], ink: c.ink, mute: c.mute,
     "vino-rgb": rgb(c.vino), "ombra-rgb": rgb(c.ombra), "mare-rgb": rgb(c.mare), accento: c.accento, "accento-2": c.accento2,
     tovaglia, "tovaglia-rgb": rgb(tovaglia), "tappa-mare": c.tappaMare, "tappa-tramonto": c.tappaTramonto,
-    ...(c.anna && { anna: c.anna }), ...(c.andre && { andre: c.andre }),
   }
 }
 
@@ -10700,7 +10996,7 @@ const PALETTE: Palette[] = [
   { id: "prima", nome: "La prima: vino e lava", tinte: tinte({
     vino: "#3b1e2e", vino2: "#4d2a3c", lava: "#f2673a", oro: "#e9c46a", rosa: "#c4461f", viola: "#5f6a38", azzurro: "#7d8a4e", mare: "#3b1e2e",
     panna: "#fbf3ea", panna2: "#f4e7d8", ulivo: ["#7d8a4e", "#5f6a38", "#434c26"], ink: "#2a1520", mute: "#6e5a63", ombra: "#2a1520",
-    accento: "#4d2a3c", accento2: "#a8431f", tovaglia: "#c8453a", tappaMare: "#3b7d86", tappaTramonto: "#c8453a", andre: "#343a1f" }) },
+    accento: "#4d2a3c", accento2: "#a8431f", tovaglia: "#c8453a", tappaMare: "#3b7d86", tappaTramonto: "#c8453a" }) },
   // Le tre proposte di design del 22 dicembre: qui ne tornano solo i colori
   { id: "vulcano", nome: "Proposta: vulcano", tinte: tinte({
     vino: "#1b1440", vino2: "#3a3478", lava: "#ff6a34", oro: "#ffd23f", rosa: "#e0506e", viola: "#5a3f8f", azzurro: "#4fb0f0", mare: "#27408c",
@@ -10709,11 +11005,11 @@ const PALETTE: Palette[] = [
   { id: "tovaglia", nome: "Proposta: tovaglia", tinte: tinte({
     vino: "#1a2466", vino2: "#24308a", lava: "#ffd84a", oro: "#ffd84a", rosa: "#d3202f", viola: "#1746c7", azzurro: "#1746c7", mare: "#b81b28",
     panna: "#ffffff", panna2: "#dfe5f7", ulivo: ["#56702a", "#56702a", "#3f5320"], ink: "#1a2050", mute: "#565d86", ombra: "#10163f",
-    accento: "#1746c7", accento2: "#d3202f", tappaMare: "#1746c7", tappaTramonto: "#d3202f", andre: "#1746c7" }) },
+    accento: "#1746c7", accento2: "#d3202f", tappaMare: "#1746c7", tappaTramonto: "#d3202f" }) },
   { id: "duo", nome: "Proposta: Anna o Andre", tinte: tinte({
     vino: "#08252d", vino2: "#0a3d4a", lava: "#ff7a2f", oro: "#bdf532", rosa: "#e65300", viola: "#1c7c86", azzurro: "#1c7c86", mare: "#0a3d4a",
     panna: "#ffffff", panna2: "#dbe6e8", ulivo: ["#3f6a10", "#3f6a10", "#2c4a0b"], ink: "#08252d", mute: "#4c666d", ombra: "#051a20",
-    accento: "#1c7c86", accento2: "#b84200", tappaMare: "#1c7c86", tappaTramonto: "#e65300", anna: "#ff7a2f" }) },
+    accento: "#1c7c86", accento2: "#b84200", tappaMare: "#1c7c86", tappaTramonto: "#e65300" }) },
 ]
 
 export function mostraPalette() {

@@ -14,7 +14,6 @@ function tinte(c: {
   vino: string; vino2: string; lava: string; oro: string; rosa: string; viola: string; azzurro: string; mare: string
   panna?: string; panna2?: string; ulivo?: [string, string, string]; ink: string; mute: string; ombra: string
   accento: string; accento2: string; tovaglia?: string; tappaMare: string; tappaTramonto: string
-  anna?: string; andre?: string
 }): Record<string, string> {
   const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ")
   const ulivo = c.ulivo ?? [c.azzurro, c.mare, c.vino]
@@ -24,7 +23,6 @@ function tinte(c: {
     panna: c.panna ?? "#fffaf2", "panna-2": c.panna2 ?? "#f1ece4", ulivo: ulivo[0], "ulivo-2": ulivo[1], "ulivo-3": ulivo[2], ink: c.ink, mute: c.mute,
     "vino-rgb": rgb(c.vino), "ombra-rgb": rgb(c.ombra), "mare-rgb": rgb(c.mare), accento: c.accento, "accento-2": c.accento2,
     tovaglia, "tovaglia-rgb": rgb(tovaglia), "tappa-mare": c.tappaMare, "tappa-tramonto": c.tappaTramonto,
-    ...(c.anna && { anna: c.anna }), ...(c.andre && { andre: c.andre }),
   }
 }
 
@@ -37,7 +35,7 @@ const PALETTE: Palette[] = [
   { id: "prima", nome: "La prima: vino e lava", tinte: tinte({
     vino: "#3b1e2e", vino2: "#4d2a3c", lava: "#f2673a", oro: "#e9c46a", rosa: "#c4461f", viola: "#5f6a38", azzurro: "#7d8a4e", mare: "#3b1e2e",
     panna: "#fbf3ea", panna2: "#f4e7d8", ulivo: ["#7d8a4e", "#5f6a38", "#434c26"], ink: "#2a1520", mute: "#6e5a63", ombra: "#2a1520",
-    accento: "#4d2a3c", accento2: "#a8431f", tovaglia: "#c8453a", tappaMare: "#3b7d86", tappaTramonto: "#c8453a", andre: "#343a1f" }) },
+    accento: "#4d2a3c", accento2: "#a8431f", tovaglia: "#c8453a", tappaMare: "#3b7d86", tappaTramonto: "#c8453a" }) },
   // Le tre proposte di design del 22 dicembre: qui ne tornano solo i colori
   { id: "vulcano", nome: "Proposta: vulcano", tinte: tinte({
     vino: "#1b1440", vino2: "#3a3478", lava: "#ff6a34", oro: "#ffd23f", rosa: "#e0506e", viola: "#5a3f8f", azzurro: "#4fb0f0", mare: "#27408c",
@@ -46,11 +44,11 @@ const PALETTE: Palette[] = [
   { id: "tovaglia", nome: "Proposta: tovaglia", tinte: tinte({
     vino: "#1a2466", vino2: "#24308a", lava: "#ffd84a", oro: "#ffd84a", rosa: "#d3202f", viola: "#1746c7", azzurro: "#1746c7", mare: "#b81b28",
     panna: "#ffffff", panna2: "#dfe5f7", ulivo: ["#56702a", "#56702a", "#3f5320"], ink: "#1a2050", mute: "#565d86", ombra: "#10163f",
-    accento: "#1746c7", accento2: "#d3202f", tappaMare: "#1746c7", tappaTramonto: "#d3202f", andre: "#1746c7" }) },
+    accento: "#1746c7", accento2: "#d3202f", tappaMare: "#1746c7", tappaTramonto: "#d3202f" }) },
   { id: "duo", nome: "Proposta: Anna o Andre", tinte: tinte({
     vino: "#08252d", vino2: "#0a3d4a", lava: "#ff7a2f", oro: "#bdf532", rosa: "#e65300", viola: "#1c7c86", azzurro: "#1c7c86", mare: "#0a3d4a",
     panna: "#ffffff", panna2: "#dbe6e8", ulivo: ["#3f6a10", "#3f6a10", "#2c4a0b"], ink: "#08252d", mute: "#4c666d", ombra: "#051a20",
-    accento: "#1c7c86", accento2: "#b84200", tappaMare: "#1c7c86", tappaTramonto: "#e65300", anna: "#ff7a2f" }) },
+    accento: "#1c7c86", accento2: "#b84200", tappaMare: "#1c7c86", tappaTramonto: "#e65300" }) },
 ]
 
 export function mostraPalette() {

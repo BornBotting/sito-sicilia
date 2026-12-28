@@ -1,28 +1,69 @@
-/* Il benvenuto. La linea sta al centro esatto, un poco di sbieco; Anna è il foglio di sopra. */
-.hero { --sbieco: 6%; position: relative; height: clamp(540px, 90svh, 860px); overflow: hidden; }
-/* In alto un velo blu, perché il menu si legga anche sul cielo chiaro */
-.hero::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(var(--vino-rgb) / .5), transparent); pointer-events: none; }
-.hero-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero-meta { position: absolute; inset: 0; overflow: hidden; }
-.hero-anna { background: var(--anna, linear-gradient(165deg, var(--rosa), var(--lava) 72%, var(--oro) 125%)); clip-path: polygon(0 0, calc(50% + var(--sbieco)) 0, calc(50% - var(--sbieco)) 100%, 0 100%); }
-/* Andre sta sull'azzurro della sua lineetta in "Chi siamo", come Anna sul suo rosa: cambiando palette cambiano insieme. */
-.hero-andre { background: linear-gradient(195deg, var(--azzurro), color-mix(in srgb, var(--azzurro), var(--viola) 55%) 125%); }
-.hero-andre .hero-segni { scale: -1 1; }
-.hero-segni { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; fill: var(--panna); }
-.hero-meta b { position: absolute; z-index: 1; top: var(--nome-da, 108px); width: 50%; text-align: center; color: var(--panna); font: 800 clamp(38px, 11.500vw, 128px)/1 var(--serif); letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 6px 30px rgb(var(--ombra-rgb) / 0.33); }
-.hero-anna b { left: 0; }
-.hero-andre b { right: 0; color: var(--oro); }
-/* Il viso di Anna sta sempre sotto il suo nome, anche in una finestra larga e bassa: il nome è alto quanto il corpo del carattere. */
-.hero-anna img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); left: 26%; height: 108%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
-/* La foto di Andre è scontornata da quella sul cratere, dove Anna gli stava accanto: da quel lato è tagliata, e sta contro il bordo destro. */
-.hero-andre img { position: absolute; top: max(172px, 25%, var(--nome-da, 108px) + clamp(38px, 11.5vw, 128px) - 4px); right: -4px; height: 94%; width: auto; max-width: none; filter: drop-shadow(0 12px 24px rgb(var(--ombra-rgb) / 0.40)); }
-.hero-linea { position: absolute; inset: 0; pointer-events: none; background: var(--panna); clip-path: polygon(calc(50% + var(--sbieco) - 3px) 0, calc(50% + var(--sbieco) + 3px) 0, calc(50% - var(--sbieco) + 3px) 100%, calc(50% - var(--sbieco) - 3px) 100%); }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 14%; background: linear-gradient(transparent, rgb(var(--vino-rgb) / .55)); pointer-events: none; }
-.hero-ciao { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 22px 11px; border-radius: 99px; background: var(--panna); color: var(--vino); font: 650 clamp(17px, 5vw, 24px)/1.15 var(--serif); width: max-content; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 14px 34px -12px rgb(var(--ombra-rgb) / .7); }
-.hero-end { position: absolute; bottom: 0; height: 1px; width: 1px; }
-@media (min-width: 900px) {
-  .hero { --sbieco: 4%; }
-  .hero { --nome-da: 130px; }
-  .hero-anna img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 120%; }
-  .hero-andre img { top: max(30%, var(--nome-da) + min(11.5vw, 128px) - 4px); height: 112%; right: 0; }
+@media (max-width: 979px) {
+  .hero .hero-dots { top: 104px; }
 }
+
+/* Apertura. In basso la foto sfuma nel colore di "Tour privati", che viene subito dopo: tra le due non c'è stacco. */
+.hero { position: relative; align-items: flex-end; color: var(--panna); background: var(--mare); overflow: hidden; overflow: clip; }
+.hero-media { inset: 0; overflow: hidden; overflow: clip; }
+.hero-pan { position: absolute; inset: 0; will-change: transform; transition: opacity .7s ease-out; }
+.hero-pan:not([data-arrivata]) { opacity: 0; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.hero-slide[data-on] { opacity: 1; }
+.hero-img, .hero-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero-slide[data-on] .hero-img { animation: kenburns 7s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+.hero-fill { display: none; filter: blur(28px) saturate(1.1); transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide[data-on] .hero-img { animation: none; }
+}
+.hero-dots { position: absolute; display: flex; gap: 6px; z-index: 1; }
+.hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 250, 242, .55); cursor: pointer; transition: width .3s, background .3s; }
+.hero-dots button[aria-current] { width: 22px; background: var(--oro); }
+.hero-shade { position: absolute; inset: 0; }
+.hero-in { position: relative; display: grid; max-width: 1240px; width: 100%; }
+.hero h1 { font-size: clamp(38px, 7vw, 78px); line-height: 1.04; display: grid; }
+.hero h1 > span { display: block; font-size: calc(1em * var(--riga, 1)); }
+.hero-end { position: absolute; left: 0; right: 0; height: 1px; }
+
+/* Foto in alto (con le vostre facce) e parte colorata in basso con il testo, su telefono e computer.
+   La foto sta in un riquadro che taglia tutto ciò che esce: scorrendo non sale più sopra il testo. */
+.hero { display: block; min-height: 0; }
+.hero-media { position: relative; height: 64svh; min-height: 380px; max-height: 600px; }
+.hero-dots { top: 88px; bottom: auto; right: 16px; }
+.hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 62%, var(--mare) 97%); }
+.hero-in { padding-block: 0 44px; margin-top: -72px; gap: 16px; }
+.hero-end { bottom: 40px; }
+
+/* In alto un velo scuro, perché il menu si legga anche sulle nuvole chiare */
+.hero-shade::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgb(var(--ombra-rgb) / .78), rgb(var(--ombra-rgb) / .5) 45%, transparent); }
+
+/* Sugli schermi con misure non intere, sotto la foto resterebbe un filo chiaro. */
+@media (max-width: 899px) {
+  .hero { box-shadow: 0 1px 0 var(--mare); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; top: calc(clamp(380px, 64svh, 600px) - 3px); height: 6px; background: var(--mare); }
+  .hero-in { z-index: 1; }
+}
+
+/* Computer: la foto riempie tutta l'apertura e si vede quasi intera; il colore sfuma solo in basso, dietro al testo. */
+@media (min-width: 900px) {
+  .hero { display: flex; align-items: flex-end; min-height: min(100svh, 900px); }
+  .hero-media { position: absolute; inset: 0; height: auto; min-height: 0; max-height: none; }
+  .hero-shade { background: linear-gradient(180deg, rgb(var(--mare-rgb) / 0) 50%, rgb(var(--mare-rgb) / .7) 78%, var(--mare) 100%); }
+  .hero-dots { top: auto; bottom: 34px; right: 104px; }
+  /* Foto verticali: intere verso destra, coi bordi che sfumano nella stessa foto sfocata. */
+  .hero-slide[data-tall] .hero-fill { display: block; }
+  .hero-slide[data-tall] .hero-img { left: auto; right: 7vw; width: auto; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 80%, transparent); }
+  .hero-slide[data-destra] .hero-fill { display: block; object-position: 0 40%; }
+  .hero-slide[data-destra] .hero-img { left: auto; right: 0; width: 62vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
+  .hero h1 { font-size: clamp(38px, 5vw, 78px); }
+  .hero-in { margin-top: 0; padding-block: 140px 56px; gap: 18px; }
+  .hero-end { bottom: 80px; }
+}
+@media (max-width: 699px) {
+  .hero-in { padding-bottom: 20px; }
+}
+[data-debole] .hero-slide[data-on] .hero-img { animation: none; }
+
+/* Titolo e frase stanno sempre su una riga: --riga la calcola useUnaRiga.ts. */
+.hero-in { grid-template-columns: minmax(0, 1fr); }
+.hero h1 { white-space: nowrap; }

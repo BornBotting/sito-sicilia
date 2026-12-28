@@ -1,8 +1,7 @@
-// Chi siamo: il benvenuto con le foto, due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
+// Chi siamo: due righe su ciascuno e le vignette animate di tutti e due in un solo riquadro.
 // Le figure sono quelle dei personaggini (Figure.tsx).
 import { cs, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { Apertura } from "@/sezioni/apertura/Apertura"
 import type { Scena } from "./scena"
 import { animali } from "./scene/Animali"
 import { codice } from "./scene/Codice"
@@ -18,7 +17,6 @@ const SCENE: Scena[] = [insieme, animali, snowboard, fiori, codice]
 export function ChiSiamo({ lang: l }: { lang: Lang }) {
   return (
     <section className="cs" id="chi-siamo" aria-label={tr(ui.navAbout, l)}>
-      <Apertura lang={l} />
       <article className="guida cs-duo">
         <h2>{tr(ui.navAbout, l)}</h2>
         <div className="cs-loro">

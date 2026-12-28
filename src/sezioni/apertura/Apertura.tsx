@@ -1,37 +1,44 @@
-// Il benvenuto: Anna e Andre scontornati, ognuno sul colore della sua lineetta in "Chi siamo", e la linea ferma al centro.
-import { ui } from "@/dati/testi"
+// L'apertura: le foto di Anna e Andre insieme che scorrono, il titolo con la frase che cambia e due righe su chi sono.
+import { useRef } from "react"
+import { PHRASES, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import anna from "./foto/anna.webp"
-import andre from "./foto/andre.webp"
+import { FotoApertura } from "./FotoApertura"
+import { FraseViva } from "./FraseViva"
+import { useParallasse } from "./useParallasse"
+import { useUnaRiga } from "./useUnaRiga"
 import "./apertura.css"
 
-/** Le foglie dietro Anna e, specchiate, dietro Andre: un disegno fermo, appena accennato. */
-const Foglie = () => (
-  <svg className="hero-segni" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    {[[60, 190, 20, 1.5], [250, 40, -30, 1.1], [30, 370, -50, 1.8], [180, 470, 15, 1.2], [90, 640, 70, 1.6], [170, 300, 60, 1.3]].map(([x, y, r, s]) => (
-      <g key={y} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-        <path d="M0 48C-34 26-30-16 0-46c30 30 34 72 0 94z" />
-      </g>
-    ))}
-  </svg>
-)
-export function Apertura({ lang: l }: { lang: Lang }) {
+const FOTO = import.meta.env.BASE_URL + "foto/"
+
+/**
+ * Foto di copertina dell'apertura, nell'ordine in cui scorrono. focus = punto da tenere al centro.
+ * Usare solo foto grandi (meglio se almeno 2000 px di larghezza): su computer vengono mostrate a tutta larghezza.
+ */
+const HERO_SLIDES = [
+  { src: FOTO + "etna-coppia.jpg", alt: "Anna e Andre sull'Etna", focus: "50% 55%", destra: true },
+  { src: FOTO + "cratere-coppia.jpg", alt: "Anna e Andre al cratere dell'Etna", focus: "40% 26%", tall: true },
+  { src: FOTO + "vigna.jpg", alt: "Anna e Andre tra le vigne", focus: "60% 42%", destra: true },
+  { src: FOTO + "boschi-coppia.jpg", alt: "Anna e Andre nel bosco d'autunno", focus: "50% 30%", tall: true },
+]
+
+export function Apertura({ lang: l, reduced }: { lang: Lang; reduced: boolean }) {
+  const foto = useRef<HTMLDivElement>(null)
+  const titolo = useRef<HTMLHeadingElement>(null)
+  const t = (k: keyof typeof ui) => tr(ui[k], l)
+  useUnaRiga(titolo, l)
+  useParallasse(foto, reduced)
+
   return (
-    <div className="hero">
-      <h1 className="hero-voce">{tr(ui.heroTitle, l)}</h1>
-      <div className="hero-meta hero-andre">
-        <Foglie />
-        <b aria-hidden="true">Andre</b>
-        <img src={andre} alt="Andre" width={175} height={633} draggable={false} />
+    <section className="hero">
+      <FotoApertura ref={foto} slides={HERO_SLIDES} reduced={reduced} label={t("photos")} />
+      <div className="wrap hero-in">
+        <h1 ref={titolo} aria-label={t("heroTitle")}>
+          <span className="rise" style={{ animationDelay: "250ms" }} aria-hidden="true">{t("heroLine1")}</span>
+          <span className="rise" style={{ animationDelay: "400ms" }} aria-hidden="true"><FraseViva key={l} phrases={PHRASES[l]} reduced={reduced} /></span>
+        </h1>
+        <p className="lead rise" style={{ animationDelay: "600ms" }}>{t("heroText")}</p>
       </div>
-      <div className="hero-meta hero-anna">
-        <Foglie />
-        <b aria-hidden="true">Anna</b>
-        <img src={anna} alt="Anna" width={296} height={865} draggable={false} />
-      </div>
-      <span className="hero-linea" aria-hidden="true" />
-      <p className="hero-ciao">{tr(ui.welcome, l)}</p>
       <div className="hero-end" aria-hidden="true" />
-    </div>
+    </section>
   )
 }

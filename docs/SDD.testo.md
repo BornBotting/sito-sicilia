@@ -134,15 +134,13 @@ I clic non contengono nomi, contatti né quello che si scrive nei campi, e si ca
 
 ### Apertura
 
-**Compito:** il benvenuto. A sinistra Anna scontornata sul suo colore, a destra Andre nella foto sul cratere, con l'Etna dietro (foto in `foto/`), con la linea ferma al centro. Sta dentro la sezione Chi siamo.
+**Compito:** le foto di Anna e Andre insieme che scorrono (`FotoApertura.tsx`), il titolo con la frase che cambia (`FraseViva.tsx`) e due righe su chi sono. `useUnaRiga.ts` tiene ogni riga del titolo su una riga sola. L'apertura con le due foto affiancate (27 e 28/12) resta nella storia, commit `d7eff79`.
 
-{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/apertura.css}}
-
-{{elenco: src/sezioni/apertura/foto/}}
+{{codice: src/sezioni/apertura/Apertura.tsx src/sezioni/apertura/FotoApertura.tsx src/sezioni/apertura/FraseViva.tsx src/sezioni/apertura/useUnaRiga.ts src/sezioni/apertura/useParallasse.ts src/sezioni/apertura/apertura.css src/sezioni/apertura/frase-viva.css}}
 
 ### Chi siamo
 
-**Compito:** benvenuto, due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
+**Compito:** sta dopo le uscite di gruppo. Due righe su ciascuno e cinque vignette in un riquadro solo (la prima con Anna e Andre che camminano insieme). `ChiSiamo.tsx` le mette in fila, `Vignette.tsx` le fa sfogliare, `Fondo.tsx` tiene separato ciò che sta fermo da ciò che si muove, `scena.ts` dice com'è fatta una vignetta.
 
 **Per aggiungere una vignetta:** un file in `scene/` con la forma di `scena.ts`, la parte ferma in `scripts/vignette/Fermi.tsx`, poi `npm run vignette` e una riga in `ChiSiamo.tsx`.
 
