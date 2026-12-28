@@ -161,7 +161,7 @@ avviaSegni()
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useComparsa } from "@/comuni/useComparsa"
 import { LUOGHI, SCHEDE } from "@/dati/luoghi"
-import { tp, ui } from "@/dati/testi"
+import { pp, tp, ui } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { InSviluppo } from "@/finestre/avviso/InSviluppo"
 import { Prenotazione, type Scelta } from "@/finestre/prenotazione/Prenotazione"
@@ -233,7 +233,8 @@ export default function Home() {
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
-        <Coppie lang={l} onApri={setIdea} />
+        {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}
+        <Coppie lang={l} onApri={(i) => (i === "proposta" ? setLavori(pp.linkTitle) : setIdea(i))} />
         <Gruppi lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />
@@ -10549,9 +10550,9 @@ export const cp = {
 
 /** Lo dicono Anna e Andre sotto proposta e regalo. */
 export const PICNIC = {
-  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nella proposta e nel regalo per due.",
-  en: "You can add a picnic to any private tour! Find the basket in the proposal and in the gift for two.",
-  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Antrag und beim Geschenk für zwei.",
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per due.",
+  en: "You can add a picnic to any private tour! Find the basket in the gift for two.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für zwei.",
 }
 ```
 

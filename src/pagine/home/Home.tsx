@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useComparsa } from "@/comuni/useComparsa"
 import { LUOGHI, SCHEDE } from "@/dati/luoghi"
-import { tp, ui } from "@/dati/testi"
+import { pp, tp, ui } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { InSviluppo } from "@/finestre/avviso/InSviluppo"
 import { Prenotazione, type Scelta } from "@/finestre/prenotazione/Prenotazione"
@@ -74,7 +74,8 @@ export default function Home() {
           onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
-        <Coppie lang={l} onApri={setIdea} />
+        {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}
+        <Coppie lang={l} onApri={(i) => (i === "proposta" ? setLavori(pp.linkTitle) : setIdea(i))} />
         <Gruppi lang={l} />
         <ComeSiPrenota lang={l} />
         <Recensioni lang={l} />

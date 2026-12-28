@@ -420,7 +420,7 @@ export const cp = {
 
 /** Lo dicono Anna e Andre sotto proposta e regalo. */
 export const PICNIC = {
-  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nella proposta e nel regalo per due.",
-  en: "You can add a picnic to any private tour! Find the basket in the proposal and in the gift for two.",
-  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Antrag und beim Geschenk für zwei.",
+  it: "Con un tour privato potete chiedere anche un picnic! Il cestino lo trovate nel regalo per due.",
+  en: "You can add a picnic to any private tour! Find the basket in the gift for two.",
+  de: "Zur privaten Tour gibt es auch ein Picknick! Den Korb findet ihr beim Geschenk für zwei.",
 }
