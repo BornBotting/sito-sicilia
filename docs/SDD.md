@@ -4177,7 +4177,7 @@ export class Scena {
   /**
    * L'eruzione di fine giornata. Tutto si muove nella scheda grafica (il processore non fa nulla) ed esiste solo di notte:
    * una fontana di lava a botti, le bombe con la scia che ricadono sui fianchi, la nube di cenere illuminata da sotto,
-   * i fulmini dentro la nube, l'onda d'urto e l'alone sul cielo. Il ritmo dei botti è BOTTO, lo stesso che scuote la camera.
+   * l'onda d'urto e l'alone sul cielo. Il ritmo dei botti è BOTTO, lo stesso che scuote la camera.
    */
   private creaEruzione() {
     const [x, z] = CRATERI[3], y = this.quota(x, z)
@@ -4234,14 +4234,13 @@ export class Scena {
       }`,
       tondo, luce,
     )
-    // La nube di cenere: sale, si allarga a fungo, rossa sotto, e si accende a ogni fulmine
+    // La nube di cenere: sale, si allarga a fungo, rossa sotto. Niente fulmini né lampi: mettevano paura
     const nube = DEBOLE ? 20 : 34
     const g = new THREE.InstancedBufferGeometry()
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3))
     g.setIndex([0, 1, 2, 0, 2, 3])
     g.setAttribute("aK", new THREE.InstancedBufferAttribute(Float32Array.from({ length: nube * 3 }, (_, i) => (i % 3 ? caso(i, 91) : i / 3 / nube)), 3))
     g.instanceCount = nube
-    const lampo = `(step(fract(uT * .83), .09) * step(.35, fract(uT * 23.0)) + step(fract(uT * .47 + .5), .06))`
     const cenere = this.mat(
       `attribute vec3 aK; varying vec2 vU; varying float vA, vV; varying vec2 vK;
       void main(){
@@ -4259,42 +4258,10 @@ export class Scena {
         float a = smoothstep(1.0, .15, length(vU) + (f - .5) * 1.1) * vA * .9;
         vec3 c = mix(vec3(.10, .06, .12), vec3(.26, .17, .25), f);
         c += vec3(1.0, .30, .07) * (1.0 - smoothstep(.0, .55, vV)) * (1.0 - vU.y * .7) * .62;
-        c += vec3(.62, .58, .95) * ${lampo} * smoothstep(.4, .9, f) * smoothstep(.3, .8, vV);
         gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
       { transparent: true, depthWrite: false },
-    )
-    // I fulmini: tre zig zag dalla nube al cratere, nuovi a ogni lampo
-    const PEZZI = 11, fili: number[] = [], indici: number[] = []
-    for (let b = 0; b < 3; b++)
-      for (let i = 0; i <= PEZZI; i++) {
-        fili.push(b, i / PEZZI, -1, b, i / PEZZI, 1)
-        const k = b * (PEZZI + 1) * 2 + i * 2
-        if (i < PEZZI) indici.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
-      }
-    const zig = new THREE.BufferGeometry()
-    zig.setAttribute("position", new THREE.Float32BufferAttribute(fili, 3))
-    zig.setIndex(indici)
-    const fulmini = this.mat(
-      `varying float vA, vL;
-      void main(){
-        float b = position.x, k = position.y, ritmo = uT * .83 + b * .31, quale = floor(ritmo);
-        float acceso = step(fract(ritmo), .11) * step(.3, fract(uT * 19.0 + b));
-        float a = rumore(vec2(quale * 7.3 + b * 3.1, 2.0)) * 6.283, raggio = .45 + .6 * rumore(vec2(quale * 1.7, b * 9.0));
-        vec3 da = ${bocca} + vec3(cos(a) * raggio + .35, 2.0, sin(a) * raggio), fino = ${bocca} + vec3(cos(a) * .2, .35 + b * .5, sin(a) * .2);
-        float storto = (rumore(vec2(k * 9.0 + quale * 13.0, b * 5.0)) - .5) * 1.1 * sin(k * 3.14159);
-        vec4 e = viewMatrix * vec4(mix(da, fino, k), 1.0);
-        e.x += storto + position.z * .028;
-        vA = acceso * smoothstep(.5, 1.0, uLava); vL = position.z;
-        gl_Position = projectionMatrix * e;
-      }`,
-      `varying float vA, vL;
-      void main(){
-        gl_FragColor = vec4(mix(vec3(.55, .45, 1.0), vec3(1.0), 1.0 - abs(vL)), (1.0 - abs(vL) * .7) * vA);
-        #include <colorspace_fragment>
-      }`,
-      { ...luce, side: THREE.DoubleSide },
     )
     // Un solo quadrato davanti al cratere: l'alone che pulsa e l'onda d'urto che si allarga a ogni botto
     const alone = this.mat(
@@ -4303,7 +4270,6 @@ export class Scena {
         float d = length(vU), f = fract(uT / ${BOTTO.toFixed(1)}), b = ${botta};
         float onda = exp(-pow((d - .06 - f * .9) * 28.0, 2.0)) * pow(1.0 - f, 2.0);
         vec3 c = vec3(1.0, .30, .08) * exp(-d * 4.0) * (.65 + .65 * b) + vec3(1.0, .86, .6) * exp(-d * 17.0) * (.1 + .35 * b) + vec3(1.0, .68, .45) * onda * .55;
-        c += vec3(.35, .3, .6) * exp(-d * 2.2) * ${lampo} * .5;
         gl_FragColor = vec4(c * pow(max(1.0 - d, 0.0), 1.3) * uLava, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -4311,7 +4277,7 @@ export class Scena {
     )
     const quadro = new THREE.PlaneGeometry(2, 2)
     const pezzi = [
-      [new THREE.Mesh(quadro, alone), 3], [new THREE.Mesh(g, cenere), 4], [new THREE.Mesh(zig, fulmini), 5],
+      [new THREE.Mesh(quadro, alone), 3], [new THREE.Mesh(g, cenere), 4],
       [new THREE.Points(punti(DEBOLE ? 550 : 1000, 71), fontana), 6], [new THREE.Points(sassi, bombe), 7],
     ] as const
     for (const [o, ordine] of pezzi) {
