@@ -10,14 +10,15 @@ import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
 import "./mappa.css"
 
-/** A sud-est i posti veri sono troppo vicini per leggerli e toccarli: sulla mappa stanno un po' più larghi (lon, lat). */
+/** A sud-est i posti veri sono troppo vicini per leggerli e toccarli: sulla mappa stanno un po' più larghi (lon, lat), ma sempre
+ * sulla terraferma. Spostandoli, controllare in sicilia.webp che non finiscano in mare. */
 const LARGHI: Record<string, [number, number]> = {
-  pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.33, 37.05], vendicari: [15.1, 36.74],
+  pantalica: [14.82, 37.25], "noto-antica": [14.7, 36.93], cavagrande: [14.99, 37.04], plemmirio: [15.24, 37.03], vendicari: [15.05, 36.78],
 }
 /** Sul telefono si vede tutta l'isola, piccola come in Prova B: perché i pallini restino distanti come servono al dito, i posti
- * del sud-est si allargano di più, verso l'interno e verso il mare. */
+ * del sud-est si allargano di più, verso l'interno. */
 if (innerWidth < 700) Object.assign(LARGHI, {
-  pantalica: [14.55, 37.42], cavagrande: [14.6, 37.07], "noto-antica": [14.3, 36.8], plemmirio: [15.22, 37.12], vendicari: [14.95, 36.62],
+  pantalica: [14.68, 37.34], cavagrande: [14.74, 37.09], "noto-antica": [14.56, 36.86], plemmirio: [15.23, 37.02], vendicari: [15.05, 36.78],
 })
 const PUNTI: { id: string; name: T; lon: number; lat: number }[] = [...GIA_SUL_SITO, ...LUOGHI].map((p) => (LARGHI[p.id] ? { ...p, lon: LARGHI[p.id][0], lat: LARGHI[p.id][1] } : p))
 
