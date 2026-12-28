@@ -1,4 +1,5 @@
-// "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba alla notte, quando l'Etna erutta, e ricomincia.
+// "Un giorno sul vulcano", dentro Privati.tsx: entrando nell'Etna la giornata scorre da sola, dall'alba alla notte, quando l'Etna erutta, e lì si ferma:
+// inquadratura ferma, eruzione in corso e tutti i tour in vista. Sceglierne uno cambia solo l'ora; il tasto riavvolge e si rivede.
 // Il riquadro mostra sempre il tour dell'ora in cui si è: ora, sole da trascinare, nome, prezzo e pulsanti. La descrizione sta in "Come si svolge".
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
@@ -15,12 +16,11 @@ import "./giorno.css"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di etna.ts. Il picnic ha la sua sezione. */
 const ORE = ["alba-etna", "avventura-acqua", "tramonto-etna", "tailor-made"].map((id) => ({ id, tour: COUPLE_TOURS.find((t) => t.id === id)! }))
-/** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. Alla fine il buio, e si ricomincia. */
+/** La giornata va da 0 a FINE: ogni unità è un momento, e dura MOMENTO secondi. */
 const FINE = ORE.length
 const MOMENTO = 5
 /** L'alba dura un po' di più: parte dal buio. */
 const ALBA = 7
-const BUIO = 0.7
 /** Dove ci si ferma scegliendo un momento: poco dopo il suo inizio, con la camera già ferma. */
 const FERMATA = 0.45
 /** Ora solare (0 = alba, 1 = tramonto) lungo la giornata: si apre al buio con le stelle, il sole sorge dal mare, corre fino al pomeriggio, tramonta, ed è notte. */
@@ -80,8 +80,9 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
   const entrata = useRef(false)
   /** Quanto sentiero si è già scoperto. Arrivati in fondo una volta, le volte dopo si ridisegna tutto subito. */
   const scoperto = useRef(0)
-  /** Si è vista l'eruzione fino in fondo: da allora le tappe si mostrano tutte. Prima si scoprono una alla volta, seguendo l'ora. */
+  /** Si è vista l'eruzione fino in fondo: la scena resta quella, con tutte le tappe. Prima si scoprono una alla volta, seguendo l'ora. */
   const finita = useRef(false)
+  const [finito, setFinito] = useState(false)
   if (!attiva) entrata.current = false
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
       const regola = scena && regolatore(scena, misura)
       const inizio = performance.now()
       let raf = 0, tocco = false, x0 = 0, g0 = 0, prima = "", ultimo = inizio
-      let via = 0, p = 0, sosta = 0
+      let via = 0, p = 0
       const giro = (adesso: number) => {
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden || daSaltare(adesso, ultimo)) return
@@ -108,32 +109,37 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         const dt = Math.min(0.1, (adesso - ultimo) / 1000)
         ultimo = adesso
         const verso = (v: number, a: number, durata: number) => (reduced ? a : v < a ? Math.min(a, v + dt / durata) : Math.max(a, v - dt / durata))
-        // Ogni volta che si entra nell'Etna la giornata ricomincia dall'alba.
+        // Ogni volta che si entra nell'Etna (o si riavvolge) la giornata ricomincia dall'alba.
         if (!entrata.current) {
           entrata.current = true
           p = m.dentro ? m.p : 0
-          via = sosta = 0
+          via = 0
+          if (!m.dentro) {
+            finita.current = false
+            scoperto.current = 0
+            setFinito(false)
+          }
         }
         if (m.dentro) {
-          sosta = 0
           p = reduced ? m.p : p + (m.p - p) * (1 - Math.exp(-dt * 3.2))
         } else if (reduced) p = 1 + FERMATA // Senza animazioni: fermi al pomeriggio, con tutte le tappe in vista.
-        else if (!tocco) {
-          if (p < FINE) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
-          else if ((sosta += dt) > BUIO) p = sosta = 0
-        }
+        // Arrivati in fondo si resta lì: non si ricomincia da soli.
+        else if (!tocco) p = Math.min(FINE, p + dt / (p < 0.8 ? ALBA : MOMENTO))
         // Conta solo la giornata che scorre: trascinare il sole in fondo non basta.
-        if (reduced || (!m.dentro && p >= FINE)) finita.current = true
+        if (!reduced && !finita.current && !m.dentro && p >= FINE) {
+          finita.current = true
+          setFinito(true)
+        }
         if (scena && scoperto.current < 1) scoperto.current = reduced ? 1 : Math.max(scoperto.current, traccia(p, scena.tappe))
         via = verso(via, scoperto.current, 2.6)
-        c.toggleAttribute("data-buio", sosta > 0)
-        const cap = inquadratura(p), t = oraSolare(p)
+        // Finita l'animazione la camera resta sull'eruzione: cambiano solo l'ora e la luce.
+        const cap = finita.current ? FINE - 1 : inquadratura(p), t = oraSolare(p)
         const adessoSono = new Date(alba + (tramonto - alba) * t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })
         if (orologio.current && orologio.current.textContent !== adessoSono) orologio.current.textContent = adessoSono
         const corrente = momento(p)
         if (!m.dentro) setCorrente(corrente)
         // Durante l'eruzione restano i punti e solo il nome dell'ultima tappa: lo spettacolo è suo.
-        box.toggleAttribute("data-eruzione", p > FINE - 1.45 && p < FINE)
+        box.toggleAttribute("data-eruzione", !finita.current && p > FINE - 1.45 && p < FINE)
         if (sole.current) {
           if (document.activeElement !== sole.current) sole.current.value = String(p)
           sole.current.setAttribute("aria-valuetext", orologio.current?.textContent ?? "")
@@ -153,12 +159,12 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
           posa(nomi.current[i], p)
           nomi.current[i]?.toggleAttribute("data-ora", !m.dentro && !reduced && i === corrente)
           // L'ultima tappa sta a destra del cratere, quindi il suo nome va verso destra come gli altri: a sinistra coprirebbe l'eruzione.
-          const sinistra = p[0] + 26 + larghezze[i] > innerWidth
+          const sinistra = p[0] + 22 + larghezze[i] > innerWidth
           nomi.current[i]?.toggleAttribute("data-sinistra", sinistra)
           // Due nomi vicini possono sfiorarsi di qualche pixel: meglio che far sparire una tappa
           // Punto e nome insieme: x da, y da, x a, y a
           const q = [sinistra ? p[0] - 24 - larghezze[i] : p[0] - 16, p[1] - mezza, sinistra ? p[0] + 16 : p[0] + 24 + larghezze[i], p[1] + mezza]
-          const libera = (finita.current || i <= corrente) && via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] - 8 && q[3] > o[1] + 8)
+          const libera = (reduced || finita.current || i <= corrente) && via >= k - 0.001 && p[0] > 0 && p[0] < innerWidth - 12 && !scena.coperto(k) && !viste.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] - 8 && q[3] > o[1] + 8)
           if (libera) viste.push(q)
           nomi.current[i]?.toggleAttribute("data-su", libera)
         })
@@ -221,6 +227,11 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
     meta.current.dentro = false
     setOra(null)
   }
+  /** Riavvolge: al prossimo fotogramma si ricomincia dall'alba, col sentiero da ridisegnare. */
+  const daCapo = () => {
+    riparti()
+    entrata.current = false
+  }
   useEffect(() => {
     if (!attiva) riparti()
   }, [attiva])
@@ -245,8 +256,8 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
         </div>
       )}
       <div className="gi-pannello">
-        <button type="button" className="gi-pausa" onClick={() => (ora === null ? ferma(corrente) : riparti())} aria-label={tr(ora === null ? gi.stop : gi.play, l)}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={ora === null ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l11 7-11 7z"} /></svg>
+        <button type="button" className="gi-pausa" onClick={() => (finito ? daCapo() : ora === null ? ferma(corrente) : riparti())} aria-label={tr(finito ? gi.again : ora === null ? gi.stop : gi.play, l)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={finito ? "M11 6v12l-8.5-6zM21 6v12l-8.5-6z" : ora === null ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5l11 7-11 7z"} /></svg>
         </button>
         <div className="gi-ore">
           <b ref={orologio as never} aria-hidden="true" />

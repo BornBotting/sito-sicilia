@@ -208,6 +208,7 @@ export const gi = {
   stop: { it: "Fermate il giorno", en: "Pause the day", de: "Den Tag anhalten" },
   play: { it: "Fate ripartire il giorno", en: "Resume the day", de: "Den Tag weiterlaufen lassen" },
   sun: { it: "Ora del giorno", en: "Time of day", de: "Tageszeit" },
+  again: { it: "Rivedete il giorno", en: "Replay the day", de: "Den Tag noch einmal ansehen" },
   night: { it: "Tour su misura", en: "Tailor-made tour", de: "Tour nach Maß" },
 } satisfies Record<string, T>
 
