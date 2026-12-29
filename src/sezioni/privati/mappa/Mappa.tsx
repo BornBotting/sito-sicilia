@@ -1,10 +1,11 @@
-// La Sicilia illustrata con i posti dei tour privati, dentro Privati.tsx. Toccando l'Etna la camera ci vola sopra e la vista
-// passa a Giorno.tsx; toccando un altro posto il carosello mostra la sua scheda.
+// La Sicilia illustrata con i posti dei tour privati, dentro Privati.tsx. Toccandone uno che ha una scena la camera ci vola sopra e la vista
+// passa alla loro scena; toccando un altro posto si apre la sua scheda.
 import { useEffect, useRef, useState } from "react"
 import { si } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { tr, type Lang, type T } from "@/servizi/lingua"
 import { GIA_SUL_SITO, LUOGHI } from "@/dati/luoghi"
+import { conScena } from "@/sezioni/privati/luoghi/Luogo"
 import type { Isola, Mira } from "./isola"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
@@ -28,8 +29,8 @@ type Props = {
   paused: boolean
   /** Il posto evidenziato. */
   scelto: string | null
-  /** La vista è passata dentro l'Etna. */
-  dentro: boolean
+  /** La scena in cui è passata la vista. */
+  dentro: string | null
   /** el = il pallino toccato: da lì si apre la scheda. */
   onScegli: (id: string, el?: HTMLElement) => void
   onPronta: () => void
@@ -48,7 +49,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const spilli = useRef<Record<string, HTMLButtonElement | null>>({})
-  // Si prepara subito, anche se il riquadro è ancora chiuso: chi la apre la trova pronta.
   const { visibile } = useVicinanza(palco)
   const [pronta, setPronta] = useState(false)
   const acceso = useRef(false)
@@ -85,11 +85,12 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
 
     const avvia = (isola: Isola) => {
       const dove = new Map(PUNTI.map((p) => [p.id, isola.punto(p.lon, p.lat)]))
-      const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
         const tutta = isola.intera(0)
-        if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
+        const la = ora.current.dentro && dove.get(ora.current.dentro)!
+        // L'Etna si guarda di fianco, gli altri quasi dall'alto: ci si scende dentro.
+        if (la) return ora.current.dentro === "etna" ? { x: la.x, z: la.z + 0.1, r: 2.6, alto: 0.3 } : { x: la.x, z: la.z, r: 1.7, alto: 1.05 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
         return p ? { x: tutta.x + (p.x - tutta.x) * 0.05, z: tutta.z + (p.z - tutta.z) * 0.05, r: tutta.r, alto: tutta.alto } : tutta
@@ -114,13 +115,13 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
         if (daSaltare(adesso, ultimo)) return
-        // Dentro l'Etna la mappa è coperta: finito il volo non serve più disegnarla.
+        // Dentro una scena la mappa è coperta: finito il volo non serve più disegnarla.
         if (ora.current.dentro && !isola.inVolo && (ferma += 1) > 30) return
         const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
         ultimo = adesso
         // Con le animazioni ridotte l'immagine cambia solo quando serve.
         const muove = isola.inVolo || !fermo
-        if (reduced && !muove) return
+        if (reduced && !muove) return disponi() // i nomi possono ancora allargarsi
         fermo = !isola.inVolo
         regola(adesso)
         isola.disegna(reduced ? 0 : (adesso - inizio) / 1000, reduced ? 1 : dt)
@@ -202,7 +203,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     import("./isola")
       .then((m) => m.Isola.crea(c))
       .then((i) => (vivo ? avvia(i) : i.chiudi()))
-      .catch(() => vivo && avvisa.current()) // Niente WebGL: restano la figura ferma e il carosello.
+      .catch(() => vivo && avvisa.current()) // Niente WebGL: resta la figura ferma, con l'Etna da toccare.
     return () => {
       vivo = false
       spegni()
@@ -224,7 +225,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={(e) => onScegli(x.id, e.currentTarget)}>
             <i />
             <em />
-            {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{tr(x.name, l)}</span>}
+            {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{(x.id === "etna" || conScena(x.id)) && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11l9-5.500z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>}{tr(x.name, l)}</span>}
           </button>
         ))
       ) : (

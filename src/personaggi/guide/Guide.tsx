@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from "react"
 import type { Lang } from "@/servizi/lingua"
 import { Andre, Anna, type Cosa } from "@/personaggi/Figure"
-import { ATTESA_MAPPA, CIAO, durata, GAG, POI, PROVA_MAPPA, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
+import { CIAO, durata, GAG, POI, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
 import { bersaglio, LASER_ETNA, LASER_PRENOTA } from "./laser"
-import { INDICA, useMovimento, type Vai } from "./movimento"
+import { useMovimento, type Vai } from "./movimento"
 import { telefono } from "./palchi"
 import type { Bolla } from "./posto"
 import { preferito, scenaOra, scenaTelefono } from "./sguardo"
@@ -27,9 +27,6 @@ export default function Guide() {
   /** Anna ha già indicato l'Etna almeno una volta. */
   const [indicata, setIndicata] = useState(false)
   const indicataOra = useRef(false)
-  /** Accanto al carosello, dopo il saluto, chiedono se si è provata la mappa. Non più, una volta aperta. */
-  const [domanda, setDomanda] = useState(false)
-  const mappaVista = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
@@ -41,7 +38,7 @@ export default function Guide() {
   const palco = useRef({ nome: "", visto: false })
   /** Quando si sono fermati al posto di adesso. */
   const arrivo = useRef(0)
-  /** Hanno già salutato altrove (di solito accanto al carosello, dove c'è il pulsante della mappa). */
+  /** Hanno già salutato altrove. */
   const salutato = useRef(false)
   const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
@@ -60,9 +57,7 @@ export default function Guide() {
 
   useEffect(() => {
     guarda.current = () => {
-      let ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
-      // Chi scende un poco verso il carosello vede ancora l'Etna: Anna finisce di indicarla.
-      if (!telefono() && ora === "carosello" && vai.current.laser === LASER_ETNA && bersaglio(LASER_ETNA) && performance.now() - arrivo.current < INDICA) ora = "mappa"
+      const ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
       if (ora) {
         setScena(ora)
         // Prima di festeggiare Pantalica, davanti alla mappa Anna indica l'Etna
@@ -70,7 +65,6 @@ export default function Guide() {
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
-      if (document.querySelector(".pv-riquadro:not([data-chiusa])")) mappaVista.current = true
     }
     const id = setInterval(() => {
       if (document.hidden) return
@@ -141,7 +135,6 @@ export default function Guide() {
     }
     setSalto(true)
     setDetto(true)
-    if (scena === "carosello" && !mappaVista.current) setDomanda(true)
   }
 
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
@@ -151,14 +144,7 @@ export default function Guide() {
     if (scena === "cestino") return
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
-  }, [scena, cuore, indicata, domanda])
-
-  useEffect(() => {
-    setDomanda(false)
-    if (scena !== "carosello") return
-    const poi = setTimeout(() => !mappaVista.current && setDomanda(true), ATTESA_MAPPA)
-    return () => clearTimeout(poi)
-  }, [scena])
+  }, [scena, cuore, indicata])
 
   useEffect(() => {
     if (!salto) return
@@ -171,9 +157,9 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
-  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
+  const parla = !!testo?.[lang] && (moto === "" || moto === "cammina") && !fuori
   if (parla && scena !== "mappa" && sc.posa === "saluta") salutato.current = true
   vai.current = { salutato: salutato.current, scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
@@ -188,7 +174,7 @@ export default function Guide() {
     </svg>
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
-      {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
+      {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo![lang]}</p>}
       {(cuore || scena === "cestino") && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>

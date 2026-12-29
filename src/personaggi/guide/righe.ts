@@ -4,6 +4,7 @@ import type { Riga } from "./posto"
 /** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
 export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
+  luogo: ['[data-di="luogo"] .gi-pannello', "top"],
   inviato: [".bk", "top"],
   // Sulla mappa stanno sempre a sinistra, dove arrivano la prima volta: chi sta scegliendo non deve vederli girare.
   mappa: [".pv-riquadro", "top"],

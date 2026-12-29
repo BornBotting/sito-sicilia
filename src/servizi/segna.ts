@@ -35,7 +35,7 @@ export function segna(tipo: Tipo, nome: string, valore?: number) {
 
 const SEZIONI: [string, string][] = [
   [".guide", "Anna e Andre animati"], [".wip", "Avviso in sviluppo"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
-  [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
+  [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".lg", "Scena di un luogo"], [".pv-riquadro", "Mappa della Sicilia"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
   [".how", "Come si prenota"], [".cs-anna", "Chi siamo Anna"], [".cs-andre", "Chi siamo Andre"], ["#chi-siamo", "Chi siamo"], ["#recensioni", "Recensioni"], [".foot", "Contatti"],
 ]
@@ -45,9 +45,8 @@ const sezione = (el: Element) => SEZIONI.find(([s]) => el.closest(s))?.[1] ?? "R
 const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".guide-due", "tocca i personaggi"],
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
-  [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
   [".cs .freccia", (el) => (el.closest(".prima") ? "freccia indietro" : el.closest("[data-fine]") ? "da capo" : "freccia avanti")], [".cs .palco", (el) => "tocca la scena " + el.closest("[data-scena]")?.getAttribute("data-scena")],
-  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"], [".si-misura", "nome su misura"], [".pv-apri button", (el) => (el.getAttribute("aria-expanded") === "true" ? "nascondi mappa" : "mostra mappa")],
+  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"], [".si-misura", "nome su misura"],
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
@@ -96,7 +95,7 @@ function ascolta() {
   }, true)
   document.addEventListener("pointerup", (e) => {
     if (!giu || Math.abs(e.clientX - giu.x) < 24) return
-    const dove = giu.dove.closest(".cf, .pv-riquadro, #gi-sole")
+    const dove = giu.dove.closest(".pv-riquadro, #gi-sole")
     if (dove) {
       trascinato = performance.now()
       segna("trascina", sezione(dove))
@@ -124,7 +123,7 @@ function ascolta() {
     else if (!getSelection()?.toString()) segna("vuoto", nome)
 
     // Chi insiste nello stesso punto si aspettava qualcosa. Frecce, numeri e oggetti si toccano più volte apposta.
-    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
+    if (!e.detail || el.closest(".cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
     tocchi = [...tocchi.filter((t) => ora - t.ora < 1500 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 30), { x: e.clientX, y: e.clientY, ora }]
     if (tocchi.length === 3) {
       segna("insiste", nome)

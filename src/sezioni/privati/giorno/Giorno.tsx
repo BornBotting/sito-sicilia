@@ -4,7 +4,7 @@
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
+import { gi, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
@@ -12,6 +12,7 @@ import { euro } from "@/servizi/prezzi"
 import { Foto } from "@/comuni/Foto"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
+import { TornaAllaSicilia } from "@/sezioni/privati/scena3d/TornaAllaSicilia"
 import "./giorno.css"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di etna.ts. Il picnic ha la sua sezione. */
@@ -241,10 +242,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
       <Sfondo nome="etna" />
       {stato === "senza" && ORE.map((o, i) => <Foto key={o.id} className="gi-foto" data-on={i === corrente ? "" : undefined} src={o.tour.img} sizes="100vw" alt="" style={{ objectPosition: o.tour.focus }} />)}
       <canvas ref={tela} aria-hidden="true" />
-      <button type="button" className="gi-sicilia" onClick={onIndietro}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        {tr(si.whole, l)}
-      </button>
+      <TornaAllaSicilia lang={l} onClick={onIndietro} />
       {stato !== "senza" && (
         <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
           {ORE.map((o, i) => (

@@ -42,8 +42,6 @@ export const ui = {
   askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
-  mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 

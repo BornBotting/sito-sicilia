@@ -4,7 +4,7 @@
 import * as THREE from "three"
 import mappa from "./sicilia.webp?inline"
 import { DEBOLE } from "@/servizi/leggero"
-import { caso, gabbiano, passo, rumore, RUMORE } from "@/sezioni/privati/scena3d/stile"
+import { caso, FINE, gabbiano, LUCE, passo, rumore, RUMORE } from "@/sezioni/privati/scena3d/stile"
 
 const LON = [12.2, 15.8]
 const LAT = [36.5, 38.5]
@@ -24,17 +24,6 @@ const cono = (x: number, z: number, riva: number) => {
 const NUVOLE = [[-4.6, -1.5, 1.05], [-1.4, 0.7, 0.8], [1.1, -2.3, 1.15], [3.0, 2.3, 0.85], [-3.2, 2.7, 1.1], [5.2, -1.1, 0.8]]
 const VIAGGIO = "mod(centro + 6.5 + uT * .16, 13.0) - 6.5"
 
-/** Luce di metà mattina, con gli stessi colori della scena dell'Etna. */
-const LUCE = /* glsl */ `
-  const vec3 SOLE = vec3(-.62, .58, .53);
-  vec3 tempera(vec3 t, vec3 n){
-    float l = dot(n, normalize(SOLE)), r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
-    return t * (vec3(.219, .319, .479) * (.72 + .4 * n.y) + vec3(.913, .73, .47) * r * 1.12);
-  }`
-const FINE = /* glsl */ `
-  c = c / (c * .2 + .84);
-  gl_FragColor = vec4(c, 1.0);
-  #include <colorspace_fragment>`
 const TERRENO = /* glsl */ `
   uniform sampler2D uMappa;
   float alto(vec2 p){

@@ -21,7 +21,7 @@ const CADUTA = 90
 const RISVEGLIO = 4000
 const RIPASSO = 6500
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
-export const INDICA = 5000
+const INDICA = 5000
 /** La prima volta, arrivati alla mappa, salutano; dopo poco Anna indica l'Etna (ms). */
 const SALUTO = 2600
 /** Se hanno già salutato, alla mappa il laser aspetta comunque: un attimo per guardarla pulita. */

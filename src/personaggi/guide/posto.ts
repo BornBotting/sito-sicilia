@@ -6,8 +6,8 @@ export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number
 /** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, un po' più in alto per scavalcare un nome, oppure sotto i piedi. */
 export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx" | "sotto"
 
-const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
-const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
+const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .legal"
+const PIENI = "button, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
 const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-riquadro, #gruppi figure"
 
@@ -45,7 +45,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
   const alto = innerHeight * 0.36, basso = innerHeight - 6
   const righe: { el: Element; lato: "top" | "bottom"; y: number; giu: number; l: number; r: number }[] = []
   for (const { r, el, testo } of pieni) {
-    if (el.matches(".fab, .nv, .cf-card, .si-punto span") || el.closest(".cf-card, .pv-riquadro")) continue
+    if (el.matches(".fab, .nv, .si-punto span") || el.closest(".pv-riquadro")) continue
     // Sul testo i piedi toccano le lettere, non l'aria sopra la riga
     const giu = testo ? (r.b - r.t) * 0.16 : 0
     righe.push({ el, lato: "top", y: r.t + giu, giu: r.t + giu - el.getBoundingClientRect().top, l: r.l, r: r.r })
@@ -58,7 +58,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
     righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
   }
   // La mappa è alta quasi quanto lo schermo e il suo bordo si vede tardi: possono stare anche sul mare a sinistra della Sicilia
-  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]:not([data-chiusa])')
+  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]')
   if (mappa) {
     const b = mappa.getBoundingClientRect(), giu = b.height * 0.62
     righe.push({ el: mappa, lato: "top", y: b.top + giu, giu, l: b.left, r: b.left + b.width * 0.14 })

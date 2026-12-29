@@ -68,7 +68,7 @@ Le importazioni vanno solo verso il basso. Due eccezioni volute: `dati` prende d
 
 ```
 calendario escursioni --> tabella site_events --> gruppi/uscite.ts --> sezione Uscite di gruppo --> WhatsApp
-src/dati (tour, luoghi) --> mappa, giornata sull'Etna, carosello, tovaglia --> scheda --> prenotazione --> WhatsApp o email
+src/dati (tour, luoghi) --> mappa, giornata sull'Etna, scene dei luoghi, tovaglia --> scheda --> prenotazione --> WhatsApp o email
 tocchi sulla pagina --> servizi/segna.ts --> funzione conta_clic --> tabella site_clicks --> voce "Clic" dell'app escursioni
 ```
 
@@ -182,8 +182,8 @@ import { Recensioni } from "@/sezioni/recensioni/Recensioni"
 
 /** Il modulo aperto. persone = tour privato: il modulo chiede quanti sono. */
 type Modulo = Scelta & { persone?: boolean }
-/** La scheda aperta. from = da dove si allarga; carta = è nata dal carosello, che intanto nasconde la sua. */
-type Aperta = { id: string; from: Rect; persone?: boolean; carta?: boolean }
+/** La scheda aperta. from = da dove si allarga. */
+type Aperta = { id: string; from: Rect; persone?: boolean }
 
 const rectOf = (el: HTMLElement | null): Rect | null => {
   if (!el) return null
@@ -210,7 +210,7 @@ export default function Home() {
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */
-  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone" | "carta"> = {}) => {
+  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone"> = {}) => {
     origine.current = el
     const from = rectOf(el)
     if (from) setScheda({ id, from, ...altro })
@@ -227,8 +227,7 @@ export default function Home() {
           lang={l}
           reduced={reduced}
           paused={!!scheda || !!modulo || !!idea}
-          aperta={scheda?.carta ? scheda.id : null}
-          onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
+          onOpen={(id, el) => apri(id, el, { persone: true })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
         {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}
@@ -2675,23 +2674,21 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa si prepara già chiusa appena la pagina è caricata, e si mostra col pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e scene dei luoghi, e sa dove ci si trova. La mappa è sempre aperta. Un pallino porta dentro la scena del posto; chi non ce l'ha (Plemmirio, "Su misura") apre subito la scheda. I pezzi parlano solo con lui, non tra loro.
 
 
 **`src/sezioni/privati/Privati.tsx`**
 
 ```tsx
-// Tour privati: il carosello di tutte le esperienze e, a richiesta, la mappa della Sicilia che toccando l'Etna diventa la giornata
-// sul vulcano. Carosello e mappa non si muovono a vicenda: hanno in comune solo le schede.
+// Tour privati: la mappa della Sicilia, sempre aperta (andrea, 29/12). Un pallino porta dentro la scena del posto: la giornata sull'Etna
+// (Giorno.tsx) o quella di un luogo (Luogo.tsx). Chi non ha una scena (Plemmirio, "Su misura") apre subito la scheda. I pezzi parlano solo con questo file.
 import { useEffect, useRef, useState } from "react"
-import { Icona } from "@/comuni/Icona"
 import { gi, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { SCHEDE, schedaDi } from "@/dati/luoghi"
-import { daEuro } from "@/servizi/prezzi"
-import { Carosello } from "./carosello/Carosello"
-import { DEBOLE } from "@/servizi/leggero"
+import { schedaDi } from "@/dati/luoghi"
+import { DEBOLE, RISPARMIO } from "@/servizi/leggero"
 import { Giorno } from "./giorno/Giorno"
+import { conScena, Luogo, scaricaScene, type ConScena } from "./luoghi/Luogo"
 import { Mappa } from "./mappa/Mappa"
 import "./privati.css"
 
@@ -2699,23 +2696,21 @@ type Props = {
   lang: Lang
   reduced: boolean
   paused: boolean
-  /** Scheda aperta a tutto schermo: la sua nel carosello si nasconde. */
-  aperta: string | null
-  onOpen: (id: string, el: HTMLElement, carta: boolean) => void
+  onOpen: (id: string, el: HTMLElement) => void
   onBook: (id: string) => void
 }
 
-export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Props) {
+export function Privati({ lang: l, reduced, paused, onOpen, onBook }: Props) {
   const riquadro = useRef<HTMLDivElement>(null)
-  const [dentro, setDentro] = useState(false)
+  /** La scena in cui si è entrati; null = si guarda tutta la Sicilia. */
+  const [dentro, setDentro] = useState<ConScena | "etna" | null>(null)
   const [scelto, setScelto] = useState<string | null>("etna")
   const [mappaPronta, setMappaPronta] = useState(false)
-  /** La mappa si apre col pulsante. Si prepara già chiusa, appena la pagina è caricata (montata), così aprirla e chiuderla non costa niente. */
-  const [aperte, setAperte] = useState({ vista: false, montata: false })
-  const scorri = useRef(0)
+  /** La mappa si prepara appena la pagina è caricata. Prima si vede la sua figura ferma. */
+  const [montata, setMontata] = useState(false)
   useEffect(() => {
     let attesa = 0
-    const monta = () => setAperte((a) => (a.montata ? a : { ...a, montata: true }))
+    const monta = () => setMontata(true)
     // Prima l'apertura del sito, poi la mappa nel primo momento libero.
     const via = () => (attesa = "requestIdleCallback" in window ? requestIdleCallback(monta, { timeout: 1500 }) : setTimeout(monta, 400) as unknown as number)
     if (document.readyState === "complete") via()
@@ -2726,39 +2721,30 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
       else clearTimeout(attesa)
     }
   }, [])
-  const pulsante = useRef<HTMLButtonElement>(null)
+  /** Il luogo esiste solo mentre ci si è dentro (e finché non è sfumato): al telefono pesano meno scene 3D in memoria. */
+  const [luogo, setLuogo] = useState<ConScena | null>(null)
+  useEffect(() => {
+    if (dentro && dentro !== "etna") return setLuogo(dentro)
+    const fine = setTimeout(() => setLuogo(null), 1000)
+    return () => clearTimeout(fine)
+  }, [dentro])
+  useEffect(() => void (mappaPronta && !RISPARMIO && scaricaScene()), [mappaPronta])
 
   const allinea = () => {
     const nav = document.querySelector(".nv")?.getBoundingClientRect().bottom ?? 0
     window.scrollTo({ top: riquadro.current!.getBoundingClientRect().top + scrollY - nav - (innerWidth < 980 ? 0 : 8), behavior: reduced ? "instant" : "smooth" })
   }
-  const dove = useRef(allinea)
-  useEffect(() => void (dove.current = allinea))
-  const apriMappa = () => {
-    const vista = !aperte.vista
-    setAperte({ vista, montata: true })
-    clearTimeout(scorri.current)
-    if (!vista) {
-      setDentro(false)
-      setScelto("etna")
-      return
-    }
-    // Si scorre quando il riquadro ha cominciato ad aprirsi.
-    scorri.current = window.setTimeout(() => dove.current(), 120)
-  }
-  /** Un pallino apre la scheda della sua offerta; l'Etna porta invece all'animazione. */
   const scegli = (punto: string, el?: HTMLElement) => {
     setScelto(punto)
-    if (punto !== "etna") {
-      // In comune col carosello c'è solo la scheda: è la stessa, da modificare in un posto solo.
-      if (el) onOpen(punto === "misura" ? "tailor-made" : schedaDi(punto), el, false)
+    if (punto !== "etna" && !conScena(punto)) {
+      if (el) onOpen(punto === "misura" ? "tailor-made" : schedaDi(punto), el)
       return
     }
-    setDentro(true)
+    setDentro(punto)
     allinea()
   }
   const esci = () => {
-    setDentro(false)
+    setDentro(null)
     setScelto("etna")
     allinea()
   }
@@ -2769,41 +2755,26 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
         <h2 id="pv-title">{tr(ui.heroCta, l)}</h2>
         <p>{tr(gi.text, l)}</p>
       </div>
-      <div className="pv-carosello">
-        <Carosello
-          tours={SCHEDE}
-          lang={l}
-          reduced={reduced}
-          hidden={SCHEDE.findIndex((t) => t.id === aperta)}
-          paused={paused}
-          etichetta={tr(gi.title, l)}
-          prezzo={(t) => daEuro(t.price, l)}
-          onOpen={(i, el) => onOpen(SCHEDE[i].id, el, true)}
-        />
-      </div>
-      <div className="pv-apri">
-        <button type="button" className="btn btn-lava" ref={pulsante} aria-expanded={aperte.vista} onClick={apriMappa}>
-          <Icona name="pin" />
-          {tr(aperte.vista ? ui.mapHide : ui.mapShow, l)}
-        </button>
-      </div>
-      <div className="pv-riquadro" ref={riquadro} data-vista={dentro ? "etna" : "sicilia"} data-chiusa={aperte.vista ? undefined : ""}>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", dentro || !aperte.vista)}>
-          {aperte.montata && <Mappa lang={l} reduced={reduced} paused={paused || !aperte.vista} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />}
+      <div className="pv-riquadro" ref={riquadro} data-vista={dentro === "etna" ? "etna" : dentro ? "luogo" : "sicilia"}>
+        <div className="pv-strato" data-di="sicilia" ref={(el) => el?.toggleAttribute("inert", !!dentro)}>
+          {montata && <Mappa lang={l} reduced={reduced} paused={paused} scelto={scelto} dentro={dentro} onScegli={scegli} onPronta={() => setMappaPronta(true)} />}
         </div>
-        <div className="pv-strato" ref={(el) => el?.toggleAttribute("inert", !dentro)}>
-          {aperte.montata && (
+        <div className="pv-strato" data-di="etna" ref={(el) => el?.toggleAttribute("inert", dentro !== "etna")}>
+          {montata && (
             <Giorno
               lang={l}
               reduced={reduced}
-              paused={paused || !aperte.vista}
-              attiva={dentro}
-              carica={dentro || (mappaPronta && !DEBOLE)}
+              paused={paused}
+              attiva={dentro === "etna"}
+              carica={dentro === "etna" || (mappaPronta && !DEBOLE)}
               onIndietro={esci}
-              onOpen={(id, el) => onOpen(id, el, false)}
+              onOpen={onOpen}
               onBook={onBook}
             />
           )}
+        </div>
+        <div className="pv-strato" data-di="luogo" ref={(el) => el?.toggleAttribute("inert", !dentro || dentro === "etna")}>
+          {luogo && <Luogo key={luogo} id={luogo} lang={l} reduced={reduced} paused={paused} attiva={dentro === luogo} onIndietro={esci} onOpen={onOpen} onBook={onBook} />}
         </div>
       </div>
     </section>
@@ -2814,39 +2785,21 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 **`src/sezioni/privati/privati.css`**
 
 ```css
-/* Tour privati: la mappa della Sicilia e la giornata sull'Etna nello stesso riquadro, sotto il carosello */
+/* Tour privati: la mappa della Sicilia, la giornata sull'Etna e le scene dei luoghi nello stesso riquadro */
 .pv { --mappa: 42svh; --giorno: calc(100svh - 96px); background: var(--mare); color: var(--panna); overflow-x: clip; padding-bottom: 28px; }
 .pv-testa { display: grid; gap: 8px; padding-block: clamp(28px, 7vw, 88px) clamp(12px, 2vw, 24px); }
 .pv-testa p { font-size: 18px; line-height: 1.5; color: var(--panna); max-width: 46ch; }
 .pv-riquadro { position: relative; height: max(var(--mappa), 290px); overflow: clip; transition: height .9s cubic-bezier(.6, 0, .2, 1); }
-.pv-riquadro[data-vista="etna"] { height: max(var(--giorno), 500px); }
-.pv-riquadro[data-chiusa] { height: 0; visibility: hidden; transition: height .5s cubic-bezier(.6, 0, .2, 1), visibility 0s .5s; }
-.pv-apri { display: grid; justify-items: center; padding: 22px 16px 18px; }
-/* il pulsante della mappa è l'unico dorato, con un'onda che chiama: deve farsi toccare */
-.pv-apri .btn { position: relative; isolation: isolate; min-height: 58px; padding: 0 30px; gap: 10px; background: linear-gradient(105deg, var(--oro) 40%, #fff6d6 50%, var(--oro) 60%) 100% 0 / 260% 100%; color: var(--vino); font-size: 18px; box-shadow: 0 14px 34px -12px #ffbe0bcc; animation: pv-luce 3.200s ease-in-out infinite; }
-.pv-apri .btn svg { width: 24px; height: 24px; animation: pv-salta 1.600s ease-in-out infinite; }
-.pv-apri .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 2px var(--oro); animation: pv-onda 1.900s cubic-bezier(.2, .6, .3, 1) infinite; }
-.pv-apri .btn[aria-expanded="true"] { min-height: 48px; font-size: 16px; background: transparent; color: var(--oro); box-shadow: inset 0 0 0 1.600px var(--oro); animation: none; }
-.pv-apri .btn[aria-expanded="true"]::after, .pv-apri .btn[aria-expanded="true"] svg { animation: none; }
-.pv-apri .btn[aria-expanded="true"]::after { display: none; }
-@keyframes pv-luce { 0%, 45% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
-@keyframes pv-salta { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-5px); } 85% { transform: translateY(1px); } }
-@keyframes pv-onda { from { opacity: .9; transform: none; } 75%, to { opacity: 0; transform: scale(1.140, 1.450); } }
+.pv-riquadro:not([data-vista="sicilia"]) { height: max(var(--giorno), 500px); }
 .pv-strato { position: absolute; inset: 0 0 auto; transition: opacity .7s; }
 
-/* Si vola sopra l'Etna, poi le due scene si danno il cambio. */
-[data-vista="etna"] .pv-strato:first-child { opacity: 0; pointer-events: none; transition-delay: .8s; }
-[data-vista="sicilia"] .pv-strato:last-child { opacity: 0; pointer-events: none; }
-[data-vista="etna"] .pv-strato:last-child { transition-delay: .7s; }
+/* Si vola sopra il posto scelto, poi le due scene si danno il cambio. */
+.pv-riquadro:not([data-vista="sicilia"]) [data-di="sicilia"] { opacity: 0; pointer-events: none; transition-delay: .8s; }
+.pv-riquadro:not([data-vista="etna"]) [data-di="etna"], .pv-riquadro:not([data-vista="luogo"]) [data-di="luogo"] { opacity: 0; pointer-events: none; }
+[data-vista="etna"] [data-di="etna"], [data-vista="luogo"] [data-di="luogo"] { transition-delay: .7s; }
 .pv-sfondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pv-carosello { padding-top: 14px; }
-.pv .cf-arrow { color: var(--panna); box-shadow: inset 0 0 0 1.6px rgba(255, 250, 242, .7); }
-.pv .cf-arrow:hover { background: var(--panna); color: var(--vino); }
-.pv .cf-dots i { background: rgba(255, 250, 242, .3); }
-.pv .cf-dots i[data-on] { background: var(--lava); }
 @media (min-width: 900px) {
   .pv { --mappa: min(76svh, 720px); padding-bottom: 56px; }
-  .pv-carosello { padding-top: 32px; }
 }
 
 /* Telefono e tavoletta: la barra è attaccata in alto (80 px), la giornata riempie quello che resta. */
@@ -2855,7 +2808,6 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-riquadro, .pv-strato { transition-duration: 1ms; transition-delay: 0s; }
-  .pv-apri .btn, .pv-apri .btn svg, .pv-apri .btn::after { animation: none; }
 }
 ```
 
@@ -2870,13 +2822,14 @@ export function Privati({ lang: l, reduced, paused, aperta, onOpen, onBook }: Pr
 **`src/sezioni/privati/mappa/Mappa.tsx`**
 
 ```tsx
-// La Sicilia illustrata con i posti dei tour privati, dentro Privati.tsx. Toccando l'Etna la camera ci vola sopra e la vista
-// passa a Giorno.tsx; toccando un altro posto il carosello mostra la sua scheda.
+// La Sicilia illustrata con i posti dei tour privati, dentro Privati.tsx. Toccandone uno che ha una scena la camera ci vola sopra e la vista
+// passa alla loro scena; toccando un altro posto si apre la sua scheda.
 import { useEffect, useRef, useState } from "react"
 import { si } from "@/dati/testi"
 import { COUPLE_TOURS } from "@/dati/tour"
 import { tr, type Lang, type T } from "@/servizi/lingua"
 import { GIA_SUL_SITO, LUOGHI } from "@/dati/luoghi"
+import { conScena } from "@/sezioni/privati/luoghi/Luogo"
 import type { Isola, Mira } from "./isola"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
@@ -2900,8 +2853,8 @@ type Props = {
   paused: boolean
   /** Il posto evidenziato. */
   scelto: string | null
-  /** La vista è passata dentro l'Etna. */
-  dentro: boolean
+  /** La scena in cui è passata la vista. */
+  dentro: string | null
   /** el = il pallino toccato: da lì si apre la scheda. */
   onScegli: (id: string, el?: HTMLElement) => void
   onPronta: () => void
@@ -2920,7 +2873,6 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
   const palco = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const spilli = useRef<Record<string, HTMLButtonElement | null>>({})
-  // Si prepara subito, anche se il riquadro è ancora chiuso: chi la apre la trova pronta.
   const { visibile } = useVicinanza(palco)
   const [pronta, setPronta] = useState(false)
   const acceso = useRef(false)
@@ -2957,11 +2909,12 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
 
     const avvia = (isola: Isola) => {
       const dove = new Map(PUNTI.map((p) => [p.id, isola.punto(p.lon, p.lat)]))
-      const etna = dove.get("etna")!
       let w = 0, h = 0, ferma = 0
       const mira = (): Mira => {
         const tutta = isola.intera(0)
-        if (ora.current.dentro) return { x: etna.x, z: etna.z + 0.1, r: 2.6, alto: 0.3 }
+        const la = ora.current.dentro && dove.get(ora.current.dentro)!
+        // L'Etna si guarda di fianco, gli altri quasi dall'alto: ci si scende dentro.
+        if (la) return ora.current.dentro === "etna" ? { x: la.x, z: la.z + 0.1, r: 2.6, alto: 0.3 } : { x: la.x, z: la.z, r: 1.7, alto: 1.05 }
         const p = ora.current.scelto && dove.get(ora.current.scelto)
         // Un posto scelto sposta appena la vista: l'isola resta sempre intera.
         return p ? { x: tutta.x + (p.x - tutta.x) * 0.05, z: tutta.z + (p.z - tutta.z) * 0.05, r: tutta.r, alto: tutta.alto } : tutta
@@ -2986,13 +2939,13 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
         raf = requestAnimationFrame(giro)
         if (!acceso.current || document.hidden) return void (ultimo = 0)
         if (daSaltare(adesso, ultimo)) return
-        // Dentro l'Etna la mappa è coperta: finito il volo non serve più disegnarla.
+        // Dentro una scena la mappa è coperta: finito il volo non serve più disegnarla.
         if (ora.current.dentro && !isola.inVolo && (ferma += 1) > 30) return
         const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
         ultimo = adesso
         // Con le animazioni ridotte l'immagine cambia solo quando serve.
         const muove = isola.inVolo || !fermo
-        if (reduced && !muove) return
+        if (reduced && !muove) return disponi() // i nomi possono ancora allargarsi
         fermo = !isola.inVolo
         regola(adesso)
         isola.disegna(reduced ? 0 : (adesso - inizio) / 1000, reduced ? 1 : dt)
@@ -3074,7 +3027,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
     import("./isola")
       .then((m) => m.Isola.crea(c))
       .then((i) => (vivo ? avvia(i) : i.chiudi()))
-      .catch(() => vivo && avvisa.current()) // Niente WebGL: restano la figura ferma e il carosello.
+      .catch(() => vivo && avvisa.current()) // Niente WebGL: resta la figura ferma, con l'Etna da toccare.
     return () => {
       vivo = false
       spegni()
@@ -3096,7 +3049,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
           <button key={x.id} type="button" className="si-punto" data-id={x.id} data-on={scelto === x.id && (x.id !== "etna" || invito) ? "" : undefined} data-invito={x.id === "etna" && invito ? "" : undefined} ref={(el) => (spilli.current[x.id] = el)} onClick={(e) => onScegli(x.id, e.currentTarget)}>
             <i />
             <em />
-            {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{tr(x.name, l)}</span>}
+            {x.id === "etna" && invito ? <Invito lang={l} /> : <span>{(x.id === "etna" || conScena(x.id)) && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11l9-5.500z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>}{tr(x.name, l)}</span>}
           </button>
         ))
       ) : (
@@ -3118,7 +3071,7 @@ export function Mappa({ lang: l, reduced, paused, scelto, dentro, onScegli, onPr
 import * as THREE from "three"
 import mappa from "./sicilia.webp?inline"
 import { DEBOLE } from "@/servizi/leggero"
-import { caso, gabbiano, passo, rumore, RUMORE } from "@/sezioni/privati/scena3d/stile"
+import { caso, FINE, gabbiano, LUCE, passo, rumore, RUMORE } from "@/sezioni/privati/scena3d/stile"
 
 const LON = [12.2, 15.8]
 const LAT = [36.5, 38.5]
@@ -3138,17 +3091,6 @@ const cono = (x: number, z: number, riva: number) => {
 const NUVOLE = [[-4.6, -1.5, 1.05], [-1.4, 0.7, 0.8], [1.1, -2.3, 1.15], [3.0, 2.3, 0.85], [-3.2, 2.7, 1.1], [5.2, -1.1, 0.8]]
 const VIAGGIO = "mod(centro + 6.5 + uT * .16, 13.0) - 6.5"
 
-/** Luce di metà mattina, con gli stessi colori della scena dell'Etna. */
-const LUCE = /* glsl */ `
-  const vec3 SOLE = vec3(-.62, .58, .53);
-  vec3 tempera(vec3 t, vec3 n){
-    float l = dot(n, normalize(SOLE)), r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
-    return t * (vec3(.219, .319, .479) * (.72 + .4 * n.y) + vec3(.913, .73, .47) * r * 1.12);
-  }`
-const FINE = /* glsl */ `
-  c = c / (c * .2 + .84);
-  gl_FragColor = vec4(c, 1.0);
-  #include <colorspace_fragment>`
 const TERRENO = /* glsl */ `
   uniform sampler2D uMappa;
   float alto(vec2 p){
@@ -3468,6 +3410,9 @@ export class Isola {
 .si-punto[data-on] i::after, .si-punto[data-invito] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
 @keyframes si-onda { to { scale: 3.6; opacity: 0; } }
 .si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 650 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+/* I posti con una scena da vedere hanno il triangolo di "play" accanto al nome. */
+.si-punto span:not(.si-invito) svg { width: 1.05em; height: 1.05em; margin: -.1em .25em -.18em -.2em; color: var(--oro); }
+.si-punto[data-on] span:not(.si-invito) svg { color: inherit; }
 .si-punto em { position: absolute; left: 22px; top: 21px; height: 2px; transform-origin: 0 50%; background: var(--vino); pointer-events: none; }
 .si-punto i { z-index: 1; }
 .si-punto:not([data-nome]) :is(span, em) { opacity: 0; }
@@ -3528,7 +3473,7 @@ export class Isola {
 // Sul sentiero c'è una tappa per ogni tour: scegliendone una il giorno si ferma a quell'ora. Da lì si può anche trascinare il sole.
 import { useEffect, useRef, useState } from "react"
 import { COUPLE_TOURS } from "@/dati/tour"
-import { gi, si, TAPPE_CORTE, tv, ui } from "@/dati/testi"
+import { gi, TAPPE_CORTE, tv, ui } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
 import { oggi } from "@/servizi/date"
 import { sunTime } from "@/servizi/sole"
@@ -3536,6 +3481,7 @@ import { euro } from "@/servizi/prezzi"
 import { Foto } from "@/comuni/Foto"
 import { RISPARMIO } from "@/servizi/leggero"
 import { daSaltare, regolatore, Sfondo, useVicinanza } from "@/sezioni/privati/scena3d/scena"
+import { TornaAllaSicilia } from "@/sezioni/privati/scena3d/TornaAllaSicilia"
 import "./giorno.css"
 
 /** I momenti della giornata. L'ordine segue le inquadrature di etna.ts. Il picnic ha la sua sezione. */
@@ -3765,10 +3711,7 @@ export function Giorno({ lang: l, reduced, paused, attiva, carica, onIndietro, o
       <Sfondo nome="etna" />
       {stato === "senza" && ORE.map((o, i) => <Foto key={o.id} className="gi-foto" data-on={i === corrente ? "" : undefined} src={o.tour.img} sizes="100vw" alt="" style={{ objectPosition: o.tour.focus }} />)}
       <canvas ref={tela} aria-hidden="true" />
-      <button type="button" className="gi-sicilia" onClick={onIndietro}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        {tr(si.whole, l)}
-      </button>
+      <TornaAllaSicilia lang={l} onClick={onIndietro} />
       {stato !== "senza" && (
         <div className="gi-tappe" role="group" aria-label={tr(gi.pick, l)}>
           {ORE.map((o, i) => (
@@ -4870,9 +4813,1160 @@ export class Scena {
 - `src/sezioni/privati/giorno/etna-quote.webp` (78 KB)
 
 
-#### In comune tra le due scene 3D
+#### Le scene dei luoghi
 
-**Compito:** `scena.tsx` decide quando scaricare e quando disegnare una scena, `stile.ts` contiene rumore, colori e gabbiani usati da tutte e due.
+**Compito:** `Luogo.tsx` mostra la scena di un posto con la sua scheda in basso (Prenota, "Come si svolge") e il ritorno alla mappa. Ogni posto ha un file che lo disegna: `anapo.ts` (Pantalica), `noto-antica.ts`, `cavagrande.ts`, `vendicari.ts`. Le parti comuni stanno in `paesaggio.ts` (cielo, terreno, alberi, entrata), `gola.ts` (le due valli col fiume), `fiori.ts` e `libellule.ts`.
+
+**Attenzione:** pochi elementi in movimento per scena. La scena esiste solo mentre la si guarda, così il telefono tiene in memoria al massimo tre disegni 3D. Per aggiungere un posto: un file con la classe `Scena`, una riga in `Luogo.tsx` e il suo colore in `luogo.css`.
+
+
+**`src/sezioni/privati/luoghi/Luogo.tsx`**
+
+```tsx
+// La scena di un luogo, dentro Privati.tsx: toccando Pantalica, Noto Antica, Cavagrande o Vendicari sulla mappa ci si scende dentro.
+// In basso la scheda del posto, come nell'Etna: usa gli stili di giorno.css (gi-...), quindi stesso aspetto e stessi pulsanti.
+import { useEffect, useRef, useState } from "react"
+import { Foto } from "@/comuni/Foto"
+import { SCHEDE } from "@/dati/luoghi"
+import { tv, ui } from "@/dati/testi"
+import { RISPARMIO } from "@/servizi/leggero"
+import { tr, type Lang } from "@/servizi/lingua"
+import { euro } from "@/servizi/prezzi"
+import { TornaAllaSicilia } from "@/sezioni/privati/scena3d/TornaAllaSicilia"
+import { daSaltare, regolatore, useVicinanza } from "@/sezioni/privati/scena3d/scena"
+import type { Paesaggio } from "./paesaggio"
+import "@/sezioni/privati/giorno/giorno.css"
+import "./luogo.css"
+
+export type ConScena = "pantalica" | "noto-antica" | "cavagrande" | "vendicari"
+/** I luoghi che hanno una scena. Per aggiungerne uno: un file con la classe Scena, una riga qui, e una tinta in luogo.css. */
+const SCENE: Record<ConScena, () => Promise<{ Scena: new (c: HTMLCanvasElement) => Paesaggio }>> = {
+  pantalica: () => import("./anapo"),
+  "noto-antica": () => import("./noto-antica"),
+  cavagrande: () => import("./cavagrande"),
+  vendicari: () => import("./vendicari"),
+}
+export const conScena = (id: string): id is ConScena => id in SCENE
+/** Scarica in anticipo il disegno di tutti i luoghi: al tocco è già qui. */
+export const scaricaScene = () => void Promise.all(Object.values(SCENE).map((s) => s())).catch(() => {})
+
+/** Quanto ci mette il luogo a spuntare e la camera a scenderci dentro, in secondi. */
+const ENTRATA = 3.4
+
+type Props = {
+  id: ConScena
+  lang: Lang
+  reduced: boolean
+  paused: boolean
+  /** La vista è dentro il luogo. */
+  attiva: boolean
+  onIndietro: () => void
+  onOpen: (id: string, foto: HTMLElement) => void
+  onBook: (id: string) => void
+}
+
+export function Luogo({ id, lang: l, reduced, paused, attiva, onIndietro, onOpen, onBook }: Props) {
+  const t = SCHEDE.find((x) => x.id === id)!
+  const box = useRef<HTMLDivElement>(null)
+  const tela = useRef<HTMLCanvasElement>(null)
+  const mini = useRef<HTMLButtonElement>(null)
+  const { visibile } = useVicinanza(box)
+  const [stato, setStato] = useState<"attesa" | "pronta" | "senza">("attesa")
+  const acceso = useRef(false)
+  acceso.current = visibile && !paused
+
+  useEffect(() => {
+    if (RISPARMIO) return setStato("senza")
+    let vivo = true, spegni = () => {}
+    const el = box.current!, c = tela.current!
+    const avvia = (scena: Paesaggio) => {
+      const misura = () => scena.misura(c.clientWidth, c.clientHeight)
+      const regola = regolatore(scena, misura)
+      let raf = 0, ultimo = 0, tempo = 0, entrata = reduced ? 1 : 0, disegnata = false
+      let tocco = false, x0 = 0, g0 = 0
+      const giro = (adesso: number) => {
+        raf = requestAnimationFrame(giro)
+        if (!acceso.current || document.hidden) return void (ultimo = 0)
+        if (daSaltare(adesso, ultimo)) return
+        const dt = ultimo ? Math.min(0.1, (adesso - ultimo) / 1000) : 0.016
+        ultimo = adesso
+        // Con le animazioni ridotte la scena è ferma: si ridisegna solo se la si gira o cambia misura.
+        if (reduced && disegnata && !tocco && Math.abs(scena.giro) < 0.05) return
+        disegnata = true
+        if (!reduced) tempo += dt
+        entrata = Math.min(1, entrata + dt / ENTRATA)
+        if (!tocco) scena.giro *= 0.93
+        regola(adesso)
+        scena.disegna(tempo, entrata)
+      }
+      // Il dito che si muove di lato gira lo sguardo; in verticale la pagina scorre come sempre.
+      const giu = (e: PointerEvent) => {
+        if ((e.target as HTMLElement).closest("button, a")) return
+        tocco = true
+        x0 = e.clientX
+        g0 = scena.giro
+      }
+      const muovi = (e: PointerEvent) => {
+        if (tocco) scena.giro = Math.max(-9, Math.min(9, g0 - (e.clientX - x0) * 0.05))
+      }
+      const su = () => (tocco = false)
+      el.addEventListener("pointerdown", giu)
+      window.addEventListener("pointermove", muovi)
+      window.addEventListener("pointerup", su)
+      window.addEventListener("pointercancel", su)
+      const ro = new ResizeObserver(() => {
+        misura()
+        disegnata = false
+      })
+      ro.observe(c)
+      misura()
+      scena.disegna(0, entrata)
+      raf = requestAnimationFrame(giro)
+      setStato("pronta")
+      spegni = () => {
+        cancelAnimationFrame(raf)
+        ro.disconnect()
+        el.removeEventListener("pointerdown", giu)
+        window.removeEventListener("pointermove", muovi)
+        window.removeEventListener("pointerup", su)
+        window.removeEventListener("pointercancel", su)
+        scena.chiudi()
+      }
+    }
+    SCENE[id]()
+      .then((m) => new m.Scena(c).prepara())
+      .then((s) => (vivo ? avvia(s) : s.chiudi()))
+      .catch(() => vivo && setStato("senza")) // Niente WebGL o niente rete: resta la foto.
+    return () => {
+      vivo = false
+      spegni()
+    }
+  }, [id, reduced])
+
+  return (
+    <div className="gi lg" id="luogo" data-luogo={id} ref={box} data-stato={stato} role="group" aria-label={tr(t.name, l)}>
+      {stato === "senza" && <Foto className="gi-foto" data-on="" src={t.img} sizes="100vw" alt="" style={{ objectPosition: t.focus }} />}
+      <canvas ref={tela} aria-hidden="true" />
+      <TornaAllaSicilia lang={l} onClick={onIndietro} />
+      <div className="gi-pannello">
+        <article className="gi-scheda" data-id={t.id} data-on={attiva ? "" : undefined}>
+          <button type="button" className="gi-mini" ref={mini} onClick={(e) => onOpen(t.id, e.currentTarget)} aria-label={tr(tv.how, l) + ": " + tr(t.name, l)}>
+            <Foto src={t.img} sizes="160px" alt="" style={{ objectPosition: t.focus }} />
+          </button>
+          <div className="gi-nome">
+            <h3>{tr(t.name, l)}</h3>
+            <p className="gi-prezzo">
+              {t.price === null ? <b>{tr(ui.onRequest, l)}</b> : <><span>{tr(ui.from, l)}</span> <b>{euro(t.price, l)}</b> <span>{tr(ui.perCouple, l)}</span></>}
+            </p>
+            {t.badge && <p className="gi-prezzo lg-nota"><em>{tr(t.badge, l)}</em></p>}
+          </div>
+          <div className="row-links">
+            <button type="button" className="btn btn-lava" onClick={() => onBook(t.id)}>{tr(ui.navBook, l)}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => onOpen(t.id, mini.current!)}>{tr(tv.how, l)}</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  )
+}
+```
+
+**`src/sezioni/privati/luoghi/luogo.css`**
+
+```css
+/* Le scene dei luoghi. Pulsante, riquadro e scheda sono quelli dell'Etna (giorno.css); qui solo quello che cambia. */
+.lg { background: linear-gradient(#7fb6c0, #dfe3cb 45%, #7d8f4c 80%); }
+/* Ogni luogo ha il suo colore, come le tappe dell'Etna. */
+.lg [data-id="pantalica"] { --tinta: var(--rosa); }
+.lg [data-id="noto-antica"] { --tinta: var(--azzurro); }
+.lg [data-id="cavagrande"] { --tinta: var(--oro); }
+.lg [data-id="vendicari"] { --tinta: var(--tappa-tramonto); }
+.lg .lg-nota em { margin-left: 0; }
+```
+
+**`src/sezioni/privati/luoghi/paesaggio.ts`**
+
+```ts
+// Quello che le scene dei luoghi (Pantalica, Noto Antica, Cavagrande, Vendicari) hanno in comune: cielo, luce, terreno, forme ripetute, entrata.
+// Lo stile è quello della mappa: luce e colori vengono da stile.ts. Sono luoghi illustrati, non il rilievo vero.
+// Regola di andrea (29/12): pochi elementi che si muovono in ogni scena.
+import * as THREE from "three"
+import { DEBOLE } from "@/servizi/leggero"
+import { FINE, LUCE, passo, rumore, RUMORE } from "@/sezioni/privati/scena3d/stile"
+
+/** Il cielo, che è anche il colore in cui si perde la lontananza. uSu = quanto la valle è già spuntata dalla mappa (0..1). */
+const COMUNE = /* glsl */ `
+  uniform float uT, uSu;
+  ${RUMORE} ${LUCE}
+  vec3 cielo(float y){ return mix(vec3(.80, .84, .70), vec3(.20, .50, .62), smoothstep(-.02, .5, y)); }
+  vec3 aria(vec3 c, vec3 p){
+    vec3 v = p - cameraPosition; float d = length(v);
+    return mix(c, cielo(max(0.0, v.y / d)), (1.0 - exp(-pow(max(0.0, d - 2.0) * .105, 1.7))) * .93);
+  }`
+/** Il terreno: prati e macchia, e le pareti di calcare. Con TOMBE le pareti hanno le tombe scavate nella roccia, come a Pantalica. */
+export const TERRA = /* glsl */ `
+  varying vec3 vP, vN, vR; varying float vS; // vR: parete (0 o 1), altezza dalla base della parete, altezza della parete. vS: strada lungo la parete
+  float taglio(float a, float v){ float f = max(fwidth(v), .006); return smoothstep(a - f, a + f, v); }
+  void main(){
+    vec3 n = normalize(vN);
+    float g1 = rumore(vP.xz * 2.6 + 5.0), g2 = rumore(vP.xz * 8.0), g3 = rumore(vP.xz * 30.0);
+    // Prati di primavera, macchia, e il calcare che affiora
+    vec3 t = mix(vec3(.36, .45, .15), vec3(.55, .56, .21), taglio(.5, g1 * .6 + g2 * .4));
+    t = mix(t, vec3(.24, .35, .15), taglio(.6, rumore(vP.zx * 5.0 + 31.0) * .65 + g3 * .35));
+    t = mix(t, vec3(.72, .66, .52), taglio(.70, rumore(vP.xz * vec2(7.0, 4.0) + 77.0) * .7 + g3 * .3));
+    t = mix(vec3(.62, .57, .44), t, smoothstep(.02, .10, vP.y + (g2 - .5) * .05));
+    if (vR.x > .5) {
+      // Le pareti: strati orizzontali, colature scure, macchie d'ocra
+      float strati = rumore(vec2(vS * 1.2, vP.y * 16.0)) * .6 + rumore(vec2(vS * 5.0, vP.y * 34.0)) * .4;
+      vec3 r = mix(vec3(.82, .75, .60), vec3(.67, .57, .42), taglio(.54, strati));
+      r = mix(r, vec3(.70, .48, .29), taglio(.66, rumore(vec2(vS, vP.y) * vec2(2.4, 3.6) + 17.0)) * .6);
+      r = mix(r, vec3(.50, .47, .42), taglio(.63, rumore(vec2(vS * 13.0, vP.y * 1.6))) * .55);
+      t = r;
+      #ifdef TOMBE
+      // Le tombe: bocche scavate a mano nella roccia, ognuna diversa, a gruppi sparsi e mai in fila perfetta
+      const vec2 CELLA = vec2(.135, .15);
+      float lato = step(0.0, vN.x) * 13.0;
+      vec2 q = vec2(vS + (rumore(vec2(vS * 9.0, vR.y * 30.0)) - .5) * .02, vR.y - .05 + (rumore(vec2(vS * 1.4, 9.0 + lato)) - .5) * .07 + (rumore(vec2(vR.y * 40.0, vS * 40.0)) - .5) * .009) / CELLA;
+      q.x += caso(vec2(floor(q.y), lato)) * 7.0;
+      vec2 k = floor(q), mezza = vec2(.13 + .11 * caso(k + 3.0), .15 + .13 * caso(k + 9.0));
+      vec2 f = abs(fract(q) - .5 - (vec2(caso(k + 21.0), caso(k + 27.0)) - .5) * (.86 - mezza * 2.0)), fw = fwidth(vec2(vS, vR.y) / CELLA) * .8;
+      float qui = step(.5, caso(k + lato)) * step(.47, rumore(vec2(vS * .9 + lato * 3.0, 4.0 + k.y * .35))) * step(0.0, k.y) * step((k.y + 1.0) * CELLA.y + .03, vR.z);
+      vec2 orlo = 1.0 - smoothstep(mezza + .05 - fw, mezza + .05 + fw, f), buco = 1.0 - smoothstep(mezza - fw, mezza + fw, f);
+      r = mix(r, r * 1.13, orlo.x * orlo.y * qui);
+      t = mix(r, vec3(.17, .115, .09) * (1.0 + .9 * smoothstep(.75, .25, fract(q.y))), buco.x * buco.y * qui);
+      #endif
+      t *= .82 + .22 * smoothstep(0.0, .16, vR.y);
+    }
+    t *= .93 + .14 * g3;
+    vec3 c = tempera(t, n) * (.74 + .3 * smoothstep(.0, 1.2, vP.y));
+    c = aria(c, vP);
+    ${FINE}
+  }`
+
+
+/** Un posto per una forma ripetuta: dove, quanto grande (largo, alto), girata di quanto, di che colore. */
+export type Posto = { p: number[]; s: number[]; r?: number; c?: string }
+/** Mette insieme forme semplici, ognuna col suo colore. */
+export const unisci = (parti: [THREE.BufferGeometry, string][]) => {
+  const pos: number[] = [], nor: number[] = [], col: number[] = []
+  for (const [p, c] of parti) {
+    const q = p.index ? p.toNonIndexed() : p, tinta = new THREE.Color(c).toArray()
+    pos.push(...(q.attributes.position.array as Float32Array))
+    nor.push(...(q.attributes.normal.array as Float32Array))
+    for (let i = 0; i < q.attributes.position.count; i++) col.push(...tinta)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3))
+  g.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3))
+  return g
+}
+
+/** Una riga del terreno: i punti del profilo a una certa strada lungo la parete. */
+export type Riga = { lungo: number; p: number[][] }
+/** Da dove si guarda: posizione, punto guardato, apertura. */
+type Vista = { da: [number, number, number]; mira: [number, number, number]; fov: number }
+
+export abstract class Paesaggio {
+  private r: THREE.WebGLRenderer
+  protected s = new THREE.Scene()
+  private cam = new THREE.PerspectiveCamera(40, 1, 0.05, 60)
+  private u = { uT: { value: 0 }, uSu: { value: 1 } }
+  /** Quello che si sposta: a ogni disegno riceve i secondi e rimette a posto i suoi pezzi. */
+  protected mobili: ((t: number) => void)[] = []
+  private largo = 1
+  private alto = 1
+  /** Rotazione data dal dito, in gradi. */
+  giro = 0
+  /** 1 = nitidezza piena. Si abbassa da sola sui telefoni che non tengono il passo. */
+  qualita = 1
+  /** Le inquadrature: schermo stretto (telefono) e largo. */
+  protected abstract viste: { stretta: Vista; larga: Vista }
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: !DEBOLE, powerPreference: DEBOLE ? "default" : "high-performance" })
+    this.r.outputColorSpace = THREE.SRGBColorSpace
+  }
+
+  protected abstract costruisci(): void
+
+  async prepara() {
+    this.creaCielo()
+    this.costruisci()
+    await this.r.compileAsync(this.s, this.cam)
+    return this
+  }
+
+  protected mat(vs: string, fs: string, extra: THREE.ShaderMaterialParameters = {}) {
+    return new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: COMUNE + vs, fragmentShader: COMUNE + fs, ...extra })
+  }
+  protected metti(g: THREE.BufferGeometry, m: THREE.Material) {
+    const o = new THREE.Mesh(g, m)
+    o.frustumCulled = false
+    this.s.add(o)
+    return o
+  }
+
+  private creaCielo() {
+    const m = this.mat(
+      `varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0)).xyww; }`,
+      `varying vec3 vD; void main(){
+        vec3 d = normalize(vD), c = cielo(max(0.0, d.y));
+        // Nuvole lunghe e piatte, ferme
+        vec2 p = vec2(atan(d.x, -d.z) * 1.6, d.y * 9.0);
+        c = mix(c, vec3(.97, .94, .86), smoothstep(.56, .62, rumore(p + 3.0) * .62 + rumore(p * 2.6 + 7.0) * .38) * .6 * smoothstep(.05, .16, d.y));
+        ${FINE}
+      }`,
+      { side: THREE.BackSide, depthWrite: false, depthTest: false },
+    )
+    this.metti(new THREE.SphereGeometry(20, 24, 16), m).renderOrder = -1
+  }
+
+  /** Il terreno a strisce, una per tratto del profilo: così lo spigolo fra prato e parete resta netto. pareti = quali tratti sono di roccia. */
+  protected terreno(gruppi: { righe: Riga[]; rovescia?: boolean }[], pareti: boolean[], tombe = false) {
+    const pos: number[] = [], roc: number[] = [], nor: number[] = [], lun: number[] = [], ind: number[] = []
+    gruppi.forEach(({ righe, rovescia }, seme) => pareti.forEach((parete, tratto) => {
+      const n = parete ? 2 : 5, qui: number[] = [], lati: number[] = [], inizio = pos.length / 3
+      righe.forEach(({ lungo, p }, j) => {
+        const a = p[tratto], b = p[tratto + 1], su = b[1] - a[1]
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, gobba = parete ? 0 : (rumore(lungo * 3 + seme * 18, tratto * 5 + t * 3) - 0.5) * 0.09 * Math.sin(t * Math.PI)
+          qui.push(a[0] + (b[0] - a[0]) * t, a[1] + su * t + gobba, a[2] + (b[2] - a[2]) * t)
+          roc.push(parete ? 1 : 0, su * t, su)
+          lun.push(lungo)
+          if (j < righe.length - 1 && i < n) {
+            const k = j * (n + 1) + i, giu = k + n + 1
+            lati.push(...(rovescia ? [k, giu, k + 1, k + 1, giu, giu + 1] : [k, k + 1, giu, k + 1, giu + 1, giu]))
+          }
+        }
+      })
+      const g = new THREE.BufferGeometry()
+      g.setAttribute("position", new THREE.Float32BufferAttribute(qui, 3))
+      g.setIndex(lati)
+      g.computeVertexNormals()
+      for (const v of qui) pos.push(v)
+      for (const v of g.attributes.normal.array) nor.push(v)
+      for (const v of lati) ind.push(v + inizio)
+    }))
+    const g = new THREE.BufferGeometry()
+    for (const [nome, dati, n] of [["position", pos, 3], ["normal", nor, 3], ["aRoccia", roc, 3], ["aLungo", lun, 1]] as const) g.setAttribute(nome, new THREE.Float32BufferAttribute(dati, n))
+    g.setIndex(ind)
+    this.metti(g, this.mat(
+      `attribute vec3 aRoccia; attribute float aLungo; varying vec3 vP, vN, vR; varying float vS;
+      void main(){ vP = position; vN = normal; vR = aRoccia; vS = aLungo; vec4 p = vec4(vP, 1.0); p.y *= uSu; gl_Position = projectionMatrix * viewMatrix * p; }`,
+      (tombe ? "\n#define TOMBE\n" : "") + TERRA, { side: THREE.DoubleSide }))
+  }
+
+  /** Una forma ripetuta, con colore e luce propri. extra = come si muove (p nella scena, position nella forma). */
+  protected semina(g: THREE.BufferGeometry, posti: Posto[], corpo: string, extra = "", altro: THREE.ShaderMaterialParameters = {}) {
+    const f = new THREE.InstancedMesh(g, this.mat(
+      `attribute vec3 aTinta; ${g.attributes.aCol ? "attribute vec3 aCol;" : ""} varying vec3 vP, vN, vC; varying float vY;
+      void main(){
+        vC = aTinta${g.attributes.aCol ? " * aCol" : ""}; vY = position.y; vN = normalize(mat3(instanceMatrix) * normal);
+        vec4 p = instanceMatrix * vec4(position, 1.0); vec3 piede = instanceMatrix[3].xyz; ${extra}
+        vP = p.xyz; p.y += piede.y * (uSu - 1.0); p.xyz = mix(vec3(piede.x, piede.y * uSu, piede.z), p.xyz, smoothstep(.55, 1.0, uSu));
+        gl_Position = projectionMatrix * viewMatrix * p;
+      }`,
+      `varying vec3 vP, vN, vC; varying float vY; void main(){ vec3 c = vC, n = normalize(vN); ${corpo} c = aria(c, vP); ${FINE} }`,
+      { side: g.attributes.aCol ? THREE.DoubleSide : THREE.FrontSide, ...altro },
+    ), posti.length)
+    const o = new THREE.Object3D(), tinte = new Float32Array(posti.length * 3)
+    posti.forEach((q, i) => {
+      o.position.set(q.p[0], q.p[1], q.p[2])
+      o.scale.set(q.s[0], q.s[1], q.s[0])
+      o.rotation.y = q.r ?? 0
+      o.updateMatrix()
+      f.setMatrixAt(i, o.matrix)
+      new THREE.Color(q.c ?? "#ffffff").toArray(tinte, i * 3)
+    })
+    g.setAttribute("aTinta", new THREE.InstancedBufferAttribute(tinte, 3))
+    f.frustumCulled = false
+    this.s.add(f)
+    return f
+  }
+
+  /** Quello che vola: posa rimette a posto ogni pezzo a ogni disegno. */
+  protected vola(g: THREE.BufferGeometry, quanti: number, corpo: string, extra: string, posa: (o: THREE.Object3D, i: number, t: number) => void) {
+    const f = this.semina(g, Array.from({ length: quanti }, () => ({ p: [0, 0, 0], s: [1, 1] })), corpo, extra), o = new THREE.Object3D()
+    this.mobili.push((t) => {
+      for (let i = 0; i < quanti; i++) {
+        posa(o, i, t)
+        o.updateMatrix()
+        f.setMatrixAt(i, o.matrix)
+      }
+      f.instanceMatrix.needsUpdate = true
+    })
+  }
+
+  /** Alberi e cespugli: ciuffi di palle, più chiari in cima. */
+  protected chiome(posti: Posto[], corpo = "") {
+    const palla = (r: number, x: number, y: number, z: number): [THREE.BufferGeometry, string] => [new THREE.SphereGeometry(r, 8, 6).translate(x, y, z), "#ffffff"]
+    const g = unisci([palla(1, 0, 0.9, 0), palla(0.72, 0.68, 0.66, 0.3), palla(0.68, -0.6, 0.7, -0.3), palla(0.6, 0.05, 1.5, 0.1)])
+    g.deleteAttribute("aCol")
+    return this.semina(g, posti, corpo + "c = tempera(c, normalize(n + vec3(0.0, .25, 0.0))) * mix(.62, 1.08, smoothstep(.1, 1.9, vY));")
+  }
+  protected massi(posti: Posto[]) {
+    return this.semina(new THREE.IcosahedronGeometry(1, 1), posti, "c = tempera(c, n);")
+  }
+
+  misura(w: number, h: number) {
+    this.largo = w
+    this.alto = h
+    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, DEBOLE ? 1.25 : w < 700 ? 2 : 1.5) * this.qualita)
+    this.r.setSize(w, h, false)
+    this.cam.aspect = w / h
+  }
+
+  /** tempo = secondi; entrata = 0..1: si parte dall'alto, sulla mappa piatta, poi il luogo spunta e la camera ci scende dentro. */
+  disegna(tempo: number, entrata: number) {
+    this.u.uT.value = tempo
+    for (const m of this.mobili) m(tempo)
+    const k = passo(0, 1, entrata), stretta = this.alto > this.largo, v = stretta ? this.viste.stretta : this.viste.larga
+    this.u.uSu.value = 0.02 + 0.98 * passo(0.05, 0.75, entrata)
+    const fra = (a: number, b: number) => a + (b - a) * k
+    const mira = [v.mira[0], fra(0, v.mira[1]), fra(v.mira[2] + 2.4, v.mira[2])]
+    const g = ((this.giro + Math.sin(tempo * 0.25) * 1.6 * k) * Math.PI) / 180, dx = fra(0, v.da[0] - mira[0]), dz = fra(v.da[2] + 1.2, v.da[2]) - mira[2]
+    this.cam.position.set(mira[0] + dx * Math.cos(g) + dz * Math.sin(g), fra(v.da[1] + 4, v.da[1]), mira[2] + dz * Math.cos(g) - dx * Math.sin(g))
+    this.cam.lookAt(mira[0], mira[1], mira[2])
+    this.cam.fov = v.fov
+    // La scena sta un po' più in alto (o a destra), per lasciare posto alla scheda.
+    this.cam.setViewOffset(this.largo, this.alto, stretta ? 0 : -this.largo * 0.07, stretta ? this.alto * 0.12 : 0, this.largo, this.alto)
+    this.cam.updateProjectionMatrix()
+    this.r.render(this.s, this.cam)
+  }
+
+  chiudi() {
+    this.s.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      o.geometry.dispose()
+      ;(o.material as THREE.Material).dispose()
+    })
+    this.r.dispose()
+    // Il luogo si ricostruisce a ogni visita: il telefono deve liberare subito la memoria.
+    this.r.forceContextLoss()
+  }
+}
+```
+
+**`src/sezioni/privati/luoghi/gola.ts`**
+
+```ts
+// Una gola iblea: due versanti a gradoni di calcare e il fiume in mezzo. La usano Pantalica (anapo.ts) e Cavagrande (cavagrande.ts).
+import * as THREE from "three"
+import { DEBOLE } from "@/servizi/leggero"
+import { FINE, rumore } from "@/sezioni/privati/scena3d/stile"
+import { Paesaggio } from "./paesaggio"
+
+/** La gola va da z = DAVANTI (alle spalle di chi guarda) a z = FONDO. */
+const DAVANTI = 6.4
+export const FONDO = -13
+
+const ACQUA = /* glsl */ `
+  varying vec3 vP; varying float vL, vG, vF; // vL: -1 e 1 sulle rive; vG: quanto è un laghetto; vF: cascatella
+  void main(){
+    float riva = abs(vL), z = vP.z - uT * .34;
+    // Pennellate lunghe che scendono con la corrente, più svelte in mezzo; nei laghetti l'acqua è quasi ferma
+    float o = mix(rumore(vec2(vL * 4.0 + 3.0, z * 2.6)) * .5 + rumore(vec2(vL * 9.0, (vP.z - uT * .5) * 6.0)) * .5,
+      rumore(vec2(vP.x * 5.0 + sin(uT * .3) * .4, vP.z * 9.0 - uT * .25)) * .6 + rumore(vec2(vP.x * 11.0, vP.z * 19.0 - uT * .5)) * .4, vG);
+    vec3 c = mix(mix(vec3(.05, .34, .36), vec3(.02, .40, .42), vG), mix(vec3(.24, .58, .48), vec3(.36, .74, .62), vG), smoothstep(.25, 1.0, riva));
+    c = mix(c, c * 1.45 + .03, smoothstep(.55, .6, o) * mix(1.0, .55, vG));
+    c = mix(c, c * .78, smoothstep(.40, .35, o) * mix(1.0, .6, vG));
+    // Le rapide: qua e là l'acqua si increspa di bianco
+    float rapida = smoothstep(.56, .74, rumore(vec2(vP.z * 1.1 + 8.0, 2.0))) * (1.0 - vG);
+    c = mix(c, vec3(.90, .95, .88), smoothstep(.62, .68, rumore(vec2(vL * 7.0, (vP.z - uT * .62) * 9.0))) * rapida * .85);
+    c = mix(c, vec3(.86, .92, .82), smoothstep(.80, .9, riva + (rumore(vec2(vP.z * 13.0 - uT * .8, 1.0)) - .5) * .22) * .6 * (1.0 - vG * .6));
+    // Le cascatelle fra un laghetto e l'altro, e la schiuma ai loro piedi
+    float fili = rumore(vec2(vP.x * 26.0, vP.y * 5.0 + uT * 2.4)) * .6 + rumore(vec2(vP.x * 55.0, vP.y * 9.0 + uT * 3.2)) * .4;
+    c = mix(c, mix(vec3(.38, .68, .68), vec3(.95, .98, .95), smoothstep(.36, .54, fili)), smoothstep(.1, .5, vF));
+    c = aria(c, vP);
+    ${FINE}
+  }`
+
+type Punto = [number, number]
+export type Forma = {
+  /** x del fiume a una certa z. */
+  fiume: (z: number) => number
+  /** Mezza larghezza dell'acqua, e quota dell'acqua. */
+  mezza: (z: number) => number
+  livello: (z: number) => number
+  /** 0 = acqua che corre, 1 = laghetto. */
+  lago: (z: number) => number
+  /** Il profilo di un versante, dall'acqua all'altopiano: distanza dalla riva, altezza, gradone (0 = nessuno).
+   * Fra due punti dello stesso gradone c'è una parete di roccia, altrove il terreno è verde. */
+  profilo: number[][]
+  /** Quanto le pareti cambiano altezza lungo la gola: la più bassa e la più alta, rispetto al profilo. */
+  pareti: [number, number]
+  tombe?: boolean
+}
+
+export abstract class Gola extends Paesaggio {
+  protected abstract forma: Forma
+
+  /** Il profilo a una certa z, irregolare come la roccia vera. verso = -1 riva sinistra, 1 riva destra. */
+  private versante(z: number, verso: number): Punto[] {
+    const { profilo, pareti: [bassa, alta] } = this.forma, seme = verso > 0 ? 40 : 0, gradoni = [0, 1, 2, 3]
+    const largo = gradoni.map((g) => (g ? (rumore(z * 0.8 + seme, g * 7.3) - 0.5) * 0.62 + (rumore(z * 4.5 + seme, g * 3.1) - 0.5) * 0.13 + (rumore(z * 14 + seme, g) - 0.5) * 0.035 : 0))
+    // Qua e là la parete si abbassa e lascia passare il verde
+    const parete = gradoni.map((g) => Math.min(alta, Math.max(bassa, rumore(z * 0.55 + seme, g * 11.7 + 3) * 2.1 - 0.15)))
+    const m = this.forma.mezza(z), l = this.forma.livello(z)
+    let prima = 0
+    return profilo.map(([d, h, g], i) => {
+      let y = h + (i > 1 ? (rumore(z * 0.6 + seme, i * 1.7) - 0.5) * 0.12 : 0)
+      if (i && g && profilo[i - 1][2] === g) y = prima + (h - profilo[i - 1][1]) * parete[g]
+      prima = y
+      // Vicino all'acqua il terreno segue la forma della riva, più su sempre meno
+      return [d + largo[g] + m * Math.max(0.35, 1 - i * 0.12) + (i ? 0 : (rumore(z * 2.4 + seme, 5) - 0.5) * 0.1), y + l]
+    })
+  }
+  /** Un punto del terreno: riva, z, tratto del profilo e quanto si è avanti nel tratto (0..1). */
+  protected suolo(verso: number, z: number, tratto: number, t: number): [number, number, number] {
+    const p = this.versante(z, verso), [a, b] = [p[tratto], p[tratto + 1]]
+    return [this.forma.fiume(z) + verso * (a[0] + (b[0] - a[0]) * t), a[1] + (b[1] - a[1]) * t, z]
+  }
+
+  protected creaVersanti() {
+    const n = DEBOLE ? 220 : 400, { profilo } = this.forma
+    this.terreno([-1, 1].map((verso) => ({
+      rovescia: verso < 0,
+      righe: Array.from({ length: n + 1 }, (_, j) => {
+        // Più fitto vicino a chi guarda
+        const z = DAVANTI + (FONDO - DAVANTI) * Math.pow(j / n, 1.25), x = this.forma.fiume(z)
+        return { lungo: z, p: this.versante(z, verso).map(([d, h]) => [x + verso * d, h, z]) }
+      }),
+    })), profilo.slice(1).map((p, i) => p[2] > 0 && p[2] === profilo[i][2]), this.forma.tombe)
+  }
+
+  protected creaFiume() {
+    const righe = 420, pos: number[] = [], lat: number[] = [], che: number[] = [], ind: number[] = [], { fiume, livello, lago } = this.forma
+    for (let j = 0; j <= righe; j++) {
+      const z = DAVANTI + (FONDO - DAVANTI) * Math.pow(j / righe, 1.2), y = livello(z), cade = Math.abs(livello(z + 0.02) - livello(z - 0.02)) / 0.04
+      const riva = [this.versante(z, -1)[0][0] + 0.07, this.versante(z, 1)[0][0] + 0.07]
+      for (let i = 0; i <= 6; i++) {
+        const l = i / 3 - 1
+        pos.push(fiume(z) + l * riva[l < 0 ? 0 : 1], y + 0.004, z)
+        lat.push(l)
+        che.push(lago(z), cade)
+        if (j < righe && i < 6) ind.push(j * 7 + i, j * 7 + i + 1, j * 7 + i + 7, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7)
+      }
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute("aLato", new THREE.Float32BufferAttribute(lat, 1))
+    g.setAttribute("aChe", new THREE.Float32BufferAttribute(che, 2))
+    g.setIndex(ind)
+    this.metti(g, this.mat(
+      `attribute float aLato; attribute vec2 aChe; varying vec3 vP; varying float vL, vG, vF;
+      void main(){ vP = position; vL = aLato; vG = aChe.x; vF = aChe.y; gl_Position = projectionMatrix * viewMatrix * vec4(position.x, position.y * uSu, position.z, 1.0); }`, ACQUA))
+  }
+}
+```
+
+**`src/sezioni/privati/luoghi/anapo.ts`**
+
+```ts
+// La valle dell'Anapo a Pantalica: gole di calcare a gradoni con le tombe scavate nella roccia, il fiume in fondo.
+// Si muovono solo l'acqua e i fiori: orchidee selvatiche ed erica rupicola, che dondolano o volano col vento (andrea, 29/12).
+import * as THREE from "three"
+import { DEBOLE } from "@/servizi/leggero"
+import { caso, passo, rumore } from "@/sezioni/privati/scena3d/stile"
+import { erica, orchidea, petalo } from "./fiori"
+import { FONDO, Gola } from "./gola"
+import { unisci, type Posto } from "./paesaggio"
+
+const fiume = (z: number) => 0.62 * Math.sin(z * 0.62 + 0.5) + 0.24 * Math.sin(z * 1.35 + 1.9)
+
+export class Scena extends Gola {
+  protected forma = {
+    fiume, mezza: () => 0.17, livello: () => 0, lago: () => 0,
+    profilo: [[0, -0.04, 0], [0.18, 0.06, 0], [0.6, 0.13, 0], [0.88, 0.34, 1], [0.93, 0.8, 1], [1.28, 1.02, 2], [1.33, 1.5, 2], [1.75, 1.72, 3], [1.8, 2.12, 3], [2.5, 2.28, 0], [9, 2.7, 0]],
+    pareti: [0.18, 1.25] as [number, number], tombe: true,
+  }
+  protected viste = {
+    stretta: { da: [fiume(5.05), 1.62, 5.05], mira: [fiume(1.2) * 0.45, 0.98, 0], fov: 50 },
+    larga: { da: [fiume(5.05), 1.62, 5.05], mira: [fiume(1.2) * 0.45, 0.92, 0], fov: 36 },
+  } as Gola["viste"]
+
+  protected costruisci() {
+    this.creaVersanti()
+    this.creaFiume()
+    this.creaVerde()
+    this.creaFiori()
+  }
+
+  /** Platani e salici lungo l'acqua, lecci e macchia sui gradoni, cuscini di erica ai piedi e in cima alle pareti, massi nel fiume. */
+  private creaVerde() {
+    const alberi: Posto[] = [], macchia: Posto[] = [], cuscini: Posto[] = [], massi: Posto[] = []
+    const z = (i: number, k: number) => 4.6 + (FONDO - 4.6) * Math.pow(caso(i, k), 1.5)
+    for (let i = 0; i < (DEBOLE ? 60 : 110); i++) {
+      const q = z(i, 1), k = 0.75 + caso(i, 3) * 0.6
+      if (q > 3.6) continue
+      alberi.push({ p: this.suolo(i % 2 ? 1 : -1, q, 1, 0.25 + caso(i, 2) * 0.7), s: [0.085 * k, 0.11 * k], r: caso(i, 4) * 6, c: ["#8aa544", "#a3b552", "#6f9040", "#7b9a4a"][i % 4] })
+    }
+    for (let i = 0; i < (DEBOLE ? 420 : 900); i++) {
+      const q = z(i, 11), tratto = [2, 4, 6, 8, 9][Math.floor(caso(i, 12) * 5)], p = this.suolo(i % 2 ? 1 : -1, q, tratto, tratto === 9 ? caso(i, 13) * 0.4 : 0.1 + caso(i, 13) * 0.8)
+      if (rumore(p[0] * 2.4 + 9, q * 2.4) < 0.4) continue
+      const k = 0.55 + caso(i, 14) * 0.9
+      macchia.push({ p, s: [0.05 * k, 0.048 * k], r: caso(i, 15) * 6, c: ["#4f6a35", "#5f7a3e", "#73874a", "#3f5a34", "#8d9a5c"][Math.floor(caso(i, 16) * 5)] })
+    }
+    for (let i = 0; i < (DEBOLE ? 70 : 130); i++) {
+      // Rupicola: sta sull'orlo dei gradoni, appena sopra o sotto la parete
+      const q = z(i, 21), tratto = [2, 4, 6, 8][Math.floor(caso(i, 22) * 4)], k = 0.7 + caso(i, 24) * 0.7
+      cuscini.push({ p: this.suolo(i % 2 ? 1 : -1, q, tratto, caso(i, 23) < 0.5 ? 0.04 : 0.94), s: [0.042 * k, 0.03 * k], r: caso(i, 25) * 6, c: ["#d8558f", "#e77fae", "#c4457f"][i % 3] })
+    }
+    for (let i = 0; i < 46; i++) {
+      const q = 4.8 - caso(i, 31) * 10, v = i % 2 ? 1 : -1, k = 0.4 + caso(i, 33) * 0.9
+      const riva = this.suolo(v, q, 0, 0.1 + caso(i, 32) * 0.7)
+      massi.push({ p: [riva[0], 0.0, q], s: [0.05 * k, 0.034 * k], r: caso(i, 34) * 6, c: ["#d9cdb2", "#c4b799", "#aaa08a"][i % 3] })
+    }
+    this.chiome(alberi)
+    this.chiome(macchia)
+    // L'erica: rosa con il verde che traspare
+    this.chiome(cuscini, "c = mix(c, vec3(.20, .30, .12), smoothstep(.56, .62, rumore(vP.xy * 90.0 + vP.z * 70.0)) * .7);")
+    this.massi(massi)
+  }
+
+  /** Le orchidee e l'erica vicine a chi guarda, che dondolano, e quelle che il vento porta in giro per la valle. */
+  private creaFiori() {
+    const vivo = "if (!gl_FrontFacing) n = -n; c *= .62 + .5 * smoothstep(-.3, .8, dot(n, normalize(SOLE))) + .12 * n.z;"
+    const dondola = "float alza = position.y * instanceMatrix[1].y; p.x += sin(uT * 1.2 + piede.z * 4.0 + piede.x * 2.0) * alza * alza * .55 + sin(uT * 2.3 + piede.x * 7.0) * alza * .035;"
+    // Una pianta di orchidea: stelo, due foglie alla base, tre fiori
+    const pianta: [THREE.BufferGeometry, string][] = [[new THREE.CylinderGeometry(0.05, 0.07, 4.4, 5).translate(0, 2.2, 0), "#7f9a45"]]
+    for (const g of [35, -50, 160]) pianta.push([petalo(2.1, 0.42, 0, 0, 0.7).rotateX(0.5).rotateY((g * Math.PI) / 180), "#6f9140"])
+    for (const [x, y, z, k] of [[0.35, 2.7, 0.15, 0.8], [-0.35, 3.45, 0.15, 0.72], [0.12, 4.3, 0.1, 0.6]]) for (const [g, c] of orchidea()) pianta.push([g.scale(k, k, k).translate(x, y, z), c])
+    const orchidee: Posto[] = [], ericaFitta: Posto[] = []
+    for (let i = 0; i < 26; i++) {
+      const v = i % 2 ? 1 : -1, q = 4.35 - caso(i, 41) * 2.4, k = 0.03 + caso(i, 43) * 0.016
+      orchidee.push({ p: this.suolo(v, q, caso(i, 44) < 0.6 ? 1 : 2, 0.2 + caso(i, 42) * 0.75), s: [k, k], r: (caso(i, 45) - 0.5) * 1.2 })
+    }
+    for (let i = 0; i < 60; i++) {
+      // A ciuffi di cinque rametti
+      const c = Math.floor(i / 5), v = c % 2 ? 1 : -1, q = 4.3 - caso(c, 51) * 2.6, [x, y, z] = this.suolo(v, q, 2, 0.55 + caso(c, 52) * 0.4)
+      ericaFitta.push({ p: [x + (caso(i, 53) - 0.5) * 0.09, y - 0.01, z + (caso(i, 54) - 0.5) * 0.09], s: [0.055 + caso(i, 55) * 0.025, 0.06 + caso(i, 56) * 0.03], r: i })
+    }
+    this.semina(unisci(pianta), orchidee, vivo, dondola)
+    this.semina(unisci(erica()), ericaFitta, vivo, dondola)
+
+    // Pochi fiori in volo: attraversano la valle da sinistra a destra, girando su se stessi, e ricominciano
+    const n = DEBOLE ? 5 : 8
+    for (const [forma, seme, grande] of [[unisci(orchidea()), 60, 0.05], [unisci(erica().map(([g, c]) => [g.translate(0, -1.1, 0), c])), 80, 0.043]] as const)
+      this.vola(forma, n, vivo, "", (o, i, t) => {
+        const k = (caso(i, seme) + i / n + t * (0.032 + caso(i, seme + 1) * 0.014)) % 1, lontano = caso(i, seme + 2)
+        const z = 3.5 - lontano * 2.6, mezzo = 1.1 + lontano * 1.4, fase = caso(i, seme + 3) * 6
+        o.position.set(fiume(z) * 0.4 + (k * 2 - 1) * mezzo, 0.95 + caso(i, seme + 4) + Math.sin(t * 0.7 + fase) * 0.13 + Math.sin(k * 7 + fase) * 0.16, z + Math.sin(k * 5 + fase) * 0.25)
+        o.rotation.set(Math.sin(t * 0.6 + fase) * 0.7 - 0.2, Math.sin(t * 0.45 + fase * 2) * 0.9, fase + t * (i % 2 ? 0.5 : -0.4))
+        // Nascono e svaniscono piccoli, senza comparire di colpo
+        o.scale.setScalar(grande * (0.75 + caso(i, seme + 5) * 0.5) * passo(0, 0.08, k) * passo(1, 0.92, k) + 1e-5)
+      })
+  }
+}
+```
+
+**`src/sezioni/privati/luoghi/fiori.ts`**
+
+```ts
+// Le orchidee selvatiche e l'erica, costruite petalo per petalo, e il loro volo. Le usa la valle dell'Anapo.
+import * as THREE from "three"
+
+/** Un petalo: goccia piatta che parte dal centro, lunga e larga quanto si dice, girata di tanti gradi e un po' piegata. */
+export const petalo = (lungo: number, largo: number, gradi: number, z = 0, piega = 0.25) => {
+  const s = new THREE.Shape()
+  s.moveTo(0, 0)
+  s.bezierCurveTo(largo * 0.9, lungo * 0.25, largo * 0.75, lungo * 0.9, 0, lungo)
+  s.bezierCurveTo(-largo * 0.75, lungo * 0.9, -largo * 0.9, lungo * 0.25, 0, 0)
+  const g = new THREE.ShapeGeometry(s, 7), p = g.attributes.position
+  for (let i = 0; i < p.count; i++) p.setZ(i, z - piega * (p.getY(i) / lungo) ** 2)
+  g.computeVertexNormals()
+  return g.rotateZ((gradi * Math.PI) / 180)
+}
+/** Un'orchidea selvatica (Ophrys): tre sepali rosa, due petali piccoli, il labello bruno e vellutato con l'orlo giallo. Raggio 1, guarda verso z. */
+export const orchidea = () => [
+  [petalo(1, 0.42, 0), "#f0a3cb"], [petalo(0.98, 0.42, 112), "#e98fc0"], [petalo(0.98, 0.42, -112), "#e98fc0"],
+  [petalo(0.55, 0.2, 52, 0.05), "#c9508f"], [petalo(0.55, 0.2, -52, 0.05), "#c9508f"],
+  [petalo(1.0, 0.56, 180, 0.08, 0.1), "#e8bd3f"], [petalo(0.88, 0.45, 180, 0.11, 0.1), "#5b2a1d"],
+  [petalo(0.42, 0.2, 180, 0.14, 0.02).translate(0, -0.18, 0), "#a9b6d6"], [new THREE.SphereGeometry(0.13, 7, 5).translate(0, 0.04, 0.1), "#cfd86a"],
+] as [THREE.BufferGeometry, string][]
+/** Un rametto di erica: campanelle rosa attorno a uno stelo con le foglioline. Alto circa 2, parte da y = 0. */
+export const erica = () => {
+  const parti: [THREE.BufferGeometry, string][] = [[new THREE.CylinderGeometry(0.035, 0.05, 1.9, 5).translate(0, 0.95, 0), "#6d5a35"]]
+  for (let i = 0; i < 9; i++) parti.push([new THREE.ConeGeometry(0.045, 0.42, 4).translate(0, 0.21, 0).rotateZ(1.0).rotateY(i * 2.4).translate(0, 0.12 + i * 0.1, 0), i % 2 ? "#5f7f3c" : "#4d6d35"])
+  for (let i = 0; i < 15; i++) {
+    const g = new THREE.SphereGeometry(0.15, 7, 5).scale(0.85, 1.25, 0.85).translate(0, -0.13, 0).rotateZ(0.75).translate(0.2, 0, 0).rotateY(i * 2.4)
+    parti.push([g.translate(0, 0.88 + i * 0.077, 0), ["#e2559b", "#f07fb6", "#cf3f86"][i % 3]])
+  }
+  return parti
+}
+```
+
+**`src/sezioni/privati/luoghi/noto-antica.ts`**
+
+```ts
+// Noto Antica: il laghetto tondo con la cascata, nella Cava Carosello, chiuso da un anfiteatro di calcare e verde (andrea, 29/12).
+// Sull'altopiano, una torre in rovina ricorda la città vecchia. Si muovono solo l'acqua e tre libellule.
+import * as THREE from "three"
+import { DEBOLE } from "@/servizi/leggero"
+import { caso, FINE, passo, rumore } from "@/sezioni/privati/scena3d/stile"
+import { libellule } from "./libellule"
+import { Paesaggio, unisci, type Posto } from "./paesaggio"
+
+/** Raggio del laghetto, e centro in z. */
+const R = 1.12
+const Z = 0.2
+/** Da che parte cade l'acqua: 0 = in fondo, davanti a chi guarda; positivo = a destra. In radianti. */
+const SALTO = -0.16
+/** Irregolarità attorno al laghetto: gira su un cerchio, così il punto dove il giro si chiude non si vede. */
+const giro = (a: number, k: number, seme: number) => rumore(seme + Math.sin(a) * k, seme * 2 + Math.cos(a) * k) - 0.5
+/** L'altezza della parete a un certo angolo: alta in fondo e ai lati, bassa davanti, dove si sta a guardare. */
+const alta = (a: number) => {
+  const davanti = passo(2.0, 1.25, Math.abs(a)), tacca = 0.24 * Math.exp(-(((a - SALTO) / 0.13) ** 2))
+  return 0.1 + davanti * (1.38 + giro(a, 3, 9) * 0.5 - tacca)
+}
+const PROFILO = [[0, -0.05], [0.09, 0.07], [0.3, 0.17], [0.36, 1], [0.72, 1.12], [0.79, 1.5], [1.5, 1.66], [9, 2.0]]
+const PARETI = [false, false, true, false, true, false, false]
+const profilo = (a: number) => {
+  const h = alta(a), dentro = passo(0.5, 0.1, Math.abs(a - SALTO))
+  const largo = giro(a, 2.2, 20) * 0.3 + giro(a, 9, 20) * 0.1
+  return PROFILO.map(([d, y], i) => {
+    // Il secondo gradone sta sopra il primo e davanti sparisce anche lui
+    const q = i < 3 ? y : i === 3 ? h : h + (y - 1) * passo(0.2, 1.1, h)
+    // Dietro la cascata la parete rientra e la riva non c'è: l'acqua cade nel laghetto
+    return [R + d * (i < 3 ? 1 - dentro * 0.75 : 1) + (i > 1 ? largo * (1 - dentro) : 0), q]
+  })
+}
+const punto = (a: number, d: number, y: number): [number, number, number] => [Math.sin(a) * d, y, Z - Math.cos(a) * d]
+
+const LAGO = /* glsl */ `
+  varying vec3 vP;
+  void main(){
+    float r = length(vP.xz - vec2(0.0, ${Z.toFixed(2)})) / ${R.toFixed(2)}, d = length((vP.xz - PIEDE) * vec2(1.0, 1.25));
+    vec3 c = mix(vec3(.02, .36, .38), vec3(.33, .70, .56), smoothstep(.55, 1.02, r + (rumore(vP.xz * 5.0) - .5) * .12));
+    // L'ombra della parete, in fondo
+    c *= mix(.72, 1.0, smoothstep(-.9, -.1, vP.z));
+    float o = rumore(vec2(vP.x * 5.0 + sin(uT * .3) * .4, vP.z * 10.0 - uT * .3)) * .6 + rumore(vec2(vP.x * 12.0, vP.z * 22.0 - uT * .6)) * .4;
+    c = mix(c, c * 1.4 + .03, smoothstep(.57, .61, o) * .6);
+    // I cerchi che partono da dove cade l'acqua
+    float onda = d * 5.5 - uT * .85 + (rumore(vP.xz * 7.0) - .5) * .5;
+    c = mix(c, vec3(.80, .95, .88), (1.0 - smoothstep(.05, .13, abs(fract(onda) - .5))) * exp(-d * 1.9) * .75);
+    c = mix(c, vec3(.96, .99, .95), smoothstep(.34, .10, d + (rumore(vP.xz * 20.0 + uT * vec2(.7, 1.3)) - .5) * .2));
+    c = mix(c, vec3(.86, .92, .82), smoothstep(.985, 1.0, r + (rumore(vec2(atan(vP.x, vP.z) * 9.0, uT * .5)) - .5) * .03) * .5);
+    c = aria(c, vP);
+    ${FINE}
+  }`
+
+export class Scena extends Paesaggio {
+  protected viste = {
+    stretta: { da: [0.25, 1.35, 4.75], mira: [-0.05, 0.78, 0], fov: 46 },
+    larga: { da: [0.35, 1.3, 4.9], mira: [-0.05, 0.86, 0], fov: 34 },
+  } as Paesaggio["viste"]
+
+  protected costruisci() {
+    const n = DEBOLE ? 220 : 380
+    this.terreno([{ rovescia: true, righe: Array.from({ length: n + 1 }, (_, j) => {
+      const a = -Math.PI + (j / n) * Math.PI * 2
+      return { lungo: a * 1.6, p: profilo(a).map(([d, y]) => punto(a, d, y)) }
+    }) }], PARETI)
+    this.creaAcqua()
+    this.creaVerde()
+    this.creaTorre()
+    libellule(this.vola.bind(this), 3, (i) => [(i - 1) * 0.5, 0.3 + i * 0.09, 0.75 - i * 0.15])
+  }
+
+  private creaAcqua() {
+    const h = profilo(SALTO)[3][1], piede = punto(SALTO, R - 0.02, 0)
+    const lago = new THREE.CircleGeometry(R + 0.12, 72).rotateX(-Math.PI / 2).translate(0, 0.006, Z)
+    this.metti(lago, this.mat(`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+      LAGO.replace("PIEDE", `vec2(${piede[0].toFixed(3)}, ${(piede[2] + 0.02).toFixed(3)})`)))
+    // La cascata: arriva da dietro lungo la tacca, si piega sull'orlo e scende allargandosi
+    const g = new THREE.PlaneGeometry(1, 1, 8, 40), p = g.attributes.position, uv = g.attributes.uv
+    for (let i = 0; i < p.count; i++) {
+      const u = uv.getX(i) - 0.5, v = 1 - uv.getY(i), giu = Math.max(0, (v - 0.22) / 0.78)
+      const d = v < 0.22 ? R + 0.36 + (0.22 - v) * 1.9 : R + 0.36 - 0.36 * Math.pow(giu, 0.5) - 0.02, largo = 0.16 + giu * 0.12
+      const [x, y, z] = punto(SALTO + (u * largo) / R, d - Math.cos(u * 5) * 0.02, v < 0.22 ? h + 0.03 + (0.22 - v) * 0.1 : (h + 0.03) * (1 - giu * giu * 0.55 - giu * 0.45))
+      p.setXYZ(i, x, y, z)
+    }
+    this.metti(g, this.mat(
+      `varying vec3 vP; varying vec2 vU; void main(){ vP = position; vU = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position.x, position.y * uSu, position.z, 1.0); }`,
+      `varying vec3 vP; varying vec2 vU; void main(){
+        float v = 1.0 - vU.y, corre = pow(v, .7) * 3.4 - uT * .95, lato = abs(vU.x - .5) * 2.0;
+        float o = rumore(vec2(vU.x * 13.0, corre * 1.6)) * .6 + rumore(vec2(vU.x * 27.0, corre * 3.4)) * .4;
+        if (lato + (o - .5) * .5 > .93) discard;
+        vec3 c = mix(vec3(.50, .78, .80), vec3(.95, .99, .97), smoothstep(.36, .56, o + v * .12));
+        c = mix(c, vec3(.36, .66, .70), smoothstep(.36, .3, o) * .6);
+        c = aria(c, vP);
+        ${FINE}
+      }`, { side: THREE.DoubleSide }))
+  }
+
+  /** Bosco in alto, edera e capelvenere che pendono dalle pareti, oleandri e massi attorno all'acqua. */
+  private creaVerde() {
+    const bosco: Posto[] = [], edera: Posto[] = [], oleandri: Posto[] = [], massi: Posto[] = []
+    const su = (a: number, tratto: number, t: number) => {
+      const p = profilo(a), [q, w] = [p[tratto], p[tratto + 1]]
+      return punto(a, q[0] + (w[0] - q[0]) * t, q[1] + (w[1] - q[1]) * t)
+    }
+    for (let i = 0; i < (DEBOLE ? 380 : 760); i++) {
+      const a = (caso(i, 1) - 0.5) * 5.2, tratto = [3, 5, 6, 6][i % 4], t = tratto === 6 ? caso(i, 2) ** 2 * 0.55 : 0.1 + caso(i, 2) * 0.85, k = 0.6 + caso(i, 3) * 0.8
+      // Il corso dell'acqua, in alto, resta libero. Davanti niente alberi: coprirebbero il laghetto.
+      if (Math.abs(a - SALTO) < (tratto === 3 ? 0.2 : 0.13) || Math.abs(a) > 1.9) continue
+      bosco.push({ p: su(a, tratto, t), s: [0.075 * k, 0.082 * k], r: caso(i, 4) * 6, c: ["#4c6b38", "#5b7a40", "#6f8c46", "#3f5f33", "#8aa04e"][Math.floor(caso(i, 5) * 5)] })
+    }
+    for (let i = 0; i < (DEBOLE ? 130 : 240); i++) {
+      // A colate: fitte vicino alla cascata e in certi punti della parete
+      const a = i % 3 ? SALTO + (i % 2 ? 1 : -1) * (0.17 + caso(i, 11) * 0.3) : (caso(i, 11) - 0.5) * 3
+      if (i % 3 === 0 && rumore(a * 4, 8) < 0.5) continue
+      const [x, y, z] = su(a, 2, 1 - caso(i, 12) ** 1.6 * 0.85), k = 0.5 + caso(i, 13) * 0.7
+      edera.push({ p: [x, y - 0.03, z + 0.015], s: [0.04 * k, 0.05 * k], r: caso(i, 14) * 6, c: ["#5f8f3c", "#4a7a36", "#7ba348"][i % 3] })
+    }
+    for (let i = 0; i < 26; i++) {
+      const a = (i % 2 ? 1 : -1) * (0.6 + caso(i, 21) * 1.9), k = 0.7 + caso(i, 22) * 0.6
+      oleandri.push({ p: su(a, 1, 0.3 + caso(i, 23) * 0.6), s: [0.05 * k, 0.062 * k], r: i, c: "#5f8040" })
+    }
+    for (let i = 0; i < 60; i++) {
+      const a = (caso(i, 31) - 0.5) * 6.2, k = 0.4 + caso(i, 32) * 1.1
+      if (Math.abs(a - SALTO) < 0.25) continue
+      const [x, y, z] = su(a, i % 3 ? 0 : 1, caso(i, 33))
+      massi.push({ p: [x, Math.max(0, y), z], s: [0.065 * k, 0.045 * k], r: caso(i, 34) * 6, c: ["#ddd2b8", "#c8bb9d", "#aba288"][i % 3] })
+    }
+    this.chiome(bosco)
+    this.chiome(edera)
+    this.chiome(oleandri, "c = mix(c, vec3(.86, .30, .48), smoothstep(.60, .66, rumore(vP.xy * 70.0 + vP.z * 60.0)));")
+    this.massi(massi)
+  }
+
+  /** La torre tonda del castello, mezza crollata, e due pezzi di mura. */
+  private creaTorre() {
+    const torre = new THREE.CylinderGeometry(0.2, 0.23, 0.62, 18, 6, true), p = torre.attributes.position
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.05) p.setY(i, p.getY(i) - (0.18 + 0.16 * Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * 1 + 0.6)) * ((p.getY(i) - 0.05) / 0.26))
+    torre.computeVertexNormals()
+    const muro = (l: number, h: number, x: number, z: number, r: number): [THREE.BufferGeometry, string] => [new THREE.BoxGeometry(l, h, 0.07).rotateY(r).translate(x, h / 2 - 0.31, z), "#d9bd8c"]
+    this.semina(unisci([[torre, "#dcc293"], muro(0.42, 0.3, 0.42, 0.02, 0.2), muro(0.26, 0.2, 0.78, 0.1, 0.35), muro(0.22, 0.36, -0.33, -0.05, -0.2)]), [{ p: [0.92, 1.98, -2.35], s: [1.05, 1.05] }],
+      "if (!gl_FrontFacing) { n = -n; c *= .6; } c *= .88 + .2 * rumore(vec2(vP.x * 40.0, vP.y * 60.0)); c = tempera(c, n);")
+  }
+}
+```
+
+**`src/sezioni/privati/luoghi/cavagrande.ts`**
+
+```ts
+// Cavagrande del Cassibile: la gola profonda e i laghetti di acqua verde, uno sotto l'altro, uniti da cascatelle.
+// Il più grande, davanti, è tondo come l'Uruvu Tunnu (andrea, 29/12). Si muovono solo l'acqua e tre libellule.
+import { DEBOLE } from "@/servizi/leggero"
+import { caso, passo, rumore } from "@/sezioni/privati/scena3d/stile"
+import { FONDO, Gola } from "./gola"
+import { libellule } from "./libellule"
+import type { Posto } from "./paesaggio"
+
+/** I laghetti: z del centro e raggio. Fra l'uno e l'altro c'è un salto: più lontano = più in alto. */
+const LAGHI = [[4.5, 0.5], [2.35, 0.92], [0.66, 0.54], [-0.62, 0.5], [-1.95, 0.56], [-3.5, 0.6]]
+const SALTI = LAGHI.slice(1).map(([z, r], i) => (z + r + LAGHI[i][0] - LAGHI[i][1]) / 2)
+const ALTI = [0.12, 0.2, 0.15, 0.17, 0.14]
+const fiume = (z: number) => 0.34 * Math.sin(z * 0.8 + 2.6) + 0.12 * Math.sin(z * 1.9)
+const corda = (z: number, [c, r]: number[]) => (Math.abs(z - c) < r ? Math.sqrt(1 - ((z - c) / r) ** 2) * r : 0)
+
+export class Scena extends Gola {
+  protected forma = {
+    fiume,
+    mezza: (z: number) => Math.max(0.13, ...LAGHI.map((l) => corda(z, l))),
+    livello: (z: number) => SALTI.reduce((y, s, i) => y + ALTI[i] * passo(s + 0.05, s - 0.05, z), 0),
+    lago: (z: number) => Math.max(0, ...LAGHI.map(([c, r]) => passo(r * 1.02, r * 0.8, Math.abs(z - c)))),
+    // Più stretta e più profonda dell'Anapo: lastre chiare attorno all'acqua, poi pareti alte
+    profilo: [[0, -0.05, 1], [0.03, 0.07, 1], [0.34, 0.14, 0], [0.62, 0.42, 2], [0.68, 1.05, 2], [1.05, 1.42, 3], [1.12, 2.3, 3], [1.9, 2.75, 0], [9, 3.3, 0]],
+    pareti: [0.45, 1.3] as [number, number],
+  }
+  protected viste = {
+    stretta: { da: [0.05, 2.7, 5.9], mira: [0.0, 0.42, 1.0], fov: 50 },
+    larga: { da: [0.05, 2.6, 6.1], mira: [0.0, 0.52, 0.9], fov: 37 },
+  } as Gola["viste"]
+
+  protected costruisci() {
+    this.creaVersanti()
+    this.creaFiume()
+    this.creaVerde()
+    libellule(this.vola.bind(this), 3, (i) => [fiume(2.35) + (i - 1) * 0.45, 0.42 + i * 0.1, 2.9 - i * 0.35])
+  }
+
+  /** Lecci fitti sui fianchi, oleandri vicino all'acqua, massi chiari sulle rive. */
+  private creaVerde() {
+    const lecci: Posto[] = [], oleandri: Posto[] = [], massi: Posto[] = []
+    for (let i = 0; i < (DEBOLE ? 520 : 1150); i++) {
+      const q = 4.4 + (FONDO - 4.4) * Math.pow(caso(i, 1), 1.45), tratto = [2, 4, 4, 6, 7][Math.floor(caso(i, 2) * 5)], v = i % 2 ? 1 : -1
+      const p = this.suolo(v, q, tratto, tratto === 7 ? caso(i, 3) * 0.3 : 0.12 + caso(i, 3) * 0.8), k = 0.6 + caso(i, 4) * 0.8
+      if (rumore(p[0] * 2 + 4, q * 2) < 0.34) continue
+      lecci.push({ p, s: [0.062 * k, 0.064 * k], r: caso(i, 5) * 6, c: ["#3f5f33", "#4c6b38", "#5b7a40", "#6c8745", "#35532f"][Math.floor(caso(i, 6) * 5)] })
+    }
+    for (let i = 0; i < 34; i++) {
+      const q = 4.2 - caso(i, 11) * 7, k = 0.7 + caso(i, 12) * 0.6
+      oleandri.push({ p: this.suolo(i % 2 ? 1 : -1, q, 2, 0.3 + caso(i, 13) * 0.6), s: [0.055 * k, 0.07 * k], r: i, c: ["#5f8040", "#6c8c48"][i % 2] })
+    }
+    for (let i = 0; i < 70; i++) {
+      const q = 4.8 - caso(i, 21) * 9, k = 0.35 + caso(i, 23) * 1.1
+      const [x, y] = this.suolo(i % 2 ? 1 : -1, q, 1, 0.1 + caso(i, 22) * 0.8)
+      massi.push({ p: [x, y + 0.005, q], s: [0.055 * k, 0.036 * k], r: caso(i, 24) * 6, c: ["#e9e0c9", "#d9cdb2", "#c9bda0"][i % 3] })
+    }
+    this.chiome(lecci)
+    this.chiome(oleandri, "c = mix(c, vec3(.86, .30, .48), smoothstep(.60, .66, rumore(vP.xy * 70.0 + vP.z * 60.0)));")
+    this.massi(massi)
+  }
+}
+```
+
+**`src/sezioni/privati/luoghi/libellule.ts`**
+
+```ts
+// Le libellule che volano basse sull'acqua: Noto Antica e Cavagrande.
+import * as THREE from "three"
+import { caso } from "@/sezioni/privati/scena3d/stile"
+import { unisci } from "./paesaggio"
+
+/** Una libellula lunga 2, con la testa verso x. */
+const libellula = () => {
+  const ala = (x: number, giro: number) => new THREE.SphereGeometry(1, 8, 4).scale(0.17, 0.012, 0.62).translate(0, 0.08, 0.62).rotateY(giro).translate(x, 0, 0)
+  return unisci([
+    [new THREE.CylinderGeometry(0.05, 0.07, 1.5, 6).rotateZ(Math.PI / 2).translate(-0.45, 0, 0), "#1f8fc4"],
+    [new THREE.SphereGeometry(0.15, 8, 6).scale(1.4, 1, 1).translate(0.4, 0, 0), "#1a6fa0"], [new THREE.SphereGeometry(0.12, 8, 6).translate(0.68, 0, 0), "#0f4f66"],
+    [ala(0.45, 0.2), "#dff3f2"], [ala(0.25, -0.25), "#dff3f2"], [ala(0.45, Math.PI - 0.2), "#dff3f2"], [ala(0.25, Math.PI + 0.25), "#dff3f2"],
+  ])
+}
+export type Volo = (g: THREE.BufferGeometry, quanti: number, corpo: string, extra: string, posa: (o: THREE.Object3D, i: number, t: number) => void) => void
+
+/** centro = attorno a che punto gira ognuna. */
+export const libellule = (vola: Volo, quante: number, centro: (i: number) => number[]) =>
+  vola(libellula(), quante, "c = tempera(c, vec3(0.0, 1.0, 0.0)) * 1.1;", "p.y += sin(uT * 42.0 + piede.x) * abs(position.z) * .012;", (o, i, t) => {
+    // Vanno a scatti: un tratto veloce, poi si fermano a mezz'aria
+    const f = t * 0.42 + caso(i, 5) * 9, k = Math.floor(f), s = Math.min(1, (f - k) * 3.2), m = s * s * (3 - 2 * s)
+    const meta = (n: number, a: number, r: number) => (caso(n + i * 31, a) - 0.5) * r
+    const [x, y, z] = centro(i), da = [meta(k, 1, 0.9), meta(k, 2, 0.16), meta(k, 3, 0.8)], a = [meta(k + 1, 1, 0.9), meta(k + 1, 2, 0.16), meta(k + 1, 3, 0.8)]
+    o.position.set(x + da[0] + (a[0] - da[0]) * m, y + da[1] + (a[1] - da[1]) * m + Math.sin(t * 3 + i) * 0.008, z + da[2] + (a[2] - da[2]) * m)
+    o.rotation.set(0, Math.atan2(-(a[2] - da[2]), a[0] - da[0]), 0)
+    o.scale.setScalar(0.062)
+  })
+```
+
+**`src/sezioni/privati/luoghi/vendicari.ts`**
+
+```ts
+// Vendicari: le vecchie saline con i fenicotteri, la tonnara in rovina con la ciminiera, la torre e il mare (andrea, 29/12).
+// Si muovono gli uccelli, poche increspature e la riva del mare.
+import * as THREE from "three"
+import { DEBOLE } from "@/servizi/leggero"
+import { caso, FINE, gabbiano, rumore } from "@/sezioni/privati/scena3d/stile"
+import { Paesaggio, unisci, type Posto } from "./paesaggio"
+
+/** Le vasche: larghezza e profondità, e di quanto è girata la scacchiera. Da VICINO alla riva della terra (LONTANO). */
+const VASCA = [1.35, 0.78]
+const LONTANO = 0.25
+const MARE = -2.75
+/** Coordinate della scacchiera di un punto, e ritorno. */
+const GIRO = 0.12
+const inVasca = (x: number, z: number) => [(x * Math.cos(GIRO) - z * Math.sin(GIRO)) / VASCA[0], (x * Math.sin(GIRO) + z * Math.cos(GIRO)) / VASCA[1]]
+const daVasca = (u: number, v: number) => {
+  const a = u * VASCA[0], b = v * VASCA[1]
+  return [a * Math.cos(GIRO) + b * Math.sin(GIRO), -a * Math.sin(GIRO) + b * Math.cos(GIRO)]
+}
+const argine = (x: number, z: number) => {
+  const [u, v] = inVasca(x, z)
+  return Math.min((0.5 - Math.abs(((u % 1) + 1) % 1 - 0.5)) * VASCA[0], (0.5 - Math.abs(((v % 1) + 1) % 1 - 0.5)) * VASCA[1])
+}
+
+const SUOLO = /* glsl */ `
+  varying vec3 vP;
+  float taglio(float a, float v){ float f = max(fwidth(v), .004); return smoothstep(a - f, a + f, v); }
+  void main(){
+    float dist = length(vP - cameraPosition), vicino = exp(-dist * .10);
+    float g1 = rumore(vP.xz * 2.4 + 5.0), g2 = rumore(vP.xz * 9.0), g3 = rumore(vP.xz * 32.0);
+    // Le vasche: ognuna col suo colore, dall'azzurro al rosa del sale
+    vec2 q = vec2(vP.x * ${Math.cos(GIRO).toFixed(4)} - vP.z * ${Math.sin(GIRO).toFixed(4)}, vP.x * ${Math.sin(GIRO).toFixed(4)} + vP.z * ${Math.cos(GIRO).toFixed(4)}) / vec2(${VASCA[0]}, ${VASCA[1]});
+    vec2 k = floor(q), f = (.5 - abs(fract(q) - .5)) * vec2(${VASCA[0]}, ${VASCA[1]});
+    float bordo = min(f.x, f.y) + (g2 - .5) * .035 + (g3 - .5) * .015, tinta = caso(k + 4.0);
+    vec3 acqua = tinta < .34 ? vec3(.36, .64, .68) : tinta < .62 ? vec3(.80, .56, .52) : tinta < .82 ? vec3(.52, .72, .68) : vec3(.86, .70, .60);
+    vec3 v = normalize(vP - cameraPosition);
+    acqua = mix(acqua, cielo(abs(v.y) + .05), .22 + .3 * pow(1.0 - abs(v.y), 3.0));
+    float o = rumore(vec2(vP.x * 5.0 + uT * .16, vP.z * 17.0)) * .6 + rumore(vec2(vP.x * 11.0 - uT * .22, vP.z * 34.0)) * .4;
+    acqua = mix(acqua, acqua * 1.16 + .02, smoothstep(.57, .62, o) * vicino);
+    acqua = mix(acqua, acqua * .88, smoothstep(.40, .35, o) * vicino);
+    // La crosta di sale lungo gli argini
+    acqua = mix(acqua, vec3(.97, .93, .86), (1.0 - smoothstep(.07, .14, bordo + (g2 - .5) * .06)) * .8);
+    vec3 terra = mix(vec3(.74, .62, .42), vec3(.62, .52, .32), taglio(.52, g2 * .6 + g1 * .4));
+    terra = mix(terra, vec3(.58, .28, .22), taglio(.62, rumore(vP.xz * 6.0 + 40.0) * .7 + g3 * .3) * .7);
+    vec3 c = mix(terra, acqua, taglio(.05, bordo));
+    // La lingua di terra della tonnara: sabbia e macchia bassa
+    float lido = taglio(0.0, ${LONTANO.toFixed(2)} - vP.z + (g1 - .5) * .22);
+    vec3 prato = mix(vec3(.84, .74, .52), vec3(.52, .54, .24), taglio(.5, g1 * .55 + g2 * .45));
+    prato = mix(vec3(.90, .82, .64), prato, smoothstep(0.0, .35, vP.z - (${MARE.toFixed(2)}) + (g2 - .5) * .2));
+    c = mix(c, tempera(prato * 1.05, vec3(0.0, 1.0, 0.0)), lido);
+    if (bordo < .05 && lido < .5) c = tempera(c * 1.15, vec3(0.0, 1.0, 0.0));
+    // Il mare, con la riva che va e viene
+    float riva = ${MARE.toFixed(2)} - vP.z + (rumore(vec2(vP.x * 1.3, 3.0)) - .5) * .4 + sin(uT * .6 + vP.x * 1.5) * .035;
+    float om = rumore(vec2(vP.x * 1.6 + uT * .1, vP.z * 5.0)) * .55 + rumore(vec2(vP.x * 4.0 - uT * .2, vP.z * 12.0)) * .45;
+    vec3 mare = mix(vec3(.24, .60, .60), vec3(.06, .33, .46), smoothstep(.1, 2.4, riva));
+    mare = mix(mare, mare * 1.24 + .012, smoothstep(.58, .63, om) * exp(-dist * .05));
+    mare = mix(mare, mare * .86, smoothstep(.38, .33, om) * exp(-dist * .05));
+    mare = mix(mare, vec3(.95, .97, .92), 1.0 - smoothstep(.03, .09, abs(riva - .07)));
+    c = mix(c, mare, taglio(0.0, riva));
+    c = aria(c, vP);
+    ${FINE}
+  }`
+
+/* ---------- uccelli ---------- */
+const palla = (rx: number, ry: number, rz: number, x: number, y: number, z = 0) => new THREE.SphereGeometry(1, 10, 7).scale(rx, ry, rz).translate(x, y, z)
+const collo = (punti: number[][], r = 0.026) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(([x, y]) => new THREE.Vector3(x, y, 0))), 14, r, 6)
+/** Un fenicottero alto circa 1, con i piedi a y = 0 e il becco verso x. giu = con la testa nell'acqua, a cercare cibo. */
+const fenicottero = (giu: boolean) => {
+  const testa = giu ? [0.34, 0.1] : [0.31, 1.02]
+  const zampa = (x: number, z: number): [THREE.BufferGeometry, string] => [new THREE.CylinderGeometry(0.011, 0.011, 0.5, 5).translate(x, 0.25, z), "#d9577a"]
+  return unisci([
+    [palla(0.21, 0.125, 0.115, 0, 0.58), "#f7b3b8"], [palla(0.15, 0.085, 0.13, -0.05, 0.6), "#ef8f9d"], [palla(0.1, 0.045, 0.05, -0.22, 0.56), "#e0607c"],
+    zampa(0.02, 0.035), zampa(-0.04, -0.035),
+    [collo(giu ? [[0.17, 0.6], [0.3, 0.64], [0.4, 0.46], [0.36, 0.24], testa] : [[0.17, 0.6], [0.29, 0.66], [0.24, 0.8], [0.2, 0.93], [0.25, 1.03], testa]), "#f7b3b8"],
+    [palla(0.05, 0.038, 0.034, testa[0], testa[1]), "#f9c3c5"],
+    [new THREE.ConeGeometry(0.022, 0.1, 6).rotateZ(giu ? 2.6 : -2.3).translate(testa[0] + (giu ? -0.03 : 0.06), testa[1] - 0.045, 0), "#3a2a30"],
+  ])
+}
+/** Un fenicottero in volo: collo e zampe distesi, ali rosse e nere. Lungo x. */
+const inVolo = () => {
+  const ali = gabbiano(), p = ali.attributes.position
+  ali.deleteAttribute("uv")
+  const punta = ali.clone(), q = punta.attributes.position
+  for (let i = 0; i < p.count; i++) q.setXYZ(i, p.getX(i) * 0.98 - 0.07, p.getY(i) - 0.004, p.getZ(i) * 0.98)
+  return unisci([
+    [ali.scale(1.1, 1, 0.8), "#ee6f86"], [punta, "#3a2530"], [palla(0.2, 0.06, 0.06, 0, 0), "#f7b3b8"],
+    [new THREE.CylinderGeometry(0.02, 0.025, 0.5, 5).rotateZ(Math.PI / 2).translate(0.42, 0.01, 0), "#f7b3b8"], [palla(0.05, 0.03, 0.03, 0.69, 0), "#f9c3c5"],
+    [new THREE.CylinderGeometry(0.01, 0.014, 0.5, 5).rotateZ(Math.PI / 2).translate(-0.42, -0.01, 0), "#d9577a"],
+  ])
+}
+
+export class Scena extends Paesaggio {
+  protected viste = {
+    stretta: { da: [0.1, 1.05, 4.9], mira: [0.02, 0.46, -0.4], fov: 43 },
+    larga: { da: [0.2, 0.95, 4.7], mira: [0.1, 0.5, -0.4], fov: 32 },
+  } as Paesaggio["viste"]
+
+  protected costruisci() {
+    this.metti(new THREE.PlaneGeometry(70, 70).rotateX(-Math.PI / 2).translate(0, 0, -18), this.mat(`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`, SUOLO))
+    this.creaTonnara()
+    this.creaVerde()
+    this.creaUccelli()
+  }
+
+  /** La tonnara: pilastri senza più il tetto, muri con gli archi, la ciminiera. A sinistra la torre, sul mare. */
+  private creaTonnara() {
+    const P = "#e3c08a", O = "#d3a873", parti: [THREE.BufferGeometry, string][] = []
+    const blocco = (l: number, h: number, p: number, x: number, z: number, c = P, y = 0) => parti.push([new THREE.BoxGeometry(l, h, p).translate(x, y + h / 2, z), c])
+    /** Un muro con le aperture ad arco; h1 = altezza a sinistra, h2 a destra: la cima è crollata a gradini. */
+    const archi = (l: number, h: number, n: number, x: number, z: number, vano = 0.5) => {
+      const s = new THREE.Shape(), passi = 9
+      s.moveTo(0, 0)
+      for (let i = 0; i <= passi; i++) {
+        const y = h * (1 - 0.3 * rumore(i * 1.7 + x * 3, z))
+        s.lineTo((l * i) / passi, y)
+        if (i < passi) s.lineTo((l * (i + 1)) / passi, y)
+      }
+      s.lineTo(l, 0)
+      for (let i = 0; i < n; i++) {
+        const c = (l * (i + 0.5)) / n, m = (l / n) * vano * 0.5, a = h * 0.4, f = new THREE.Path()
+        f.moveTo(c - m, 0.004)
+        f.lineTo(c + m, 0.004)
+        f.lineTo(c + m, a)
+        f.absarc(c, a, m, 0, Math.PI, false)
+        f.lineTo(c - m, 0.004)
+        s.holes.push(f)
+      }
+      parti.push([new THREE.ExtrudeGeometry(s, { depth: 0.055, bevelEnabled: false, curveSegments: 6 }).translate(x, 0, z), P])
+    }
+    archi(1.75, 0.52, 6, -0.55, -1.5)
+    archi(0.8, 0.36, 2, 0.95, -0.9, 0.36)
+    for (let r = 0; r < 2; r++)
+      for (let i = 0; i < 6; i++) {
+        const h = 0.44 - 0.16 * +(caso(i, r + 3) > 0.72)
+        blocco(0.062, h, 0.062, -0.42 + i * 0.26, -0.62 - r * 0.42)
+        blocco(0.085, 0.022, 0.085, -0.42 + i * 0.26, -0.62 - r * 0.42, O, h)
+      }
+    // Le case dei pescatori, basse
+    blocco(0.52, 0.24, 0.3, 1.5, -1.35, O)
+    blocco(0.3, 0.3, 0.3, 1.86, -1.4)
+    for (const x of [1.36, 1.6, 1.86]) blocco(0.05, 0.11, 0.01, x, x > 1.8 ? -1.245 : -1.195, "#4a3330")
+    // La ciminiera
+    parti.push([new THREE.CylinderGeometry(0.043, 0.07, 1.2, 12).translate(0.98, 0.66, -1.28), "#cf9a68"], [new THREE.CylinderGeometry(0.056, 0.052, 0.05, 12).translate(0.98, 1.27, -1.28), "#b97f52"])
+    blocco(0.2, 0.12, 0.2, 0.98, -1.28, O)
+    // La torre: un blocco alto, uno più basso, e il torrino
+    blocco(0.42, 0.66, 0.42, -1.12, -1.95)
+    blocco(0.26, 0.46, 0.38, -1.46, -1.95, O)
+    blocco(0.16, 0.12, 0.16, -1.0, -1.98, P, 0.66)
+    blocco(0.055, 0.12, 0.01, -1.16, -1.735, "#4a3330")
+    blocco(0.04, 0.07, 0.01, -1.46, -1.755, "#4a3330", 0.24)
+    this.semina(unisci(parti), [{ p: [0, 0, 0], s: [1, 1] }],
+      `float fila = floor(vP.y * 42.0), g = caso(vec2(floor((vP.x + vP.z) * 24.0 + mod(fila, 2.0) * .5), fila)); c *= .9 + .16 * g; if (!gl_FrontFacing) n = -n; c = tempera(c, n) * (.82 + .2 * smoothstep(0.0, .25, vP.y));`)
+  }
+
+  /** Salicornia rossa e verde sugli argini, lentisco e palma nana vicino alla tonnara, l'isolotto al largo. */
+  private creaVerde() {
+    const salicornia: Posto[] = [], macchia: Posto[] = []
+    for (let i = 0; salicornia.length < (DEBOLE ? 230 : 480) && i < 9000; i++) {
+      const x = (caso(i, 1) - 0.5) * 9, z = LONTANO + caso(i, 2) * 3.9
+      if (argine(x, z) > 0.045 || rumore(x * 2 + 7, z * 2) < 0.38) continue
+      const k = 0.5 + caso(i, 3) * 0.8
+      salicornia.push({ p: [x, 0, z], s: [0.026 * k, 0.024 * k], r: i, c: ["#b5503f", "#8f9a4a", "#c96f4a", "#77883f"][i % 4] })
+    }
+    for (let i = 0; i < (DEBOLE ? 150 : 300); i++) {
+      const x = (caso(i, 11) - 0.5) * 11, z = 0.1 - caso(i, 12) * 2.5, k = 0.5 + caso(i, 13) * 0.9
+      if ((x > -0.7 && x < 2.2 && z < -0.4 && z > -1.75) || (x < -0.75 && x > -1.8 && z < -1.5) || (Math.abs(x) < 1.6 && z > -0.45 && k > 0.8)) continue
+      macchia.push({ p: [x, 0, z], s: [0.055 * k, 0.045 * k], r: i, c: ["#5f7a3e", "#73874a", "#4f6a35", "#8d9a5c"][i % 4] })
+    }
+    for (let i = 0; i < 26; i++) macchia.push({ p: [-3.4 + caso(i, 21) * 2.6, -0.02, -7.6 + caso(i, 22) * 0.5], s: [0.17, 0.07], r: i, c: ["#a89a6c", "#8d9a5c", "#73874a"][i % 3] })
+    this.chiome(salicornia)
+    this.chiome(macchia)
+  }
+
+  private creaUccelli() {
+    const luce = "if (!gl_FrontFacing) n = -n; c *= .74 + .36 * smoothstep(-.3, .8, dot(n, normalize(SOLE)));"
+    const o = new THREE.Object3D()
+    // Fermi nell'acqua: metà con la testa alta, metà che cercano cibo. Ognuno sta nella sua vasca, col suo riflesso.
+    const quanti = DEBOLE ? 7 : 11
+    for (const giu of [false, true]) {
+      const posti = Array.from({ length: quanti }, (_, i) => {
+        // A gruppetti, dove si vedono bene anche dal telefono
+        const [u, v] = inVasca((caso(i, giu ? 31 : 41) - 0.5) * 3.6, 0.5 + caso(i, giu ? 32 : 42) * 2.5), dentro = (x: number, m: number) => Math.floor(x) + m + (x - Math.floor(x)) * (1 - 2 * m)
+        const [x, z] = daVasca(dentro(u, 0.2), dentro(v, 0.24))
+        return { x, z, r: caso(i, 33) < 0.5 ? caso(i, 34) - 0.5 : Math.PI + caso(i, 34) - 0.5, s: 0.29 + caso(i, 35) * 0.05, f: caso(i, 36) * 6 }
+      })
+      const vuoti = () => posti.map(() => ({ p: [0, 0, 0], s: [1, 1] }))
+      const riflesso = this.semina(fenicottero(giu), vuoti(), luce, "", { transparent: true, depthTest: false, depthWrite: false })
+      const m = riflesso.material as THREE.ShaderMaterial
+      m.fragmentShader = m.fragmentShader.replace("vec4(c, 1.0)", "vec4(c, .26)")
+      riflesso.renderOrder = 1
+      const veri = this.semina(fenicottero(giu), vuoti(), luce)
+      veri.renderOrder = 2
+      this.mobili.push((t) => {
+        posti.forEach(({ x, z, r, s, f }, i) => {
+          // Qualche passo avanti e indietro, e il dondolio di chi mangia
+          const passi = Math.sin(t * 0.16 + f) * 0.05
+          o.position.set(x + Math.cos(r) * passi, 0, z - Math.sin(r) * passi)
+          o.rotation.set(0, r + Math.sin(t * 0.3 + f) * 0.12, giu ? Math.sin(t * 1.3 + f) * 0.035 : 0)
+          o.scale.set(s, s, s)
+          o.updateMatrix()
+          veri.setMatrixAt(i, o.matrix)
+          o.scale.y = -s
+          o.updateMatrix()
+          riflesso.setMatrixAt(i, o.matrix)
+        })
+        veri.instanceMatrix.needsUpdate = riflesso.instanceMatrix.needsUpdate = true
+      })
+    }
+    // Uno stormo a V che attraversa il cielo, poi ricomincia
+    const n = 7
+    this.vola(inVolo(), n, "if (!gl_FrontFacing) n = -n; c *= .78 + .3 * abs(n.y);", "p.y += sin(uT * 5.0 + piede.z * 3.0) * abs(position.z) * .1;", (q, i, t) => {
+      const fila = Math.ceil(i / 2) * (i % 2 ? 1 : -1), giro = ((t + 9) % 26) / 26
+      q.position.set(-4.6 + giro * 9.2 - Math.abs(fila) * 0.3, 1.32 + Math.sin(t * 0.5) * 0.04 + fila * 0.02 + giro * 0.12, -1.5 + fila * 0.3)
+      q.rotation.set(0, 0, 0)
+      q.scale.setScalar(0.24)
+    })
+  }
+}
+```
+
+
+#### In comune tra le scene 3D
+
+**Compito:** `scena.tsx` decide quando scaricare e quando disegnare una scena, `stile.ts` contiene rumore, luce, colori e gabbiani usati da tutte, `TornaAllaSicilia.tsx` è il pulsante che riporta alla mappa.
 
 
 **`src/sezioni/privati/scena3d/scena.tsx`**
@@ -4928,7 +6022,7 @@ export function Sfondo({ nome }: { nome: "sicilia" | "etna" }) {
 ```ts
 import { BufferGeometry, Float32BufferAttribute } from "three"
 
-// Quello che le due scene illustrate (etna.ts e isola.ts) hanno in comune.
+// Quello che le scene illustrate hanno in comune.
 
 export const caso = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -4961,379 +6055,33 @@ export const gabbiano = () => {
   g.setAttribute("normal", new Float32BufferAttribute(Array.from({ length: 54 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3))
   return g
 }
+
+/** Luce di metà mattina della mappa e delle scene dei luoghi, con gli stessi colori della scena dell'Etna. */
+export const LUCE = /* glsl */ `
+  const vec3 SOLE = vec3(-.62, .58, .53);
+  vec3 tempera(vec3 t, vec3 n){
+    float l = dot(n, normalize(SOLE)), r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
+    return t * (vec3(.219, .319, .479) * (.72 + .4 * n.y) + vec3(.913, .73, .47) * r * 1.12);
+  }`
+export const FINE = /* glsl */ `
+  c = c / (c * .2 + .84);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>`
 ```
 
-
-#### Carosello
-
-**Compito:** tutte le esperienze in fila su una curva. `curva.ts` contiene solo la geometria.
-
-
-**`src/sezioni/privati/carosello/Carosello.tsx`**
+**`src/sezioni/privati/scena3d/TornaAllaSicilia.tsx`**
 
 ```tsx
-// Carosello 3D curvo delle esperienze, su una molla. Si trascina, si lancia, si usano le frecce
-// (tastiera o pulsanti) e gira da solo; fa il giro in entrambe le direzioni. Toccando la card centrale si apre la scheda.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react"
-import type { CoupleTour } from "@/dati/tour"
-import { ui } from "@/dati/testi"
+// Il pulsante che riporta alla mappa, uguale nell'Etna e nelle scene dei luoghi.
+import { si } from "@/dati/testi"
 import { tr, type Lang } from "@/servizi/lingua"
-import { springStep } from "@/servizi/moto"
-import { Foto } from "@/comuni/Foto"
-import { Icona } from "@/comuni/Icona"
-import { cardPose, loopOffset } from "./curva"
-import "./carosello.css"
 
-const CW = 372
-const CH = 500
-/** Sul telefono la scheda è più bassa (vedi carosello.css), così la mappa resta in vista. */
-const CH_TEL = 430
-
-export function Carosello({
-  tours,
-  lang: l,
-  reduced,
-  hidden,
-  paused,
-  etichetta,
-  prezzo,
-  onOpen,
-}: {
-  tours: CoupleTour[]
-  lang: Lang
-  reduced: boolean
-  hidden: number
-  paused: boolean
-  etichetta: string
-  prezzo: (t: CoupleTour) => string
-  onOpen: (i: number, el: HTMLElement) => void
-}) {
-  const n = tours.length
-  const start = 0
-  const stage = useRef<HTMLDivElement>(null)
-  const cards = useRef<(HTMLDivElement | null)[]>([])
-  const m = useRef({ pos: start, v: 0, target: start, k: 1, gap1: 330, gap2: 236, raf: 0, last: 0, drag: false, sx: 0, sp: 0, moved: 0, vx: 0, lx: 0, lt: 0, hover: false, visible: true, toccato: false })
-  const [active, setActive] = useState(start)
-  const [h, setH] = useState(560)
-
-  const paint = useCallback(() => {
-    const st = m.current
-    for (let i = 0; i < n; i++) {
-      const el = cards.current[i]
-      if (!el) continue
-      const d = loopOffset(i, st.pos, n)
-      const p = cardPose(d, st.gap1, st.gap2)
-      el.style.transform = "translate3d(" + p.x.toFixed(2) + "px,0," + p.z.toFixed(1) + "px) rotateY(" + p.rotate.toFixed(2) + "deg) scale(" + (p.scale * st.k).toFixed(4) + ")"
-      el.style.opacity = String(p.opacity)
-      el.style.zIndex = String(100 - Math.round(Math.abs(d) * 10))
-      el.style.pointerEvents = p.opacity < 0.5 ? "none" : ""
-      if (Math.abs(d) < 0.5) el.setAttribute("data-center", "")
-      else el.removeAttribute("data-center")
-    }
-  }, [n])
-
-  const run = useCallback(() => {
-    const st = m.current
-    cancelAnimationFrame(st.raf)
-    st.last = performance.now()
-    const tick = (now: number) => {
-      const dt = Math.min(0.032, (now - st.last) / 1000)
-      st.last = now
-      if (!st.drag) {
-        if (reduced) {
-          st.pos = st.target
-          st.v = 0
-        } else [st.pos, st.v] = springStep(st.pos, st.v, st.target, dt, 120, 21)
-      }
-      paint()
-      if (st.drag || Math.abs(st.pos - st.target) > 0.0005 || Math.abs(st.v) > 0.0005) st.raf = requestAnimationFrame(tick)
-      else {
-        st.pos = st.target
-        paint()
-      }
-    }
-    st.raf = requestAnimationFrame(tick)
-  }, [paint, reduced])
-
-  const go = useCallback(
-    (t: number, dito = true) => {
-      const i = ((Math.round(t) % n) + n) % n
-      m.current.target = t
-      setActive(i)
-      if (dito) m.current.toccato = true
-      run()
-    },
-    [n, run],
-  )
-  const step = useCallback((dir: number, dito = true) => go(Math.round(m.current.target) + dir, dito), [go])
-  const goTo = useCallback(
-    (i: number) => {
-      const r = Math.round(m.current.target)
-      go(r + Math.round(loopOffset(i, r, n)))
-    },
-    [go, n],
-  )
-
-  useLayoutEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const fit = () => {
-      const W = el.clientWidth
-      const st = m.current
-      const cw = W < 760 ? Math.min(300, W * 0.62) : Math.max(260, Math.min(CW, W * 0.27))
-      st.k = cw / CW
-      st.gap1 = W < 760 ? cw * 0.74 : cw * 0.875
-      st.gap2 = W < 760 ? cw * 0.56 : cw * 0.7
-      setH(Math.round((W < 760 ? CH_TEL : CH) * st.k + 24))
-      paint()
-    }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [paint])
-
-  useEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const io = new IntersectionObserver((es) => (m.current.visible = es[0]?.isIntersecting ?? true))
-    io.observe(el)
-    const t = window.setInterval(() => {
-      const st = m.current
-      if (reduced || paused || st.toccato || st.hover || st.drag || !st.visible || document.hidden) return
-      step(1, false)
-    }, 4200)
-    return () => {
-      window.clearInterval(t)
-      io.disconnect()
-    }
-  }, [reduced, paused, step])
-
-  useEffect(() => () => cancelAnimationFrame(m.current.raf), [])
-
-  const down = (e: RPointerEvent) => {
-    if (e.button !== 0) return
-    const st = m.current
-    st.drag = true
-    st.sx = e.clientX
-    st.sp = st.pos
-    st.moved = 0
-    st.vx = 0
-    st.lx = e.clientX
-    st.lt = performance.now()
-    run()
-  }
-  const move = (e: RPointerEvent) => {
-    const st = m.current
-    if (!st.drag) return
-    const dx = e.clientX - st.sx
-    st.moved = Math.max(st.moved, Math.abs(dx))
-    if (st.moved > 6) {
-      stage.current?.setAttribute("data-drag", "")
-      if (!stage.current?.hasPointerCapture(e.pointerId)) stage.current?.setPointerCapture(e.pointerId)
-    }
-    st.pos = st.sp - dx / st.gap1
-    const now = performance.now()
-    const dt = Math.max(1, now - st.lt)
-    st.vx = 0.8 * ((e.clientX - st.lx) / dt) + 0.2 * st.vx
-    st.lx = e.clientX
-    st.lt = now
-  }
-  const up = () => {
-    const st = m.current
-    if (!st.drag) return
-    st.drag = false
-    stage.current?.removeAttribute("data-drag")
-    if (st.moved > 6) {
-      st.v = (-st.vx * 1000) / st.gap1
-      go(Math.round(st.pos - st.vx * 0.35))
-      window.setTimeout(() => (st.moved = 0), 0)
-    } else run()
-  }
-  const clickCard = (i: number, e: RMouseEvent) => {
-    e.stopPropagation()
-    if (m.current.moved > 6) return
-    const card = cards.current[i]
-    if (i === active && card && Math.abs(m.current.pos - m.current.target) < 0.05) onOpen(i, card)
-    else goTo(i)
-  }
-  const now = tours[active]
-
-  return (
-    <>
-      <div
-        className="cf"
-        ref={stage}
-        style={{ height: h }}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={etichetta}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onMouseEnter={() => (m.current.hover = true)}
-        onMouseLeave={() => (m.current.hover = false)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") step(1)
-          else if (e.key === "ArrowLeft") step(-1)
-          else if (e.key === "Enter" && e.target === stage.current) {
-            const c = cards.current[active]
-            if (c) onOpen(active, c)
-          } else return
-          e.preventDefault()
-        }}
-      >
-        {tours.map((t, i) => (
-          <div
-            key={t.id}
-            ref={(el) => {
-              cards.current[i] = el
-            }}
-            data-id={t.id}
-            className={"cf-card" + (t.custom ? " cf-custom" : "")}
-            data-hide={hidden === i ? "" : undefined}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={i + 1 + " / " + n + ": " + tr(t.name, l)}
-            aria-hidden={i !== active ? "true" : undefined}
-            onClick={(e) => clickCard(i, e)}
-          >
-            <Foto className="cf-img" src={t.img} sizes="(max-width: 759px) 320px, 640px" loading="lazy" alt="" draggable={false} style={{ objectPosition: t.focus }} />
-            <Foto className="cf-blur" src={t.img} sizes="100px" loading="lazy" alt="" aria-hidden="true" draggable={false} style={{ objectPosition: t.focus }} />
-            <div className="cf-shade" />
-            {t.badge && <span className="tag tag-gold cf-badge">{tr(t.badge, l)}</span>}
-            <div className="cf-body">
-              <div className="cf-head">
-                <h3>{tr(t.name, l)}</h3>
-                <span className="cf-price">{prezzo(t)}</span>
-              </div>
-              <p>{tr(t.text, l)}</p>
-              <div className="cf-chips">
-                <span>{t.custom ? tr(t.level, l) : "3-4 h"}</span>
-                {!t.custom && <span>{tr(t.level, l)}</span>}
-                <span>{tr(t.includes, l)}</span>
-              </div>
-              <button type="button" className="cf-explore" tabIndex={i === active ? 0 : -1}>
-                {tr(ui.discover, l)}
-                <Icona name="arrow" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <span className="sr" aria-live="polite">{tr(now.name, l) + ", " + prezzo(now)}</span>
-      <div className="cf-ctrl">
-        <button type="button" className="cf-arrow" aria-label={tr(ui.prev, l)} onClick={() => step(-1)}>
-          <span style={{ transform: "scaleX(-1)", display: "grid" }}>
-            <Icona name="arrow" />
-          </span>
-        </button>
-        <div className="cf-dots" aria-hidden="true">
-          {tours.map((t, i) => (
-            <i key={t.id} data-on={i === active ? "" : undefined} />
-          ))}
-        </div>
-        <button type="button" className="cf-arrow" aria-label={tr(ui.next, l)} onClick={() => step(1)}>
-          <Icona name="arrow" />
-        </button>
-      </div>
-    </>
-  )
-}
-```
-
-**`src/sezioni/privati/carosello/curva.ts`**
-
-```ts
-// La curva su cui stanno le schede del carosello.
-
-/** Distanza con segno della card i dalla posizione del carosello, su un giro di n card, in [-n/2, n/2). */
-export function loopOffset(i: number, pos: number, n: number) {
-  return ((((i - pos) % n) + n + n / 2) % n) - n / 2
-}
-
-/** Dove sta una card sulla curva, data la distanza dal centro e lo spazio fra le vicine. */
-export function cardPose(d: number, gap1: number, gap2: number) {
-  const a = Math.abs(d)
-  const s = d < 0 ? -1 : 1
-  const x = s * (gap1 * Math.min(a, 1) + gap2 * Math.max(a - 1, 0))
-  const scale = 1 - 0.14 * Math.min(a, 1) - 0.11 * Math.min(Math.max(a - 1, 0), 1.5)
-  const rotate = s * (15 * Math.min(a, 1) + 5 * Math.min(Math.max(a - 1, 0), 1.5))
-  const z = -a * 10
-  const opacity = a <= 2.05 ? 1 : Math.max(0, 1 - (a - 2.05) / 0.35)
-  return { x, scale, rotate, z, opacity }
-}
-```
-
-**`src/sezioni/privati/carosello/carosello.css`**
-
-```css
-/* Carosello 3D dei tour */
-.cf { position: relative; perspective: 1600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
-.cf:focus-visible { outline: 3px solid var(--oro); outline-offset: 8px; border-radius: var(--r-l); }
-.cf[data-drag] { cursor: grabbing; }
-.cf-card {
-  position: absolute; left: 50%; top: 50%; width: 372px; height: 500px; margin: -250px 0 0 -186px; border-radius: var(--r-l); overflow: hidden;
-  background: var(--vino); color: var(--panna); transform-origin: 50% 50%; will-change: transform; box-shadow: 0 26px 50px -24px rgb(var(--ombra-rgb) / .6); -webkit-tap-highlight-color: transparent;
-}
-.cf-card[data-center] { box-shadow: 0 44px 70px -26px rgb(var(--ombra-rgb) / .65); }
-.cf-card[data-hide] { visibility: hidden; }
-.cf-img, .cf-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.cf-img { transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
-.cf-blur { filter: blur(16px) saturate(1.15); transform: scale(1.15); -webkit-mask-image: linear-gradient(180deg, transparent 38%, #000 56%); mask-image: linear-gradient(180deg, transparent 38%, #000 56%); }
-.cf-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--vino-rgb) / 0) 38%, rgb(var(--vino-rgb) / .35) 60%, rgb(var(--vino-rgb) / .7) 100%); }
-.cf-custom .cf-shade { background: linear-gradient(180deg, rgb(var(--vino-rgb) / .1) 20%, rgb(var(--vino-rgb) / .6) 55%, rgb(var(--vino-rgb) / .92) 100%); }
-.cf-badge { position: absolute; top: 16px; left: 16px; z-index: 1; }
-.cf-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 10px 10px; display: flex; flex-direction: column; }
-.cf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 12px; }
-.cf-head h3 { font-size: 27px; line-height: 1.12; }
-.cf-price { flex: none; font-weight: 700; font-size: 15px; color: var(--oro); }
-.cf-body p { margin: 10px 12px 0; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .85); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.cf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 12px 16px; }
-.cf-chips span { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
-.cf-explore { height: 54px; border: 0; border-radius: 99px; background: var(--panna); color: var(--vino); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: gap .4s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
-.cf-explore svg { width: 0; height: 18px; opacity: 0; transition: width .4s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-.cf-card[data-center] .cf-explore { background: var(--lava); }
-.cf-card[data-center]:hover .cf-img { transform: scale(1.06); }
-.cf-explore:hover { gap: 12px; }
-.cf-explore:hover svg { width: 18px; opacity: 1; }
-.cf-ctrl { display: flex; align-items: center; justify-content: center; gap: clamp(28px, 4vw, 56px); margin-top: 32px; }
-.cf-arrow { width: 58px; height: 58px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--vino); box-shadow: inset 0 0 0 1.6px var(--vino); cursor: pointer; transition: transform .45s cubic-bezier(.2, .8, .2, 1), background-color .3s, color .3s; }
-.cf-arrow svg { width: 22px; height: 22px; }
-.cf-arrow:hover { transform: scale(1.08); background: var(--vino); color: var(--panna); }
-.cf-dots { display: flex; gap: 8px; }
-.cf-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--panna-2); transition: width .4s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
-.cf-dots i[data-on] { width: 28px; background: var(--lava); }
-
-/* Sul telefono la scheda è rimpicciolita per intero: poche scritte, grandi. */
-@media (max-width: 759px) {
-  .cf-card { height: 430px; margin-top: -215px; }
-  .cf-head { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .cf-head h3 { font-size: 35px; }
-  .cf-price { font-size: 25px; }
-  .cf-body p, .cf-chips { display: none; }
-  .cf-badge { font-size: 21px; }
-  /* Delle schede di lato si vede solo una fetta: le scritte tagliate a metà disturbano. */
-  .cf-body, .cf-badge { transition: opacity .3s; }
-  .cf-card:not([data-center]) :is(.cf-body, .cf-badge) { opacity: 0; }
-  .cf-explore { height: 78px; margin-top: 16px; font-size: 27px; }
-  .cf-ctrl { margin-top: 14px; gap: 18px; }
-  .cf-arrow { width: 48px; height: 48px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cf-img { transition-duration: 1ms !important; }
-}
-
-/* Le sfocature costano molto a un telefono, a ogni fotogramma di scorrimento. */
-@media (pointer: coarse) {
-  .cf-blur { display: none; }
-  .cf-shade { background: linear-gradient(180deg, rgb(var(--vino-rgb) / 0) 34%, rgb(var(--vino-rgb) / .55) 60%, rgb(var(--vino-rgb) / .88) 100%); }
-}
-
-/* Dispositivi con poca memoria o poco processore */
-[data-debole] .cf-blur { display: none; }
+export const TornaAllaSicilia = ({ lang: l, onClick }: { lang: Lang; onClick: () => void }) => (
+  <button type="button" className="gi-sicilia" onClick={onClick}>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    {tr(si.whole, l)}
+  </button>
+)
 ```
 
 
@@ -6772,7 +7520,7 @@ export function useIndietro(onClose: () => void) {
 
 ### Scheda del tour
 
-**Compito:** i dettagli di un'esperienza. Nasce dalla scheda del carosello che si è toccata.
+**Compito:** i dettagli di un'esperienza. Nasce dalla foto o dal posto che si è toccato.
 
 
 **`src/finestre/scheda/Scheda.tsx`**
@@ -7876,9 +8624,9 @@ export const tieniSpazio = () => document.documentElement.setAttribute("data-gui
 import { useEffect, useRef, useState } from "react"
 import type { Lang } from "@/servizi/lingua"
 import { Andre, Anna, type Cosa } from "@/personaggi/Figure"
-import { ATTESA_MAPPA, CIAO, durata, GAG, POI, PROVA_MAPPA, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
+import { CIAO, durata, GAG, POI, POSTO_PREFERITO, RIPOSO, SCENE, type Gag } from "./frasi"
 import { bersaglio, LASER_ETNA, LASER_PRENOTA } from "./laser"
-import { INDICA, useMovimento, type Vai } from "./movimento"
+import { useMovimento, type Vai } from "./movimento"
 import { telefono } from "./palchi"
 import type { Bolla } from "./posto"
 import { preferito, scenaOra, scenaTelefono } from "./sguardo"
@@ -7899,9 +8647,6 @@ export default function Guide() {
   /** Anna ha già indicato l'Etna almeno una volta. */
   const [indicata, setIndicata] = useState(false)
   const indicataOra = useRef(false)
-  /** Accanto al carosello, dopo il saluto, chiedono se si è provata la mappa. Non più, una volta aperta. */
-  const [domanda, setDomanda] = useState(false)
-  const mappaVista = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const raggio = useRef<SVGSVGElement>(null)
   // Dove devono andare e cosa indicare: lo legge il ciclo che li muove, senza ridisegnare il componente.
@@ -7913,7 +8658,7 @@ export default function Guide() {
   const palco = useRef({ nome: "", visto: false })
   /** Quando si sono fermati al posto di adesso. */
   const arrivo = useRef(0)
-  /** Hanno già salutato altrove (di solito accanto al carosello, dove c'è il pulsante della mappa). */
+  /** Hanno già salutato altrove. */
   const salutato = useRef(false)
   const guarda = useRef(() => {})
   const sveglia = useRef(() => {})
@@ -7932,9 +8677,7 @@ export default function Guide() {
 
   useEffect(() => {
     guarda.current = () => {
-      let ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
-      // Chi scende un poco verso il carosello vede ancora l'Etna: Anna finisce di indicarla.
-      if (!telefono() && ora === "carosello" && vai.current.laser === LASER_ETNA && bersaglio(LASER_ETNA) && performance.now() - arrivo.current < INDICA) ora = "mappa"
+      const ora = telefono() ? scenaTelefono(palco.current) : scenaOra()
       if (ora) {
         setScena(ora)
         // Prima di festeggiare Pantalica, davanti alla mappa Anna indica l'Etna
@@ -7942,7 +8685,6 @@ export default function Guide() {
       }
       setLang((document.documentElement.lang || "it") as Lang)
       setLargo(innerWidth)
-      if (document.querySelector(".pv-riquadro:not([data-chiusa])")) mappaVista.current = true
     }
     const id = setInterval(() => {
       if (document.hidden) return
@@ -8013,7 +8755,6 @@ export default function Guide() {
     }
     setSalto(true)
     setDetto(true)
-    if (scena === "carosello" && !mappaVista.current) setDomanda(true)
   }
 
   // Il fumetto compare a ogni scena nuova e dopo poco se ne va, per non coprire la pagina.
@@ -8023,14 +8764,7 @@ export default function Guide() {
     if (scena === "cestino") return
     const fine = setTimeout(() => setDetto(false), telefono() || scena === "mappa" || scena === "mare" ? 6500 : 3800)
     return () => clearTimeout(fine)
-  }, [scena, cuore, indicata, domanda])
-
-  useEffect(() => {
-    setDomanda(false)
-    if (scena !== "carosello") return
-    const poi = setTimeout(() => !mappaVista.current && setDomanda(true), ATTESA_MAPPA)
-    return () => clearTimeout(poi)
-  }, [scena])
+  }, [scena, cuore, indicata])
 
   useEffect(() => {
     if (!salto) return
@@ -8043,9 +8777,9 @@ export default function Guide() {
   // In movimento hanno le mani libere.
   const mani = (c: Cosa | undefined) => (cuore || cammina || saluto ? null : c)
   const sopra = scena === "inviato" ? 210 : undefined
-  const testo = gag ? GAG[gag].testo : detto && domanda && scena === "carosello" && !mappaVista.current ? PROVA_MAPPA : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
+  const testo = gag ? GAG[gag].testo : cuore ? POSTO_PREFERITO : saluto ? CIAO : !detto ? null : sc.testo
   // Toccati mentre passeggiano parlano lo stesso; durante il salto e la fuga no
-  const parla = !!testo && (moto === "" || moto === "cammina") && !fuori
+  const parla = !!testo?.[lang] && (moto === "" || moto === "cammina") && !fuori
   if (parla && scena !== "mappa" && sc.posa === "saluta") salutato.current = true
   vai.current = { salutato: salutato.current, scena, x: meta, fuori, laser: gag === "punta" ? LASER_PRENOTA : scena === "mappa" && !cuore ? LASER_ETNA : "", gag, parla }
 
@@ -8060,7 +8794,7 @@ export default function Guide() {
     </svg>
     <div className="guide-campo">
     <div className="guide" ref={box} data-via="" data-detto={detto || gag || saluto ? "" : undefined} style={{ zIndex: sopra }} data-scena={scena} data-posa={moto === "salta" || salto || (cuore && !moto) ? "festa" : cammina || gag ? "ferma" : saluto ? "saluta" : sc.posa === "indica" && !detto ? "ferma" : sc.posa} data-gag={gag && (!moto || gag === "scappa") ? gag : undefined}>
-      {parla && <p key={gag ?? (saluto ? "ciao" : domanda ? "domanda" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo[lang]}</p>}
+      {parla && <p key={gag ?? (saluto ? "ciao" : scena)} className="guide-dice" data-dove={bolla ?? (largo >= 900 && (gag || scena === "mappa") ? "sx" : "zitti")} role="status">{testo![lang]}</p>}
       {(cuore || scena === "cestino") && !fuori && (
         <span className="guide-cuori" aria-hidden="true">
           <i>♥</i>
@@ -8094,9 +8828,6 @@ type Scena = { posa: Posa; andre?: Cosa; anna?: Cosa; dove: number; testo: T }
 const s = (posa: Posa, dove: number, it: string, en: string, de: string, andre: Cosa = null, anna: Cosa = null): Scena => ({ posa, dove, andre, anna, testo: { it, en, de } })
 
 export const CIAO = { it: "Ciao!", en: "Hi!", de: "Hallo!" }
-/** Dopo il saluto accanto al carosello, o toccandoli, finché la mappa non è stata aperta. */
-export const PROVA_MAPPA = { it: "Avete provato la mappa interattiva?!", en: "Have you tried the interactive map?!", de: "Habt ihr die interaktive Karte schon probiert?!" }
-export const ATTESA_MAPPA = 5000
 /** dove: posizione sullo schermo, da 0 (sinistra) a 1 (il più a destra possibile senza coprire WhatsApp). */
 export const SCENE: Record<string, Scena> = {
   mappa: s("indica", 0, "Toccate l'Etna: parte l'animazione!", "Tap Etna to play the animation!", "Tippt auf den Ätna: Die Animation startet!", null, "mappa"),
@@ -8104,7 +8835,8 @@ export const SCENE: Record<string, Scena> = {
   mare: s("guarda", 0.6, "Esploreremo la genesi dell'Etna, dal punto in cui è nata!", "We'll explore how Etna began, right where it was born!", "Wir erkunden, wie der Ätna entstand: dort, wo er geboren wurde!", "pagaia", "pagaia"),
   tramonto: s("guarda", 1, "Il nostro momento preferito.", "Our favourite moment.", "Unser Lieblingsmoment."),
   sera: s("festa", 0.5, "Organizziamo insieme la vostra giornata!", "Let's plan your day together!", "Planen wir euren Tag zusammen!"),
-  carosello: s("saluta", 1, "Ciao!", "Hi!", "Hallo!"),
+  /** Nelle scene dei luoghi guardano e basta; a Pantalica festeggiano (POSTO_PREFERITO). */
+  luogo: s("guarda", 0, "", "", ""),
   // Sotto proposta e regalo: raccontano del picnic, coi cuori, e il fumetto resta
   cestino: { posa: "saluta", dove: 0.5, anna: "cesto", testo: PICNIC },
   gruppi: s("saluta", 0, "Vi unite a noi?", "Will you join us?", "Kommt ihr mit uns?"),
@@ -8147,8 +8879,12 @@ const TAPPE: Record<string, string> = { "alba-etna": "alba", "avventura-acqua": 
 export function scenaTelefono(posto: { nome: string; visto: boolean }): string | null {
   if (document.querySelector(".bk, .sh, .cp")) return scenaOra()
   if (!posto.visto) return null
-  if (posto.nome === "mappa" && document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
-  return posto.nome
+  return (posto.nome === "mappa" && scenaDentro()) || posto.nome
+}
+/** Dentro una scena: la tappa dell'Etna, o un luogo; null = si guarda la mappa. */
+const scenaDentro = () => {
+  const vista = document.querySelector(".pv-riquadro")?.getAttribute("data-vista")
+  return vista === "etna" ? tappaOra() : vista === "luogo" ? "luogo" : null
 }
 const tappaOra = () => TAPPE[document.querySelector(".gi-scheda[data-on]")?.getAttribute("data-id") ?? ""] ?? "alba"
 
@@ -8163,16 +8899,9 @@ export function scenaOra(): string | null {
     const r = document.querySelector(q)?.getBoundingClientRect()
     return !!r && r.top <= meta && r.bottom > meta
   }
-  if (qui(".pv-riquadro")) {
-    if (document.querySelector('.pv-riquadro[data-vista="etna"]')) return tappaOra()
-    return "mappa"
-  }
-  if (qui(".pv-carosello")) return "carosello"
+  if (qui(".pv-riquadro")) return scenaDentro() ?? "mappa"
   // Prima della mappa non ci sono ancora: li si trova lì
-  if (qui("#privati")) {
-    const r = document.querySelector(".pv-riquadro")!
-    return r.hasAttribute("data-chiusa") ? "carosello" : r.getBoundingClientRect().top > meta ? "prima" : "mappa"
-  }
+  if (qui("#privati")) return document.querySelector(".pv-riquadro")!.getBoundingClientRect().top > meta ? "prima" : "mappa"
   if (qui("#coppie")) return "cestino"
   if (qui("#gruppi")) return "gruppi"
   if (qui(".how")) return "come"
@@ -8181,9 +8910,9 @@ export function scenaOra(): string | null {
   return "prima"
 }
 
-/** Pantalica è il loro posto preferito: se la si sceglie (mappa, carosello, scheda o modulo) fanno festa. */
+/** Pantalica è il loro posto preferito: se la si sceglie (scena, mappa o modulo) fanno festa. */
 export function preferito(scena: string): boolean {
-  const q: Record<string, string> = { modulo: ".bk", carosello: ".cf-card[data-center]", mappa: ".si-punto[data-on]" }
+  const q: Record<string, string> = { modulo: ".bk", luogo: ".gi-scheda[data-on]", mappa: ".si-punto[data-on]" }
   return !!q[scena] && !!document.querySelector(q[scena] + '[data-id="pantalica"]')
 }
 ```
@@ -8202,7 +8931,6 @@ export const telefono = () => innerWidth < 900
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
-  ["carosello", ".pv", "bottom", -8, true, -170],
   ["cestino", ".pp-picnic", "bottom", -8, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
   ["uscite", ".outing", "top", 2, true, -170],
@@ -8233,13 +8961,11 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
-    if (!el || el.hasAttribute("data-chiusa")) continue
-    // Con la mappa aperta il posto sotto il carosello sparisce: coincide con quello della mappa, e lì passeggiavano mentre si sceglieva
-    if (nome === "carosello" && document.querySelector(".pv-riquadro:not([data-chiusa])")) continue
+    if (!el) continue
     let y = el.getBoundingClientRect()[l] + g
-    if (nome === "mappa" && el.getAttribute("data-vista") === "etna") {
-      // Dentro l'Etna stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
-      const pannello = el.querySelector(".gi-pannello"), su = pannello?.getBoundingClientRect().top ?? Infinity
+    if (nome === "mappa" && el.getAttribute("data-vista") !== "sicilia") {
+      // Dentro l'Etna e gli altri luoghi stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
+      const pannello = el.querySelector(`[data-di="${el.getAttribute("data-vista")}"] .gi-pannello`), su = pannello?.getBoundingClientRect().top ?? Infinity
       if (pannello && su < y) [el, l, g, y] = [pannello, "top", 0, su]
     }
     const x = destra ? innerWidth - w - 14 : 12
@@ -8264,8 +8990,8 @@ export type Riga = { el: Element; lato: "top" | "bottom"; giu: number; x: number
 /** Dove sta il fumetto: sopra di loro, allineato a sinistra o a destra, di fianco, un po' più in alto per scavalcare un nome, oppure sotto i piedi. */
 export type Bolla = "sx" | "dx" | "lato-sx" | "lato-dx" | "basso-dx" | "su-sx" | "alto-sx" | "alto-dx" | "sotto"
 
-const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .cf-chips, .legal"
-const PIENI = "button, .cf-dots, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .cf-card, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
+const TESTI = "h1, h2, h3, p, li, blockquote, figcaption, .legal"
+const PIENI = "button, a, img, input, .btn, .o-date, .rating, .tag, .tv-cesto, .tv-invito, .si-punto span, .si-misura, .gi-tappe [data-su] span, .gi-pannello, .si-entra, .fab, .nv, .trust li"
 /** Riquadri vuoti dentro: ci si può stare sopra, davanti si vedrebbe male solo il loro testo. */
 const RIPIANI = ".policy, .outing, .pp-link, .trust li, .rating, .band, .foot, .tv, .pv-riquadro, #gruppi figure"
 
@@ -8303,7 +9029,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
   const alto = innerHeight * 0.36, basso = innerHeight - 6
   const righe: { el: Element; lato: "top" | "bottom"; y: number; giu: number; l: number; r: number }[] = []
   for (const { r, el, testo } of pieni) {
-    if (el.matches(".fab, .nv, .cf-card, .si-punto span") || el.closest(".cf-card, .pv-riquadro")) continue
+    if (el.matches(".fab, .nv, .si-punto span") || el.closest(".pv-riquadro")) continue
     // Sul testo i piedi toccano le lettere, non l'aria sopra la riga
     const giu = testo ? (r.b - r.t) * 0.16 : 0
     righe.push({ el, lato: "top", y: r.t + giu, giu: r.t + giu - el.getBoundingClientRect().top, l: r.l, r: r.r })
@@ -8316,7 +9042,7 @@ export function trovaPosto(w: number, h: number, x: number, voglio: number, solo
     righe.push({ el, lato: "bottom", y: b.bottom, giu: 0, l: b.left, r: b.right })
   }
   // La mappa è alta quasi quanto lo schermo e il suo bordo si vede tardi: possono stare anche sul mare a sinistra della Sicilia
-  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]:not([data-chiusa])')
+  const mappa = document.querySelector('.pv-riquadro[data-vista="sicilia"]')
   if (mappa) {
     const b = mappa.getBoundingClientRect(), giu = b.height * 0.62
     righe.push({ el: mappa, lato: "top", y: b.top + giu, giu, l: b.left, r: b.left + b.width * 0.14 })
@@ -8413,6 +9139,7 @@ import type { Riga } from "./posto"
 /** Le finestre e la giornata sull'Etna hanno una riga sola, obbligata. */
 export const FISSE: Record<string, [string, "top" | "bottom"]> = {
   alba: [".gi-pannello", "top"], mare: [".gi-pannello", "top"], tramonto: [".gi-pannello", "top"], sera: [".gi-pannello", "top"],
+  luogo: ['[data-di="luogo"] .gi-pannello', "top"],
   inviato: [".bk", "top"],
   // Sulla mappa stanno sempre a sinistra, dove arrivano la prima volta: chi sta scegliendo non deve vederli girare.
   mappa: [".pv-riquadro", "top"],
@@ -8466,7 +9193,7 @@ const CADUTA = 90
 const RISVEGLIO = 4000
 const RIPASSO = 6500
 /** Sul computer, per quanto Anna indica l'Etna (ms). */
-export const INDICA = 5000
+const INDICA = 5000
 /** La prima volta, arrivati alla mappa, salutano; dopo poco Anna indica l'Etna (ms). */
 const SALUTO = 2600
 /** Se hanno già salutato, alla mappa il laser aspetta comunque: un attimo per guardarla pulita. */
@@ -8934,8 +9661,7 @@ export const LASER_PRENOTA = ".outings .o-side a"
 /** Il bersaglio del laser, se si vede. */
 export function bersaglio(q: string) {
   const el = document.querySelector(q)
-  // la mappa chiusa esiste già, ma non si vede
-  const b = el?.closest("[data-chiusa]") ? null : el?.getBoundingClientRect()
+  const b = el?.getBoundingClientRect()
   return b && b.width && (telefono() ? b.top > 88 : b.bottom > 90) && b.top < innerHeight - 20 && b.right > 20 && b.left < innerWidth - 20 ? b : null
 }
 
@@ -9863,7 +10589,7 @@ export function segna(tipo: Tipo, nome: string, valore?: number) {
 
 const SEZIONI: [string, string][] = [
   [".guide", "Anna e Andre animati"], [".wip", "Avviso in sviluppo"], [".bk", "Modulo"], [".sh", "Scheda del tour"], [".fab, .nv-wa", "WhatsApp fisso"], [".nv, .pp-top", "Barra in alto"],
-  [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".pv-riquadro", "Mappa della Sicilia"], [".pv-carosello", "Carosello"],
+  [".hero, .pp-hero", "Apertura"], ["#etna", "Etna"], [".lg", "Scena di un luogo"], [".pv-riquadro", "Mappa della Sicilia"],
   ["#privati", "Tour privati"], [".tv", "Cestino"], ["#coppie", "Coppie e picnic"], ["#gruppi", "Gruppi"],
   [".how", "Come si prenota"], [".cs-anna", "Chi siamo Anna"], [".cs-andre", "Chi siamo Andre"], ["#chi-siamo", "Chi siamo"], ["#recensioni", "Recensioni"], [".foot", "Contatti"],
 ]
@@ -9873,9 +10599,8 @@ const sezione = (el: Element) => SEZIONI.find(([s]) => el.closest(s))?.[1] ?? "R
 const COMANDI: [string, string | ((el: Element) => string)][] = [
   [".guide-due", "tocca i personaggi"],
   [".bk-veil, .sh-veil", "chiude toccando fuori"], [".bk-x, .sh-x", "chiudi"],
-  [".cf-explore", (el) => "Scopri " + id(el)], [".cf-card", (el) => "scheda " + id(el)], [".cf-arrow", "freccia"],
   [".cs .freccia", (el) => (el.closest(".prima") ? "freccia indietro" : el.closest("[data-fine]") ? "da capo" : "freccia avanti")], [".cs .palco", (el) => "tocca la scena " + el.closest("[data-scena]")?.getAttribute("data-scena")],
-  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"], [".si-misura", "nome su misura"], [".pv-apri button", (el) => (el.getAttribute("aria-expanded") === "true" ? "nascondi mappa" : "mostra mappa")],
+  [".si-punto", (el) => "nome " + id(el)], [".si-entra", "nome etna"], [".si-misura", "nome su misura"],
   [".gi-sicilia", "torna alla Sicilia"], [".gi-tappe button", (el) => "tappa " + id(el)], [".gi-pausa", "pausa o riparti"], ["#gi-sole", "sole"],
   [".gi-mini, .gi-scheda .btn-ghost", (el) => "com'è " + id(el)], [".gi-scheda .btn-lava", (el) => "prenota " + id(el)],
   [".tv-ogg", (el) => "oggetto " + id(el)], [".tv-apri", "cestino"], [".tv-invito", "apri il cestino"], [".tv-chiudi", "chiudi il cestino"],
@@ -9924,7 +10649,7 @@ function ascolta() {
   }, true)
   document.addEventListener("pointerup", (e) => {
     if (!giu || Math.abs(e.clientX - giu.x) < 24) return
-    const dove = giu.dove.closest(".cf, .pv-riquadro, #gi-sole")
+    const dove = giu.dove.closest(".pv-riquadro, #gi-sole")
     if (dove) {
       trascinato = performance.now()
       segna("trascina", sezione(dove))
@@ -9952,7 +10677,7 @@ function ascolta() {
     else if (!getSelection()?.toString()) segna("vuoto", nome)
 
     // Chi insiste nello stesso punto si aspettava qualcosa. Frecce, numeri e oggetti si toccano più volte apposta.
-    if (!e.detail || el.closest(".cf-arrow, .cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
+    if (!e.detail || el.closest(".cs .freccia, .cs .palco, .stepper, .tv-ogg, input, select, textarea")) return void (tocchi = [])
     tocchi = [...tocchi.filter((t) => ora - t.ora < 1500 && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 30), { x: e.clientX, y: e.clientY, ora }]
     if (tocchi.length === 3) {
       segna("insiste", nome)
@@ -10333,7 +11058,7 @@ export const REVIEWS: Review[] = []
 
 ```ts
 // I luoghi della Sicilia fuori dall'Etna, per coppie e per tour privati con una guida.
-// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa, nel carosello e nel modulo.
+// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa e nel modulo.
 // La figura della scheda è public/foto/<id>.jpg (foto di riferimento da Wikimedia Commons: quando ce n'è una
 // nostra basta sostituire il file e togliere `foto`, cioè autore e licenza, che vanno mostrati finché la foto non è nostra).
 // lon e lat indicano la zona, non il punto d'incontro (che non va mai scritto sul sito).
@@ -10441,7 +11166,7 @@ const comeScheda = (p: Luogo): CoupleTour => ({
 
 const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
 
-/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
+/** Le schede dei tour privati che si aprono dalla mappa: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
 export const SCHEDE: CoupleTour[] = [
   ...["alba-etna", "tramonto-etna"].map(tour),
   ...LUOGHI.map(comeScheda),
@@ -10500,8 +11225,6 @@ export const ui = {
   askQuestion: { it: "Fateci una domanda", en: "Ask us a question", de: "Stellt uns eine Frage" },
   photoGroup: { it: "Una delle nostre uscite di gruppo sull'Etna", en: "One of our group outings on Etna", de: "Eine unserer Gruppenwanderungen am Ätna" },
   menu: { it: "Menu", en: "Menu", de: "Menü" },
-  mapShow: { it: "Mostra la mappa interattiva", en: "Show the interactive map", de: "Interaktive Karte zeigen" },
-  mapHide: { it: "Nascondi la mappa", en: "Hide the map", de: "Karte ausblenden" },
   heroCta: { it: "Scegliete il vostro tour", en: "Choose your tour", de: "Wählt eure Tour" },
   heroCta2: { it: "Scriveteci su WhatsApp", en: "Message us on WhatsApp", de: "Schreibt uns auf WhatsApp" },
 
@@ -11079,8 +11802,8 @@ export function mostraPalette() {
 @media (max-width: 899px) {
   .cambia-palette { bottom: 14px; width: 40px; padding: 0; justify-content: center; gap: 0; overflow: hidden; font-size: 0; }
   .cambia-palette i { width: 26px; height: 26px; }
-  /* Dentro l'Etna in basso c'è la barra del tour: il tondo sale sopra */
-  body:has(.pv-riquadro[data-vista="etna"]:not([data-chiusa])) .cambia-palette { bottom: 210px; }
+  /* Dentro l'Etna e Pantalica in basso c'è la barra del tour: il tondo sale sopra */
+  body:has(.pv-riquadro:not([data-vista="sicilia"])) .cambia-palette { bottom: 210px; }
   .elenco-palette { bottom: 60px; max-height: calc(100svh - 90px); }
 }
 ```

@@ -9,7 +9,6 @@ export const telefono = () => innerWidth < 900
 const PALCHI: [string, string, "top" | "bottom", number, boolean, number][] = [
   // Entrano qui: prima ci sono Anna e Andre in grande (Chi siamo)
   ["mappa", ".pv-riquadro", "bottom", -8, false, 0],
-  ["carosello", ".pv", "bottom", -8, true, -170],
   ["cestino", ".pp-picnic", "bottom", -8, true, -170],
   ["foto", "#gruppi .polaroid", "top", 4, true, -170],
   ["uscite", ".outing", "top", 2, true, -170],
@@ -40,13 +39,11 @@ export function palcoOra(prima: string, fermi: boolean, w: number, h: number): P
   let ora: Posto | null = null, meglio: Posto | null = null, costo = Infinity
   for (const [nome, q, lato, giu, destra, da] of PALCHI) {
     let el = document.querySelector(q), l = lato, g = giu
-    if (!el || el.hasAttribute("data-chiusa")) continue
-    // Con la mappa aperta il posto sotto il carosello sparisce: coincide con quello della mappa, e lì passeggiavano mentre si sceglieva
-    if (nome === "carosello" && document.querySelector(".pv-riquadro:not([data-chiusa])")) continue
+    if (!el) continue
     let y = el.getBoundingClientRect()[l] + g
-    if (nome === "mappa" && el.getAttribute("data-vista") === "etna") {
-      // Dentro l'Etna stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
-      const pannello = el.querySelector(".gi-pannello"), su = pannello?.getBoundingClientRect().top ?? Infinity
+    if (nome === "mappa" && el.getAttribute("data-vista") !== "sicilia") {
+      // Dentro l'Etna e gli altri luoghi stanno sul riquadro del tour, appena il riquadro si è aperto abbastanza
+      const pannello = el.querySelector(`[data-di="${el.getAttribute("data-vista")}"] .gi-pannello`), su = pannello?.getBoundingClientRect().top ?? Infinity
       if (pannello && su < y) [el, l, g, y] = [pannello, "top", 0, su]
     }
     const x = destra ? innerWidth - w - 14 : 12

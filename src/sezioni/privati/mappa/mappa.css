@@ -15,6 +15,9 @@
 .si-punto[data-on] i::after, .si-punto[data-invito] i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panna); animation: si-onda 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
 @keyframes si-onda { to { scale: 3.6; opacity: 0; } }
 .si-punto span { position: absolute; z-index: 1; left: 22px; top: 22px; white-space: nowrap; padding: 4px 8px 5px; border-radius: 99px; background: rgb(var(--vino-rgb) / .9); font: 650 13.5px/1 var(--serif); transition: background-color .25s, color .25s, opacity .25s; }
+/* I posti con una scena da vedere hanno il triangolo di "play" accanto al nome. */
+.si-punto span:not(.si-invito) svg { width: 1.05em; height: 1.05em; margin: -.1em .25em -.18em -.2em; color: var(--oro); }
+.si-punto[data-on] span:not(.si-invito) svg { color: inherit; }
 .si-punto em { position: absolute; left: 22px; top: 21px; height: 2px; transform-origin: 0 50%; background: var(--vino); pointer-events: none; }
 .si-punto i { z-index: 1; }
 .si-punto:not([data-nome]) :is(span, em) { opacity: 0; }

@@ -1,0 +1,8 @@
+/* Le scene dei luoghi. Pulsante, riquadro e scheda sono quelli dell'Etna (giorno.css); qui solo quello che cambia. */
+.lg { background: linear-gradient(#7fb6c0, #dfe3cb 45%, #7d8f4c 80%); }
+/* Ogni luogo ha il suo colore, come le tappe dell'Etna. */
+.lg [data-id="pantalica"] { --tinta: var(--rosa); }
+.lg [data-id="noto-antica"] { --tinta: var(--azzurro); }
+.lg [data-id="cavagrande"] { --tinta: var(--oro); }
+.lg [data-id="vendicari"] { --tinta: var(--tappa-tramonto); }
+.lg .lg-nota em { margin-left: 0; }

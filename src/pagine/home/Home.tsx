@@ -23,8 +23,8 @@ import { Recensioni } from "@/sezioni/recensioni/Recensioni"
 
 /** Il modulo aperto. persone = tour privato: il modulo chiede quanti sono. */
 type Modulo = Scelta & { persone?: boolean }
-/** La scheda aperta. from = da dove si allarga; carta = è nata dal carosello, che intanto nasconde la sua. */
-type Aperta = { id: string; from: Rect; persone?: boolean; carta?: boolean }
+/** La scheda aperta. from = da dove si allarga. */
+type Aperta = { id: string; from: Rect; persone?: boolean }
 
 const rectOf = (el: HTMLElement | null): Rect | null => {
   if (!el) return null
@@ -51,7 +51,7 @@ export default function Home() {
   useEffect(() => fermaFuori(document.querySelectorAll(".hero, .cs .guida, .si, .gi, .tv")), [])
 
   /** Apre la scheda di un tour a partire dalla sua foto. */
-  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone" | "carta"> = {}) => {
+  const apri = (id: string, el: HTMLElement, altro: Pick<Aperta, "persone"> = {}) => {
     origine.current = el
     const from = rectOf(el)
     if (from) setScheda({ id, from, ...altro })
@@ -68,8 +68,7 @@ export default function Home() {
           lang={l}
           reduced={reduced}
           paused={!!scheda || !!modulo || !!idea}
-          aperta={scheda?.carta ? scheda.id : null}
-          onOpen={(id, el, carta) => apri(id, el, { persone: true, carta })}
+          onOpen={(id, el) => apri(id, el, { persone: true })}
           onBook={(id) => setModulo({ kind: "couple", id, persone: true })}
         />
         {/* La proposta di matrimonio è spenta per ora (andrea, 28/12): al suo posto l'avviso "in via di sviluppo". La scheda resta nel codice. */}

@@ -1,6 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute } from "three"
 
-// Quello che le due scene illustrate (etna.ts e isola.ts) hanno in comune.
+// Quello che le scene illustrate hanno in comune.
 
 export const caso = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -33,3 +33,15 @@ export const gabbiano = () => {
   g.setAttribute("normal", new Float32BufferAttribute(Array.from({ length: 54 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3))
   return g
 }
+
+/** Luce di metà mattina della mappa e delle scene dei luoghi, con gli stessi colori della scena dell'Etna. */
+export const LUCE = /* glsl */ `
+  const vec3 SOLE = vec3(-.62, .58, .53);
+  vec3 tempera(vec3 t, vec3 n){
+    float l = dot(n, normalize(SOLE)), r = smoothstep(.0, .16, l) * .42 + smoothstep(.34, .66, l) * .58;
+    return t * (vec3(.219, .319, .479) * (.72 + .4 * n.y) + vec3(.913, .73, .47) * r * 1.12);
+  }`
+export const FINE = /* glsl */ `
+  c = c / (c * .2 + .84);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>`

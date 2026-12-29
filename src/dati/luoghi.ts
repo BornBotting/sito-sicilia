@@ -1,5 +1,5 @@
 // I luoghi della Sicilia fuori dall'Etna, per coppie e per tour privati con una guida.
-// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa, nel carosello e nel modulo.
+// Per aggiungerne uno basta una voce in LUOGHI: compare da solo sulla mappa e nel modulo.
 // La figura della scheda è public/foto/<id>.jpg (foto di riferimento da Wikimedia Commons: quando ce n'è una
 // nostra basta sostituire il file e togliere `foto`, cioè autore e licenza, che vanno mostrati finché la foto non è nostra).
 // lon e lat indicano la zona, non il punto d'incontro (che non va mai scritto sul sito).
@@ -107,7 +107,7 @@ const comeScheda = (p: Luogo): CoupleTour => ({
 
 const tour = (id: string) => COUPLE_TOURS.find((t) => t.id === id)!
 
-/** Il carosello dei tour privati, nell'ordine in cui scorre: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
+/** Le schede dei tour privati che si aprono dalla mappa: l'Etna dall'alba al tramonto, il resto della Sicilia, il SUP ad Aci Trezza, su misura. Il picnic ha la sua sezione. */
 export const SCHEDE: CoupleTour[] = [
   ...["alba-etna", "tramonto-etna"].map(tour),
   ...LUOGHI.map(comeScheda),

@@ -68,7 +68,7 @@ Le importazioni vanno solo verso il basso. Due eccezioni volute: `dati` prende d
 
 ```
 calendario escursioni --> tabella site_events --> gruppi/uscite.ts --> sezione Uscite di gruppo --> WhatsApp
-src/dati (tour, luoghi) --> mappa, giornata sull'Etna, carosello, tovaglia --> scheda --> prenotazione --> WhatsApp o email
+src/dati (tour, luoghi) --> mappa, giornata sull'Etna, scene dei luoghi, tovaglia --> scheda --> prenotazione --> WhatsApp o email
 tocchi sulla pagina --> servizi/segna.ts --> funzione conta_clic --> tabella site_clicks --> voce "Clic" dell'app escursioni
 ```
 
@@ -166,7 +166,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Tour privati
 
-**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e carosello, e sa quale posto è scelto. La mappa si prepara già chiusa appena la pagina è caricata, e si mostra col pulsante; un pallino apre la scheda del posto, l'Etna la sua giornata, "Su misura" il tour su misura. I tre pezzi parlano solo con lui, non tra loro.
+**Compito:** `Privati.tsx` tiene insieme mappa, giornata sull'Etna e scene dei luoghi, e sa dove ci si trova. La mappa è sempre aperta. Un pallino porta dentro la scena del posto; chi non ce l'ha (Plemmirio, "Su misura") apre subito la scheda. I pezzi parlano solo con lui, non tra loro.
 
 {{codice: src/sezioni/privati/Privati.tsx src/sezioni/privati/privati.css}}
 
@@ -186,17 +186,19 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 {{codice: src/sezioni/privati/giorno/Giorno.tsx src/sezioni/privati/giorno/etna.ts src/sezioni/privati/giorno/giorno.css}}
 {{elenco: src/sezioni/privati/giorno/etna-quote.webp}}
 
-#### In comune tra le due scene 3D
+#### Le scene dei luoghi
 
-**Compito:** `scena.tsx` decide quando scaricare e quando disegnare una scena, `stile.ts` contiene rumore, colori e gabbiani usati da tutte e due.
+**Compito:** `Luogo.tsx` mostra la scena di un posto con la sua scheda in basso (Prenota, "Come si svolge") e il ritorno alla mappa. Ogni posto ha un file che lo disegna: `anapo.ts` (Pantalica), `noto-antica.ts`, `cavagrande.ts`, `vendicari.ts`. Le parti comuni stanno in `paesaggio.ts` (cielo, terreno, alberi, entrata), `gola.ts` (le due valli col fiume), `fiori.ts` e `libellule.ts`.
 
-{{codice: src/sezioni/privati/scena3d/scena.tsx src/sezioni/privati/scena3d/stile.ts}}
+**Attenzione:** pochi elementi in movimento per scena. La scena esiste solo mentre la si guarda, così il telefono tiene in memoria al massimo tre disegni 3D. Per aggiungere un posto: un file con la classe `Scena`, una riga in `Luogo.tsx` e il suo colore in `luogo.css`.
 
-#### Carosello
+{{codice: src/sezioni/privati/luoghi/Luogo.tsx src/sezioni/privati/luoghi/luogo.css src/sezioni/privati/luoghi/paesaggio.ts src/sezioni/privati/luoghi/gola.ts src/sezioni/privati/luoghi/anapo.ts src/sezioni/privati/luoghi/fiori.ts src/sezioni/privati/luoghi/noto-antica.ts src/sezioni/privati/luoghi/cavagrande.ts src/sezioni/privati/luoghi/libellule.ts src/sezioni/privati/luoghi/vendicari.ts}}
 
-**Compito:** tutte le esperienze in fila su una curva. `curva.ts` contiene solo la geometria.
+#### In comune tra le scene 3D
 
-{{codice: src/sezioni/privati/carosello/Carosello.tsx src/sezioni/privati/carosello/curva.ts src/sezioni/privati/carosello/carosello.css}}
+**Compito:** `scena.tsx` decide quando scaricare e quando disegnare una scena, `stile.ts` contiene rumore, luce, colori e gabbiani usati da tutte, `TornaAllaSicilia.tsx` è il pulsante che riporta alla mappa.
+
+{{codice: src/sezioni/privati/scena3d/scena.tsx src/sezioni/privati/scena3d/stile.ts src/sezioni/privati/scena3d/TornaAllaSicilia.tsx}}
 
 ### Coppie e tovaglia
 
@@ -241,7 +243,7 @@ Generati da `scripts/vignette/Fermi.tsx`: non si modificano a mano.
 
 ### Scheda del tour
 
-**Compito:** i dettagli di un'esperienza. Nasce dalla scheda del carosello che si è toccata.
+**Compito:** i dettagli di un'esperienza. Nasce dalla foto o dal posto che si è toccato.
 
 {{codice: src/finestre/scheda/Scheda.tsx src/finestre/scheda/scheda.css}}
 
